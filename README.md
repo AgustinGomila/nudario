@@ -32,6 +32,8 @@ npm test           # pruebas, con el corredor de Node (22 o posterior)
 - Signos de los cruces y número de enlace, con la suma que se ve desde cada pared.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
 
+Tema claro y oscuro: sigue al sistema, o se elige en el panel.
+
 ## Estructura
 
 ```

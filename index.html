@@ -7,6 +7,10 @@
     <meta name="description"
           content="Nudos matemáticos en 3D: miralos relajarse, tirá de la cuerda y comprobá que siguen siendo el mismo nudo.">
     <link rel="icon" href="data:,">
+    <script>
+        // Antes de dibujar la página, para que no parpadee en el otro tema (ver src/ui/theme.js)
+        try { document.documentElement.dataset.theme = localStorage.getItem('nudario-theme') ?? 'auto'; } catch {}
+    </script>
     <link rel="stylesheet" href="styles/main.css">
     <script type="module" src="src/main.js"></script>
 </head>
@@ -64,6 +68,12 @@
         <div class="actions">
             <button id="recenter" type="button">Recentrar</button>
         </div>
+        <fieldset class="segmented">
+            <legend>Tema</legend>
+            <label><input type="radio" name="theme" value="auto"><span>Sistema</span></label>
+            <label><input type="radio" name="theme" value="light"><span>Claro</span></label>
+            <label><input type="radio" name="theme" value="dark"><span>Oscuro</span></label>
+        </fieldset>
     </section>
 
     <section aria-labelledby="measures-title">

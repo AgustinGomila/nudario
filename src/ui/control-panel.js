@@ -8,6 +8,7 @@ import {CATALOG, buildKnot, catalogEntry} from '../core/knots/catalog.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {polynomialText} from './polynomial-text.js';
 import {STRINGS} from './strings.js';
+import {themeChoice} from './theme.js';
 
 const THUMBNAIL_SIZE = 128;
 
@@ -21,8 +22,9 @@ export class ControlPanel {
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
      * @param {() => void} options.onRecenter
+     * @param {(choice: string) => void} options.onTheme — ThemeChoice
      */
-    constructor(document, {session, view, theme, onSelect, onRecenter}) {
+    constructor(document, {session, view, theme, onSelect, onRecenter, onTheme}) {
         this._document = document;
         this._session = session;
         this._view = view;
@@ -31,6 +33,7 @@ export class ControlPanel {
         this._buildCatalog();
         this.showTheme(theme);
         this._bindControls(onRecenter);
+        this._bindChoice('theme', themeChoice(document), onTheme);
         document.addEventListener('keydown', (e) => this._onKey(e));
     }
 

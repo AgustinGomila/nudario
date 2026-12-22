@@ -7,7 +7,7 @@ import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
 import {AXES, ProjectionRoom} from '../render/projection-room.js';
 import {ControlPanel} from '../ui/control-panel.js';
-import {readTheme} from '../ui/theme.js';
+import {chooseTheme, readTheme} from '../ui/theme.js';
 import {WallLabels} from '../ui/wall-labels.js';
 import {KnotSession} from './knot-session.js';
 import {PointerControls} from './pointer-controls.js';
@@ -34,7 +34,12 @@ export class App {
             session: this.session, view: this.view, theme: this.theme,
             onSelect: (id) => this.load(id),
             onRecenter: () => this.camera.recenter(),
+            onTheme: (choice) => {
+                chooseTheme(document, choice);
+                this._refreshTheme(document);
+            },
         });
+        matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this._refreshTheme(document));
         this._lastFrame = 0;
         this._lastMeasure = -Infinity;
         this._measured = false;
@@ -55,6 +60,11 @@ export class App {
         this._fitView(true);
         this._lastMeasure = -Infinity;
         this.panel.showEntry(this.session.entry);
+    }
+
+    _refreshTheme(document) {
+        this.theme = readTheme(document);
+        this.panel.showTheme(this.theme);
     }
 
     _onFrame(time) {

@@ -1,24 +1,29 @@
 :root {
-    --stage: #ece8df;
-    --wall: #f6f3ec;
-    --wall-grid: #ddd7ca;
-    --panel: #f7f5f0;
-    --ink: #23262b;
-    --muted: #6a6b6c;
-    --line: #d6d1c5;
-    --accent: #1f5f8b;
-    --strand-1: #1f6f9f;
-    --strand-2: #d1603d;
-    --strand-3: #6f9a3d;
-    --arc-1: #2b4c9b;
-    --arc-2: #e3a21a;
-    --arc-3: #c9407a;
-    --sign-plus: #0f7a63;
-    --sign-minus: #7a3aa8;
-    --error: #b3261e;
+    /* claro, oscuro. El dibujo 3D lee estos mismos colores (src/ui/theme.js) */
+    --stage: light-dark(#ece8df, #14171b);
+    --wall: light-dark(#f6f3ec, #232830);
+    --wall-grid: light-dark(#ddd7ca, #353c47);
+    --panel: light-dark(#f7f5f0, #1b1f25);
+    --surface: light-dark(#ffffff, #272d36);
+    --ink: light-dark(#23262b, #e6e4de);
+    --muted: light-dark(#6a6b6c, #9aa0a8);
+    --line: light-dark(#d6d1c5, #3a414c);
+    --accent: light-dark(#1f5f8b, #7ab8e0);
+    --on-accent: light-dark(#ffffff, #10151a);
+    --strand-1: light-dark(#1f6f9f, #4fa3d8);
+    --strand-2: light-dark(#d1603d, #ea7f5b);
+    --strand-3: light-dark(#6f9a3d, #97c45f);
+    --arc-1: light-dark(#2b4c9b, #6d92f0);
+    --arc-2: light-dark(#e3a21a, #f0b93a);
+    --arc-3: light-dark(#c9407a, #ec6a9f);
+    --sign-plus: light-dark(#0f7a63, #45c9a8);
+    --sign-minus: light-dark(#7a3aa8, #c08bf0);
+    --error: light-dark(#b3261e, #f28b82);
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-    color-scheme: light;
+    color-scheme: light dark;
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 
@@ -64,24 +69,25 @@ h1, h2, p, dl, dd, fieldset { margin: 0; padding: 0; }
 }
 .card canvas { width: 60px; height: 60px; }
 .card:hover { background: var(--stage); }
-.card[aria-pressed="true"] { border-color: var(--accent); background: #fff; }
+.card[aria-pressed="true"] { border-color: var(--accent); background: var(--surface); }
 
 .actions { display: flex; gap: 8px; }
 .actions button {
     flex: 1; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
-    background: #fff; color: inherit; font: inherit; cursor: pointer;
+    background: var(--surface); color: inherit; font: inherit; cursor: pointer;
 }
 .actions button:hover { border-color: var(--accent); }
-.actions .primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+.actions .primary { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
 
 .segmented { display: flex; flex-wrap: wrap; margin-top: 14px; border: 0; }
 .segmented legend { padding: 0 0 5px; }
-.segmented label { flex: 1; cursor: pointer; }
+.segmented label { position: relative; flex: 1; cursor: pointer; }
 .segmented input { position: absolute; opacity: 0; }
-.segmented span { display: block; padding: 6px; border: 1px solid var(--line); background: #fff; text-align: center; }
+.segmented span { display: block; padding: 6px; border: 1px solid var(--line); background: var(--surface); text-align: center; }
 .segmented label:first-of-type span { border-radius: 8px 0 0 8px; }
-.segmented label:last-of-type span { border-left: 0; border-radius: 0 8px 8px 0; }
-.segmented input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+.segmented label + label span { border-left: 0; }
+.segmented label:last-of-type span { border-radius: 0 8px 8px 0; }
+.segmented input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 .field { display: grid; grid-template-columns: 80px 1fr; align-items: center; margin-top: 12px; }
 .field input { width: 100%; margin: 0; }
@@ -92,7 +98,7 @@ h1, h2, p, dl, dd, fieldset { margin: 0; padding: 0; }
 input { accent-color: var(--accent); }
 
 .hint { margin-top: 6px; color: var(--muted); font-size: 13px; }
-kbd { padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font: 12px system-ui, sans-serif; }
+kbd { padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); font: 12px system-ui, sans-serif; }
 
 dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
 dt { color: var(--muted); }

@@ -207,6 +207,8 @@ async function correr(chrome, url, {modulo, ventana}) {
     try {
         await Promise.all(['Runtime.enable', 'Log.enable', 'Page.enable'].map(m => p.pedir(m)));
         await p.pedir('Emulation.setFocusEmulationEnabled', {enabled: true});
+        // Que la salida no dependa del tema de esta máquina
+        await p.pedir('Emulation.setEmulatedMedia', {features: [{name: 'prefers-color-scheme', value: 'light'}]});
         if (ventana) {
             const [width, height] = ventana;
             await p.pedir('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: true});

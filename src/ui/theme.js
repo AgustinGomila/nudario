@@ -1,23 +1,57 @@
-/** theme.js — Lee del CSS los colores que también usa el dibujo 3D: se definen en un solo lugar. */
-
 /**
- * @param {Document} document
- * @returns {{background: number[], strands: number[][], strandsCss: string[], arcs: number[][], signs: number[][], wall: number[], grid: number[]}} RGB 0..1
+ * theme.js — Tema claro u oscuro, y los colores del CSS que también usa el dibujo 3D: se definen en
+ * un solo lugar, styles/main.css.
  */
-export function readTheme(document) {
-    const style = getComputedStyle(document.documentElement);
-    const read = (name) => style.getPropertyValue(name).trim();
-    const strandsCss = ['--strand-1', '--strand-2', '--strand-3'].map(read);
-    return {
-        background: parseHex(read('--stage')), wall: parseHex(read('--wall')), grid: parseHex(read('--wall-grid')),
-        strands: strandsCss.map(parseHex), strandsCss,
-        signs: ['--sign-plus', '--sign-minus'].map((name) => parseHex(read(name))),
-        arcs: ['--arc-1', '--arc-2', '--arc-3'].map((name) => parseHex(read(name))),
-    };
+
+/** La misma clave se lee en index.html antes de dibujar la página, para que no parpadee. */
+const STORAGE_KEY = 'nudario-theme';
+
+/** @enum {string} — AUTO: el del sistema */
+export const ThemeChoice = Object.freeze({AUTO: 'auto', LIGHT: 'light', DARK: 'dark'});
+
+/** @param {Document} document @returns {string} ThemeChoice */
+export function themeChoice(document) {
+    const {theme} = document.documentElement.dataset;
+    return Object.values(ThemeChoice).includes(theme) ? theme : ThemeChoice.AUTO;
 }
 
-function parseHex(css) {
-    const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(css);
-    if (!match) throw new Error(`Color inválido: "${css}" (se espera #rrggbb)`);
-    return match.slice(1).map((v) => parseInt(v, 16) / 255);
+/** @param {Document} document @param {string} choice — ThemeChoice */
+export function chooseTheme(document, choice) {
+    document.documentElement.dataset.theme = choice;
+    try {
+        localStorage.setItem(STORAGE_KEY, choice);
+    } catch { /* sin almacenamiento, dura hasta cerrar la página */ }
+}
+
+/**
+ * Colores del tema en uso, RGB 0..1; `strandsCss`, como texto CSS.
+ * @param {Document} document
+ * @returns {{background: number[], strands: number[][], strandsCss: string[], arcs: number[][], signs: number[][],
+ *   wall: number[], grid: number[]}}
+ */
+export function readTheme(document) {
+    // light-dark() se resuelve recién al usarse en una propiedad: hace falta un elemento
+    const probe = document.createElement('span'), declared = getComputedStyle(document.documentElement);
+    document.body.append(probe);
+    const css = (name) => {
+        if (!declared.getPropertyValue(name)) throw new Error(`Falta el color ${name} en el CSS`);
+        probe.style.color = `var(${name})`;
+        return getComputedStyle(probe).color;
+    };
+    const rgb = (name) => parseRgb(css(name));
+    const strandsCss = ['--strand-1', '--strand-2', '--strand-3'].map(css);
+    const theme = {
+        background: rgb('--stage'), wall: rgb('--wall'), grid: rgb('--wall-grid'),
+        strands: strandsCss.map(parseRgb), strandsCss,
+        arcs: ['--arc-1', '--arc-2', '--arc-3'].map(rgb),
+        signs: ['--sign-plus', '--sign-minus'].map(rgb),
+    };
+    probe.remove();
+    return theme;
+}
+
+function parseRgb(css) {
+    const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(css);
+    if (!match) throw new Error(`Color inválido: "${css}" (se espera uno opaco)`);
+    return match.slice(1).map((v) => Number(v) / 255);
 }

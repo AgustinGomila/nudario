@@ -71,6 +71,11 @@ que se recorre cada cuerda: por eso las flechas aparecen junto con los signos.
 Girar la vista mueve la cámara: las paredes solo cambian de lado. Girar el nudo (`KnotSession.rotate`) mueve sus
 vértices, y con ellos los diagramas. Es un movimiento rígido: no lo deforma ni interrumpe la relajación.
 
+## Tema
+
+`styles/main.css` define cada color una vez, con `light-dark()`. `readTheme` los resuelve para WebGL y las miniaturas,
+y se vuelve a leer cuando cambia el tema del panel o el del sistema.
+
 ## Agregar un nudo
 
 1. Una entrada en `core/knots/catalog.js`, con su polinomio publicado.
