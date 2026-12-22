@@ -32,3 +32,18 @@ test('la cámara deshace su propia proyección', () => {
     const m = camera.viewProjection, clip = (r) => m[r] * 3 + m[4 + r] * -4 + m[8 + r] * 5 + m[12 + r];
     assert.ok(Math.abs(clip(0) / clip(3) - x) < 1e-5 && Math.abs(clip(1) / clip(3) - y) < 1e-5);
 });
+
+test('el avance no vuelve atrás en ningún triángulo: si no, ahí se verían todos los colores', () => {
+    for (const entry of CATALOG) {
+        const knot = buildKnot(entry), mesh = new TubeMesh(knot);
+        mesh.update(0.3);
+        const advance = (i) => mesh.vertices[i * VERTEX_FLOATS + 6], corner = (i) => [0, 1, 2].map((c) => mesh.vertices[i * VERTEX_FLOATS + c]);
+        for (let k = 0; k < mesh.indices.length; k += 6) {
+            const [a, , b] = mesh.indices.subarray(k, k + 3);
+            assert.ok(advance(b) > advance(a) && advance(b) - advance(a) < 0.02, entry.id);
+        }
+        // El anillo de cierre coincide con el primero: el tubo no queda abierto
+        const last = mesh.vertices.length / VERTEX_FLOATS - 1, rings = 3 * knot.components.at(-1).count;
+        corner(last).forEach((v, c) => assert.ok(Math.abs(v - corner(last - 16 * rings)[c]) < 1e-5, entry.id));
+    }
+});

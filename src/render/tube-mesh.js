@@ -20,7 +20,10 @@ export class TubeMesh {
     constructor(knot) {
         this._knot = knot;
         const rings = knot.vertexCount * SUBDIVISIONS;
-        this.vertices = new Float32Array(rings * SIDES * VERTEX_FLOATS);
+        // Uno más por componente: el de cierre repite el primero con avance 1. Si el último tramo volviera al
+        // avance 0, el color a lo largo pasaría por todos los tonos en ese solo tramo
+        const emitted = rings + knot.components.length;
+        this.vertices = new Float32Array(emitted * SIDES * VERTEX_FLOATS);
         this.indices = buildIndices(knot, rings);
         this._path = new Float64Array(3 * rings);
         this._normal = new Float64Array(3 * rings);
@@ -76,12 +79,12 @@ export class TubeMesh {
 
     _emit(from, rings, component, radius, twist) {
         const {_path: p, _tangent: t, _normal: n, vertices: out} = this;
-        let v = from * SIDES * VERTEX_FLOATS;
-        for (let k = 0; k < rings; k++) {
-            const o = 3 * (from + k);
+        let v = (from + component) * SIDES * VERTEX_FLOATS;
+        for (let k = 0; k <= rings; k++) {
+            const closing = k === rings, o = 3 * (closing ? from : from + k);
             const [bx, by, bz] = binormal(t, n, o);
             for (let s = 0; s < SIDES; s++) {
-                const angle = 2 * Math.PI * s / SIDES + twist * k / rings;
+                const angle = 2 * Math.PI * s / SIDES + (closing ? 0 : twist * k / rings);
                 const cos = Math.cos(angle), sin = Math.sin(angle);
                 const nx = cos * n[o] + sin * bx, ny = cos * n[o + 1] + sin * by, nz = cos * n[o + 2] + sin * bz;
                 out[v++] = p[o] + radius * nx;
@@ -100,17 +103,17 @@ export class TubeMesh {
 function buildIndices(knot, rings) {
     const indices = new Uint32Array(rings * SIDES * 6);
     let o = 0;
-    for (const {start, count} of knot.components) {
-        const from = start * SUBDIVISIONS, total = count * SUBDIVISIONS;
+    knot.components.forEach(({start, count}, component) => {
+        const from = start * SUBDIVISIONS + component, total = count * SUBDIVISIONS;
         for (let k = 0; k < total; k++) {
-            const a = (from + k) * SIDES, b = (from + (k + 1) % total) * SIDES;
+            const a = (from + k) * SIDES, b = a + SIDES;
             for (let s = 0; s < SIDES; s++) {
                 const s2 = (s + 1) % SIDES;
                 indices.set([a + s, a + s2, b + s, b + s, a + s2, b + s2], o);
                 o += 6;
             }
         }
-    }
+    });
     return indices;
 }
 
