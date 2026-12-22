@@ -21,8 +21,8 @@ export const STRINGS = Object.freeze({
             note: 'Parece un nudo y no lo es. Con repulsión lejana se deshace solo.'
         },
     }),
-    /** Por valor de Phase (app/knot-session.js). */
-    phases: Object.freeze({relaxing: 'Relajando', settled: 'Acomodado', paused: 'En pausa'}),
+    /** Por valor de Phase (app/knot-session.js), más `held`: frenado en un movimiento de Reidemeister. */
+    phases: Object.freeze({relaxing: 'Relajando', settled: 'Acomodado', paused: 'En pausa', held: 'Frenado en un movimiento'}),
     steps: (n) => `${n.toLocaleString('es')} pasos`,
     /**
      * Etiqueta de una pared. `uncolored`: se pidió colorearla y no se puede. `signSum`: suma de los signos,

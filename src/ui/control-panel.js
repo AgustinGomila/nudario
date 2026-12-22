@@ -17,7 +17,7 @@ export class ControlPanel {
      * @param {Document} document
      * @param {Object} options
      * @param {import('../app/knot-session.js').KnotSession} options.session
-     * @param {{radius: number, walls: boolean, colorArcs: boolean, signs: boolean, moves: boolean,
+     * @param {{radius: number, walls: boolean, colorArcs: boolean, signs: boolean, moves: boolean, holdMoves: boolean,
      *   colorAlong: boolean, autoRotate: boolean, rotationAxis: 'x'|'y'|'z', stepsPerFrame: number}} options.view
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
@@ -107,10 +107,9 @@ export class ControlPanel {
         this._bindNumber('speed', view.stepsPerFrame, (v) => {
             view.stepsPerFrame = v;
         });
-        const onWalls = ['color-arcs', 'signs', 'moves'].map((id) => this._element(id));
         this._bindCheck('walls', view.walls, (v) => {
             view.walls = v;
-            for (const input of onWalls) input.disabled = !v;   // son de los diagramas
+            this._enableWallControls();
         });
         this._bindCheck('color-arcs', view.colorArcs, (v) => {
             view.colorArcs = v;
@@ -120,7 +119,12 @@ export class ControlPanel {
         });
         this._bindCheck('moves', view.moves, (v) => {
             view.moves = v;
+            this._enableWallControls();
         });
+        this._bindCheck('hold-moves', view.holdMoves, (v) => {
+            view.holdMoves = v;
+        });
+        this._enableWallControls();
         this._bindCheck('color-along', view.colorAlong, (v) => {
             view.colorAlong = v;
         });
@@ -134,6 +138,13 @@ export class ControlPanel {
             session.repulsion = v;
         });
         this._onRecenter = onRecenter;
+    }
+
+    /** Sin paredes no hay diagramas que marcar, y sin movimientos no hay en qué frenar. */
+    _enableWallControls() {
+        const {walls, moves} = this._view;
+        for (const id of ['color-arcs', 'signs', 'moves']) this._element(id).disabled = !walls;
+        this._element('hold-moves').disabled = !walls || !moves;
     }
 
     _bindNumber(id, value, apply) {

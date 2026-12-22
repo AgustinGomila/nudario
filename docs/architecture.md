@@ -86,6 +86,9 @@ y prueba con cada mitad. Lo que no se puede separar queda sin tipo y no se muest
 La prueba es que las cuentas cierren: los movimientos tienen que explicar todo cambio en la cantidad de cruces, y solo el 1
 puede cambiar la suma de los signos. Se sigue siempre el mismo lado de cada eje, así que dar vuelta la vista no cuenta.
 
+«Frenar en cada movimiento» detiene la relajación y el giro automático un segundo; lo decide `App`, porque
+`KnotSession` no sabe de diagramas. Tirar de la cuerda no se frena.
+
 ## Girar el nudo o la vista
 
 Girar la vista mueve la cámara: las paredes solo cambian de lado. Girar el nudo (`KnotSession.rotate`) mueve sus

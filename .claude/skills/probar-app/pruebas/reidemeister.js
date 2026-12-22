@@ -13,6 +13,32 @@ export default async (p) => {
     p.exigir(cuentas().every((n) => n > 0), 'hay de los tres');
     const salida = {foto: p.foto(), cuentas: cuentas(), carteles: carteles()};
 
+    // Frenar: tras un movimiento, el nudo queda quieto un segundo (63 cuadros) y después sigue
+    const {session} = p.app, total = () => cuentas().reduce((a, b) => a + b);
+    p.exigir(!p.$('hold-moves').disabled, 'con los movimientos activos se puede frenar');
+    p.cambiar('hold-moves', true);
+    p.cargar('tangledCircle');
+    p.cuadros(1);   // la cuenta vuelve a cero al redibujar
+    for (let k = 0; k < 200 && total() === 0; k++) p.cuadros(1);
+    const {steps} = session;
+    p.cuadros(50);
+    p.exigir(total() > 0 && session.steps === steps, 'frena al detectar un movimiento');
+    p.exigir(p.$('phase').textContent === 'Frenado en un movimiento', 'lo dice el estado');
+    p.exigir(carteles().length > 0, 'el cartel sigue a la vista mientras está frenado');
+    session.grab(0, [30, 0, 0]);
+    p.cuadros(1);
+    p.exigir(session.steps > steps, 'tirar de la cuerda no se frena');
+    session.release();
+    p.cargar('tangledCircle');
+    p.cuadros(1);
+    p.exigir(session.steps > 0, 'al reiniciar no queda frenado');
+    p.cuadros(400);
+    const lento = session.steps;
+    p.cambiar('hold-moves', false);
+    p.cargar('tangledCircle');
+    p.cuadros(401);
+    p.exigir(lento > 0 && lento < session.steps, 'frenado avanza menos, pero avanza');
+
     p.tecla(' ');
     p.cuadros(120);
     p.exigir(carteles().length === 0, 'quieto, los carteles se apagan');

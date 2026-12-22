@@ -21,6 +21,8 @@ const FRAME_BUDGET_MS = 9;
 /** Cada cuánto se rehacen las medidas (polinomio y demás) mientras el nudo se mueve. */
 const MEASURE_INTERVAL_MS = 500;
 const AUTO_ROTATE_SPEED = 0.25;   // radianes por segundo
+/** Cuánto se frena el nudo en cada movimiento de Reidemeister, si se pidió. */
+const HOLD_MS = 1000;
 const HIGHLIGHT_RADIUS = 2.2;
 
 export class App {
@@ -42,6 +44,7 @@ export class App {
             signs: false,
             colorAlong: false,
             moves: false,
+            holdMoves: false,
             autoRotate: false,
             rotationAxis: 'y',
             stepsPerFrame: 6
@@ -59,6 +62,7 @@ export class App {
         });
         matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this._refreshTheme(document));
         this._lastFrame = 0;
+        this._heldUntil = -Infinity;
         this._lastMeasure = -Infinity;
         this._measured = false;
         this._frame = (time) => this._onFrame(time);
@@ -73,6 +77,7 @@ export class App {
         this.session.load(id);
         this.pointer.reset();
         this.moves.clear();
+        this._heldUntil = -Infinity;
         this.renderer.setKnot(this.session.knot);
         this.camera.aspect = this.renderer.resize();
         this.camera.recenter();
@@ -92,9 +97,11 @@ export class App {
         this._lastFrame = time;
         const {session, camera, view} = this;
 
+        // Con la cuerda en la mano no se frena: tiene que seguir al puntero
+        const held = view.walls && view.moves && view.holdMoves && session.grabbedVertex === null && time < this._heldUntil;
         const active = session.active;
-        if (active) session.advance(view.stepsPerFrame, performance.now() + FRAME_BUDGET_MS);
-        if (view.autoRotate && session.grabbedVertex === null) {
+        if (active && !held) session.advance(view.stepsPerFrame, performance.now() + FRAME_BUDGET_MS);
+        if (view.autoRotate && !held && session.grabbedVertex === null) {
             session.rotate(AXES.map((axis) => (axis === view.rotationAxis ? 1 : 0)), AUTO_ROTATE_SPEED * seconds);
         }
 
@@ -113,7 +120,7 @@ export class App {
         this._showWallLabels();
         this._showMoves(time);
 
-        this._report(time, active);
+        this._report(time, active, held);
         requestAnimationFrame(this._frame);
     }
 
@@ -137,7 +144,13 @@ export class App {
     _showMoves(time) {
         const {view, room, moves, camera} = this, shown = view.walls && view.moves;
         if (!view.moves) moves.clear();
-        if (shown) for (const wall of room.walls) moves.add(wall.axis, wall.moves, time);
+        if (shown) {
+            for (const wall of room.walls) {
+                moves.add(wall.axis, wall.moves, time);
+                // Lo que no se ve, porque la pared está de canto o no se identificó, no frena
+                if (wall.fade > 0 && wall.moves.some((move) => move.type !== null)) this._heldUntil = time + HOLD_MS;
+            }
+        }
         this.moveLabels.show(!shown ? [] : moves.recent(time).map(({type, change, at, axis, age}) => ({
             ...camera.project(room.wallPoint(room.walls[axis], this.session.knot, at)),
             // Entero la primera mitad y después se apaga
@@ -154,8 +167,8 @@ export class App {
     }
 
     /** Medidas cada tanto mientras algo se mueve, y una última al detenerse. */
-    _report(time, active) {
-        this.panel.showPhase(this.session.phase, this.session.steps);
+    _report(time, active, held) {
+        this.panel.showPhase(held && active ? 'held' : this.session.phase, this.session.steps);
         if (active) this._measured = false;
         if (this._measured || (this.session.active && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
         this._lastMeasure = time;
