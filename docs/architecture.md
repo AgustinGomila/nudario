@@ -45,6 +45,11 @@ Se proyecta el nudo, se buscan los cruces, se arma la matriz de Fox y se calcula
 puntos módulo un primo e interpolando. El resultado se normaliza en signo y en potencia de *t*. Un polinomio cero se
 representa como `[]`.
 
+`alexanderSteps` hace la misma cuenta sobre un solo diagrama y devuelve todo lo intermedio, para `AlexanderDialog`. La
+matriz se escribe con una regla que no menciona el signo del cruce: desde la hebra de arriba, 1 − *t* para ella, *t* para
+el arco de la derecha y −1 para el de la izquierda. La ventana trabaja sobre una copia del nudo, así no se mueve mientras
+se explica.
+
 ## Diagramas en las paredes
 
 `buildDiagram` corta la hebra de abajo en cada cruce y devuelve los arcos que quedan. Son datos, no dibujo: los mismos

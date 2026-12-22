@@ -97,6 +97,9 @@
             <dt>Sigue siendo el mismo</dt>
             <dd id="measure-intact"></dd>
         </dl>
+        <div class="actions">
+            <button id="alexander-open" type="button">Ver el polinomio paso a paso</button>
+        </div>
     </section>
 
     <section aria-labelledby="help-title">
@@ -106,5 +109,28 @@
         <p class="hint"><kbd>Espacio</kbd> pausa · <kbd>R</kbd> reinicia · <kbd>C</kbd> recentra</p>
     </section>
 </aside>
+
+<dialog aria-labelledby="alexander-title" class="explainer" id="alexander">
+    <header>
+        <h2 id="alexander-title">Polinomio de Alexander: <span id="alexander-name"></span></h2>
+        <button aria-label="Cerrar" id="alexander-close" type="button">×</button>
+    </header>
+    <fieldset class="segmented">
+        <legend class="visually-hidden">Etapa</legend>
+        <label><input name="alexander-stage" type="radio" value="arcs"><span><span class="number">1. </span>Arcos</span></label>
+        <label><input name="alexander-stage" type="radio" value="crossings"><span><span class="number">2. </span>Cruces</span></label>
+        <label><input name="alexander-stage" type="radio" value="matrix"><span><span class="number">3. </span>Matriz</span></label>
+        <label><input name="alexander-stage" type="radio" value="determinant"><span><span class="number">4. </span>Determinante</span></label>
+        <label><input name="alexander-stage" type="radio" value="check"><span><span class="number">5. </span>Comprobar</span></label>
+    </fieldset>
+    <div class="explainer-content">
+        <svg aria-label="Diagrama con los arcos numerados" id="alexander-diagram" role="img"></svg>
+        <div aria-live="polite" id="alexander-body"></div>
+    </div>
+    <div class="actions">
+        <button id="alexander-previous" type="button">Anterior</button>
+        <button autofocus class="primary" id="alexander-next" type="button">Siguiente</button>
+    </div>
+</dialog>
 </body>
 </html>

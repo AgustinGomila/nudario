@@ -6,7 +6,9 @@ import {CATALOG} from '../core/knots/catalog.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
 import {AXES, ProjectionRoom} from '../render/projection-room.js';
+import {AlexanderDialog} from '../ui/alexander-dialog.js';
 import {ControlPanel} from '../ui/control-panel.js';
+import {STRINGS} from '../ui/strings.js';
 import {chooseTheme, readTheme} from '../ui/theme.js';
 import {WallLabels} from '../ui/wall-labels.js';
 import {KnotSession} from './knot-session.js';
@@ -39,10 +41,12 @@ export class App {
             autoRotate: false,
             stepsPerFrame: 6
         };
+        this.alexander = new AlexanderDialog(document);
         this.panel = new ControlPanel(document, {
             session: this.session, view: this.view, theme: this.theme,
             onSelect: (id) => this.load(id),
             onRecenter: () => this.camera.recenter(),
+            onExplain: () => this.alexander.show(this.session.knot, STRINGS.knots[this.session.entry.id].name),
             onTheme: (choice) => {
                 chooseTheme(document, choice);
                 this._refreshTheme(document);

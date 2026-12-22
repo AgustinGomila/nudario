@@ -38,6 +38,39 @@ export const STRINGS = Object.freeze({
     linking: (numbers) => (numbers.length ? numbers.map(signed).join(', ') : '—'),
     /** Cuenta todos los coloreos; los tres de un solo color existen siempre. */
     colorings: (count) => (count > 3 ? `Sí, de ${count - 3} maneras` : 'No'),
+    /** La ventana del polinomio paso a paso. Los cruces se nombran con letras y los arcos con números. */
+    alexander: Object.freeze({
+        arcs: (arcs, crossings) => (crossings === 0
+            ? 'Visto así, no hay ningún cruce: el diagrama es un solo arco.'
+            : `Visto así tiene ${crossings} ${crossings === 1 ? 'cruce' : 'cruces'}. La hebra de abajo se corta en cada `
+            + `uno, y quedan ${arcs} ${arcs === 1 ? 'arco' : 'arcos'}: cada arco va de un corte al siguiente.`),
+        unknowns: 'A cada arco se le asigna una incógnita: x₁, x₂… Cada cruce va a dar una ecuación entre los tres '
+            + 'arcos que se tocan ahí.',
+        manyCrossings: Object.freeze({
+            from: 10,
+            text: 'Son muchos cruces. Si dejás que el nudo se relaje y volvés a abrir esta ventana, van a ser menos.',
+        }),
+        noCrossings: 'Sin cruces no hay ecuaciones.',
+        unknown: (arc) => `x${[...String(arc)].map((d) => '₀₁₂₃₄₅₆₇₈₉'[d]).join('')}`,
+        rule: 'Parate sobre el arco de arriba, mirando hacia donde va su flecha. Ese arco lleva 1 − t, el que queda a la '
+            + 'derecha lleva t, y el de la izquierda, −1.',
+        repeated: 'Acá un mismo arco aparece dos veces: en la matriz, sus términos se suman.',
+        matrix: 'Con una fila por cruce y una columna por arco, las ecuaciones forman una matriz.',
+        struck: 'Cada fila suma cero, así que el determinante de la matriz entera es siempre 0 y no dice nada. Por eso se '
+            + 'tachan una fila y una columna. Cualquiera sirve: acá, las últimas.',
+        determinant: (size) => `El determinante de lo que queda, de ${size} × ${size}:`,
+        emptyDeterminant: 'Al tachar una fila y una columna no queda nada. El determinante de una matriz vacía es 1:',
+        factor: 'Elegir otra fila, otra columna u otro lado para mirar solo puede cambiarle el signo o multiplicarlo por '
+            + 'una potencia de t. Sin eso, queda el polinomio de Alexander:',
+        zero: 'El polinomio de Alexander es 0. Pasa, por ejemplo, cuando las cuerdas se pueden separar.',
+        views: 'La misma cuenta desde los tres ejes. Cambian los cruces y el determinante; el polinomio, no.',
+        viewColumns: Object.freeze(['Desde', 'Cruces', 'Determinante', 'Polinomio']),
+        colors: (value) => `Con t = −1 el polinomio vale ${value}, sin contar el signo: es el dato «Determinante». Y cada `
+            + 'ecuación pasa a decir que el doble del arco de arriba es la suma de los otros dos, que es la regla de los '
+            + `tres colores. Por eso un nudo se colorea justo cuando ese número es múltiplo de 3: este ${value % 3 ? 'no' : 'sí'}.`,
+        limits: 'Si dos nudos tienen polinomios distintos, son distintos. Al revés no vale: hay nudos distintos con el '
+            + 'mismo polinomio.',
+    }),
     pause: 'Pausar',
     relax: 'Relajar',
     intact: 'Sí',

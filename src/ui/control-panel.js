@@ -22,9 +22,10 @@ export class ControlPanel {
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
      * @param {() => void} options.onRecenter
+     * @param {() => void} options.onExplain — abrir el polinomio paso a paso
      * @param {(choice: string) => void} options.onTheme — ThemeChoice
      */
-    constructor(document, {session, view, theme, onSelect, onRecenter, onTheme}) {
+    constructor(document, {session, view, theme, onSelect, onRecenter, onExplain, onTheme}) {
         this._document = document;
         this._session = session;
         this._view = view;
@@ -33,6 +34,7 @@ export class ControlPanel {
         this._buildCatalog();
         this.showTheme(theme);
         this._bindControls(onRecenter);
+        this._element('alexander-open').addEventListener('click', onExplain);
         this._bindChoice('theme', themeChoice(document), onTheme);
         document.addEventListener('keydown', (e) => this._onKey(e));
     }
@@ -143,8 +145,8 @@ export class ControlPanel {
     }
 
     _onKey(e) {
-        // En un control, las teclas son del control
-        if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, input')) return;
+        // En un control o en una ventana abierta, las teclas son de ahí
+        if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, input, dialog')) return;
         const action = {
             ' ': () => this._toggleRelaxing(), r: () => this._restart(), c: () => this._onRecenter(),
         }[e.key.toLowerCase()];

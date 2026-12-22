@@ -10,7 +10,7 @@
  * de polinomios.
  */
 
-import {simplestCrossings} from './crossings.js';
+import {simplestView} from './crossings.js';
 import {arcRelations} from './diagram.js';
 
 /** 2²⁶ − 5: los productos entran exactos en un double, y los coeficientes de acá son chicos. */
@@ -22,7 +22,8 @@ const PRIME = 67108859;
  *   positivo; [] es el polinomio 0 (enlaces separables, entre otros)
  */
 export function alexanderPolynomial(knot) {
-    return fromCrossings(knot, simplestCrossings(knot));
+    const {relations, arcCount} = arcRelations(knot, simplestView(knot).crossings);
+    return normalize(foxDeterminant(relations, arcCount));
 }
 
 /** Determinante del nudo: |Δ(−1)|. @param {number[]} polynomial */
@@ -30,15 +31,21 @@ export function knotDeterminant(polynomial) {
     return Math.abs(polynomial.reduce((sum, c, k) => sum + (k % 2 ? -c : c), 0));
 }
 
-function fromCrossings(knot, crossings) {
-    const {relations, arcCount} = arcRelations(knot, crossings);
+/**
+ * Determinante de la matriz de Fox sin la última fila ni la última columna.
+ * @param {ReturnType<typeof arcRelations>['relations']} relations
+ * @param {number} arcCount
+ * @returns {number[]} coeficientes desde t⁰, con ceros en las puntas; todos cero o vacío es el polinomio 0
+ */
+export function foxDeterminant(relations, arcCount) {
     if (arcCount === 1) return [1];
     // Una componente siempre por encima se puede separar del resto
-    if (arcCount > crossings.length) return [];
-    const size = crossings.length - 1;
+    if (arcCount > relations.length) return [];
+    const size = relations.length - 1;
     // Grado ≤ size: size + 1 valores alcanzan
     const values = Array.from({length: size + 1}, (_, t) => determinant(alexanderMatrix(relations, size, t), size));
-    return normalize(interpolate(values));
+    // De residuos a enteros con signo
+    return interpolate(values).map((c) => (c > PRIME / 2 ? c - PRIME : c));
 }
 
 function alexanderMatrix(relations, size, t) {
@@ -96,13 +103,11 @@ function interpolate(values) {
     return result;
 }
 
-/** Vuelve a enteros con signo y quita el factor ±tᵏ, que depende de la proyección. */
-function normalize(coefficients) {
-    const signed = coefficients.map((c) => (c > PRIME / 2 ? c - PRIME : c));
-    const first = signed.findIndex((c) => c !== 0);
+/** Quita el factor ±tᵏ, que depende de la proyección. @param {number[]} coefficients */
+export function normalize(coefficients) {
+    const first = coefficients.findIndex((c) => c !== 0);
     if (first < 0) return [];
-    const last = signed.findLastIndex((c) => c !== 0);
-    const trimmed = signed.slice(first, last + 1);
+    const trimmed = coefficients.slice(first, coefficients.findLastIndex((c) => c !== 0) + 1);
     return trimmed[0] < 0 ? trimmed.map((c) => 0 - c) : trimmed;
 }
 

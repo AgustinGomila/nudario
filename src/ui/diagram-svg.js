@@ -1,0 +1,89 @@
+/** DiagramSvg — Un diagrama con sus arcos numerados y sus cruces con letra, para explicarlo. */
+
+import {diagramOutline} from '../render/diagram-outline.js';
+
+const NAMESPACE = 'http://www.w3.org/2000/svg';
+/** Medidas respecto del ancho del diagrama. */
+const LINE = 0.016, LABEL = 0.027, BESIDE = 0.055, MARGIN = 0.07, BARB = 0.036;
+/** Lugar de la flecha sobre su arco; el número va en la mitad. */
+const ARROW_AT = 0.78;
+
+/** Corte de los arcos para este dibujo, en unidades del nudo. */
+export const outlineGap = (knot) => 2 * knot.radius() * LINE * 2;
+
+export class DiagramSvg {
+    /** @param {SVGSVGElement} svg */
+    constructor(svg) {
+        this._svg = svg;
+        this._arcs = [];
+        this._crossings = [];
+    }
+
+    /**
+     * @param {import('../core/knots/knot.js').Knot} knot
+     * @param {import('../core/topology/alexander-steps.js').AlexanderSteps} steps
+     * @param {(crossing: number) => string} crossingName
+     */
+    draw(knot, steps, crossingName) {
+        const outline = diagramOutline(knot, steps), size = 2 * knot.radius();
+        // En SVG la y va hacia abajo
+        const flip = ([x, y]) => [x, -y];
+        const points = outline.arcs.flat().map(flip);
+        const [minX, minY] = [0, 1].map((c) => Math.min(...points.map((p) => p[c])) - MARGIN * size);
+        const [maxX, maxY] = [0, 1].map((c) => Math.max(...points.map((p) => p[c])) + MARGIN * size);
+        this._svg.setAttribute('viewBox', [minX, minY, maxX - minX, maxY - minY].map((v) => v.toFixed(3)).join(' '));
+        this._svg.style.setProperty('--line', String(LINE * size));
+
+        this._arcs = outline.arcs.map((line, k) => {
+            const own = line.map(flip), group = this._create('g', {class: 'arc'});
+            group.append(this._create('path', {d: path(own)}), this._create('path', {d: arrow(own, BARB * size)}),
+                ...this._label(own[own.length >> 1], String(k + 1), LABEL * size));
+            return group;
+        });
+        this._crossings = outline.crossings.map(({at, beside}, k) => {
+            const [x, y] = flip([0, 1].map((c) => at[c] + BESIDE * size * beside[c]));
+            const text = this._create('text', {class: 'crossing', x, y, 'font-size': 1.6 * LABEL * size});
+            text.textContent = crossingName(k);
+            return text;
+        });
+        // Los números, encima de todas las líneas
+        this._svg.replaceChildren(...this._arcs, ...this._crossings);
+    }
+
+    /**
+     * Resalta los arcos de un cruce, o ninguno.
+     * @param {number|null} crossing
+     * @param {{over: number, right: number, left: number}|null} relation
+     */
+    focus(crossing, relation) {
+        this._svg.classList.toggle('is-focused', relation !== null);
+        this._arcs.forEach((arc, k) => {
+            const role = relation && ['over', 'right', 'left'].find((name) => relation[name] === k);
+            arc.setAttribute('class', role ? `arc is-${role}` : 'arc');
+        });
+        this._crossings.forEach((text, k) => text.classList.toggle('is-current', k === crossing));
+    }
+
+    _label([x, y], content, radius) {
+        const text = this._create('text', {x, y, 'font-size': (content.length > 1 ? 1.15 : 1.4) * radius});
+        text.textContent = content;
+        return [this._create('circle', {cx: x, cy: y, r: radius}), text];
+    }
+
+    _create(name, attributes) {
+        const element = this._svg.ownerDocument.createElementNS(NAMESPACE, name);
+        for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
+        return element;
+    }
+}
+
+function path(points) {
+    return points.map(([x, y], k) => `${k ? 'L' : 'M'}${x.toFixed(3)} ${y.toFixed(3)}`).join('');
+}
+
+function arrow(points, size) {
+    const k = Math.max(1, Math.round(ARROW_AT * (points.length - 1)));
+    const [x, y] = points[k], angle = Math.atan2(y - points[k - 1][1], x - points[k - 1][0]);
+    const barb = (turn) => [x - size * Math.cos(angle + turn), y - size * Math.sin(angle + turn)];
+    return path([barb(0.5), [x, y], barb(-0.5)]);
+}

@@ -68,10 +68,13 @@ export function findCrossings(knot, direction) {
     return crossings;
 }
 
-/** Los cruces desde la dirección que menos muestra: para calcular invariantes, que no dependen de ella. */
-export function simplestCrossings(knot) {
-    return DIRECTIONS.map((d) => findCrossings(knot, d))
-        .reduce((best, candidate) => (candidate.length < best.length ? candidate : best));
+/**
+ * La vista con menos cruces entre las candidatas: para calcular invariantes, que no dependen de ella.
+ * @returns {{direction: number[], crossings: Crossing[]}}
+ */
+export function simplestView(knot) {
+    return DIRECTIONS.map((direction) => ({direction, crossings: findCrossings(knot, direction)}))
+        .reduce((best, candidate) => (candidate.crossings.length < best.crossings.length ? candidate : best));
 }
 
 /** Número de enlace entre dos componentes: media suma de los signos de sus cruces. */
