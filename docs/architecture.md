@@ -5,12 +5,12 @@
 `core ← render ← ui ← app`: cada una importa solo de sí misma o de las que tiene a la izquierda. `core` no usa el DOM.
 `tests/architecture.test.js` lo comprueba.
 
-| Capa | Responsabilidad | Pieza central |
-|---|---|---|
-| `core` | Qué es un nudo, cómo se mueve, cómo se reconoce | `Knot`, `Relaxer`, `alexanderPolynomial` |
-| `render` | Dibujar un nudo que recibe | `KnotRenderer`, `TubeMesh`, `ProjectionRoom`, `OrbitCamera` |
-| `ui` | Panel y textos | `ControlPanel`, `STRINGS` |
-| `app` | Unir todo y decidir cuándo simular | `App`, `KnotSession`, `PointerControls` |
+| Capa     | Responsabilidad                                 | Pieza central                                               |
+|----------|-------------------------------------------------|-------------------------------------------------------------|
+| `core`   | Qué es un nudo, cómo se mueve, cómo se reconoce | `Knot`, `Relaxer`, `alexanderPolynomial`                    |
+| `render` | Dibujar un nudo que recibe                      | `KnotRenderer`, `TubeMesh`, `ProjectionRoom`, `OrbitCamera` |
+| `ui`     | Panel y textos                                  | `ControlPanel`, `STRINGS`                                   |
+| `app`    | Unir todo y decidir cuándo simular              | `App`, `KnotSession`, `PointerControls`                     |
 
 `KnotSession` concentra las reglas de uso (relajar, acomodado, pausa, arrastre) sin DOM ni WebGL, para poder probarlas
 en Node.
@@ -26,10 +26,15 @@ la relajación están en esa unidad.
 Cada paso suma fuerzas (resorte, flexión, repulsión, contacto y tirón) y después limita el movimiento. La garantía
 viene del límite, no de las fuerzas:
 
-- Si dos lados no vecinos están a distancia *d*, para tocarse alguno de sus vértices tiene que moverse al menos *d*/2.
-- Ningún vértice se mueve más de 0,45 · (*d* − margen). Entonces ningún paso puede hacer que dos lados se crucen.
+- Entre dos lados no vecinos a distancia *d* cabe una franja de ese ancho, con un lado a cada costado.
+- Ningún vértice avanza hacia el otro lado más de 0,45 · (*d* − margen). La franja no se cierra, y ningún paso puede
+  hacer que dos lados se crucen.
+- Solo se limita el acercamiento. Limitar todo el movimiento también conserva el nudo, pero deja pegadas para siempre a
+  dos hebras que se tocan: no podrían separarse ni deslizarse.
 - El margen (`MIN_CLEARANCE`) evita que un tirón sostenido acerque dos hebras hasta el límite de precisión. Sin él,
   cinco de los once nudos del catálogo se cortaban.
+- Otro tope igual, a una distancia mayor (`CLEARANCE`), le da cuerpo a la cuerda: las hebras se apoyan en lugar de
+  atravesarse a la vista. Corresponde al grosor inicial; con uno mayor, los tubos apretados se siguen superponiendo.
 
 `tests/relaxer.test.js` compara el polinomio antes y después de relajar y de tirones violentos. El polinomio detecta
 casi cualquier corte, pero no todos: hay nudos distintos que lo comparten.

@@ -11,16 +11,19 @@
  * Se integra con inercia, que acorta la relajación varias veces.
  *
  * ─── Por qué no puede romper el nudo ───────────────────────────────────
- * Dos lados no vecinos a distancia d solo se tocan si sus puntos recorren entre los dos al
- * menos d. Un punto de un lado se mueve a lo sumo lo que el vértice suyo que más se mueve.
- * Entonces basta con que ningún vértice se mueva más que SAFETY · (d − MIN_CLEARANCE), con
- * SAFETY < ½, para todo lado no vecino a los suyos: la deformación de un paso al siguiente es
- * una isotopía, sin importar qué tan grandes sean las fuerzas. El tope se calcula en cada paso
- * con distancias exactas entre segmentos.
+ * Entre dos lados no vecinos a distancia d cabe una franja de ancho d, perpendicular al segmento
+ * más corto que los une, con un lado a cada costado. Si ningún vértice avanza hacia el otro lado
+ * más que SAFETY · d, con SAFETY < ½, la franja no llega a cerrarse y los lados no se tocan: la
+ * deformación de un paso al siguiente es una isotopía, sin importar qué tan grandes sean las
+ * fuerzas. Las distancias se calculan exactas en cada paso.
  *
- * MIN_CLEARANCE existe por el redondeo: sin él dos hebras apretadas se acercan en proporción
- * paso a paso hasta 1e-15, y ahí la aritmética ya no distingue de qué lado está cada una. El
- * contacto hace que en la práctica no se llegue.
+ * Solo se limita el acercamiento. Limitar el movimiento en toda dirección también es seguro, pero
+ * traba: dos hebras que se tocan no podrían ni separarse ni deslizarse.
+ *
+ * Hay dos topes con esa forma. El de CLEARANCE le da cuerpo a la cuerda: corrige la dirección del
+ * movimiento para que las hebras se apoyen sin atravesarse a la vista. Como un vértice puede
+ * tener varios a la vez, se cumple de forma aproximada. El de MIN_CLEARANCE es el que garantiza
+ * el nudo: se aplica al final y es exacto, porque achica el movimiento entero.
  */
 
 import {rotateVectors} from '../geometry/rotation.js';
@@ -29,8 +32,14 @@ import {segmentDistance} from '../geometry/segments.js';
 /** Fracción de la distancia que puede recorrer cada lado: ½ sería el límite exacto. */
 const SAFETY = 0.45;
 
-/** Distancia entre lados, en largos de lado, que nunca se reduce más. */
+/** Distancia entre lados, en largos de lado, que nunca se reduce más: margen para el redondeo. */
 const MIN_CLEARANCE = 1e-4;
+
+/** Distancia a la que dos hebras se apoyan: el diámetro del tubo con el grosor inicial, y un poco más. */
+const CLEARANCE = 0.74;
+
+/** Vueltas para acomodar el movimiento de un vértice a todos sus apoyos. */
+const PROJECTION_PASSES = 4;
 
 /** Distancia entre lados no vecinos a la que empiezan a empujarse, y con cuánta fuerza. */
 const CONTACT = 0.8;
@@ -40,7 +49,7 @@ const CONTACT_STRENGTH = 0.5;
 const MAX_STEP = 0.4;
 
 /** Más lejos que esto el tope de seguridad ya no es el que manda. */
-const GUARD_RANGE = MAX_STEP / SAFETY + MIN_CLEARANCE;
+const GUARD_RANGE = MAX_STEP / SAFETY + CLEARANCE;
 
 /**
  * Caída de la repulsión con la distancia. Medido con el catálogo (6000 pasos):
@@ -91,10 +100,13 @@ export class Relaxer {
         const n = knot.vertexCount;
         this._force = new Float64Array(3 * n);
         this._velocity = new Float64Array(3 * n);
-        this._limit = new Float64Array(n);
+        /** Topes de acercamiento de este paso: ver _addLimit. */
+        this._limits = [];
+        this._limitCount = 0;
         this._middle = new Float64Array(3 * n);
         this._halfLength = new Float64Array(n);
         this._contact = new Float64Array(5);
+        this._scale = new Float64Array(n);
     }
 
     /** Olvida la inercia: el próximo paso arranca en reposo. */
@@ -195,13 +207,13 @@ export class Relaxer {
     // ─── Movimiento seguro ────────────────────────────────────────────────
 
     /**
-     * Recorre los pares de lados no vecinos que están cerca: anota cuánto puede moverse cada
-     * vértice sin que ninguno de sus lados alcance a otro, y suma las fuerzas de contacto.
+     * Recorre los pares de lados no vecinos que están cerca: anota cuánto puede acercarse cada
+     * vértice al otro lado, y suma las fuerzas de contacto.
      */
     _guard() {
         const {positions: p, vertexCount: n, next} = this.knot;
-        const {_limit: limit, _middle: m, _halfLength: half, _contact: contact} = this;
-        limit.fill(MAX_STEP);
+        const {_middle: m, _halfLength: half, _contact: contact} = this;
+        this._limitCount = 0;
         for (let i = 0; i < n; i++) {
             const a = 3 * i, b = 3 * next[i];
             for (let c = 0; c < 3; c++) m[a + c] = (p[a + c] + p[b + c]) / 2;
@@ -221,11 +233,11 @@ export class Relaxer {
                 const d = segmentDistance(p, i, i2, j, j2, contact);
                 if (d < CONTACT && d > 0) this._addContact(i, i2, j, j2, d);
                 if (d < clearance) clearance = d;
-                const max = SAFETY * Math.max(0, d - MIN_CLEARANCE);
-                if (max < limit[i]) limit[i] = max;
-                if (max < limit[i2]) limit[i2] = max;
-                if (max < limit[j]) limit[j] = max;
-                if (max < limit[j2]) limit[j2] = max;
+                if (d >= GUARD_RANGE) continue;
+                this._addLimit(i, d, -1);
+                this._addLimit(i2, d, -1);
+                this._addLimit(j, d, 1);
+                this._addLimit(j2, d, 1);
             }
         }
         this.clearance = clearance;
@@ -243,28 +255,50 @@ export class Relaxer {
         }
     }
 
+    /** Tope para un vértice de un lado del par en `_contact`; `sign` orienta la normal hacia el otro. */
+    _addLimit(vertex, d, sign) {
+        // Los objetos se reusan de un paso al otro: son cientos por paso
+        const limit = this._limits[this._limitCount++] ??= {at: 0, x: 0, y: 0, z: 0, rest: 0, safe: 0};
+        limit.at = 3 * vertex;
+        limit.x = d > 0 ? sign * this._contact[2] / d : 0;
+        limit.y = d > 0 ? sign * this._contact[3] / d : 0;
+        limit.z = d > 0 ? sign * this._contact[4] / d : 0;
+        limit.rest = SAFETY * Math.max(0, d - CLEARANCE);
+        limit.safe = SAFETY * Math.max(0, d - MIN_CLEARANCE);
+    }
+
     _move() {
         const {positions: p, vertexCount: n} = this.knot;
-        const {_force: f, _velocity: v, _limit: limit} = this;
+        const {_force: f, _velocity: v, _limits: limits, _limitCount: limitCount, _scale: scale} = this;
+        for (let a = 0; a < 3 * n; a += 3) {
+            const vx = MOMENTUM * v[a] + f[a], vy = MOMENTUM * v[a + 1] + f[a + 1], vz = MOMENTUM * v[a + 2] + f[a + 2];
+            const size = Math.hypot(vx, vy, vz), k = size > MAX_STEP ? MAX_STEP / size : 1;
+            v[a] = k * vx;
+            v[a + 1] = k * vy;
+            v[a + 2] = k * vz;
+        }
+        // Quitar lo que se pasa de un tope nunca alarga el movimiento: sigue valiendo MAX_STEP
+        for (let pass = 0; pass < PROJECTION_PASSES; pass++) {
+            for (let k = 0; k < limitCount; k++) {
+                const {at, x, y, z, rest} = limits[k];
+                const excess = v[at] * x + v[at + 1] * y + v[at + 2] * z - rest;
+                if (excess <= 0) continue;
+                v[at] -= excess * x;
+                v[at + 1] -= excess * y;
+                v[at + 2] -= excess * z;
+            }
+        }
+        scale.fill(1);
+        for (let k = 0; k < limitCount; k++) {
+            const {at, x, y, z, safe} = limits[k];
+            const approach = v[at] * x + v[at + 1] * y + v[at + 2] * z;
+            if (approach > safe) scale[at / 3] = Math.min(scale[at / 3], safe / approach);
+        }
         let max = 0;
         for (let i = 0; i < n; i++) {
-            const a = 3 * i;
-            let vx = MOMENTUM * v[a] + f[a], vy = MOMENTUM * v[a + 1] + f[a + 1], vz = MOMENTUM * v[a + 2] + f[a + 2];
-            const size = Math.hypot(vx, vy, vz);
-            if (size > limit[i]) {
-                const scale = limit[i] / size;
-                vx *= scale;
-                vy *= scale;
-                vz *= scale;
-            }
-            max = Math.max(max, Math.min(size, limit[i]));
             // La velocidad es lo que de verdad se movió: un vértice frenado no acumula impulso
-            v[a] = vx;
-            v[a + 1] = vy;
-            v[a + 2] = vz;
-            p[a] += vx;
-            p[a + 1] += vy;
-            p[a + 2] += vz;
+            for (let a = 3 * i; a < 3 * i + 3; a++) p[a] += v[a] *= scale[i];
+            max = Math.max(max, Math.hypot(v[3 * i], v[3 * i + 1], v[3 * i + 2]));
         }
         this.lastMovement = max;
     }
