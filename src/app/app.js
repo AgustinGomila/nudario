@@ -29,7 +29,7 @@ export class App {
         this.theme = readTheme(document);
         this.renderer = new KnotRenderer(document.getElementById('stage'));
         this.pointer = new PointerControls(this.renderer.canvas, this.camera, this.session);
-        this.view = {radius: 0.36, walls: true, colorAlong: false, autoRotate: false, stepsPerFrame: 6};
+        this.view = {radius: 0.36, walls: true, colorArcs: false, colorAlong: false, autoRotate: false, stepsPerFrame: 6};
         this.panel = new ControlPanel(document, {
             session: this.session, view: this.view, theme: this.theme,
             onSelect: (id) => this.load(id),
@@ -71,10 +71,10 @@ export class App {
         // Con la cuerda en la mano, mover la cámara cambiaría el punto que se arrastra
         if (session.grabbedVertex === null) this._fitView();
         else this.room.fit(session.knot.radius());
-        if (view.walls) this.room.update(session.knot, camera, view.radius);
+        if (view.walls) this.room.update(session.knot, camera, view.radius, view.colorArcs);
         this.renderer.render(camera, {
             radius: view.radius, colorAlong: view.colorAlong,
-            colors: this.theme.strands, background: this.theme.background,
+            colors: this.theme.strands, arcColors: this.theme.arcs, background: this.theme.background,
             wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
         }, view.walls ? this.room : null);
         this._showWallLabels();
@@ -95,6 +95,7 @@ export class App {
         this.wallLabels.show(walls.map((wall) => ({
             ...this.camera.project(this.room.labelPoint(wall)),
             axis: AXES[wall.axis], crossings: wall.diagram.crossings.length, opacity: wall.fade,
+            uncolored: this.view.colorArcs && !wall.coloring,
         })));
     }
 

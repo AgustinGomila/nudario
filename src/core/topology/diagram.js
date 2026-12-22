@@ -32,6 +32,41 @@ export function buildDiagram(knot, direction, gap) {
     return {crossings, arcs};
 }
 
+/**
+ * Qué arcos se tocan en cada cruce. Los numera igual que `buildDiagram`: por componente, cada uno
+ * empieza donde termina un paso por abajo.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {import('./crossings.js').Crossing[]} crossings
+ * @returns {{relations: {sign: 1|-1, over: number, incoming: number, outgoing: number}[], arcCount: number}}
+ *   `incoming` y `outgoing` son los dos arcos de la hebra cortada, en el sentido de la curva
+ */
+export function arcRelations(knot, crossings) {
+    const relations = crossings.map(({sign}) => ({sign, over: -1, incoming: -1, outgoing: -1}));
+    let arcCount = 0;
+    knot.components.forEach((_, component) => {
+        const events = [];
+        crossings.forEach((c, k) => {
+            if (c.overComponent === component) events.push({at: c.over, k, under: false});
+            if (c.underComponent === component) events.push({at: c.under, k, under: true});
+        });
+        events.sort((a, b) => a.at - b.at);
+        // Un anillo que nunca pasa por abajo es un arco entero
+        const own = Math.max(1, events.filter((e) => e.under).length);
+        let arc = own - 1;   // el último da la vuelta y pasa por el inicio
+        for (const {k, under} of events) {
+            if (under) {
+                relations[k].incoming = arcCount + arc;
+                arc = (arc + 1) % own;
+                relations[k].outgoing = arcCount + arc;
+            } else {
+                relations[k].over = arcCount + arc;
+            }
+        }
+        arcCount += own;
+    });
+    return {relations, arcCount};
+}
+
 function componentArcs(knot, crossings, component, basis, gap) {
     const {start, count} = knot.components[component];
     const events = [];

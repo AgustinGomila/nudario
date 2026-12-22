@@ -56,8 +56,8 @@ export class RoomRenderer {
             const color = style.wall.map((v) => v * SHADES[wall.axis]);
             this._useOnWall(this._stroke, room, wall, viewProjection, color, style);
             gl.uniform1f(this._stroke.uniforms.uRadius, room.lineRadius);
-            setStrandColor(gl, this._stroke.uniforms, style);
-            const strokes = diagramStrokes(knot, wall.diagram.arcs, wall.axis);
+            setStrandColor(gl, this._stroke.uniforms, wall.coloring ? {colors: style.arcColors, colorAlong: false} : style);
+            const strokes = diagramStrokes(knot, wall.diagram.arcs, wall.axis, wall.coloring);
             gl.bindVertexArray(this._strokeArray);
             gl.bindBuffer(gl.ARRAY_BUFFER, this._strokeBuffer);
             gl.bufferData(gl.ARRAY_BUFFER, strokes, gl.STREAM_DRAW);

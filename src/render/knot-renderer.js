@@ -18,6 +18,7 @@ const LIGHT = Object.freeze([-0.35, 0.75, 0.56]);   // relativa a la cámara: de
  * @property {number} radius — del tubo, en lados
  * @property {boolean} colorAlong — color a lo largo de la curva en lugar de por componente
  * @property {number[][]} colors — RGB 0..1 por componente
+ * @property {number[][]} arcColors — ídem, los tres del coloreo de los diagramas
  * @property {number[]} background — RGB 0..1
  * @property {number[]} wall — RGB 0..1 de las paredes
  * @property {number[]} grid — ídem, de su cuadrícula

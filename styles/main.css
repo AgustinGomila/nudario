@@ -10,6 +10,9 @@
     --strand-1: #1f6f9f;
     --strand-2: #d1603d;
     --strand-3: #6f9a3d;
+    --arc-1: #2b4c9b;
+    --arc-2: #e3a21a;
+    --arc-3: #c9407a;
     --error: #b3261e;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     color-scheme: light;
@@ -83,6 +86,7 @@ h1, h2, p, dl, dd, fieldset { margin: 0; padding: 0; }
 .check { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; cursor: pointer; }
 .check + .hint { margin: 0 0 12px; }
 .check input { margin: 0; }
+.check:has(input:disabled) { color: var(--muted); cursor: default; }
 input { accent-color: var(--accent); }
 
 .hint { margin-top: 6px; color: var(--muted); font-size: 13px; }

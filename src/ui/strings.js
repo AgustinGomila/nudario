@@ -18,8 +18,11 @@ export const STRINGS = Object.freeze({
     /** Por valor de Phase (app/knot-session.js). */
     phases: Object.freeze({relaxing: 'Relajando', settled: 'Acomodado', paused: 'En pausa'}),
     steps: (n) => `${n.toLocaleString('es')} pasos`,
-    /** Etiqueta de una pared. */
-    wall: (axis, crossings) => `${axis} · ${crossings} ${crossings === 1 ? 'cruce' : 'cruces'}`,
+    /** Etiqueta de una pared. `uncolored`: se pidió colorearla y no se puede. */
+    wall: (axis, crossings, uncolored) =>
+        `${axis} · ${crossings} ${crossings === 1 ? 'cruce' : 'cruces'}${uncolored ? ' · no se colorea' : ''}`,
+    /** Cuenta todos los coloreos; los tres de un solo color existen siempre. */
+    colorings: (count) => (count > 3 ? `Sí, de ${count - 3} maneras` : 'No'),
     pause: 'Pausar',
     relax: 'Relajar',
     intact: 'Sí',

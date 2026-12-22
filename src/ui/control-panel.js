@@ -16,7 +16,7 @@ export class ControlPanel {
      * @param {Document} document
      * @param {Object} options
      * @param {import('../app/knot-session.js').KnotSession} options.session
-     * @param {{radius: number, walls: boolean, colorAlong: boolean, autoRotate: boolean, stepsPerFrame: number}} options.view
+     * @param {{radius: number, walls: boolean, colorArcs: boolean, colorAlong: boolean, autoRotate: boolean, stepsPerFrame: number}} options.view
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
      * @param {() => void} options.onRecenter
@@ -48,10 +48,11 @@ export class ControlPanel {
     }
 
     /** @param {ReturnType<import('../app/knot-session.js').KnotSession['measure']>} measures */
-    showMeasures({polynomial, determinant, intact, components}) {
+    showMeasures({polynomial, determinant, colorings, intact, components}) {
         this._text('measure-components', String(components));
         this._text('measure-polynomial', polynomialText(polynomial));
         this._text('measure-determinant', String(determinant));
+        this._text('measure-colorings', STRINGS.colorings(colorings));
         this._text('measure-intact', intact ? STRINGS.intact : STRINGS.broken);
         this._element('measure-intact').classList.toggle('is-broken', !intact);
     }
@@ -83,7 +84,12 @@ export class ControlPanel {
 
         this._bindNumber('radius', view.radius, (v) => { view.radius = v; });
         this._bindNumber('speed', view.stepsPerFrame, (v) => { view.stepsPerFrame = v; });
-        this._bindCheck('walls', view.walls, (v) => { view.walls = v; });
+        const colorArcs = this._element('color-arcs');
+        this._bindCheck('walls', view.walls, (v) => {
+            view.walls = v;
+            colorArcs.disabled = !v;   // se colorean los diagramas: sin paredes no hay qué
+        });
+        this._bindCheck('color-arcs', view.colorArcs, (v) => { view.colorArcs = v; });
         this._bindCheck('color-along', view.colorAlong, (v) => { view.colorAlong = v; });
         this._bindCheck('auto-rotate', view.autoRotate, (v) => { view.autoRotate = v; });
         for (const option of this._document.querySelectorAll('input[name="repulsion"]')) {

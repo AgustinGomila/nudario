@@ -10,16 +10,11 @@
  * de polinomios.
  */
 
-import {findCrossings} from './crossings.js';
+import {simplestCrossings} from './crossings.js';
+import {arcRelations} from './diagram.js';
 
 /** 2²⁶ − 5: los productos entran exactos en un double, y los coeficientes de acá son chicos. */
 const PRIME = 67108859;
-
-/** Direcciones de vista candidatas, sin simetría con los nudos del catálogo: gana la de menos cruces. */
-const DIRECTIONS = [
-    [0.0131, 0.0273, 1], [1, 0.0313, 0.0177], [0.0219, 1, 0.0347],
-    [0.613, 0.571, 0.547], [-0.587, 0.631, 0.507], [0.523, -0.617, 0.589], [0.557, 0.601, -0.573],
-];
 
 /**
  * @param {import('../knots/knot.js').Knot} knot
@@ -27,9 +22,7 @@ const DIRECTIONS = [
  *   positivo; [] es el polinomio 0 (enlaces separables, entre otros)
  */
 export function alexanderPolynomial(knot) {
-    const crossings = DIRECTIONS.map((d) => findCrossings(knot, d))
-        .reduce((best, candidate) => (candidate.length < best.length ? candidate : best));
-    return fromCrossings(knot, crossings);
+    return fromCrossings(knot, simplestCrossings(knot));
 }
 
 /** Determinante del nudo: |Δ(−1)|. @param {number[]} polynomial */
@@ -46,33 +39,6 @@ function fromCrossings(knot, crossings) {
     // Grado ≤ size: size + 1 valores alcanzan
     const values = Array.from({length: size + 1}, (_, t) => determinant(alexanderMatrix(relations, size, t), size));
     return normalize(interpolate(values));
-}
-
-/** Numera los arcos (tramos entre dos pasos por abajo) y los que intervienen en cada cruce. */
-function arcRelations(knot, crossings) {
-    const relations = crossings.map(({sign}) => ({sign, over: -1, incoming: -1, outgoing: -1}));
-    let arcCount = 0;
-    knot.components.forEach((_, component) => {
-        const events = [];
-        crossings.forEach((c, k) => {
-            if (c.overComponent === component) events.push({at: c.over, k, under: false});
-            if (c.underComponent === component) events.push({at: c.under, k, under: true});
-        });
-        events.sort((a, b) => a.at - b.at);
-        const underCount = events.filter((e) => e.under).length;
-        let arc = 0;
-        for (const {k, under} of events) {
-            if (under) {
-                relations[k].incoming = arcCount + arc;
-                arc = (arc + 1) % underCount;
-                relations[k].outgoing = arcCount + arc;
-            } else {
-                relations[k].over = arcCount + arc;
-            }
-        }
-        arcCount += Math.max(1, underCount);
-    });
-    return {relations, arcCount};
 }
 
 function alexanderMatrix(relations, size, t) {

@@ -9,7 +9,7 @@ export class WallLabels {
         this._labels = [];
     }
 
-    /** @param {{axis: string, crossings: number, x: number, y: number, opacity: number}[]} walls — x, y en −1..1 */
+    /** @param {{axis: string, crossings: number, uncolored: boolean, x: number, y: number, opacity: number}[]} walls — x, y en −1..1 */
     show(walls) {
         while (this._labels.length < walls.length) {
             const label = this._container.ownerDocument.createElement('span');
@@ -19,7 +19,8 @@ export class WallLabels {
         this._labels.forEach((label, i) => {
             label.hidden = i >= walls.length;
             if (label.hidden) return;
-            const {axis, crossings, x, y, opacity} = walls[i], text = STRINGS.wall(axis, crossings);
+            const {axis, crossings, uncolored, x, y, opacity} = walls[i];
+            const text = STRINGS.wall(axis, crossings, uncolored);
             if (label.textContent !== text) label.textContent = text;
             label.style.left = `${50 * (x + 1)}%`;
             label.style.top = `${50 * (1 - y)}%`;

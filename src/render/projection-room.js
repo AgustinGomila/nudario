@@ -7,6 +7,7 @@
  */
 
 import {buildDiagram} from '../core/topology/diagram.js';
+import {ArcPainter} from './arc-painter.js';
 
 export const AXES = Object.freeze(['x', 'y', 'z']);
 
@@ -30,8 +31,12 @@ export class ProjectionRoom {
     constructor() {
         this.halfSize = 1;
         this.lineRadius = 0;
-        /** @type {{axis: number, side: 1|-1, fade: number, diagram: ReturnType<typeof buildDiagram>}[]} */
+        /**
+         * `coloring`: color de cada arco, 0..2; null si no se pidió o no hay ninguno con más de un color.
+         * @type {{axis: number, side: 1|-1, fade: number, diagram: ReturnType<typeof buildDiagram>, coloring: number[]|null}[]}
+         */
         this.walls = [];
+        this._painters = AXES.map(() => new ArcPainter());
     }
 
     /** Radio que tiene que encuadrar la cámara. */
@@ -50,18 +55,20 @@ export class ProjectionRoom {
      * @param {import('../core/knots/knot.js').Knot} knot
      * @param {import('./orbit-camera.js').OrbitCamera} camera
      * @param {number} tubeRadius
+     * @param {boolean} [colorArcs] — buscar un coloreo con tres colores para cada pared
      */
-    update(knot, camera, tubeRadius) {
+    update(knot, camera, tubeRadius, colorArcs = false) {
         this.lineRadius = LINE_WIDTH * tubeRadius;
         const {back} = camera.basis;
         this.walls = AXES.map((_, axis) => {
             const side = back[axis] < 0 ? -1 : 1;
             const direction = [0, 0, 0];
             direction[axis] = side;
+            // Medio trazo de cada hebra, más la luz
+            const diagram = buildDiagram(knot, direction, 2 * this.lineRadius + GAP);
             return {
-                axis, side, fade: smoothstep(...FADE_RANGE, Math.abs(back[axis])),
-                // Medio trazo de cada hebra, más la luz
-                diagram: buildDiagram(knot, direction, 2 * this.lineRadius + GAP),
+                axis, side, diagram, fade: smoothstep(...FADE_RANGE, Math.abs(back[axis])),
+                coloring: colorArcs ? this._painters[axis].paint(knot, diagram) : null,
             };
         });
     }

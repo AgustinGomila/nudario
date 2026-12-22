@@ -8,6 +8,8 @@
 import {buildKnot, catalogEntry} from '../core/knots/catalog.js';
 import {Relaxer, Repulsion} from '../core/dynamics/relaxer.js';
 import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.js';
+import {threeColorings} from '../core/topology/coloring.js';
+import {simplestCrossings} from '../core/topology/crossings.js';
 
 /** Movimiento por paso (en lados) por debajo del cual el nudo se da por acomodado. */
 const SETTLED_MOVEMENT = 2e-4;
@@ -111,6 +113,7 @@ export class KnotSession {
         return {
             polynomial,
             determinant: knotDeterminant(polynomial),
+            colorings: threeColorings(this.knot, simplestCrossings(this.knot)).length,
             intact: polynomial.join() === this._reference.join(),
             components: this.knot.components.length,
             length: this.knot.length(),

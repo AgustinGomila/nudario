@@ -47,6 +47,18 @@ arcos sirven para contar cruces, colorear o armar relaciones. `ProjectionRoom` u
 lado opuesto a la cámara, y muestra lo que vería alguien mirándola de frente desde la habitación. Por eso al pasar al
 otro lado el diagrama se invierte: tiene los mismos cruces, con arriba y abajo cambiados.
 
+## Coloreo con tres colores
+
+Cada arco lleva un color 0, 1 o 2, y en cada cruce los tres que se tocan tienen que ser todos iguales o todos
+distintos. Es lo mismo que pedir *arriba + entra + sale* ≡ 0 módulo 3, así que `threeColorings` resuelve un sistema
+lineal. La cantidad de soluciones es un invariante: los tres coloreos de un solo color existen siempre, y en un nudo
+hay más si y solo si el determinante es múltiplo de 3. En un enlace, dos anillos sueltos también se colorean: ahí más
+de un color no prueba que estén unidos.
+
+- Los arcos cambian al moverse el nudo o la cámara. `ArcPainter` elige en cada cuadro, entre los coloreos posibles, el
+  que más se parece al anterior: así los colores no saltan.
+- Se colorean las paredes y no el tubo porque los arcos dependen de dónde se mire: la cuerda en 3D no los tiene.
+
 ## Agregar un nudo
 
 1. Una entrada en `core/knots/catalog.js`, con su polinomio publicado.

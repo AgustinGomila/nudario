@@ -11,6 +11,12 @@
  * @property {1|-1} sign — +1 si es derecho
  */
 
+/** Direcciones de vista candidatas, sin simetría con los nudos del catálogo. */
+const DIRECTIONS = [
+    [0.0131, 0.0273, 1], [1, 0.0313, 0.0177], [0.0219, 1, 0.0347],
+    [0.613, 0.571, 0.547], [-0.587, 0.631, 0.507], [0.523, -0.617, 0.589], [0.557, 0.601, -0.573],
+];
+
 /** Dos vectores unitarios que con `direction` forman una base ortonormal derecha. */
 export function viewBasis(direction) {
     const norm = Math.hypot(...direction);
@@ -60,6 +66,12 @@ export function findCrossings(knot, direction) {
         }
     }
     return crossings;
+}
+
+/** Los cruces desde la dirección que menos muestra: para calcular invariantes, que no dependen de ella. */
+export function simplestCrossings(knot) {
+    return DIRECTIONS.map((d) => findCrossings(knot, d))
+        .reduce((best, candidate) => (candidate.length < best.length ? candidate : best));
 }
 
 /** Número de enlace entre dos componentes: media suma de los signos de sus cruces. */

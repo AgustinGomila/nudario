@@ -27,6 +27,7 @@ npm test           # pruebas, con el corredor de Node (22 o posterior)
   enredado que parece un nudo y no lo es.
 - Relajación con dos repulsiones: *cercana*, que da formas compactas, y *lejana*, que ayuda a desenredar.
 - Tres paredes detrás del nudo, una por eje, con el diagrama plano que se ve desde cada una y su cantidad de cruces.
+- Coloreo de los diagramas con tres colores, para ver por qué el trébol no se deshace.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
 
 ## Estructura
@@ -36,7 +37,7 @@ src/
   core/        Matemática pura, sin navegador
     geometry/  Curvas y distancia entre segmentos
     knots/     Nudo, generadores y catálogo
-    topology/  Cruces, diagramas, número de enlace, polinomio de Alexander
+    topology/  Cruces, diagramas, coloreos, número de enlace, polinomio de Alexander
     dynamics/  Relajación que conserva el nudo
   render/      Cámara, tubo, paredes con diagramas, WebGL2, miniaturas
   ui/          Panel, textos y tema
