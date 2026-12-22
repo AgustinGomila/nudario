@@ -23,6 +23,11 @@ import {closedBraid, figureEight, lissajous, torus} from './generators.js';
  * de simetría y varios cruces caen en el mismo punto del diagrama.
  */
 const TURN = 0.3;
+/**
+ * Inclinación sobre x, en radianes; no se nota a simple vista. Las trenzas tienen tramos planos: vistos justo
+ * de canto se enciman y dan cruces que no existen. Va antes del giro: después no cambiaría la vista desde x.
+ */
+const TILT = 0.01;
 
 /** @type {readonly CatalogEntry[]} */
 export const CATALOG = Object.freeze([
@@ -68,7 +73,10 @@ export function catalogEntry(id) {
 /** @param {CatalogEntry} entry */
 export function buildKnot(entry) {
     const cos = Math.cos(TURN), sin = Math.sin(TURN);
-    const curves = entry.curves().map((curve) =>
-        curve.map(([x, y, z]) => [cos * x - sin * y, sin * x + cos * y, z]));
+    const cosTilt = Math.cos(TILT), sinTilt = Math.sin(TILT);
+    const curves = entry.curves().map((curve) => curve.map(([x, y, z]) => {
+        const tilted = cosTilt * y - sinTilt * z;
+        return [cos * x - sin * tilted, sin * x + cos * tilted, sinTilt * y + cosTilt * z];
+    }));
     return Knot.fromCurves(curves, entry.vertices);
 }
