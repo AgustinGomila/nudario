@@ -10,8 +10,10 @@ import {AlexanderDialog} from '../ui/alexander-dialog.js';
 import {ControlPanel} from '../ui/control-panel.js';
 import {STRINGS} from '../ui/strings.js';
 import {chooseTheme, readTheme} from '../ui/theme.js';
+import {MoveLabels} from '../ui/move-labels.js';
 import {WallLabels} from '../ui/wall-labels.js';
 import {KnotSession} from './knot-session.js';
+import {MoveHistory} from './move-history.js';
 import {PointerControls} from './pointer-controls.js';
 
 /** Tiempo por cuadro para simular: deja lugar para dibujar a 60 fps. */
@@ -29,6 +31,8 @@ export class App {
         this.camera = new OrbitCamera();
         this.room = new ProjectionRoom();
         this.wallLabels = new WallLabels(document.getElementById('wall-labels'));
+        this.moves = new MoveHistory();
+        this.moveLabels = new MoveLabels(document.getElementById('move-labels'));
         this.theme = readTheme(document);
         this.renderer = new KnotRenderer(document.getElementById('stage'));
         this.pointer = new PointerControls(this.renderer.canvas, this.camera, this.session);
@@ -38,6 +42,7 @@ export class App {
             colorArcs: false,
             signs: false,
             colorAlong: false,
+            moves: false,
             autoRotate: false,
             stepsPerFrame: 6
         };
@@ -67,6 +72,7 @@ export class App {
     load(id) {
         this.session.load(id);
         this.pointer.reset();
+        this.moves.clear();
         this.renderer.setKnot(this.session.knot);
         this.camera.aspect = this.renderer.resize();
         this.camera.recenter();
@@ -95,6 +101,7 @@ export class App {
         if (session.grabbedVertex === null) this._fitView();
         else this.room.fit(session.knot.radius());
         if (view.walls) this.room.update(session.knot, camera, view.radius, view);
+        else this.room.forgetMoves();
         this.renderer.render(camera, {
             radius: view.radius, colorAlong: view.colorAlong,
             colors: this.theme.strands, arcColors: this.theme.arcs,
@@ -102,6 +109,7 @@ export class App {
             wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
         }, view.walls ? this.room : null);
         this._showWallLabels();
+        this._showMoves(time);
 
         this._report(time, active);
         requestAnimationFrame(this._frame);
@@ -122,6 +130,18 @@ export class App {
             uncolored: this.view.colorArcs && !wall.coloring,
             signSum: wall.signs?.sum ?? null, linked: this.session.knot.components.length > 1,
         })));
+    }
+
+    _showMoves(time) {
+        const {view, room, moves, camera} = this, shown = view.walls && view.moves;
+        if (!view.moves) moves.clear();
+        if (shown) for (const wall of room.walls) moves.add(wall.axis, wall.moves, time);
+        this.moveLabels.show(!shown ? [] : moves.recent(time).map(({type, change, at, axis, age}) => ({
+            ...camera.project(room.wallPoint(room.walls[axis], this.session.knot, at)),
+            // Entero la primera mitad y después se apaga
+            type, change, opacity: room.walls[axis].fade * Math.min(1, 2 * (1 - age)),
+        })));
+        this.panel.showMoves(moves.counts);
     }
 
     _highlight() {

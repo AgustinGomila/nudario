@@ -30,6 +30,7 @@ npm test           # pruebas, con el corredor de Node (22 o posterior)
 - Tres paredes detrás del nudo, una por eje, con el diagrama plano que se ve desde cada una y su cantidad de cruces.
 - Coloreo de los diagramas con tres colores, para ver por qué el trébol no se deshace.
 - Signos de los cruces y número de enlace, con la suma que se ve desde cada pared.
+- Movimientos de Reidemeister, marcados en las paredes en el momento en que ocurren.
 - El polinomio de Alexander paso a paso: arcos, una ecuación por cruce, matriz y determinante, sobre el nudo tal como
   está.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.

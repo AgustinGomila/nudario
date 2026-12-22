@@ -17,8 +17,8 @@ export class ControlPanel {
      * @param {Document} document
      * @param {Object} options
      * @param {import('../app/knot-session.js').KnotSession} options.session
-     * @param {{radius: number, walls: boolean, colorArcs: boolean, signs: boolean, colorAlong: boolean,
-     *   autoRotate: boolean, stepsPerFrame: number}} options.view
+     * @param {{radius: number, walls: boolean, colorArcs: boolean, signs: boolean, moves: boolean,
+     *   colorAlong: boolean, autoRotate: boolean, stepsPerFrame: number}} options.view
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
      * @param {() => void} options.onRecenter
@@ -72,6 +72,11 @@ export class ControlPanel {
         this._element('measure-intact').classList.toggle('is-broken', !intact);
     }
 
+    /** @param {{1: number, 2: number, 3: number}} counts — movimientos de Reidemeister por tipo */
+    showMoves(counts) {
+        for (const type of [1, 2, 3]) this._text(`moves-${type}`, String(counts[type]));
+    }
+
     _buildCatalog() {
         const list = this._element('catalog');
         for (const entry of CATALOG) {
@@ -102,7 +107,7 @@ export class ControlPanel {
         this._bindNumber('speed', view.stepsPerFrame, (v) => {
             view.stepsPerFrame = v;
         });
-        const onWalls = [this._element('color-arcs'), this._element('signs')];
+        const onWalls = ['color-arcs', 'signs', 'moves'].map((id) => this._element(id));
         this._bindCheck('walls', view.walls, (v) => {
             view.walls = v;
             for (const input of onWalls) input.disabled = !v;   // son de los diagramas
@@ -112,6 +117,9 @@ export class ControlPanel {
         });
         this._bindCheck('signs', view.signs, (v) => {
             view.signs = v;
+        });
+        this._bindCheck('moves', view.moves, (v) => {
+            view.moves = v;
         });
         this._bindCheck('color-along', view.colorAlong, (v) => {
             view.colorAlong = v;

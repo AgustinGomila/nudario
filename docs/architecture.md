@@ -76,6 +76,16 @@ depende de la pared; en un enlace, solo los de cuerdas distintas, y su suma es s
 (sumado entre todos los pares). Así las tres paredes muestran un número que no cambia. El signo depende del sentido en
 que se recorre cada cuerda: por eso las flechas aparecen junto con los signos.
 
+## Movimientos de Reidemeister
+
+`ReidemeisterTracker` compara los cruces de un cuadro y el siguiente. Empareja los que se corrieron poco sobre la cuerda y
+mira qué sobra: un cruce con un rulo chico es un movimiento 1; dos de signo opuesto y pegados, un 2; ninguno, pero con tres
+cruces que cambiaron de orden de a pares, un 3. Si la diferencia no es exactamente un movimiento, interpola las posiciones
+y prueba con cada mitad. Lo que no se puede separar queda sin tipo y no se muestra: con el catálogo, uno en mil.
+
+La prueba es que las cuentas cierren: los movimientos tienen que explicar todo cambio en la cantidad de cruces, y solo el 1
+puede cambiar la suma de los signos. Se sigue siempre el mismo lado de cada eje, así que dar vuelta la vista no cuenta.
+
 ## Girar el nudo o la vista
 
 Girar la vista mueve la cámara: las paredes solo cambian de lado. Girar el nudo (`KnotSession.rotate`) mueve sus

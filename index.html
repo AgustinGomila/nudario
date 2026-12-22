@@ -21,6 +21,7 @@
 <main class="stage">
     <canvas aria-label="Nudo en 3D" id="stage"></canvas>
     <div class="wall-labels" id="wall-labels"></div>
+    <div aria-hidden="true" class="wall-labels" id="move-labels"></div>
     <header class="caption">
         <p class="caption-symbol" id="knot-symbol"></p>
         <h2 id="knot-name"></h2>
@@ -65,9 +66,58 @@
             usando más de un color, se puede desde cualquier lado, y entonces el nudo no se deshace.</p>
         <label class="check"><input id="signs" type="checkbox"><span>Signos de los cruces</span></label>
         <p class="hint">Siguiendo las flechas, un cruce es + si la hebra de abajo pasa de la derecha a la izquierda de
-            la
-            de arriba, y − si pasa al revés. En un nudo la suma depende de dónde se mire. En un enlace se marcan los
+            la de arriba, y − si pasa al revés. En un nudo la suma depende de dónde se mire. En un enlace se marcan los
             cruces entre cuerdas distintas, y ahí la suma nunca cambia: es el doble del número de enlace.</p>
+        <label class="check"><input id="moves" type="checkbox"><span>Movimientos de Reidemeister</span></label>
+        <p class="hint">Por más que se mueva la cuerda, un diagrama solo puede cambiar de tres maneras: un rulo aparece o
+            se deshace (R1), una hebra pasa sobre otra (R2) o pasa sobre un cruce (R3). Se marcan donde ocurren, y acá se
+            cuentan los de las tres paredes.</p>
+        <div class="moves">
+            <figure>
+                <svg aria-hidden="true" viewBox="0 0 108 56">
+                    <path class="halo" d="M10 50C10 34 40 30 40 17C40 6 22 6 22 17"/>
+                    <path d="M10 50C10 34 40 30 40 17C40 6 22 6 22 17"/>
+                    <path class="halo" d="M22 17C22 30 44 34 44 50"/>
+                    <path d="M22 17C22 30 44 34 44 50"/>
+                    <path class="separator" d="M54 8V48"/>
+                    <path class="halo" d="M72 50C72 10 92 10 92 50"/>
+                    <path d="M72 50C72 10 92 10 92 50"/>
+                </svg>
+                <figcaption>R1: <output id="moves-1">0</output></figcaption>
+            </figure>
+            <figure>
+                <svg aria-hidden="true" viewBox="0 0 108 56">
+                    <path class="halo" d="M12 6C48 18 48 38 12 50"/>
+                    <path d="M12 6C48 18 48 38 12 50"/>
+                    <path class="halo" d="M40 6C4 18 4 38 40 50"/>
+                    <path d="M40 6C4 18 4 38 40 50"/>
+                    <path class="separator" d="M54 8V48"/>
+                    <path class="halo" d="M66 6C80 18 80 38 66 50"/>
+                    <path d="M66 6C80 18 80 38 66 50"/>
+                    <path class="halo" d="M96 6C82 18 82 38 96 50"/>
+                    <path d="M96 6C82 18 82 38 96 50"/>
+                </svg>
+                <figcaption>R2: <output id="moves-2">0</output></figcaption>
+            </figure>
+            <figure>
+                <svg aria-hidden="true" viewBox="0 0 108 56">
+                    <path class="halo" d="M8 6L44 50"/>
+                    <path d="M8 6L44 50"/>
+                    <path class="halo" d="M44 6L8 50"/>
+                    <path d="M44 6L8 50"/>
+                    <path class="halo" d="M4 16H48"/>
+                    <path d="M4 16H48"/>
+                    <path class="separator" d="M54 8V48"/>
+                    <path class="halo" d="M64 6L100 50"/>
+                    <path d="M64 6L100 50"/>
+                    <path class="halo" d="M100 6L64 50"/>
+                    <path d="M100 6L64 50"/>
+                    <path class="halo" d="M60 40H104"/>
+                    <path d="M60 40H104"/>
+                </svg>
+                <figcaption>R3: <output id="moves-3">0</output></figcaption>
+            </figure>
+        </div>
         <label class="check"><input id="auto-rotate" type="checkbox"><span>Girar el nudo solo</span></label>
         <label class="check"><input id="color-along" type="checkbox"><span>Color a lo largo de la cuerda</span></label>
         <div class="actions">

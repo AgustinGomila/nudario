@@ -45,7 +45,7 @@ body {
     font: 15px/1.45 system-ui, sans-serif;
 }
 
-h1, h2, p, dl, dd, fieldset {
+h1, h2, p, dl, dd, fieldset, figure {
     margin: 0;
     padding: 0;
 }
@@ -111,6 +111,15 @@ h1, h2, p, dl, dd, fieldset {
     white-space: nowrap;
 }
 
+.wall-labels .move {
+    padding: 1px 7px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+}
+
 .error {
     position: absolute;
     inset: 40% 24px auto;
@@ -120,7 +129,9 @@ h1, h2, p, dl, dd, fieldset {
 
 /* ─── Panel ──────────────────────────────────────────────────────────── */
 
+/* Con posición propia: si no, lo oculto con posición absoluta estira la página */
 .panel {
+    position: relative;
     overflow-y: auto;
     padding: 22px 20px 28px;
     background: var(--panel);
@@ -336,6 +347,44 @@ dd {
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+}
+
+/* ─── Movimientos de Reidemeister ────────────────────────────────────── */
+
+.moves {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 0 0 12px;
+    text-align: center;
+}
+
+.moves svg {
+    width: 100%;
+    color: var(--strand-1);
+}
+
+.moves path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+/* La hebra de arriba lleva un borde del color del fondo: corta a la de abajo */
+.moves .halo {
+    stroke: var(--panel);
+    stroke-width: 11;
+    stroke-linecap: butt;
+}
+
+.moves .separator {
+    stroke: var(--line);
+    stroke-width: 1.5;
+}
+
+.moves output {
+    font-variant-numeric: tabular-nums;
 }
 
 /* ─── Polinomio paso a paso ──────────────────────────────────────────── */

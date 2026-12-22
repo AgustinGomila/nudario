@@ -6,8 +6,10 @@
  * pared. Sin WebGL: solo geometría.
  */
 
+import {smoothPoint} from '../core/geometry/curves.js';
 import {signedCrossings} from '../core/topology/crossings.js';
 import {buildDiagram} from '../core/topology/diagram.js';
+import {ReidemeisterTracker} from '../core/topology/reidemeister.js';
 import {ArcPainter} from './arc-painter.js';
 
 export const AXES = Object.freeze(['x', 'y', 'z']);
@@ -35,11 +37,15 @@ export class ProjectionRoom {
         /**
          * `coloring`: color de cada arco, 0..2; null si no se pidió o no hay ninguno con más de un color.
          * `signs`: los cruces a marcar y su suma; null si no se pidieron.
+         * `moves`: movimientos de Reidemeister desde el cuadro anterior; vacío si no se pidieron.
          * @type {{axis: number, side: 1|-1, fade: number, diagram: ReturnType<typeof buildDiagram>,
-         *   coloring: number[]|null, signs: ReturnType<typeof signedCrossings>|null}[]}
+         *   coloring: number[]|null, signs: ReturnType<typeof signedCrossings>|null,
+         *   moves: import('../core/topology/reidemeister.js').Move[]}[]}
          */
         this.walls = [];
         this._painters = AXES.map(() => new ArcPainter());
+        // Siempre desde el lado positivo: que la pared cambie de lado no es un movimiento
+        this._trackers = AXES.map((_, axis) => new ReidemeisterTracker(AXES.map((_, c) => (c === axis ? 1 : 0))));
     }
 
     /** Radio que tiene que encuadrar la cámara. */
@@ -58,11 +64,13 @@ export class ProjectionRoom {
      * @param {import('../core/knots/knot.js').Knot} knot
      * @param {import('./orbit-camera.js').OrbitCamera} camera
      * @param {number} tubeRadius
-     * @param {{colorArcs?: boolean, signs?: boolean}} [show] — coloreo con tres colores; signos de los cruces
+     * @param {{colorArcs?: boolean, signs?: boolean, moves?: boolean}} [show] — coloreo con tres colores; signos de
+     *   los cruces; movimientos de Reidemeister
      */
-    update(knot, camera, tubeRadius, {colorArcs = false, signs = false} = {}) {
+    update(knot, camera, tubeRadius, {colorArcs = false, signs = false, moves = false} = {}) {
         this.lineRadius = LINE_WIDTH * tubeRadius;
         const {back} = camera.basis;
+        if (!moves) this.forgetMoves();
         this.walls = AXES.map((_, axis) => {
             const side = back[axis] < 0 ? -1 : 1;
             const direction = [0, 0, 0];
@@ -73,8 +81,22 @@ export class ProjectionRoom {
                 axis, side, diagram, fade: smoothstep(...FADE_RANGE, Math.abs(back[axis])),
                 coloring: colorArcs ? this._painters[axis].paint(knot, diagram) : null,
                 signs: signs ? signedCrossings(diagram.crossings, knot.components.length) : null,
+                moves: moves ? this._trackers[axis].update(knot) : [],
             };
         });
+    }
+
+    /** Lo que pase hasta el próximo update() no cuenta como movimiento. */
+    forgetMoves() {
+        for (const tracker of this._trackers) tracker.forget();
+    }
+
+    /** Lugar sobre una pared de un punto de la cuerda (vértice + fracción). */
+    wallPoint(wall, knot, at) {
+        const point = [0, 0, 0], vertex = Math.floor(at);
+        smoothPoint(knot, vertex, at - vertex, point);
+        point[wall.axis] = -wall.side * this.halfSize;
+        return point;
     }
 
     /** Dónde va la etiqueta de una pared: la esquina que da hacia la cámara. */

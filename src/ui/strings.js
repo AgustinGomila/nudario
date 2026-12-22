@@ -34,6 +34,8 @@ export const STRINGS = Object.freeze({
         ...(signSum === null ? [] : [`${linked ? 'entre cuerdas suman' : 'suman'} ${signed(signSum)}`]),
         ...(uncolored ? ['no se colorea'] : []),
     ].join(' · '),
+    /** Movimiento de Reidemeister, con los cruces que suma o quita. */
+    move: (type, change) => (change === 0 ? `R${type}` : `R${type} ${signed(change)}`),
     /** Uno por par de cuerdas; un nudo no tiene. */
     linking: (numbers) => (numbers.length ? numbers.map(signed).join(', ') : '—'),
     /** Cuenta todos los coloreos; los tres de un solo color existen siempre. */

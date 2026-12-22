@@ -1,0 +1,151 @@
+/**
+ * reidemeister.js — Detecta los movimientos de Reidemeister de un diagrama que cambia de a poco.
+ *
+ * Mientras un nudo se mueve sin cortarse, su diagrama solo puede cambiar de tres maneras:
+ *   1: aparece o desaparece un rulo, con un cruce;
+ *   2: una hebra pasa por encima de otra, y aparecen o desaparecen dos cruces de signo opuesto;
+ *   3: una hebra pasa sobre un cruce de otras dos: hay los mismos cruces, en otro orden.
+ *
+ * Se comparan los cruces de dos momentos. Cada uno se reconoce por su lugar sobre las cuerdas,
+ * que cambia de a poco. Si la diferencia no es un solo movimiento, se mira también el momento
+ * intermedio, y así hasta separarlos.
+ */
+
+import {findCrossings} from './crossings.js';
+
+/** Cuánto puede correrse un cruce sobre la cuerda, en lados, para seguir siendo el mismo. */
+const MAX_SLIDE = 0.75;
+/** Tamaño máximo, en lados, de lo que recién aparece: el rulo de 1 o la separación entre los cruces de 2. */
+const NEWBORN = 2.5;
+/** Veces que se parte un cuadro a la mitad. */
+const MAX_DEPTH = 14;
+
+/**
+ * @typedef {Object} Move
+ * @property {1|2|3|null} type — null: no se pudo separar
+ * @property {number} change — cruces que suma (+) o quita (−)
+ * @property {number} sign — en el movimiento 1, el signo del cruce; si no, 0
+ * @property {number} at — dónde pasó, como posición sobre la curva (vértice + fracción)
+ */
+
+export class ReidemeisterTracker {
+    /** @param {number[]} direction — hacia el observador. Mirar desde el lado opuesto da los mismos movimientos */
+    constructor(direction) {
+        this._direction = direction;
+        this.forget();
+    }
+
+    /** Olvida el último diagrama: el próximo es un punto de partida. */
+    forget() {
+        this._knot = null;
+        this._positions = null;
+        this._crossings = [];
+    }
+
+    /**
+     * @param {import('../knots/knot.js').Knot} knot — el mismo de la vez anterior, movido
+     * @returns {Move[]} los movimientos desde la vez anterior, en orden
+     */
+    update(knot) {
+        const crossings = findCrossings(knot, this._direction);
+        let moves = [];
+        if (knot === this._knot) {
+            moves = this._resolve(this._positions, this._crossings, knot.positions, crossings, MAX_DEPTH);
+            this._positions.set(knot.positions);
+        } else {
+            this._knot = knot;
+            this._positions = knot.positions.slice();
+        }
+        this._crossings = crossings;
+        return moves;
+    }
+
+    _resolve(from, before, to, after, depth) {
+        const moves = singleMove(this._knot, before, after);
+        if (moves) return moves;
+        if (depth === 0) {
+            const at = (after[0] ?? before[0]).over;
+            return [{type: null, change: after.length - before.length, sign: 0, at}];
+        }
+        const middle = from.map((v, i) => (v + to[i]) / 2);
+        // Comparte los vecinos y las componentes: solo cambian las posiciones
+        const crossings = findCrossings({...this._knot, positions: middle}, this._direction);
+        return [...this._resolve(from, before, middle, crossings, depth - 1),
+            ...this._resolve(middle, crossings, to, after, depth - 1)];
+    }
+}
+
+/** @returns {Move[]|null} ninguno o uno; null si no alcanza con uno para explicar la diferencia */
+function singleMove(knot, before, after) {
+    const {pairs, removed, added} = match(knot, before, after);
+    const loose = [...removed, ...added], change = added.length - removed.length;
+    if (loose.length > 2) return null;
+    const swaps = swappedPairs(knot, pairs);
+    if (loose.length === 0) {
+        if (swaps.length === 0) return [];
+        // Los tres cruces de un triángulo se intercambian de a dos, una vez sobre cada hebra
+        const corners = new Set(swaps.flat());
+        if (swaps.length !== 3 || corners.size !== 3) return null;
+        return [{type: 3, change: 0, sign: 0, at: pairs[swaps[0][0]].after.over}];
+    }
+    if (swaps.length > 0) return null;
+    const [a, b] = loose;
+    if (!b) {
+        const loop = a.overComponent === a.underComponent
+            && Math.abs(slide(knot, a.overComponent, a.over, a.under)) < NEWBORN;
+        return loop ? [{type: 1, change, sign: a.sign, at: a.over}] : null;
+    }
+    const together = change !== 0 && a.sign !== b.sign
+        && a.overComponent === b.overComponent && a.underComponent === b.underComponent
+        && Math.abs(slide(knot, a.overComponent, a.over, b.over)) < NEWBORN
+        && Math.abs(slide(knot, a.underComponent, a.under, b.under)) < NEWBORN;
+    return together ? [{type: 2, change, sign: 0, at: a.over}] : null;
+}
+
+/** Empareja los cruces de los dos momentos, del más parecido al menos. */
+function match(knot, before, after) {
+    const candidates = [];
+    before.forEach((a, i) => after.forEach((b, j) => {
+        if (a.sign !== b.sign || a.overComponent !== b.overComponent || a.underComponent !== b.underComponent) return;
+        const over = slide(knot, a.overComponent, a.over, b.over);
+        const under = slide(knot, a.underComponent, a.under, b.under);
+        const size = Math.max(Math.abs(over), Math.abs(under));
+        if (size < MAX_SLIDE) candidates.push({i, j, over, under, size});
+    }));
+    candidates.sort((p, q) => p.size - q.size);
+    const usedBefore = new Set(), usedAfter = new Set(), pairs = [];
+    for (const {i, j, over, under} of candidates) {
+        if (usedBefore.has(i) || usedAfter.has(j)) continue;
+        usedBefore.add(i);
+        usedAfter.add(j);
+        pairs.push({before: before[i], after: after[j], over, under});
+    }
+    return {
+        pairs, removed: before.filter((_, i) => !usedBefore.has(i)), added: after.filter((_, j) => !usedAfter.has(j)),
+    };
+}
+
+/** Pares de cruces que cambiaron de orden sobre alguna cuerda, uno por cada vez. */
+function swappedPairs(knot, pairs) {
+    const swaps = [];
+    knot.components.forEach((_, component) => {
+        const events = [];
+        pairs.forEach(({before, over, under}, id) => {
+            if (before.overComponent === component) events.push({id, at: before.over, moved: over});
+            if (before.underComponent === component) events.push({id, at: before.under, moved: under});
+        });
+        events.forEach((a, k) => {
+            for (const b of events.slice(k + 1)) {
+                const gap = slide(knot, component, a.at, b.at);
+                if (gap * (gap + b.moved - a.moved) < 0) swaps.push([a.id, b.id]);
+            }
+        });
+    });
+    return swaps;
+}
+
+/** Avance con signo de una posición a otra de la misma componente, por el camino corto. */
+function slide(knot, component, from, to) {
+    const {count} = knot.components[component], d = to - from;
+    return d - count * Math.round(d / count);
+}
