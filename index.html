@@ -55,6 +55,10 @@
         <label class="check"><input id="color-arcs" type="checkbox"><span>Colorear los arcos con tres colores</span></label>
         <p class="hint">En cada cruce se tocan tres arcos: tienen que ser todos iguales o todos distintos. Si se puede
             usando más de un color, se puede desde cualquier lado, y entonces el nudo no se deshace.</p>
+        <label class="check"><input id="signs" type="checkbox"><span>Signos de los cruces</span></label>
+        <p class="hint">Siguiendo las flechas, un cruce es + si la hebra de abajo pasa de la derecha a la izquierda de la
+            de arriba, y − si pasa al revés. En un nudo la suma depende de dónde se mire. En un enlace se marcan los
+            cruces entre cuerdas distintas, y ahí la suma nunca cambia: es el doble del número de enlace.</p>
         <label class="check"><input id="auto-rotate" type="checkbox"><span>Girar sola</span></label>
         <label class="check"><input id="color-along" type="checkbox"><span>Color a lo largo de la cuerda</span></label>
         <div class="actions">
@@ -71,6 +75,8 @@
             <dd id="measure-polynomial"></dd>
             <dt>Determinante</dt>
             <dd id="measure-determinant"></dd>
+            <dt>Número de enlace</dt>
+            <dd id="measure-linking"></dd>
             <dt>Se colorea con tres</dt>
             <dd id="measure-colorings"></dd>
             <dt>Sigue siendo el mismo</dt>
@@ -81,6 +87,7 @@
     <section aria-labelledby="help-title">
         <h2 id="help-title">Cómo se usa</h2>
         <p class="hint">Arrastrá la cuerda para tirar de ella y el fondo para girar. La rueda, o dos dedos, acercan.</p>
+        <p class="hint"><kbd>Alt</kbd> y arrastrar gira el nudo en su lugar, y los diagramas cambian con él.</p>
         <p class="hint"><kbd>Espacio</kbd> pausa · <kbd>R</kbd> reinicia · <kbd>C</kbd> recentra</p>
     </section>
 </aside>

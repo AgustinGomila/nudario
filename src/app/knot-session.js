@@ -9,7 +9,7 @@ import {buildKnot, catalogEntry} from '../core/knots/catalog.js';
 import {Relaxer, Repulsion} from '../core/dynamics/relaxer.js';
 import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.js';
 import {threeColorings} from '../core/topology/coloring.js';
-import {simplestCrossings} from '../core/topology/crossings.js';
+import {linkingNumbers, simplestCrossings} from '../core/topology/crossings.js';
 
 /** Movimiento por paso (en lados) por debajo del cual el nudo se da por acomodado. */
 const SETTLED_MOVEMENT = 2e-4;
@@ -78,6 +78,11 @@ export class KnotSession {
         this._wake();
     }
 
+    /** Gira el nudo en su lugar. Es rígido: si estaba acomodado, sigue acomodado. */
+    rotate(axis, angle) {
+        this._relaxer.rotate(axis, angle);
+    }
+
     // ─── Simulación ───────────────────────────────────────────────────────
 
     /** Hay algo que simular. */
@@ -109,11 +114,12 @@ export class KnotSession {
 
     /** Datos del nudo tal como está. `intact`: conserva el polinomio con el que empezó. */
     measure() {
-        const polynomial = alexanderPolynomial(this.knot);
+        const polynomial = alexanderPolynomial(this.knot), crossings = simplestCrossings(this.knot);
         return {
             polynomial,
             determinant: knotDeterminant(polynomial),
-            colorings: threeColorings(this.knot, simplestCrossings(this.knot)).length,
+            colorings: threeColorings(this.knot, crossings).length,
+            linking: linkingNumbers(crossings, this.knot.components.length),
             intact: polynomial.join() === this._reference.join(),
             components: this.knot.components.length,
             length: this.knot.length(),

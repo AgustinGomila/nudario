@@ -23,6 +23,7 @@
  * contacto hace que en la práctica no se llegue.
  */
 
+import {rotateVectors} from '../geometry/rotation.js';
 import {segmentDistance} from '../geometry/segments.js';
 
 /** Fracción de la distancia que puede recorrer cada lado: ½ sería el límite exacto. */
@@ -100,6 +101,12 @@ export class Relaxer {
     rest() {
         this._velocity.fill(0);
         this.lastMovement = Infinity;
+    }
+
+    /** Gira el nudo sin interrumpir la relajación: la inercia gira con él. */
+    rotate(axis, angle) {
+        this.knot.rotate(axis, angle);
+        rotateVectors(this._velocity, axis, angle);
     }
 
     step() {

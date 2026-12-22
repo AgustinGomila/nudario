@@ -4,7 +4,7 @@
  * Lee y escribe `session` y `view`, y avisa con callbacks lo que excede al panel.
  */
 
-import {CATALOG, buildKnot} from '../core/knots/catalog.js';
+import {CATALOG, buildKnot, catalogEntry} from '../core/knots/catalog.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {polynomialText} from './polynomial-text.js';
 import {STRINGS} from './strings.js';
@@ -16,7 +16,8 @@ export class ControlPanel {
      * @param {Document} document
      * @param {Object} options
      * @param {import('../app/knot-session.js').KnotSession} options.session
-     * @param {{radius: number, walls: boolean, colorArcs: boolean, colorAlong: boolean, autoRotate: boolean, stepsPerFrame: number}} options.view
+     * @param {{radius: number, walls: boolean, colorArcs: boolean, signs: boolean, colorAlong: boolean,
+     *   autoRotate: boolean, stepsPerFrame: number}} options.view
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
      * @param {() => void} options.onRecenter
@@ -27,7 +28,8 @@ export class ControlPanel {
         this._view = view;
         this._onSelect = onSelect;
         this._cards = new Map();
-        this._buildCatalog(theme.strandsCss);
+        this._buildCatalog();
+        this.showTheme(theme);
         this._bindControls(onRecenter);
         document.addEventListener('keydown', (e) => this._onKey(e));
     }
@@ -41,6 +43,13 @@ export class ControlPanel {
         for (const [id, card] of this._cards) card.setAttribute('aria-pressed', String(id === entry.id));
     }
 
+    /** Las miniaturas se dibujan con los colores del tema. */
+    showTheme({strandsCss}) {
+        for (const [id, card] of this._cards) {
+            drawThumbnail(card.querySelector('canvas'), buildKnot(catalogEntry(id)), strandsCss);
+        }
+    }
+
     showPhase(phase, steps) {
         this._text('phase', STRINGS.phases[phase]);
         this._text('steps', STRINGS.steps(steps));
@@ -48,16 +57,17 @@ export class ControlPanel {
     }
 
     /** @param {ReturnType<import('../app/knot-session.js').KnotSession['measure']>} measures */
-    showMeasures({polynomial, determinant, colorings, intact, components}) {
+    showMeasures({polynomial, determinant, linking, colorings, intact, components}) {
         this._text('measure-components', String(components));
         this._text('measure-polynomial', polynomialText(polynomial));
         this._text('measure-determinant', String(determinant));
+        this._text('measure-linking', STRINGS.linking(linking));
         this._text('measure-colorings', STRINGS.colorings(colorings));
         this._text('measure-intact', intact ? STRINGS.intact : STRINGS.broken);
         this._element('measure-intact').classList.toggle('is-broken', !intact);
     }
 
-    _buildCatalog(colors) {
+    _buildCatalog() {
         const list = this._element('catalog');
         for (const entry of CATALOG) {
             const card = this._document.createElement('button');
@@ -66,7 +76,6 @@ export class ControlPanel {
             const canvas = this._document.createElement('canvas');
             canvas.width = canvas.height = THUMBNAIL_SIZE;
             canvas.setAttribute('aria-hidden', 'true');
-            drawThumbnail(canvas, buildKnot(entry), colors);
             const name = this._document.createElement('span');
             name.textContent = STRINGS.knots[entry.id].name;
             card.append(canvas, name);
@@ -84,18 +93,16 @@ export class ControlPanel {
 
         this._bindNumber('radius', view.radius, (v) => { view.radius = v; });
         this._bindNumber('speed', view.stepsPerFrame, (v) => { view.stepsPerFrame = v; });
-        const colorArcs = this._element('color-arcs');
+        const onWalls = [this._element('color-arcs'), this._element('signs')];
         this._bindCheck('walls', view.walls, (v) => {
             view.walls = v;
-            colorArcs.disabled = !v;   // se colorean los diagramas: sin paredes no hay qué
+            for (const input of onWalls) input.disabled = !v;   // son de los diagramas
         });
         this._bindCheck('color-arcs', view.colorArcs, (v) => { view.colorArcs = v; });
+        this._bindCheck('signs', view.signs, (v) => { view.signs = v; });
         this._bindCheck('color-along', view.colorAlong, (v) => { view.colorAlong = v; });
         this._bindCheck('auto-rotate', view.autoRotate, (v) => { view.autoRotate = v; });
-        for (const option of this._document.querySelectorAll('input[name="repulsion"]')) {
-            option.checked = option.value === session.repulsion;
-            option.addEventListener('change', () => { session.repulsion = option.value; });
-        }
+        this._bindChoice('repulsion', session.repulsion, (v) => { session.repulsion = v; });
         this._onRecenter = onRecenter;
     }
 
@@ -103,6 +110,13 @@ export class ControlPanel {
         const input = this._element(id);
         input.value = String(value);
         input.addEventListener('input', () => apply(input.valueAsNumber));
+    }
+
+    _bindChoice(name, value, apply) {
+        for (const option of this._document.querySelectorAll(`input[name="${name}"]`)) {
+            option.checked = option.value === value;
+            option.addEventListener('change', () => apply(option.value));
+        }
     }
 
     _bindCheck(id, value, apply) {

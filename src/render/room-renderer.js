@@ -4,6 +4,7 @@
  * Va antes que el nudo y sin profundidad: las paredes siempre están detrás de todo.
  */
 
+import {arrowStrokes, signStrokes} from './diagram-marks.js';
 import {diagramStrokes, STROKE_FLOATS} from './diagram-strokes.js';
 import {createProgram} from './gl-program.js';
 import {
@@ -13,6 +14,11 @@ import {setStrandColor} from './strand-color.js';
 
 /** Claridad de cada pared (x, y, z): distintas para que se lea la esquina. */
 const SHADES = Object.freeze([0.965, 0.93, 1]);
+
+/** Disco de un signo, en medias habitaciones: del mismo tamaño en pantalla para cualquier nudo. */
+const DISC_RADIUS = 0.046;
+/** Trazo de + y −, en radios del disco. */
+const GLYPH_WIDTH = 0.17;
 
 export class RoomRenderer {
     /** @param {WebGL2RenderingContext} gl */
@@ -55,15 +61,28 @@ export class RoomRenderer {
             if (wall.fade === 0) continue;
             const color = style.wall.map((v) => v * SHADES[wall.axis]);
             this._useOnWall(this._stroke, room, wall, viewProjection, color, style);
-            gl.uniform1f(this._stroke.uniforms.uRadius, room.lineRadius);
             setStrandColor(gl, this._stroke.uniforms, wall.coloring ? {colors: style.arcColors, colorAlong: false} : style);
-            const strokes = diagramStrokes(knot, wall.diagram.arcs, wall.axis, wall.coloring);
-            gl.bindVertexArray(this._strokeArray);
-            gl.bindBuffer(gl.ARRAY_BUFFER, this._strokeBuffer);
-            gl.bufferData(gl.ARRAY_BUFFER, strokes, gl.STREAM_DRAW);
-            gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, strokes.length / STROKE_FLOATS);
+            const {axis, diagram: {arcs}, coloring, signs} = wall, {lineRadius} = room;
+            this._drawStrokes(diagramStrokes(knot, arcs, axis, coloring), lineRadius);
+            if (!signs) continue;
+            this._drawStrokes(arrowStrokes(knot, arcs, axis, lineRadius, coloring), lineRadius);
+            const radius = DISC_RADIUS * room.halfSize;
+            const {discs, glyphs} = signStrokes(knot, signs.crossings, axis, lineRadius, radius);
+            setStrandColor(gl, this._stroke.uniforms, {colors: [...style.signColors, color], colorAlong: false});
+            this._drawStrokes(discs, radius);
+            this._drawStrokes(glyphs, GLYPH_WIDTH * radius);
         }
         gl.disable(gl.BLEND);
+    }
+
+    /** @param {Float32Array|number[]} strokes @param {number} radius — medio ancho */
+    _drawStrokes(strokes, radius) {
+        const gl = this._gl;
+        gl.uniform1f(this._stroke.uniforms.uRadius, radius);
+        gl.bindVertexArray(this._strokeArray);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this._strokeBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(strokes), gl.STREAM_DRAW);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, strokes.length / STROKE_FLOATS);
     }
 
     _useOnWall({program, uniforms}, room, {axis, side, fade}, viewProjection, color, style) {

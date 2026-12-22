@@ -2,7 +2,7 @@
 
 /**
  * @param {Document} document
- * @returns {{background: number[], strands: number[][], strandsCss: string[], arcs: number[][], wall: number[], grid: number[]}} RGB 0..1
+ * @returns {{background: number[], strands: number[][], strandsCss: string[], arcs: number[][], signs: number[][], wall: number[], grid: number[]}} RGB 0..1
  */
 export function readTheme(document) {
     const style = getComputedStyle(document.documentElement);
@@ -11,6 +11,7 @@ export function readTheme(document) {
     return {
         background: parseHex(read('--stage')), wall: parseHex(read('--wall')), grid: parseHex(read('--wall-grid')),
         strands: strandsCss.map(parseHex), strandsCss,
+        signs: ['--sign-plus', '--sign-minus'].map((name) => parseHex(read(name))),
         arcs: ['--arc-1', '--arc-2', '--arc-3'].map((name) => parseHex(read(name))),
     };
 }

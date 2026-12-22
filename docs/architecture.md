@@ -59,6 +59,18 @@ de un color no prueba que estén unidos.
   que más se parece al anterior: así los colores no saltan.
 - Se colorean las paredes y no el tubo porque los arcos dependen de dónde se mire: la cuerda en 3D no los tiene.
 
+## Signos y número de enlace
+
+`findCrossings` ya da el signo de cada cruce. `signedCrossings` elige cuáles se muestran: en un nudo, todos, y su suma
+depende de la pared; en un enlace, solo los de cuerdas distintas, y su suma es siempre el doble del número de enlace
+(sumado entre todos los pares). Así las tres paredes muestran un número que no cambia. El signo depende del sentido en
+que se recorre cada cuerda: por eso las flechas aparecen junto con los signos.
+
+## Girar el nudo o la vista
+
+Girar la vista mueve la cámara: las paredes solo cambian de lado. Girar el nudo (`KnotSession.rotate`) mueve sus
+vértices, y con ellos los diagramas. Es un movimiento rígido: no lo deforma ni interrumpe la relajación.
+
 ## Agregar un nudo
 
 1. Una entrada en `core/knots/catalog.js`, con su polinomio publicado.

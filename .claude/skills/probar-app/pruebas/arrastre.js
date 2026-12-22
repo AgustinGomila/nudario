@@ -23,6 +23,15 @@ export default async (p) => {
     p.exigir(camera.yaw !== yaw, 'arrastrar el fondo gira la vista');
     salida.girado = p.foto();
 
+    const antes = session.knot.positions.slice(), vista = camera.yaw;
+    p.puntero('pointerdown', x, y, {altKey: true});
+    p.exigir(session.grabbedVertex === null, 'con Alt no se tira de la cuerda');
+    p.puntero('pointermove', x + 0.3, y, {altKey: true});
+    p.puntero('pointerup', x + 0.3, y, {altKey: true});
+    p.exigir(camera.yaw === vista, 'con Alt la vista queda quieta');
+    p.exigir(session.knot.positions.some((v, i) => Math.abs(v - antes[i]) > 1), 'con Alt gira el nudo');
+    salida.nudoGirado = p.foto();
+
     p.tecla(' ');
     const {steps} = session;
     p.cuadros(10);

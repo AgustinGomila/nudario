@@ -16,6 +16,7 @@ npm test           # pruebas, con el corredor de Node (22 o posterior)
 |--------------------|--------------------|
 | Tirar de la cuerda | Arrastrarla        |
 | Girar la vista     | Arrastrar el fondo |
+| Girar el nudo      | <kbd>Alt</kbd> y arrastrar |
 | Acercar            | Rueda, o dos dedos |
 | Pausar o relajar   | <kbd>Espacio</kbd> |
 | Reiniciar el nudo  | <kbd>R</kbd>       |
@@ -28,6 +29,7 @@ npm test           # pruebas, con el corredor de Node (22 o posterior)
 - Relajación con dos repulsiones: *cercana*, que da formas compactas, y *lejana*, que ayuda a desenredar.
 - Tres paredes detrás del nudo, una por eje, con el diagrama plano que se ve desde cada una y su cantidad de cruces.
 - Coloreo de los diagramas con tres colores, para ver por qué el trébol no se deshace.
+- Signos de los cruces y número de enlace, con la suma que se ve desde cada pared.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
 
 ## Estructura

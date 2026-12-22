@@ -7,6 +7,7 @@
  */
 
 import {closedLength, resampleClosed} from '../geometry/curves.js';
+import {rotateVectors} from '../geometry/rotation.js';
 
 /** Mínimo de vértices de una componente: con menos no hay curva que relajar. */
 const MIN_VERTICES = 12;
@@ -73,6 +74,11 @@ export class Knot {
             const mean = sum / n;
             for (let i = axis; i < p.length; i += 3) p[i] -= mean;
         }
+    }
+
+    /** Gira alrededor del origen. @param {number[]} axis — unitario @param {number} angle — radianes */
+    rotate(axis, angle) {
+        rotateVectors(this.positions, axis, angle);
     }
 
     /** Distancia del origen al vértice más lejano. */

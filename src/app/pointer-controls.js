@@ -1,8 +1,8 @@
 /**
  * PointerControls — Traduce puntero, rueda y pellizco a acciones sobre la cuerda y la cámara.
  *
- * Arrastrar la cuerda tira de ella; arrastrar el fondo gira la vista; la rueda o dos dedos
- * acercan. Sirve igual con mouse, lápiz o dedo.
+ * Arrastrar la cuerda tira de ella; arrastrar el fondo gira la vista; con Alt, en cualquier parte,
+ * gira el nudo en su lugar; la rueda o dos dedos acercan. Salvo Alt, sirve igual con mouse, lápiz o dedo.
  */
 
 /** Distancia máxima a la cuerda, en píxeles, para agarrarla. */
@@ -22,6 +22,8 @@ export class PointerControls {
         this._session = session;
         this._pointers = new Map();
         this._grabDepth = 0;
+        /** El arrastre en curso gira el nudo: empezó con Alt. */
+        this._turning = false;
         /** Vértice bajo el puntero, o null. */
         this.hoveredVertex = null;
 
@@ -46,11 +48,13 @@ export class PointerControls {
         this._canvas.setPointerCapture(e.pointerId);
         this._pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
         if (this._pointers.size > 1) {
+            this._turning = false;
             // El segundo dedo convierte el gesto en zoom
             this._session.release();
             return;
         }
-        const hit = this._pick(e);
+        this._turning = e.altKey;
+        const hit = this._turning ? null : this._pick(e);
         this._hover(hit?.vertex ?? null);
         if (hit) {
             this._grabDepth = hit.depth;
@@ -71,8 +75,10 @@ export class PointerControls {
             this._camera.zoom(before / Math.max(1, this._spread()));
             return;
         }
+        const turnX = (e.clientX - last.x) * ROTATE_SPEED, turnY = (e.clientY - last.y) * ROTATE_SPEED;
         if (this._session.grabbedVertex !== null) this._session.grab(this._session.grabbedVertex, this._pointAt(e));
-        else this._camera.rotate(-(e.clientX - last.x) * ROTATE_SPEED, (e.clientY - last.y) * ROTATE_SPEED);
+        else if (this._turning) this._turnKnot(turnX, turnY);
+        else this._camera.rotate(-turnX, turnY);
         this._pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
     }
 
@@ -80,6 +86,13 @@ export class PointerControls {
         if (!this._pointers.delete(e.pointerId)) return;
         if (this._session.grabbedVertex !== null) this._session.release();
         this._updateCursor();
+    }
+
+    /** Gira el nudo sobre los ejes de la pantalla: lo que está adelante sigue al puntero. */
+    _turnKnot(turnX, turnY) {
+        const {right, up} = this._camera.basis;
+        this._session.rotate(up, turnX);
+        this._session.rotate(right, turnY);
     }
 
     /** Vértice más cercano al puntero en pantalla; entre los que están a mano, el de adelante. */

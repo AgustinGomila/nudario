@@ -83,6 +83,25 @@ export function linkingNumber(crossings, a, b) {
     return sum / 2;
 }
 
+/** Los de todos los pares de componentes: 0 con 1, 0 con 2, 1 con 2… */
+export function linkingNumbers(crossings, componentCount) {
+    const numbers = [];
+    for (let a = 0; a < componentCount; a++) {
+        for (let b = a + 1; b < componentCount; b++) numbers.push(linkingNumber(crossings, a, b));
+    }
+    return numbers;
+}
+
+/**
+ * Cruces cuyo signo se muestra: en un enlace, solo los de cuerdas distintas. La suma de esos es el doble
+ * del número de enlace; la de un nudo depende del diagrama.
+ * @returns {{crossings: Crossing[], sum: number}}
+ */
+export function signedCrossings(crossings, componentCount) {
+    const shown = crossings.filter((c) => componentCount === 1 || c.overComponent !== c.underComponent);
+    return {crossings: shown, sum: shown.reduce((sum, {sign}) => sum + sign, 0)};
+}
+
 function project({positions: p, vertexCount: n}, {right, up, toward}) {
     const along = (axis) => Float64Array.from({length: n}, (_, i) =>
         p[3 * i] * axis[0] + p[3 * i + 1] * axis[1] + p[3 * i + 2] * axis[2]);

@@ -6,16 +6,17 @@
  * pared. Sin WebGL: solo geometría.
  */
 
+import {signedCrossings} from '../core/topology/crossings.js';
 import {buildDiagram} from '../core/topology/diagram.js';
 import {ArcPainter} from './arc-painter.js';
 
 export const AXES = Object.freeze(['x', 'y', 'z']);
 
 /** Media habitación, en radios del nudo, y cuánto del camino hacia ese tamaño hace por cuadro. */
-const SIZE = 1.15;
+const SIZE = 1.55;
 const FOLLOW = 0.08;
 /** El nudo nunca toca una pared, aunque crezca de golpe. */
-const MIN_SIZE = 1.04;
+const MIN_SIZE = 1.1;
 /** Media habitación → radio a encuadrar para que se vean las paredes. */
 const VIEW_RADIUS = 1.65;
 /** Una pared vista casi de canto se desvanece: ahí es donde cambia de lado. */
@@ -33,7 +34,9 @@ export class ProjectionRoom {
         this.lineRadius = 0;
         /**
          * `coloring`: color de cada arco, 0..2; null si no se pidió o no hay ninguno con más de un color.
-         * @type {{axis: number, side: 1|-1, fade: number, diagram: ReturnType<typeof buildDiagram>, coloring: number[]|null}[]}
+         * `signs`: los cruces a marcar y su suma; null si no se pidieron.
+         * @type {{axis: number, side: 1|-1, fade: number, diagram: ReturnType<typeof buildDiagram>,
+         *   coloring: number[]|null, signs: ReturnType<typeof signedCrossings>|null}[]}
          */
         this.walls = [];
         this._painters = AXES.map(() => new ArcPainter());
@@ -55,9 +58,9 @@ export class ProjectionRoom {
      * @param {import('../core/knots/knot.js').Knot} knot
      * @param {import('./orbit-camera.js').OrbitCamera} camera
      * @param {number} tubeRadius
-     * @param {boolean} [colorArcs] — buscar un coloreo con tres colores para cada pared
+     * @param {{colorArcs?: boolean, signs?: boolean}} [show] — coloreo con tres colores; signos de los cruces
      */
-    update(knot, camera, tubeRadius, colorArcs = false) {
+    update(knot, camera, tubeRadius, {colorArcs = false, signs = false} = {}) {
         this.lineRadius = LINE_WIDTH * tubeRadius;
         const {back} = camera.basis;
         this.walls = AXES.map((_, axis) => {
@@ -69,6 +72,7 @@ export class ProjectionRoom {
             return {
                 axis, side, diagram, fade: smoothstep(...FADE_RANGE, Math.abs(back[axis])),
                 coloring: colorArcs ? this._painters[axis].paint(knot, diagram) : null,
+                signs: signs ? signedCrossings(diagram.crossings, knot.components.length) : null,
             };
         });
     }
