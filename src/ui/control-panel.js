@@ -18,7 +18,8 @@ export class ControlPanel {
      * @param {Object} options
      * @param {import('../app/knot-session.js').KnotSession} options.session
      * @param {{radius: number, walls: boolean, colorArcs: boolean, signs: boolean, moves: boolean, holdMoves: boolean,
-     *   seifert: boolean, seifertOpacity: number, colorAlong: boolean, fourPlay: boolean, autoRotate: boolean, rotationAxis: 'x'|'y'|'z', stepsPerFrame: number}} options.view
+     *   seifert: boolean, seifertOpacity: number, colorAlong: boolean, fourPlay: boolean, fourSpeed: number, autoRotate: boolean,
+     *   rotationAxis: 'x'|'y'|'z', rotationSpeed: number, stepsPerFrame: number}} options.view
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
      * @param {() => void} options.onRecenter
@@ -86,7 +87,7 @@ export class ControlPanel {
     /** @param {boolean} on @param {number} angle — radianes */
     showFour(on, angle) {
         this._element('four').checked = on;
-        for (const id of ['four-play', 'four-angle']) this._element(id).disabled = !on;
+        for (const id of ['four-play', 'four-angle', 'four-speed']) this._element(id).disabled = !on;
         this._element('relax-toggle').disabled = on;
         const degrees = String(Math.round(angle * 180 / Math.PI));
         if (this._element('four-angle').value !== degrees) this._element('four-angle').value = degrees;
@@ -152,6 +153,9 @@ export class ControlPanel {
         this._bindCheck('four-play', view.fourPlay, (v) => {
             view.fourPlay = v;
         });
+        this._bindNumber('four-speed', view.fourSpeed, (v) => {
+            view.fourSpeed = v;
+        });
         this._bindNumber('four-angle', 0, (degrees) => {
             session.fourAngle = degrees * Math.PI / 180;
             // Mover el control a mano lo frena: si no, se escaparía del puntero
@@ -162,7 +166,12 @@ export class ControlPanel {
         });
         this._bindCheck('auto-rotate', view.autoRotate, (v) => {
             view.autoRotate = v;
+            this._element('rotation-speed').disabled = !v;
         });
+        this._bindNumber('rotation-speed', view.rotationSpeed, (v) => {
+            view.rotationSpeed = v;
+        });
+        this._element('rotation-speed').disabled = !view.autoRotate;
         this._bindChoice('rotation-axis', view.rotationAxis, (v) => {
             view.rotationAxis = v;
         });

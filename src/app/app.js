@@ -24,10 +24,8 @@ const FRAME_BUDGET_MS = 9;
 const SURFACE_BUDGET_MS = 2.5;
 /** Cada cuánto se rehacen las medidas (polinomio y demás) mientras el nudo se mueve. */
 const MEASURE_INTERVAL_MS = 500;
-const AUTO_ROTATE_SPEED = 0.25;   // radianes por segundo
 /** Cuánto se frena el nudo en cada movimiento de Reidemeister, si se pidió. */
 const HOLD_MS = 1000;
-const FOUR_SPEED = 0.5;   // radianes por segundo
 const HIGHLIGHT_RADIUS = 2.2;
 
 export class App {
@@ -55,8 +53,10 @@ export class App {
             moves: false,
             holdMoves: false,
             fourPlay: true,
+            fourSpeed: 0.5,   // radianes por segundo, igual que rotationSpeed
             autoRotate: false,
             rotationAxis: 'y',
+            rotationSpeed: 0.25,
             stepsPerFrame: 6
         };
         this.alexander = new AlexanderDialog(document);
@@ -112,11 +112,11 @@ export class App {
         const active = session.active;
         if (active && !held) session.advance(view.stepsPerFrame, performance.now() + FRAME_BUDGET_MS);
         if (view.autoRotate && !held && session.grabbedVertex === null) {
-            session.rotate(AXES.map((axis) => (axis === view.rotationAxis ? 1 : 0)), AUTO_ROTATE_SPEED * seconds);
+            session.rotate(AXES.map((axis) => (axis === view.rotationAxis ? 1 : 0)), view.rotationSpeed * seconds);
         }
 
         if (session.four && view.fourPlay && !held) {
-            session.fourAngle = (session.fourAngle + FOUR_SPEED * seconds) % (2 * Math.PI);
+            session.fourAngle = (session.fourAngle + view.fourSpeed * seconds) % (2 * Math.PI);
         }
         this.panel.showFour(session.four !== null, session.fourAngle);
         if (session.knot !== this._drawnKnot) {
