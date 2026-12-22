@@ -6,7 +6,11 @@ import {fileURLToPath} from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PORT = Number(process.argv[2] ?? 8080);
-const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8'};
+const TYPES = {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8'
+};
 
 createServer(async (request, response) => {
     try {
@@ -14,7 +18,10 @@ createServer(async (request, response) => {
         const file = resolve(ROOT, path);
         if (!file.startsWith(resolve(ROOT) + sep)) throw new Error('fuera de la carpeta');
         const body = await readFile(file);
-        response.writeHead(200, {'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store'});
+        response.writeHead(200, {
+            'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
+            'Cache-Control': 'no-store'
+        });
         response.end(body);
     } catch {
         response.writeHead(404).end('No encontrado');

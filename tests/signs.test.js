@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {KnotSession} from '../src/app/knot-session.js';
-import {CATALOG, buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
+import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {findCrossings, linkingNumbers, signedCrossings} from '../src/core/topology/crossings.js';
 import {buildDiagram} from '../src/core/topology/diagram.js';
-import {arrowStrokes, signStrokes, SIGN_COLOR} from '../src/render/diagram-marks.js';
+import {arrowStrokes, SIGN_COLOR, signStrokes} from '../src/render/diagram-marks.js';
 import {STROKE_FLOATS} from '../src/render/diagram-strokes.js';
 import {STRINGS} from '../src/ui/strings.js';
 
@@ -49,7 +49,8 @@ test('cada signo se dibuja junto a su cruce, y las flechas siguen la cuerda', ()
             const plus = crossings.filter((c) => c.sign > 0).length;
             assert.equal(glyphs.length, (crossings.length + plus) * STROKE_FLOATS);
             crossings.forEach(({over, sign}, k) => {
-                const vertex = Math.floor(over), at = [(axis + 1) % 3, (axis + 2) % 3].map((c) => knot.positions[3 * vertex + c]);
+                const vertex = Math.floor(over),
+                    at = [(axis + 1) % 3, (axis + 2) % 3].map((c) => knot.positions[3 * vertex + c]);
                 const distance = Math.hypot(discs[6 * k] - at[0], discs[6 * k + 1] - at[1]);
                 assert.ok(distance < 2 * (line + radius) + 1.5, `${entry.id}: ${distance}`);
                 assert.equal(discs[6 * k + 5], sign > 0 ? SIGN_COLOR.PLUS : SIGN_COLOR.MINUS);

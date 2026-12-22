@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {CATALOG, buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
+import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {closedBraid, torus} from '../src/core/knots/generators.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {alexanderPolynomial, knotDeterminant} from '../src/core/topology/alexander.js';

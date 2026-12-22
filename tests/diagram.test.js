@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {Relaxer} from '../src/core/dynamics/relaxer.js';
-import {CATALOG, buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
+import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {buildDiagram} from '../src/core/topology/diagram.js';
 import {diagramStrokes, STROKE_FLOATS} from '../src/render/diagram-strokes.js';
 import {OrbitCamera} from '../src/render/orbit-camera.js';
@@ -25,7 +25,10 @@ test('un arco por paso por abajo, y cada corte rodea solo su cruce', () => {
                 const under = crossings.filter((x) => x.underComponent === c).map((x) => x.under - start);
                 const over = crossings.filter((x) => x.overComponent === c).map((x) => x.over - start);
                 assert.equal(own.length, Math.max(1, under.length), entry.id);
-                const drawn = (at) => own.some(({from, to}) => [at - count, at, at + count].some((v) => v >= from && v <= to));
+                const drawn = (at) => own.some(({
+                                                    from,
+                                                    to
+                                                }) => [at - count, at, at + count].some((v) => v >= from && v <= to));
                 assert.ok(own.every(({from, to}) => to >= from), entry.id);
                 assert.ok(over.every(drawn), `${entry.id}: se cortó una hebra de arriba`);
                 assert.ok(!under.some(drawn), `${entry.id}: no se cortó la de abajo`);
@@ -35,8 +38,10 @@ test('un arco por paso por abajo, y cada corte rodea solo su cruce', () => {
 });
 
 test('una pared nunca muestra menos cruces que el mínimo del nudo', () => {
-    const minimum = {trefoil: 3, figureEight: 4, cinquefoil: 5, threeTwist: 5, stevedore: 6, sixThree: 6,
-        torus34: 8, hopf: 2, whitehead: 5, borromean: 6, tangledCircle: 0};
+    const minimum = {
+        trefoil: 3, figureEight: 4, cinquefoil: 5, threeTwist: 5, stevedore: 6, sixThree: 6,
+        torus34: 8, hopf: 2, whitehead: 5, borromean: 6, tangledCircle: 0
+    };
     for (const entry of CATALOG) {
         const knot = relaxed(entry);
         for (const axis of AXES) {

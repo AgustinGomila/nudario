@@ -1,12 +1,17 @@
 /** Las capas solo dependen hacia abajo: core ← render ← ui ← app. */
 import assert from 'node:assert/strict';
-import {readFileSync, readdirSync} from 'node:fs';
+import {readdirSync, readFileSync} from 'node:fs';
 import {dirname, join, relative, resolve, sep} from 'node:path';
 import {test} from 'node:test';
 import {fileURLToPath} from 'node:url';
 
 const SOURCE = fileURLToPath(new URL('../src', import.meta.url));
-const ALLOWED = {core: ['core'], render: ['render', 'core'], ui: ['ui', 'render', 'core'], app: ['app', 'ui', 'render', 'core']};
+const ALLOWED = {
+    core: ['core'],
+    render: ['render', 'core'],
+    ui: ['ui', 'render', 'core'],
+    app: ['app', 'ui', 'render', 'core']
+};
 
 const files = readdirSync(SOURCE, {recursive: true}).filter((f) => f.endsWith('.js') && f.includes(sep));
 

@@ -29,16 +29,6 @@ export class KnotSession {
         this._reference = [];
     }
 
-    /** Carga un nudo del catálogo desde su forma inicial. */
-    load(id) {
-        this.entry = catalogEntry(id);
-        this.knot = buildKnot(this.entry);
-        this._relaxer = new Relaxer(this.knot);
-        this._reference = alexanderPolynomial(this.knot);
-        this.steps = 0;
-        this._settled = false;
-    }
-
     get phase() {
         if (!this._relaxing) return Phase.PAUSED;
         return this._settled ? Phase.SETTLED : Phase.RELAXING;
@@ -62,10 +52,25 @@ export class KnotSession {
         this._wake();
     }
 
-    // ─── Arrastre ─────────────────────────────────────────────────────────
-
     get grabbedVertex() {
         return this._relaxer.pull?.vertex ?? null;
+    }
+
+    // ─── Arrastre ─────────────────────────────────────────────────────────
+
+    /** Hay algo que simular. */
+    get active() {
+        return this._relaxer.pull !== null || (this._relaxing && !this._settled);
+    }
+
+    /** Carga un nudo del catálogo desde su forma inicial. */
+    load(id) {
+        this.entry = catalogEntry(id);
+        this.knot = buildKnot(this.entry);
+        this._relaxer = new Relaxer(this.knot);
+        this._reference = alexanderPolynomial(this.knot);
+        this.steps = 0;
+        this._settled = false;
     }
 
     grab(vertex, target) {
@@ -78,16 +83,11 @@ export class KnotSession {
         this._wake();
     }
 
+    // ─── Simulación ───────────────────────────────────────────────────────
+
     /** Gira el nudo en su lugar. Es rígido: si estaba acomodado, sigue acomodado. */
     rotate(axis, angle) {
         this._relaxer.rotate(axis, angle);
-    }
-
-    // ─── Simulación ───────────────────────────────────────────────────────
-
-    /** Hay algo que simular. */
-    get active() {
-        return this._relaxer.pull !== null || (this._relaxing && !this._settled);
     }
 
     /**

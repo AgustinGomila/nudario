@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {Relaxer} from '../src/core/dynamics/relaxer.js';
-import {CATALOG, buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
+import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {alexanderPolynomial, knotDeterminant} from '../src/core/topology/alexander.js';
 import {threeColorings, usesOneColor} from '../src/core/topology/coloring.js';

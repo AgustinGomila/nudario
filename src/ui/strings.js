@@ -16,7 +16,10 @@ export const STRINGS = Object.freeze({
         hopf: {name: 'Enlace de Hopf', note: 'Dos anillos enganchados: el enlace más simple.'},
         whitehead: {name: 'Enlace de Whitehead', note: 'Número de enlace cero, pero los anillos no se sueltan.'},
         borromean: {name: 'Anillos borromeos', note: 'Los tres están unidos, aunque ningún par está enganchado.'},
-        tangledCircle: {name: 'Círculo enredado', note: 'Parece un nudo y no lo es. Con repulsión lejana se deshace solo.'},
+        tangledCircle: {
+            name: 'Círculo enredado',
+            note: 'Parece un nudo y no lo es. Con repulsión lejana se deshace solo.'
+        },
     }),
     /** Por valor de Phase (app/knot-session.js). */
     phases: Object.freeze({relaxing: 'Relajando', settled: 'Acomodado', paused: 'En pausa'}),

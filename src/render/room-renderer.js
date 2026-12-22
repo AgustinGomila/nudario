@@ -8,7 +8,10 @@ import {arrowStrokes, signStrokes} from './diagram-marks.js';
 import {diagramStrokes, STROKE_FLOATS} from './diagram-strokes.js';
 import {createProgram} from './gl-program.js';
 import {
-    STROKE_FRAGMENT_SHADER, STROKE_VERTEX_SHADER, WALL_FRAGMENT_SHADER, WALL_VERTEX_SHADER,
+    STROKE_FRAGMENT_SHADER,
+    STROKE_VERTEX_SHADER,
+    WALL_FRAGMENT_SHADER,
+    WALL_VERTEX_SHADER,
 } from './room-shaders.js';
 import {setStrandColor} from './strand-color.js';
 
@@ -61,7 +64,10 @@ export class RoomRenderer {
             if (wall.fade === 0) continue;
             const color = style.wall.map((v) => v * SHADES[wall.axis]);
             this._useOnWall(this._stroke, room, wall, viewProjection, color, style);
-            setStrandColor(gl, this._stroke.uniforms, wall.coloring ? {colors: style.arcColors, colorAlong: false} : style);
+            setStrandColor(gl, this._stroke.uniforms, wall.coloring ? {
+                colors: style.arcColors,
+                colorAlong: false
+            } : style);
             const {axis, diagram: {arcs}, coloring, signs} = wall, {lineRadius} = room;
             this._drawStrokes(diagramStrokes(knot, arcs, axis, coloring), lineRadius);
             if (!signs) continue;

@@ -4,7 +4,7 @@
  * Lee y escribe `session` y `view`, y avisa con callbacks lo que excede al panel.
  */
 
-import {CATALOG, buildKnot, catalogEntry} from '../core/knots/catalog.js';
+import {buildKnot, CATALOG, catalogEntry} from '../core/knots/catalog.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {polynomialText} from './polynomial-text.js';
 import {STRINGS} from './strings.js';
@@ -94,18 +94,32 @@ export class ControlPanel {
         this._element('restart').addEventListener('click', () => this._restart());
         this._element('recenter').addEventListener('click', onRecenter);
 
-        this._bindNumber('radius', view.radius, (v) => { view.radius = v; });
-        this._bindNumber('speed', view.stepsPerFrame, (v) => { view.stepsPerFrame = v; });
+        this._bindNumber('radius', view.radius, (v) => {
+            view.radius = v;
+        });
+        this._bindNumber('speed', view.stepsPerFrame, (v) => {
+            view.stepsPerFrame = v;
+        });
         const onWalls = [this._element('color-arcs'), this._element('signs')];
         this._bindCheck('walls', view.walls, (v) => {
             view.walls = v;
             for (const input of onWalls) input.disabled = !v;   // son de los diagramas
         });
-        this._bindCheck('color-arcs', view.colorArcs, (v) => { view.colorArcs = v; });
-        this._bindCheck('signs', view.signs, (v) => { view.signs = v; });
-        this._bindCheck('color-along', view.colorAlong, (v) => { view.colorAlong = v; });
-        this._bindCheck('auto-rotate', view.autoRotate, (v) => { view.autoRotate = v; });
-        this._bindChoice('repulsion', session.repulsion, (v) => { session.repulsion = v; });
+        this._bindCheck('color-arcs', view.colorArcs, (v) => {
+            view.colorArcs = v;
+        });
+        this._bindCheck('signs', view.signs, (v) => {
+            view.signs = v;
+        });
+        this._bindCheck('color-along', view.colorAlong, (v) => {
+            view.colorAlong = v;
+        });
+        this._bindCheck('auto-rotate', view.autoRotate, (v) => {
+            view.autoRotate = v;
+        });
+        this._bindChoice('repulsion', session.repulsion, (v) => {
+            session.repulsion = v;
+        });
         this._onRecenter = onRecenter;
     }
 

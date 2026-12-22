@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {Relaxer} from '../src/core/dynamics/relaxer.js';
-import {CATALOG, buildKnot} from '../src/core/knots/catalog.js';
+import {buildKnot, CATALOG} from '../src/core/knots/catalog.js';
 import {OrbitCamera} from '../src/render/orbit-camera.js';
 import {TubeMesh, VERTEX_FLOATS} from '../src/render/tube-mesh.js';
 
@@ -37,7 +37,8 @@ test('el avance no vuelve atrás en ningún triángulo: si no, ahí se verían t
     for (const entry of CATALOG) {
         const knot = buildKnot(entry), mesh = new TubeMesh(knot);
         mesh.update(0.3);
-        const advance = (i) => mesh.vertices[i * VERTEX_FLOATS + 6], corner = (i) => [0, 1, 2].map((c) => mesh.vertices[i * VERTEX_FLOATS + c]);
+        const advance = (i) => mesh.vertices[i * VERTEX_FLOATS + 6],
+            corner = (i) => [0, 1, 2].map((c) => mesh.vertices[i * VERTEX_FLOATS + c]);
         for (let k = 0; k < mesh.indices.length; k += 6) {
             const [a, , b] = mesh.indices.subarray(k, k + 3);
             assert.ok(advance(b) > advance(a) && advance(b) - advance(a) < 0.02, entry.id);

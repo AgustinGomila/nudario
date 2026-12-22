@@ -56,7 +56,9 @@ function kernel(rows, columns) {
     return free.map((column) => {
         const solution = new Array(columns).fill(0);
         solution[column] = 1;
-        pivots.forEach((pivot, r) => { solution[pivot] = (3 - rows[r][column]) % 3; });
+        pivots.forEach((pivot, r) => {
+            solution[pivot] = (3 - rows[r][column]) % 3;
+        });
         return solution;
     });
 }

@@ -22,6 +22,21 @@ export class OrbitCamera {
         this.recenter();
     }
 
+    /** Ejes de la pantalla en el espacio. */
+    get basis() {
+        const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+        return {right: [cy, 0, -sy], up: [-sy * sp, cp, -cy * sp], back: [sy * cp, sp, cy * cp]};
+    }
+
+    get eye() {
+        return this.basis.back.map((v) => v * this.distance);
+    }
+
+    get viewProjection() {
+        const projection = perspective(FOV, this.aspect, this.distance * 0.02, this.distance * 4);
+        return multiply(projection, view(this.eye, this.basis));
+    }
+
     /** Vuelve a la vista inicial y a seguir el tamaño. */
     recenter() {
         this.yaw = INITIAL.yaw;
@@ -49,21 +64,6 @@ export class OrbitCamera {
         const halfAngle = Math.min(FOV / 2, Math.atan(Math.tan(FOV / 2) * this.aspect));
         const target = FIT_MARGIN * radius / Math.sin(halfAngle);
         this.distance += (immediate ? 1 : FOLLOW) * (target - this.distance);
-    }
-
-    /** Ejes de la pantalla en el espacio. */
-    get basis() {
-        const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
-        return {right: [cy, 0, -sy], up: [-sy * sp, cp, -cy * sp], back: [sy * cp, sp, cy * cp]};
-    }
-
-    get eye() {
-        return this.basis.back.map((v) => v * this.distance);
-    }
-
-    get viewProjection() {
-        const projection = perspective(FOV, this.aspect, this.distance * 0.02, this.distance * 4);
-        return multiply(projection, view(this.eye, this.basis));
     }
 
     /**

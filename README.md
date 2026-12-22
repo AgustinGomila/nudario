@@ -12,15 +12,15 @@ npm start          # http://localhost:8080 (otro puerto: npm start 3000)
 npm test           # pruebas, con el corredor de Node (22 o posterior)
 ```
 
-| Acción             | Cómo               |
-|--------------------|--------------------|
-| Tirar de la cuerda | Arrastrarla        |
-| Girar la vista     | Arrastrar el fondo |
+| Acción             | Cómo                       |
+|--------------------|----------------------------|
+| Tirar de la cuerda | Arrastrarla                |
+| Girar la vista     | Arrastrar el fondo         |
 | Girar el nudo      | <kbd>Alt</kbd> y arrastrar |
-| Acercar            | Rueda, o dos dedos |
-| Pausar o relajar   | <kbd>Espacio</kbd> |
-| Reiniciar el nudo  | <kbd>R</kbd>       |
-| Recentrar          | <kbd>C</kbd>       |
+| Acercar            | Rueda, o dos dedos         |
+| Pausar o relajar   | <kbd>Espacio</kbd>         |
+| Reiniciar el nudo  | <kbd>R</kbd>               |
+| Recentrar          | <kbd>C</kbd>               |
 
 ## Qué trae
 

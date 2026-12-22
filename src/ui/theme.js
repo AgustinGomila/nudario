@@ -20,7 +20,8 @@ export function chooseTheme(document, choice) {
     document.documentElement.dataset.theme = choice;
     try {
         localStorage.setItem(STORAGE_KEY, choice);
-    } catch { /* sin almacenamiento, dura hasta cerrar la página */ }
+    } catch { /* sin almacenamiento, dura hasta cerrar la página */
+    }
 }
 
 /**
