@@ -36,6 +36,11 @@ export default async (p) => {
     p.tecla(' ');
     p.cambiar('auto-rotate', true);
     p.cuadros(30);
+    const eje = (c) => session.knot.positions[c], enY = eje(1);
+    document.querySelector('input[name="rotation-axis"][value="x"]').click();
+    const enX = eje(0);
+    p.cuadros(30);
+    p.exigir(Math.abs(eje(0) - enX) < 1e-9 && Math.abs(eje(1) - enY) > 1e-3, 'gira sobre el eje elegido');
     p.cambiar('auto-rotate', false);
     p.exigir(camera.yaw === quieta && session.knot.positions.some((v, i) => Math.abs(v - previas[i]) > 0.5),
         'girar solo mueve el nudo, no la vista');

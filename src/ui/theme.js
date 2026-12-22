@@ -28,7 +28,7 @@ export function chooseTheme(document, choice) {
  * Colores del tema en uso, RGB 0..1; `strandsCss`, como texto CSS.
  * @param {Document} document
  * @returns {{background: number[], strands: number[][], strandsCss: string[], arcs: number[][], signs: number[][],
- *   wall: number[], grid: number[]}}
+ *   arrow: number[], wall: number[], grid: number[]}}
  */
 export function readTheme(document) {
     // light-dark() se resuelve recién al usarse en una propiedad: hace falta un elemento
@@ -45,7 +45,7 @@ export function readTheme(document) {
         background: rgb('--stage'), wall: rgb('--wall'), grid: rgb('--wall-grid'),
         strands: strandsCss.map(parseRgb), strandsCss,
         arcs: ['--arc-1', '--arc-2', '--arc-3'].map(rgb),
-        signs: ['--sign-plus', '--sign-minus'].map(rgb),
+        signs: ['--sign-plus', '--sign-minus'].map(rgb), arrow: rgb('--arrow'),
     };
     probe.remove();
     return theme;

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {KnotSession} from '../src/app/knot-session.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
+import {Knot} from '../src/core/knots/knot.js';
 import {findCrossings, linkingNumbers, signedCrossings} from '../src/core/topology/crossings.js';
 import {buildDiagram} from '../src/core/topology/diagram.js';
 import {arrowStrokes, SIGN_COLOR, signStrokes} from '../src/render/diagram-marks.js';
@@ -57,7 +58,7 @@ test('cada signo se dibuja junto a su cruce, y las flechas siguen la cuerda', ()
             });
             const arrows = arrowStrokes(knot, arcs, axis, line);
             assert.ok([...discs, ...glyphs, ...arrows].every(Number.isFinite), entry.id);
-            assert.equal(arrows.length % (2 * STROKE_FLOATS), 0);
+            assert.equal(arrows.length % (10 * STROKE_FLOATS), 0);
         }
     }
 });
@@ -91,4 +92,17 @@ test('etiqueta de pared y número de enlace como texto', () => {
         'x · 8 cruces · entre cuerdas suman +2 · no se colorea');
     assert.equal(STRINGS.linking([]), '—');
     assert.equal(STRINGS.linking([0, -1, 1]), '0, −1, +1');
+});
+
+test('las flechas quedan dentro del ancho de la cuerda y apuntan en su sentido', () => {
+    // Un anillo que gira en sentido antihorario, visto de frente
+    const ring = Array.from({length: 80}, (_, i) => [Math.cos(i * Math.PI / 40), Math.sin(i * Math.PI / 40), 0]);
+    const knot = Knot.fromCurves([ring], 80), radius = 80 / (2 * Math.PI), line = 0.3;
+    const strokes = arrowStrokes(knot, [{component: 0, from: 0, to: 80}], 2, line);
+    assert.ok(strokes.length > 0);
+    for (let o = 0; o < strokes.length; o += STROKE_FLOATS) {
+        const [x0, y0, x1, y1] = strokes.slice(o, o + 4);
+        for (const [x, y] of [[x0, y0], [x1, y1]]) assert.ok(Math.abs(Math.hypot(x, y) - radius) < line);
+        assert.ok(x0 * y1 - y0 * x1 > 0, 'antihorario');
+    }
 });

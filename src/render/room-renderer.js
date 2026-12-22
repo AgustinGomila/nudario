@@ -4,7 +4,7 @@
  * Va antes que el nudo y sin profundidad: las paredes siempre están detrás de todo.
  */
 
-import {arrowStrokes, signStrokes} from './diagram-marks.js';
+import {ARROW_WIDTH, arrowStrokes, signStrokes} from './diagram-marks.js';
 import {diagramStrokes, STROKE_FLOATS} from './diagram-strokes.js';
 import {createProgram} from './gl-program.js';
 import {
@@ -20,6 +20,8 @@ const SHADES = Object.freeze([0.965, 0.93, 1]);
 
 /** Disco de un signo, en medias habitaciones: del mismo tamaño en pantalla para cualquier nudo. */
 const DISC_RADIUS = 0.046;
+/** Tinta sobre la pared, más apagada que la cuerda. Las flechas van sin apagar, para que contrasten. */
+const WASH = 0.28;
 /** Trazo de + y −, en radios del disco. */
 const GLYPH_WIDTH = 0.17;
 
@@ -71,7 +73,8 @@ export class RoomRenderer {
             const {axis, diagram: {arcs}, coloring, signs} = wall, {lineRadius} = room;
             this._drawStrokes(diagramStrokes(knot, arcs, axis, coloring), lineRadius);
             if (!signs) continue;
-            this._drawStrokes(arrowStrokes(knot, arcs, axis, lineRadius, coloring), lineRadius);
+            setStrandColor(gl, this._stroke.uniforms, {colors: [style.arrow], colorAlong: false});
+            this._drawStrokes(arrowStrokes(knot, arcs, axis, lineRadius), ARROW_WIDTH * lineRadius, 0);
             const radius = DISC_RADIUS * room.halfSize;
             const {discs, glyphs} = signStrokes(knot, signs.crossings, axis, lineRadius, radius);
             setStrandColor(gl, this._stroke.uniforms, {colors: [...style.signColors, color], colorAlong: false});
@@ -81,9 +84,10 @@ export class RoomRenderer {
         gl.disable(gl.BLEND);
     }
 
-    /** @param {Float32Array|number[]} strokes @param {number} radius — medio ancho */
-    _drawStrokes(strokes, radius) {
+    /** @param {Float32Array|number[]} strokes @param {number} radius — medio ancho @param {number} [wash] */
+    _drawStrokes(strokes, radius, wash = WASH) {
         const gl = this._gl;
+        gl.uniform1f(this._stroke.uniforms.uWash, wash);
         gl.uniform1f(this._stroke.uniforms.uRadius, radius);
         gl.bindVertexArray(this._strokeArray);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._strokeBuffer);

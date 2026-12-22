@@ -16,6 +16,8 @@
     --arc-1: light-dark(#2b4c9b, #6d92f0);
     --arc-2: light-dark(#e3a21a, #f0b93a);
     --arc-3: light-dark(#c9407a, #ec6a9f);
+    /* sobre la cuerda: tiene que contrastar con todos sus colores */
+    --arrow: light-dark(#16181c, #ffffff);
     --sign-plus: light-dark(#0f7a63, #45c9a8);
     --sign-minus: light-dark(#7a3aa8, #c08bf0);
     --error: light-dark(#b3261e, #f28b82);
@@ -385,6 +387,16 @@ dd {
 
 .moves output {
     font-variant-numeric: tabular-nums;
+}
+
+.segmented.is-inline {
+    align-items: center;
+    margin: 0 0 12px;
+}
+
+.segmented input:disabled + span {
+    opacity: 0.45;
+    cursor: default;
 }
 
 /* ─── Polinomio paso a paso ──────────────────────────────────────────── */

@@ -6,11 +6,16 @@
 
 import {smoothPoint} from '../core/geometry/curves.js';
 
-/** Largo de las aletas de una flecha, en radios del trazo, y su apertura. */
-const BARB = 5;
-const BARB_ANGLE = 0.5;
-/** Un arco más corto que esto, en largos de aleta, no lleva flecha. */
-const MIN_ARC = 3;
+/** Medidas de una flecha, en radios del trazo: entra en el ancho de la cuerda, sin taparla. */
+const ARROW_LENGTH = 15;
+const HEAD_LENGTH = 3.4;
+const HEAD_HALF_WIDTH = 0.74;
+/** Medio ancho de la línea de la flecha, ídem. */
+export const ARROW_WIDTH = 0.25;
+/** Tramos del cuerpo: sigue la curva. */
+const ARROW_PIECES = 8;
+/** Una flecha cada tantos lados de cuerda, y al menos una por arco si entra. */
+const ARROW_SPACING = 22;
 
 /** Índices de color de los signos. */
 export const SIGN_COLOR = Object.freeze({PLUS: 0, MINUS: 1, GLYPH: 2});
@@ -20,26 +25,31 @@ const GLYPH = 0.55;
 const MAX_SHIFT = 2;
 
 /**
- * Una flecha a mitad de cada arco, en el sentido de la cuerda.
+ * Flechas finas sobre los arcos, en el sentido de la cuerda.
  * @param {import('../core/knots/knot.js').Knot} knot
  * @param {import('../core/topology/diagram.js').Arc[]} arcs
  * @param {number} axis — el que se aplasta
  * @param {number} lineRadius
- * @param {number[]|null} [coloring] — color de cada arco; sin él, el de su componente
  * @returns {number[]}
  */
-export function arrowStrokes(knot, arcs, axis, lineRadius, coloring = null) {
-    const length = BARB * lineRadius, strokes = [];
-    arcs.forEach(({component, from, to}, k) => {
-        if (to - from < MIN_ARC * length) return;
-        const {start, count} = knot.components[component], at = ((from + to) / 2) % count;
-        const {point: [x, y], along: [dx, dy]} = place(knot, start + at, axis);
-        for (const angle of [BARB_ANGLE, -BARB_ANGLE]) {
-            const cos = Math.cos(angle), sin = Math.sin(angle);
-            strokes.push(x - length * (cos * dx - sin * dy), y - length * (sin * dx + cos * dy), x, y,
-                at / count, coloring ? coloring[k] : component);
+export function arrowStrokes(knot, arcs, axis, lineRadius) {
+    const length = ARROW_LENGTH * lineRadius, strokes = [];
+    for (const {component, from, to} of arcs) {
+        if (to - from < length) continue;
+        const {start, count} = knot.components[component];
+        const amount = Math.max(1, Math.round((to - from) / ARROW_SPACING));
+        for (let k = 0; k < amount; k++) {
+            const tail = from + (to - from) * (k + 0.5) / amount - length / 2;
+            const at = (part) => place(knot, start + (tail + part * length) % count, axis);
+            for (let piece = 0; piece < ARROW_PIECES; piece++) {
+                strokes.push(...at(piece / ARROW_PIECES).point, ...at((piece + 1) / ARROW_PIECES).point, 0, 0);
+            }
+            const {point: [x, y], along: [dx, dy]} = at(1), back = HEAD_LENGTH * lineRadius;
+            for (const side of [HEAD_HALF_WIDTH * lineRadius, -HEAD_HALF_WIDTH * lineRadius]) {
+                strokes.push(x - back * dx - side * dy, y - back * dy + side * dx, x, y, 0, 0);
+            }
         }
-    });
+    }
     return strokes;
 }
 

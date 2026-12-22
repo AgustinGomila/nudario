@@ -68,6 +68,7 @@ flat in vec2 vCurve;
 uniform vec3 uWall;
 uniform vec3 uBackground;
 uniform float uRadius;
+uniform float uWash;          // cuánto se mezcla con la pared
 uniform float uFade;
 out vec4 outColor;
 ${STRAND_COLOR}
@@ -78,7 +79,6 @@ void main() {
     float soft = fwidth(d);
     float alpha = 1.0 - smoothstep(uRadius - soft, uRadius + soft, d);
     if (alpha <= 0.0) discard;
-    // Tinta sobre la pared: más apagada que la cuerda
-    vec3 ink = mix(strandColor(vCurve.x, int(vCurve.y)), uWall, 0.28);
+    vec3 ink = mix(strandColor(vCurve.x, int(vCurve.y)), uWall, uWash);
     outColor = vec4(mix(uBackground, ink, uFade), alpha);
 }`;

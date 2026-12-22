@@ -18,7 +18,7 @@ export class ControlPanel {
      * @param {Object} options
      * @param {import('../app/knot-session.js').KnotSession} options.session
      * @param {{radius: number, walls: boolean, colorArcs: boolean, signs: boolean, moves: boolean,
-     *   colorAlong: boolean, autoRotate: boolean, stepsPerFrame: number}} options.view
+     *   colorAlong: boolean, autoRotate: boolean, rotationAxis: 'x'|'y'|'z', stepsPerFrame: number}} options.view
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
      * @param {() => void} options.onRecenter
@@ -126,6 +126,9 @@ export class ControlPanel {
         });
         this._bindCheck('auto-rotate', view.autoRotate, (v) => {
             view.autoRotate = v;
+        });
+        this._bindChoice('rotation-axis', view.rotationAxis, (v) => {
+            view.rotationAxis = v;
         });
         this._bindChoice('repulsion', session.repulsion, (v) => {
             session.repulsion = v;

@@ -21,7 +21,6 @@ const FRAME_BUDGET_MS = 9;
 /** Cada cuánto se rehacen las medidas (polinomio y demás) mientras el nudo se mueve. */
 const MEASURE_INTERVAL_MS = 500;
 const AUTO_ROTATE_SPEED = 0.25;   // radianes por segundo
-const VERTICAL = Object.freeze([0, 1, 0]);
 const HIGHLIGHT_RADIUS = 2.2;
 
 export class App {
@@ -44,6 +43,7 @@ export class App {
             colorAlong: false,
             moves: false,
             autoRotate: false,
+            rotationAxis: 'y',
             stepsPerFrame: 6
         };
         this.alexander = new AlexanderDialog(document);
@@ -94,7 +94,9 @@ export class App {
 
         const active = session.active;
         if (active) session.advance(view.stepsPerFrame, performance.now() + FRAME_BUDGET_MS);
-        if (view.autoRotate && session.grabbedVertex === null) session.rotate(VERTICAL, AUTO_ROTATE_SPEED * seconds);
+        if (view.autoRotate && session.grabbedVertex === null) {
+            session.rotate(AXES.map((axis) => (axis === view.rotationAxis ? 1 : 0)), AUTO_ROTATE_SPEED * seconds);
+        }
 
         camera.aspect = this.renderer.resize();
         // Con la cuerda en la mano, mover la cámara cambiaría el punto que se arrastra
@@ -105,7 +107,7 @@ export class App {
         this.renderer.render(camera, {
             radius: view.radius, colorAlong: view.colorAlong,
             colors: this.theme.strands, arcColors: this.theme.arcs,
-            signColors: this.theme.signs, background: this.theme.background,
+            signColors: this.theme.signs, arrow: this.theme.arrow, background: this.theme.background,
             wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
         }, view.walls ? this.room : null);
         this._showWallLabels();
