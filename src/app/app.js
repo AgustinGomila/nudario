@@ -12,6 +12,7 @@ import {STRINGS} from '../ui/strings.js';
 import {chooseTheme, readTheme} from '../ui/theme.js';
 import {MoveLabels} from '../ui/move-labels.js';
 import {WallLabels} from '../ui/wall-labels.js';
+import {FourSurface} from './four-surface.js';
 import {KnotSession} from './knot-session.js';
 import {MoveHistory} from './move-history.js';
 import {KnotSurface} from './knot-surface.js';
@@ -26,7 +27,7 @@ const MEASURE_INTERVAL_MS = 500;
 const AUTO_ROTATE_SPEED = 0.25;   // radianes por segundo
 /** Cuánto se frena el nudo en cada movimiento de Reidemeister, si se pidió. */
 const HOLD_MS = 1000;
-const FOUR_SPEED = 0.35;   // radianes por segundo
+const FOUR_SPEED = 0.5;   // radianes por segundo
 const HIGHLIGHT_RADIUS = 2.2;
 
 export class App {
@@ -38,6 +39,7 @@ export class App {
         this.wallLabels = new WallLabels(document.getElementById('wall-labels'));
         this.moves = new MoveHistory();
         this.surface = new KnotSurface();
+        this.fourSurface = new FourSurface();
         this.moveLabels = new MoveLabels(document.getElementById('move-labels'));
         this.theme = readTheme(document);
         this.renderer = new KnotRenderer(document.getElementById('stage'));
@@ -62,7 +64,7 @@ export class App {
             session: this.session, view: this.view, theme: this.theme,
             onSelect: (id) => this.load(id),
             onRecenter: () => this.camera.recenter(),
-            onExplain: () => this.alexander.show(this.session.knot, STRINGS.knots[this.session.entry.id].name),
+            onExplain: () => this.alexander.show(this.session.restingKnot, STRINGS.knots[this.session.entry.id].name),
             onTheme: (choice) => {
                 chooseTheme(document, choice);
                 this._refreshTheme(document);
@@ -70,7 +72,6 @@ export class App {
         });
         matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this._refreshTheme(document));
         this._drawnKnot = null;
-        this._drawnAngle = 0;
         this._lastFrame = 0;
         this._heldUntil = -Infinity;
         this._lastMeasure = -Infinity;
@@ -118,8 +119,6 @@ export class App {
             session.fourAngle = (session.fourAngle + FOUR_SPEED * seconds) % (2 * Math.PI);
         }
         this.panel.showFour(session.four !== null, session.fourAngle);
-        const turning = session.four !== null && session.fourAngle !== this._drawnAngle;
-        this._drawnAngle = session.fourAngle;
         if (session.knot !== this._drawnKnot) {
             this._drawnKnot = session.knot;
             this.renderer.setKnot(session.knot);
@@ -142,7 +141,7 @@ export class App {
         this._showWallLabels();
         this._showMoves(time);
 
-        this._report(time, active || turning, held);
+        this._report(time, active, held);
         requestAnimationFrame(this._frame);
     }
 
@@ -153,13 +152,13 @@ export class App {
         else surface.forget();
         this.panel.showSurface(surface.surface?.shape ?? null, session.genusBound);
         if (!view.seifert) return null;
-        const shown = session.four ? session.four.carry(surface.surface) : surface.surface;
-        return {surface: shown, frame: session.frame};
+        const {surface: resting} = surface, {four, frame} = session;
+        return {surface: four ? this.fourSurface.at(resting, four) : resting, frame};
     }
 
-    /** Habitación y cámara siguen el tamaño del nudo. */
+    /** Habitación y cámara siguen el tamaño del nudo; en 4D, el de toda la vuelta, para que no se muevan. */
     _fitView(immediate = false) {
-        const radius = this.session.knot.radius();
+        const radius = this.session.four?.radius ?? this.session.restingKnot.radius();
         this.room.fit(radius, immediate);
         this.camera.follow(this.view.walls ? this.room.viewRadius : radius, immediate);
     }
@@ -200,13 +199,12 @@ export class App {
     }
 
     /** Medidas cada tanto mientras algo se mueve, y una última al detenerse. */
-    _report(time, moving, held) {
-        this.panel.showPhase(held && (this.session.active || this.session.four) ? 'held' : this.session.phase, this.session.steps);
-        if (moving) this._measured = false;
-        const goesOn = this.session.active || (moving && this.session.four !== null);
-        if (this._measured || (goesOn && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
+    _report(time, active, held) {
+        this.panel.showPhase(held && (active || this.session.four) ? 'held' : this.session.phase, this.session.steps);
+        if (active) this._measured = false;
+        if (this._measured || (this.session.active && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
         this._lastMeasure = time;
-        this._measured = !goesOn;
+        this._measured = !this.session.active;
         this.panel.showMeasures(this.session.measure());
     }
 }

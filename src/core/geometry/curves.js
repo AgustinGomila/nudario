@@ -68,3 +68,21 @@ export function smoothPoint({positions: p, next, previous}, vertex, t, point, o 
         if (tangent) tangent[o + c] = b + t * (2 * q + 3 * t * r);
     }
 }
+
+/**
+ * Centro geométrico de la cuerda: el promedio de sus puntos según el largo, estén como estén repartidos los vértices.
+ * @param {Float64Array} p — xyz por vértice
+ * @param {Int32Array} next — el siguiente de cada uno
+ * @returns {number[]}
+ */
+export function ropeCenter(p, next) {
+    const sum = [0, 0, 0];
+    let total = 0;
+    for (let i = 0; i < next.length; i++) {
+        const a = 3 * i, b = 3 * next[i];
+        const length = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]);
+        total += length;
+        for (let c = 0; c < 3; c++) sum[c] += length * (p[a + c] + p[b + c]) / 2;
+    }
+    return sum.map((v) => v / total);
+}

@@ -110,17 +110,22 @@ sirve en cualquier posición y acompaña al nudo de manera continua.
 
 ## Giro en 4D
 
-`FourTurn` envuelve el espacio sobre una esfera de cuatro dimensiones, la gira y la vuelve a proyectar con la proyección
-estereográfica, que manda cada punto a uno solo: por eso la cuerda no se puede atravesar. La perspectiva común sí
-superpone hebras: con ella el trébol deja de serlo en parte de la vuelta.
+`FourTurn` apoya el nudo sobre una esfera de cuatro dimensiones, la gira en dos planos (xw una vuelta, yw dos) y la mira en
+perspectiva desde el eje w. Cada punto se apoya donde lo toca la recta que va del ojo a su lugar en pantalla: por eso
+con ángulo 0 y con 2π se ve exactamente el nudo en reposo.
 
-- El punto de vista recorre una recta. `widestAxis` elige la que deja más lugar entre ella y la cuerda, para que ningún
-  tramo se vaya al infinito.
-- El nudo que se relaja (`restingKnot`) queda quieto; `KnotSession.knot` pasa a ser otro, con más vértices, que se
-  rehace para cada ángulo. Paredes, movimientos y polinomio trabajan sobre él sin saber que hay 4D.
-- El giro agranda y achica, pero conserva los ángulos. El tubo lleva ese factor en su grosor (`Knot.scale`).
-- La superficie de Seifert no se recalcula: gira con el nudo, y conserva su género. Cuando el punto de vista la cruza, pasa
-  por el infinito; lo lejano se desvanece.
+- El objeto de 4D es rígido; lo que se deforma es su proyección. Ahí dos hebras pueden atravesarse, y los diagramas de las
+  paredes, que son de la proyección, cambian de nudo. Los datos del panel son del nudo que gira.
+- La perspectiva correría al nudo hasta 0,75 radios. En cada ángulo se lo traslada para que su centro geométrico
+  (`ropeCenter`: el promedio de la cuerda según su largo) no se mueva. El giro común es alrededor del mismo punto. Con el
+  centro de la caja daba saltos, y no se reescala.
+- La superficie de Seifert gira rígida con el nudo (`FourSurface`): queda acotada y no cambia de género.
+- En la proyección la superficie se atraviesa a sí misma. `SurfaceRenderer` separa por píxel la capa de adelante, para
+  que ese cruce no quede dentado.
+- El nudo que se relaja (`restingKnot`) queda quieto; `KnotSession.knot` pasa a ser su proyección, con más vértices.
+
+Se descartó la proyección estereográfica, que no deja que la cuerda se atraviese. Girando en un solo plano, los nudos que
+van sobre un toro se deslizan sobre sí mismos y parecen girar en 3D; y con el eje afuera el giro es casi uno común.
 
 ## Girar el nudo o la vista
 

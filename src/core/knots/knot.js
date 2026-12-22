@@ -6,7 +6,7 @@
  * así los parámetros de la relajación y el grosor no dependen del nudo.
  */
 
-import {closedLength, resampleClosed, smoothPoint} from '../geometry/curves.js';
+import {closedLength, resampleClosed, ropeCenter, smoothPoint} from '../geometry/curves.js';
 import {rotateVectors} from '../geometry/rotation.js';
 
 /** Mínimo de vértices de una componente: con menos no hay curva que relajar. */
@@ -27,8 +27,6 @@ export class Knot {
         this.positions = positions;
         this.components = components;
         this.vertexCount = positions.length / 3;
-        /** Cuánto más gruesa se dibuja la cuerda en cada vértice; null: pareja. */
-        this.scale = null;
         /** Por vértice: el siguiente y el anterior en su curva, y a qué componente pertenece. */
         this.next = new Int32Array(this.vertexCount);
         this.previous = new Int32Array(this.vertexCount);
@@ -76,15 +74,10 @@ export class Knot {
         return new Knot(this.positions.slice(), this.components);
     }
 
-    /** Lleva el centro de los vértices al origen. */
+    /** Lleva el centro de la cuerda al origen. */
     center() {
-        const p = this.positions, n = this.vertexCount;
-        for (let axis = 0; axis < 3; axis++) {
-            let sum = 0;
-            for (let i = axis; i < p.length; i += 3) sum += p[i];
-            const mean = sum / n;
-            for (let i = axis; i < p.length; i += 3) p[i] -= mean;
-        }
+        const p = this.positions, center = ropeCenter(p, this.next);
+        for (let i = 0; i < p.length; i++) p[i] -= center[i % 3];
     }
 
     /** Gira alrededor del origen. @param {number[]} axis — unitario @param {number} angle — radianes */

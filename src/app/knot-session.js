@@ -17,8 +17,8 @@ import {fromFrame, rotateVectors, toFrame} from '../core/geometry/rotation.js';
 /** Movimiento por paso (en lados) por debajo del cual el nudo se da por acomodado. */
 const SETTLED_MOVEMENT = 2e-4;
 
-/** En 4D hay tramos que se agrandan: cada lado se parte en tantos. */
-const FOUR_DETAIL = 3;
+/** En 4D hay tramos que se estiran: cada lado se parte en tantos. */
+const FOUR_DETAIL = 2;
 
 /** @enum {string} — FOUR: girando en cuatro dimensiones */
 export const Phase = Object.freeze({RELAXING: 'relaxing', SETTLED: 'settled', PAUSED: 'paused', FOUR: 'four'});
@@ -97,12 +97,14 @@ export class KnotSession {
 
     release() {
         this._relaxer.pull = null;
+        // También en pausa: los giros son alrededor del origen
+        this.restingKnot.center();
         this._wake();
     }
 
     // ─── Simulación ───────────────────────────────────────────────────────
 
-    /** Gira el nudo en su lugar. Es rígido: si estaba acomodado, sigue acomodado. */
+    /** Gira el nudo alrededor de su centro. Es rígido: si estaba acomodado, sigue acomodado. */
     rotate(axis, angle) {
         this._relaxer.rotate(axis, angle);
         rotateVectors(this.frame, axis, angle);
@@ -121,8 +123,7 @@ export class KnotSession {
         }
         this.release();
         this.knot = this.restingKnot.refined(FOUR_DETAIL);
-        this.four = new FourTurn(toFrame(this.knot.positions, this.frame));
-        this.knot.scale = this.four.scale;
+        this.four = new FourTurn(toFrame(this.knot.positions, this.frame), this.knot.next);
         this.fourAngle = 0;
     }
 
@@ -169,17 +170,17 @@ export class KnotSession {
         return genusBound(this._reference, this.knot.components.length);
     }
 
-    /** Datos del nudo tal como está. `intact`: conserva el polinomio con el que empezó. */
+    /** Datos del nudo. `intact`: conserva el polinomio con el que empezó. En 4D, los del nudo que gira, no los de su sombra. */
     measure() {
-        const polynomial = alexanderPolynomial(this.knot), {crossings} = simplestView(this.knot);
+        const polynomial = alexanderPolynomial(this.restingKnot), {crossings} = simplestView(this.restingKnot);
         return {
             polynomial,
             determinant: knotDeterminant(polynomial),
-            colorings: threeColorings(this.knot, crossings).length,
-            linking: linkingNumbers(crossings, this.knot.components.length),
+            colorings: threeColorings(this.restingKnot, crossings).length,
+            linking: linkingNumbers(crossings, this.restingKnot.components.length),
             intact: polynomial.join() === this._reference.join(),
-            components: this.knot.components.length,
-            length: this.knot.length(),
+            components: this.restingKnot.components.length,
+            length: this.restingKnot.length(),
         };
     }
 

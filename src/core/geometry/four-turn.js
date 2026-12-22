@@ -1,134 +1,110 @@
 /**
- * four-turn.js — Girar un nudo en cuatro dimensiones sin romperlo.
+ * four-turn.js — Un nudo que gira en cuatro dimensiones, visto en tres.
  *
- * El espacio se envuelve sobre una esfera de cuatro dimensiones (proyección estereográfica), se gira la esfera
- * y se vuelve a proyectar. Cada punto del espacio va a un solo punto, así que la cuerda nunca se atraviesa. La
- * perspectiva común no sirve: ve a la vez el frente y el dorso de la esfera, y ahí las hebras se superponen.
+ * El nudo se apoya sobre una esfera de cuatro dimensiones, que gira en dos planos a la vez: una vuelta en xw
+ * mientras da dos en yw. Se la mira en perspectiva desde afuera, sobre el eje w.
  *
- * El punto desde donde se proyecta recorre una recta, el eje. Lo que pasa cerca de él se agranda mucho: por eso
- * se elige el eje por donde el nudo deja más lugar.
+ * En cuatro dimensiones el giro es rígido y las hebras nunca se tocan. Su proyección sí se deforma, y en ella
+ * dos hebras pueden atravesarse: están en el mismo lugar visto desde acá, a distinta altura en w.
+ * La perspectiva también correría al nudo entero: se lo traslada para que su centro quede quieto.
  */
 
-/** Radio de la esfera, en radios del nudo. */
-const SPHERE = 0.7;
-/** Desde cuántos radios del nudo se descarta la superficie, y paso para medir sus normales. */
-const FAR = 6;
-const NUDGE = 1e-3;
-/** Direcciones y corrimientos (en radios del nudo) que se prueban para el eje. */
-const DIRECTIONS = 150;
-const OFFSETS = Object.freeze([0, 0.12, 0.24, 0.36]);
-const OFFSET_ANGLES = 8;
+import {ropeCenter} from './curves.js';
 
-/**
- * @typedef {Object} FourAxis
- * @property {number[]} center
- * @property {number[]} direction — unitaria
- * @property {number} clearance — distancia del eje al vértice más cercano
- */
-
-/** El eje que pasa cerca del centro y más lejos de la cuerda. @param {Float64Array} positions @returns {FourAxis} */
-export function widestAxis(positions, radius) {
-    let best = {clearance: -1};
-    for (let k = 0; k < DIRECTIONS; k++) {
-        // Media esfera de Fibonacci: una recta no tiene sentido
-        const z = (k + 0.5) / DIRECTIONS, r = Math.sqrt(1 - z * z), a = k * Math.PI * (3 - Math.sqrt(5));
-        const direction = [r * Math.cos(a), r * Math.sin(a), z], [u, v] = perpendicular(direction);
-        const flat = new Float64Array(2 * positions.length / 3);
-        for (let i = 0, o = 0; i < positions.length; i += 3) {
-            for (const e of [u, v]) flat[o++] = positions[i] * e[0] + positions[i + 1] * e[1] + positions[i + 2] * e[2];
-        }
-        for (const offset of OFFSETS) {
-            for (let j = 0; j < (offset === 0 ? 1 : OFFSET_ANGLES); j++) {
-                const t = 2 * Math.PI * j / OFFSET_ANGLES;
-                const x = offset * radius * Math.cos(t), y = offset * radius * Math.sin(t);
-                let nearest = Infinity;
-                for (let i = 0; i < flat.length; i += 2) nearest = Math.min(nearest, (flat[i] - x) ** 2 + (flat[i + 1] - y) ** 2);
-                if (nearest <= best.clearance) continue;
-                best = {center: u.map((e, c) => x * e + y * v[c]), direction, clearance: nearest};
-            }
-        }
-    }
-    return {...best, clearance: Math.sqrt(best.clearance)};
-}
+/** Distancia del ojo al centro de la esfera, en radios de la esfera. Más cerca deforma más; a 1 la tocaría. */
+const EYE = 1.8;
+/** Vueltas en xw y en yw por cada vuelta completa. Enteras, para que se cierre. */
+const TURNS = Object.freeze([1, 2]);
+/** Hasta dónde llega la proyección de la esfera, en radios de ella. */
+const RIM = EYE / Math.sqrt(EYE * EYE - 1);
+/** Qué parte de esa proyección ocupa el nudo en reposo: el resto es lugar para su superficie. */
+const FILL = 0.85;
+/** La superficie que se pase de la proyección se apoya casi en su borde. */
+const EDGE = 0.999;
+/** En cuántos ángulos se mide el tamaño de la vuelta. */
+const RADIUS_ANGLES = 90;
 
 export class FourTurn {
-    /** @param {Float64Array} source — xyz por vértice, en reposo */
-    constructor(source) {
-        const {center, reach} = box(source);
-        this._source = source;
-        this._home = center;
-        this._reach = reach;
-        this.axis = widestAxis(source, reach);
-        this._size = SPHERE * reach;
-        this._zoom = 1;
+    /**
+     * @param {Float64Array} positions — xyz del nudo en reposo
+     * @param {Int32Array} next — el siguiente de cada vértice
+     */
+    constructor(positions, next) {
+        const {center, reach} = box(positions);
+        this._center = center;
+        this._unit = reach / (FILL * RIM);
+        this._next = next;
+        this._lifted = this.lift(positions);
+        this._home = ropeCenter(positions, next);
+        this._angle = 0;
         this._shift = [0, 0, 0];
-        /** Los vértices girados, y cuánto se agrandó lo que rodea a cada uno. */
-        this.positions = new Float64Array(source.length);
-        this.scale = new Float64Array(source.length / 3);
+        /** El nudo girado, xyz. */
+        this.positions = new Float64Array(positions.length);
+        /** Hasta dónde llega la cuerda en toda la vuelta, medido desde el origen. */
+        this.radius = 0;
+        for (let k = 0; k < RADIUS_ANGLES; k++) {
+            this.turn(2 * Math.PI * k / RADIUS_ANGLES);
+            const p = this.positions;
+            for (let i = 0; i < p.length; i += 3) this.radius = Math.max(this.radius, Math.hypot(p[i], p[i + 1], p[i + 2]));
+        }
         this.turn(0);
     }
 
     /**
-     * Gira en el plano del eje y la cuarta dimensión. El tamaño en pantalla se mantiene.
-     * @param {number} angle — radianes; con 0 o una vuelta entera queda como en reposo
+     * Gira el nudo sin mover su centro geométrico.
+     * @param {number} angle — radianes; con 0 y con 2π queda como en reposo
      */
     turn(angle) {
-        this._cos = Math.cos(angle);
-        this._sin = Math.sin(angle);
-        this._zoom = 1;
+        this._angle = angle;
         this._shift = [0, 0, 0];
-        this._map(this._source, this.positions, this.scale);
-        const {center, reach} = box(this.positions);
-        this._zoom = this._reach / reach;
-        this._shift = center.map((v, c) => this._home[c] - this._zoom * v);
-        for (let i = 0; i < this.positions.length; i++) {
-            this.positions[i] = this._zoom * this.positions[i] + this._shift[i % 3];
-        }
-        for (let i = 0; i < this.scale.length; i++) this.scale[i] *= this._zoom;
+        this.project(this._lifted, this.positions);
+        const now = ropeCenter(this.positions, this._next);
+        this._shift = this._home.map((v, c) => v - now[c]);
+        for (let i = 0; i < this.positions.length; i++) this.positions[i] += this._shift[i % 3];
     }
 
     /**
-     * Lleva con el mismo giro una superficie apoyada en la cuerda en reposo. Lo que pasa por el infinito se quita.
-     * @param {import('../topology/seifert-surface.js').SeifertSurface} surface
-     * @returns {{positions: Float32Array, normals: Float32Array, triangles: Uint32Array}}
+     * Los puntos de la esfera que, en reposo, se ven justo en estos lugares.
+     * @param {Float64Array|Float32Array} points — xyz
+     * @returns {Float64Array} xyzw
      */
-    carry({positions, normals, triangles}) {
-        const moved = new Float64Array(positions.length), tips = new Float64Array(positions.length);
-        this._map(positions, moved);
-        // La normal, por diferencias: el giro conserva los ángulos
-        this._map(positions.map((v, i) => v + NUDGE * normals[i]), tips);
-        const turned = new Float32Array(normals.length), limit = (FAR * this._reach) ** 2;
-        const far = new Uint8Array(positions.length / 3);
-        for (let i = 0; i < moved.length; i += 3) {
-            const x = tips[i] - moved[i], y = tips[i + 1] - moved[i + 1], z = tips[i + 2] - moved[i + 2];
-            const length = Math.hypot(x, y, z) || 1;
-            turned[i] = x / length;
-            turned[i + 1] = y / length;
-            turned[i + 2] = z / length;
-            far[i / 3] = moved[i] ** 2 + moved[i + 1] ** 2 + moved[i + 2] ** 2 < limit ? 0 : 1;
+    lift(points) {
+        const lifted = new Float64Array(4 * points.length / 3), {_center: center, _unit: unit} = this;
+        for (let i = 0, o = 0; i < points.length; i += 3, o += 4) {
+            let x = (points[i] - center[0]) / unit, y = (points[i + 1] - center[1]) / unit;
+            let z = (points[i + 2] - center[2]) / unit;
+            const distance = Math.hypot(x, y, z), inside = Math.min(1, EDGE * RIM / (distance || 1));
+            x *= inside;
+            y *= inside;
+            z *= inside;
+            // La recta que va del ojo (w = EYE) al punto (w = 0) corta a la esfera dos veces: se toma la más lejana
+            const s = x * x + y * y + z * z, e = EYE * EYE;
+            const t = (e + Math.sqrt(Math.max(0, e * e - (s + e) * (e - 1)))) / (s + e);
+            lifted[o] = t * x;
+            lifted[o + 1] = t * y;
+            lifted[o + 2] = t * z;
+            lifted[o + 3] = EYE * (1 - t);
         }
-        const kept = [];
-        for (let i = 0; i < triangles.length; i += 3) {
-            const a = triangles[i], b = triangles[i + 1], c = triangles[i + 2];
-            if (!far[a] && !far[b] && !far[c]) kept.push(a, b, c);
-        }
-        return {positions: Float32Array.from(moved), normals: turned, triangles: Uint32Array.from(kept)};
+        return lifted;
     }
 
-    _map(source, out, scale = null) {
-        const {center, direction: [ux, uy, uz]} = this.axis, size = this._size, cos = this._cos, sin = this._sin;
-        const zoom = this._zoom * size, [sx, sy, sz] = center.map((v, c) => this._zoom * v + this._shift[c]);
-        for (let i = 0; i < source.length; i += 3) {
-            const x = (source[i] - center[0]) / size, y = (source[i + 1] - center[1]) / size;
-            const z = (source[i + 2] - center[2]) / size, s = x * x + y * y + z * z;
-            // Sobre la esfera: 2(x, y, z)/(s + 1), y (s − 1)/(s + 1) en la cuarta dimensión
-            const along = 2 * (x * ux + y * uy + z * uz), w = s - 1;
-            const turned = along * cos - w * sin, height = along * sin + w * cos;
-            const k = zoom / (s + 1 - height), push = turned - along;
-            out[i] = k * (2 * x + push * ux) + sx;
-            out[i + 1] = k * (2 * y + push * uy) + sy;
-            out[i + 2] = k * (2 * z + push * uz) + sz;
-            if (scale) scale[i / 3] = 2 * k / size;
+    /**
+     * Lleva otros puntos con el mismo giro que el nudo.
+     * @param {Float64Array} lifted — xyzw, de lift()
+     * @param {Float64Array|Float32Array} out — recibe xyz
+     */
+    project(lifted, out) {
+        const angle = this._angle;
+        const [c1, c2] = TURNS.map((n) => Math.cos(n * angle)), [s1, s2] = TURNS.map((n) => Math.sin(n * angle));
+        const {_unit: unit} = this, center = this._center.map((v, c) => v + this._shift[c]);
+        for (let i = 0, o = 0; i < lifted.length; i += 4, o += 3) {
+            const w = lifted[i] * s1 + lifted[i + 3] * c1;
+            const x = lifted[i] * c1 - lifted[i + 3] * s1;
+            const y = lifted[i + 1] * c2 - w * s2;
+            const k = unit * EYE / (EYE - (lifted[i + 1] * s2 + w * c2));
+            out[o] = center[0] + k * x;
+            out[o + 1] = center[1] + k * y;
+            out[o + 2] = center[2] + k * lifted[i + 2];
         }
     }
 }
@@ -146,10 +122,4 @@ function box(p) {
         reach = Math.max(reach, Math.hypot(p[i] - center[0], p[i + 1] - center[1], p[i + 2] - center[2]));
     }
     return {center, reach};
-}
-
-function perpendicular([x, y, z]) {
-    const u = Math.abs(z) < 0.9 ? [y, -x, 0] : [0, z, -y], length = Math.hypot(...u);
-    const [a, b, c] = u.map((v) => v / length);
-    return [[a, b, c], [y * c - z * b, z * a - x * c, x * b - y * a]];
 }

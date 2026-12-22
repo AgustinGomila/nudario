@@ -80,19 +80,16 @@ export class TubeMesh {
     _emit(from, rings, component, radius, twist) {
         const {_path: p, _tangent: t, _normal: n, vertices: out} = this;
         let v = (from + component) * SIDES * VERTEX_FLOATS;
-        const {scale, next} = this._knot;
         for (let k = 0; k <= rings; k++) {
-            const closing = k === rings, ring = closing ? from : from + k, o = 3 * ring;
-            const vertex = Math.floor(ring / SUBDIVISIONS), part = ring / SUBDIVISIONS - vertex;
-            const r = scale ? radius * (scale[vertex] + part * (scale[next[vertex]] - scale[vertex])) : radius;
+            const closing = k === rings, o = 3 * (closing ? from : from + k);
             const [bx, by, bz] = binormal(t, n, o);
             for (let s = 0; s < SIDES; s++) {
                 const angle = 2 * Math.PI * s / SIDES + (closing ? 0 : twist * k / rings);
                 const cos = Math.cos(angle), sin = Math.sin(angle);
                 const nx = cos * n[o] + sin * bx, ny = cos * n[o + 1] + sin * by, nz = cos * n[o + 2] + sin * bz;
-                out[v++] = p[o] + r * nx;
-                out[v++] = p[o + 1] + r * ny;
-                out[v++] = p[o + 2] + r * nz;
+                out[v++] = p[o] + radius * nx;
+                out[v++] = p[o + 1] + radius * ny;
+                out[v++] = p[o + 2] + radius * nz;
                 out[v++] = nx;
                 out[v++] = ny;
                 out[v++] = nz;

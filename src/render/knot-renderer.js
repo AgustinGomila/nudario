@@ -12,8 +12,6 @@ import {TubeMesh, VERTEX_FLOATS} from './tube-mesh.js';
 import {FRAGMENT_SHADER, VERTEX_SHADER} from './tube-shaders.js';
 
 const MAX_PIXEL_RATIO = 2;
-/** En 4D la superficie puede irse al infinito: se desvanece entre estas distancias, en radios del nudo. */
-const SURFACE_FADE = Object.freeze([1.3, 2.6]);
 const LIGHT = Object.freeze([-0.35, 0.75, 0.56]);   // relativa a la cámara: derecha, arriba, atrás
 
 /**
@@ -77,8 +75,7 @@ export class KnotRenderer {
      * @param {import('./orbit-camera.js').OrbitCamera} camera
      * @param {KnotStyle} style
      * @param {import('./projection-room.js').ProjectionRoom|null} [room]
-     * @param {{surface: {positions: Float32Array, normals: Float32Array, triangles: Uint32Array},
-     *   frame: Float64Array}|null}
+     * @param {{surface: import('../core/topology/seifert-surface.js').SeifertSurface, frame: Float64Array}|null}
      *   [seifert] — la superficie y los ejes en que está
      */
     render(camera, style, room = null, seifert = null) {
@@ -112,7 +109,6 @@ export class KnotRenderer {
         this._surfaceRenderer.render(seifert.surface, {
             frame: seifert.frame, viewProjection, eye: camera.eye, light,
             opacity: style.seifertOpacity, colors: style.seifertColors,
-            fade: SURFACE_FADE.map((v) => v * reach),
         });
     }
 
