@@ -16,3 +16,25 @@ export function rotateVectors(vectors, [x, y, z], angle) {
         vectors[i + 2] = cos * c + sin * (x * b - y * a) + along * z;
     }
 }
+
+/**
+ * De los ejes de la escena a otros.
+ * @param {Float64Array} vectors — xyz de cada uno
+ * @param {Float64Array} frame — los otros ejes, uno detrás de otro, vistos desde la escena
+ */
+export function toFrame(vectors, frame) {
+    const own = new Float64Array(vectors.length);
+    for (let i = 0; i < vectors.length; i += 3) {
+        const [x, y, z] = [vectors[i], vectors[i + 1], vectors[i + 2]];
+        for (let c = 0; c < 3; c++) own[i + c] = x * frame[3 * c] + y * frame[3 * c + 1] + z * frame[3 * c + 2];
+    }
+    return own;
+}
+
+/** La vuelta de toFrame, escrita en `out`. */
+export function fromFrame(own, frame, out) {
+    for (let i = 0; i < own.length; i += 3) {
+        const [x, y, z] = [own[i], own[i + 1], own[i + 2]];
+        for (let c = 0; c < 3; c++) out[i + c] = x * frame[c] + y * frame[3 + c] + z * frame[6 + c];
+    }
+}

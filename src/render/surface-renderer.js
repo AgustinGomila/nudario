@@ -24,6 +24,7 @@ uniform vec3 uLight;
 uniform vec3 uFront;
 uniform vec3 uBack;
 uniform float uOpacity;
+uniform vec2 uFade;           // distancia al centro donde empieza a desvanecerse y donde termina
 out vec4 outColor;
 void main() {
     vec3 v = normalize(uEye - vPosition);
@@ -33,7 +34,8 @@ void main() {
     vec3 color = (gl_FrontFacing ? uFront : uBack) * mix(0.5, 1.08, diffuse) + 0.18 * specular;
     // De canto se atraviesa más material: se ve menos lo de atrás
     float edge = 1.0 - abs(dot(n, v));
-    outColor = vec4(color, mix(uOpacity, 1.0, 0.5 * uOpacity * edge * edge));
+    float near = 1.0 - smoothstep(uFade.x, uFade.y, length(vPosition));
+    outColor = vec4(color, near * mix(uOpacity, 1.0, 0.5 * uOpacity * edge * edge));
 }`;
 
 export class SurfaceRenderer {
@@ -57,11 +59,12 @@ export class SurfaceRenderer {
 
     /**
      * Va después de lo opaco.
-     * @param {import('../core/topology/seifert-surface.js').SeifertSurface} surface
+     * @param {{positions: Float32Array, normals: Float32Array, triangles: Uint32Array}} surface
      * @param {{frame: Float64Array, viewProjection: Float32Array, eye: number[], light: number[], opacity: number,
-     *   colors: number[][]}} view — `frame`: los ejes en que está la superficie; `colors`: uno por cara
+     *   colors: number[][], fade: number[]}} view — `frame`: los ejes en que está la superficie; `colors`: uno por cara;
+     *   `fade`: distancias al centro entre las que se desvanece
      */
-    render(surface, {frame, viewProjection, eye, light, opacity, colors: [front, back]}) {
+    render(surface, {frame, viewProjection, eye, light, opacity, colors: [front, back], fade}) {
         const gl = this._gl, {program, uniforms: u} = this._program;
         gl.useProgram(program);
         gl.uniformMatrix4fv(u.uViewProjection, false, viewProjection);
@@ -71,6 +74,7 @@ export class SurfaceRenderer {
         gl.uniform3fv(u.uFront, front);
         gl.uniform3fv(u.uBack, back);
         gl.uniform1f(u.uOpacity, opacity);
+        gl.uniform2fv(u.uFade, fade);
         gl.bindVertexArray(this._vertexArray);
         [surface.positions, surface.normals].forEach((data, i) => {
             gl.bindBuffer(gl.ARRAY_BUFFER, this._buffers[i]);

@@ -18,7 +18,7 @@ export class ControlPanel {
      * @param {Object} options
      * @param {import('../app/knot-session.js').KnotSession} options.session
      * @param {{radius: number, walls: boolean, colorArcs: boolean, signs: boolean, moves: boolean, holdMoves: boolean,
-     *   seifert: boolean, seifertOpacity: number, colorAlong: boolean, autoRotate: boolean, rotationAxis: 'x'|'y'|'z', stepsPerFrame: number}} options.view
+     *   seifert: boolean, seifertOpacity: number, colorAlong: boolean, fourPlay: boolean, autoRotate: boolean, rotationAxis: 'x'|'y'|'z', stepsPerFrame: number}} options.view
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
      * @param {() => void} options.onRecenter
@@ -83,6 +83,15 @@ export class ControlPanel {
         if (shape) this._text('seifert-shape', STRINGS.surface(shape, minimum));
     }
 
+    /** @param {boolean} on @param {number} angle — radianes */
+    showFour(on, angle) {
+        this._element('four').checked = on;
+        for (const id of ['four-play', 'four-angle']) this._element(id).disabled = !on;
+        this._element('relax-toggle').disabled = on;
+        const degrees = String(Math.round(angle * 180 / Math.PI));
+        if (this._element('four-angle').value !== degrees) this._element('four-angle').value = degrees;
+    }
+
     _buildCatalog() {
         const list = this._element('catalog');
         for (const entry of CATALOG) {
@@ -139,6 +148,15 @@ export class ControlPanel {
             view.seifertOpacity = v;
         });
         this._element('seifert-opacity').disabled = !view.seifert;
+        this._bindCheck('four', session.four !== null, (v) => session.setFour(v));
+        this._bindCheck('four-play', view.fourPlay, (v) => {
+            view.fourPlay = v;
+        });
+        this._bindNumber('four-angle', 0, (degrees) => {
+            session.fourAngle = degrees * Math.PI / 180;
+            // Mover el control a mano lo frena: si no, se escaparía del puntero
+            view.fourPlay = this._element('four-play').checked = false;
+        });
         this._bindCheck('color-along', view.colorAlong, (v) => {
             view.colorAlong = v;
         });
@@ -192,6 +210,7 @@ export class ControlPanel {
     }
 
     _toggleRelaxing() {
+        if (this._session.four) return;
         this._session.relaxing = !this._session.relaxing;
     }
 

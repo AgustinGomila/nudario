@@ -43,6 +43,11 @@ export class PointerControls {
         this._hover(null);
     }
 
+    /** Deja de señalar un vértice. */
+    forgetHover() {
+        this._hover(null);
+    }
+
     _down(e) {
         if (e.button !== 0) return;
         this._canvas.setPointerCapture(e.pointerId);
@@ -97,6 +102,7 @@ export class PointerControls {
 
     /** Vértice más cercano al puntero en pantalla; entre los que están a mano, el de adelante. */
     _pick(e) {
+        if (this._session.four) return null;   // en 4D el nudo está quieto: no hay de qué tirar
         const {width, height} = this._canvas.getBoundingClientRect();
         const {x, y} = this._normalized(e);
         const max = PICK_DISTANCE[e.pointerType] ?? PICK_DISTANCE.mouse;

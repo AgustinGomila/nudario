@@ -32,6 +32,7 @@ npm test           # pruebas, con el corredor de Node (22 o posterior)
 - Signos de los cruces y número de enlace, con la suma que se ve desde cada pared.
 - Movimientos de Reidemeister, marcados en las paredes en el momento en que ocurren.
 - Superficie de Seifert translúcida, con opacidad regulable y su género: sigue al nudo mientras se mueve.
+- Giro en cuatro dimensiones que deforma el nudo sin cortarlo, con sus diagramas y su superficie.
 - El polinomio de Alexander paso a paso: arcos, una ecuación por cruce, matriz y determinante, sobre el nudo tal como
   está.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.

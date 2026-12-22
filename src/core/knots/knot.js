@@ -6,7 +6,7 @@
  * así los parámetros de la relajación y el grosor no dependen del nudo.
  */
 
-import {closedLength, resampleClosed} from '../geometry/curves.js';
+import {closedLength, resampleClosed, smoothPoint} from '../geometry/curves.js';
 import {rotateVectors} from '../geometry/rotation.js';
 
 /** Mínimo de vértices de una componente: con menos no hay curva que relajar. */
@@ -27,6 +27,8 @@ export class Knot {
         this.positions = positions;
         this.components = components;
         this.vertexCount = positions.length / 3;
+        /** Cuánto más gruesa se dibuja la cuerda en cada vértice; null: pareja. */
+        this.scale = null;
         /** Por vértice: el siguiente y el anterior en su curva, y a qué componente pertenece. */
         this.next = new Int32Array(this.vertexCount);
         this.previous = new Int32Array(this.vertexCount);
@@ -59,6 +61,15 @@ export class Knot {
         const knot = new Knot(Float64Array.from(coordinates), components);
         knot.center();
         return knot;
+    }
+
+    /** El mismo nudo con `factor` vértices por cada uno, sobre la curva suave. */
+    refined(factor) {
+        const positions = new Float64Array(factor * this.positions.length);
+        for (let i = 0; i < this.vertexCount; i++) {
+            for (let k = 0; k < factor; k++) smoothPoint(this, i, k / factor, positions, 3 * (factor * i + k));
+        }
+        return new Knot(positions, this.components.map(({start, count}) => ({start: factor * start, count: factor * count})));
     }
 
     clone() {

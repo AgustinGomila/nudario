@@ -105,6 +105,20 @@ sirve en cualquier posición y acompaña al nudo de manera continua.
 - El género sale de contar vértices, lados y caras. No siempre es el mínimo: al moverse el nudo pueden aparecer agujeros
   de más. El grado del polinomio da una cota, y si coinciden, es el menor posible.
 
+## Giro en 4D
+
+`FourTurn` envuelve el espacio sobre una esfera de cuatro dimensiones, la gira y la vuelve a proyectar con la proyección
+estereográfica, que manda cada punto a uno solo: por eso la cuerda no se puede atravesar. La perspectiva común sí
+superpone hebras: con ella el trébol deja de serlo en parte de la vuelta.
+
+- El punto de vista recorre una recta. `widestAxis` elige la que deja más lugar entre ella y la cuerda, para que ningún
+  tramo se vaya al infinito.
+- El nudo que se relaja (`restingKnot`) queda quieto; `KnotSession.knot` pasa a ser otro, con más vértices, que se
+  rehace para cada ángulo. Paredes, movimientos y polinomio trabajan sobre él sin saber que hay 4D.
+- El giro agranda y achica, pero conserva los ángulos. El tubo lleva ese factor en su grosor (`Knot.scale`).
+- La superficie de Seifert no se recalcula: gira con el nudo, y conserva su género. Cuando el punto de vista la cruza, pasa
+  por el infinito; lo lejano se desvanece.
+
 ## Girar el nudo o la vista
 
 Girar la vista mueve la cámara: las paredes solo cambian de lado. Girar el nudo (`KnotSession.rotate`) mueve sus

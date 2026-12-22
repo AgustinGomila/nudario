@@ -5,6 +5,7 @@
  * mientras tanto queda la anterior, con el borde siempre sobre la cuerda.
  */
 
+import {toFrame} from '../core/geometry/rotation.js';
 import {pinToRope, seifertSurface} from '../core/topology/seifert-surface.js';
 
 /** Movimiento, en lados, que no justifica rehacerla. */
@@ -48,14 +49,6 @@ export class KnotSurface {
         }
         pinToRope(this.surface, own);
     }
-}
-
-function toFrame(p, f) {
-    const own = new Float64Array(p.length);
-    for (let i = 0; i < p.length; i += 3) {
-        for (let c = 0; c < 3; c++) own[i + c] = p[i] * f[3 * c] + p[i + 1] * f[3 * c + 1] + p[i + 2] * f[3 * c + 2];
-    }
-    return own;
 }
 
 function moved(a, b) {

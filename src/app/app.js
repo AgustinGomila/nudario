@@ -26,6 +26,7 @@ const MEASURE_INTERVAL_MS = 500;
 const AUTO_ROTATE_SPEED = 0.25;   // radianes por segundo
 /** Cuánto se frena el nudo en cada movimiento de Reidemeister, si se pidió. */
 const HOLD_MS = 1000;
+const FOUR_SPEED = 0.35;   // radianes por segundo
 const HIGHLIGHT_RADIUS = 2.2;
 
 export class App {
@@ -51,6 +52,7 @@ export class App {
             colorAlong: false,
             moves: false,
             holdMoves: false,
+            fourPlay: true,
             autoRotate: false,
             rotationAxis: 'y',
             stepsPerFrame: 6
@@ -67,6 +69,8 @@ export class App {
             },
         });
         matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this._refreshTheme(document));
+        this._drawnKnot = null;
+        this._drawnAngle = 0;
         this._lastFrame = 0;
         this._heldUntil = -Infinity;
         this._lastMeasure = -Infinity;
@@ -84,7 +88,6 @@ export class App {
         this.pointer.reset();
         this.moves.clear();
         this._heldUntil = -Infinity;
-        this.renderer.setKnot(this.session.knot);
         this.camera.aspect = this.renderer.resize();
         this.camera.recenter();
         this._fitView(true);
@@ -111,6 +114,18 @@ export class App {
             session.rotate(AXES.map((axis) => (axis === view.rotationAxis ? 1 : 0)), AUTO_ROTATE_SPEED * seconds);
         }
 
+        if (session.four && view.fourPlay && !held) {
+            session.fourAngle = (session.fourAngle + FOUR_SPEED * seconds) % (2 * Math.PI);
+        }
+        this.panel.showFour(session.four !== null, session.fourAngle);
+        const turning = session.four !== null && session.fourAngle !== this._drawnAngle;
+        this._drawnAngle = session.fourAngle;
+        if (session.knot !== this._drawnKnot) {
+            this._drawnKnot = session.knot;
+            this.renderer.setKnot(session.knot);
+            this.pointer.forgetHover();
+        }
+
         camera.aspect = this.renderer.resize();
         // Con la cuerda en la mano, mover la cámara cambiaría el punto que se arrastra
         if (session.grabbedVertex === null) this._fitView();
@@ -127,17 +142,19 @@ export class App {
         this._showWallLabels();
         this._showMoves(time);
 
-        this._report(time, active, held);
+        this._report(time, active || turning, held);
         requestAnimationFrame(this._frame);
     }
 
     /** La superficie para dibujar; null si no se pidió. */
     _updateSurface() {
         const {session, surface, view} = this;
-        if (view.seifert) surface.update(session.knot, session.frame, performance.now() + SURFACE_BUDGET_MS);
+        if (view.seifert) surface.update(session.restingKnot, session.frame, performance.now() + SURFACE_BUDGET_MS);
         else surface.forget();
         this.panel.showSurface(surface.surface?.shape ?? null, session.genusBound);
-        return view.seifert ? {surface: surface.surface, frame: session.frame} : null;
+        if (!view.seifert) return null;
+        const shown = session.four ? session.four.carry(surface.surface) : surface.surface;
+        return {surface: shown, frame: session.frame};
     }
 
     /** Habitación y cámara siguen el tamaño del nudo. */
@@ -183,12 +200,13 @@ export class App {
     }
 
     /** Medidas cada tanto mientras algo se mueve, y una última al detenerse. */
-    _report(time, active, held) {
-        this.panel.showPhase(held && active ? 'held' : this.session.phase, this.session.steps);
-        if (active) this._measured = false;
-        if (this._measured || (this.session.active && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
+    _report(time, moving, held) {
+        this.panel.showPhase(held && (this.session.active || this.session.four) ? 'held' : this.session.phase, this.session.steps);
+        if (moving) this._measured = false;
+        const goesOn = this.session.active || (moving && this.session.four !== null);
+        if (this._measured || (goesOn && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
         this._lastMeasure = time;
-        this._measured = !this.session.active;
+        this._measured = !goesOn;
         this.panel.showMeasures(this.session.measure());
     }
 }

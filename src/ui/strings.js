@@ -22,7 +22,8 @@ export const STRINGS = Object.freeze({
         },
     }),
     /** Por valor de Phase (app/knot-session.js), más `held`: frenado en un movimiento de Reidemeister. */
-    phases: Object.freeze({relaxing: 'Relajando', settled: 'Acomodado', paused: 'En pausa', held: 'Frenado en un movimiento'}),
+    phases: Object.freeze({relaxing: 'Relajando', settled: 'Acomodado', paused: 'En pausa', held: 'Frenado en un movimiento',
+        four: 'Girando en 4D, sin relajarse'}),
     steps: (n) => `${n.toLocaleString('es')} pasos`,
     /**
      * Etiqueta de una pared. `uncolored`: se pidió colorearla y no se puede. `signSum`: suma de los signos,

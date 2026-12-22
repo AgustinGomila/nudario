@@ -11,18 +11,27 @@ import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.j
 import {threeColorings} from '../core/topology/coloring.js';
 import {linkingNumbers, simplestView} from '../core/topology/crossings.js';
 import {genusBound} from '../core/topology/seifert-surface.js';
-import {rotateVectors} from '../core/geometry/rotation.js';
+import {FourTurn} from '../core/geometry/four-turn.js';
+import {fromFrame, rotateVectors, toFrame} from '../core/geometry/rotation.js';
 
 /** Movimiento por paso (en lados) por debajo del cual el nudo se da por acomodado. */
 const SETTLED_MOVEMENT = 2e-4;
 
-/** @enum {string} */
-export const Phase = Object.freeze({RELAXING: 'relaxing', SETTLED: 'settled', PAUSED: 'paused'});
+/** En 4D hay tramos que se agrandan: cada lado se parte en tantos. */
+const FOUR_DETAIL = 3;
+
+/** @enum {string} — FOUR: girando en cuatro dimensiones */
+export const Phase = Object.freeze({RELAXING: 'relaxing', SETTLED: 'settled', PAUSED: 'paused', FOUR: 'four'});
 
 export class KnotSession {
     constructor() {
         this.entry = null;
+        /** El nudo a la vista, y el que se relaja: son distintos solo en 4D. */
         this.knot = null;
+        this.restingKnot = null;
+        /** @type {FourTurn|null} en los ejes del nudo */
+        this.four = null;
+        this._fourAngle = 0;
         this.steps = 0;
         /** Ejes propios del nudo, uno detrás de otro: giran con él. */
         this.frame = identity();
@@ -34,6 +43,7 @@ export class KnotSession {
     }
 
     get phase() {
+        if (this.four) return Phase.FOUR;
         if (!this._relaxing) return Phase.PAUSED;
         return this._settled ? Phase.SETTLED : Phase.RELAXING;
     }
@@ -64,13 +74,14 @@ export class KnotSession {
 
     /** Hay algo que simular. */
     get active() {
-        return this._relaxer.pull !== null || (this._relaxing && !this._settled);
+        return !this.four && (this._relaxer.pull !== null || (this._relaxing && !this._settled));
     }
 
     /** Carga un nudo del catálogo desde su forma inicial. */
     load(id) {
         this.entry = catalogEntry(id);
-        this.knot = buildKnot(this.entry);
+        this.knot = this.restingKnot = buildKnot(this.entry);
+        this.four = null;
         this._relaxer = new Relaxer(this.knot);
         this._reference = alexanderPolynomial(this.knot);
         this.frame = identity();
@@ -79,6 +90,7 @@ export class KnotSession {
     }
 
     grab(vertex, target) {
+        if (this.four) return;
         this._relaxer.pull = {vertex, target};
         this._wake();
     }
@@ -94,6 +106,40 @@ export class KnotSession {
     rotate(axis, angle) {
         this._relaxer.rotate(axis, angle);
         rotateVectors(this.frame, axis, angle);
+        if (this.four) this._showFour();
+    }
+
+    // ─── Cuatro dimensiones ───────────────────────────────────────────────
+
+    /** Entra en 4D con el nudo quieto como está, o vuelve a él. */
+    setFour(on) {
+        if (on === (this.four !== null)) return;
+        if (!on) {
+            this.four = null;
+            this.knot = this.restingKnot;
+            return;
+        }
+        this.release();
+        this.knot = this.restingKnot.refined(FOUR_DETAIL);
+        this.four = new FourTurn(toFrame(this.knot.positions, this.frame));
+        this.knot.scale = this.four.scale;
+        this.fourAngle = 0;
+    }
+
+    /** Radianes, de 0 a 2π. */
+    get fourAngle() {
+        return this._fourAngle;
+    }
+
+    set fourAngle(angle) {
+        this._fourAngle = angle;
+        if (!this.four) return;
+        this.four.turn(angle);
+        this._showFour();
+    }
+
+    _showFour() {
+        fromFrame(this.four.positions, this.frame, this.knot.positions);
     }
 
     /**
