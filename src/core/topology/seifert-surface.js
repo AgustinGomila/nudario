@@ -28,6 +28,14 @@ const SPAN = 1024, HALF = SPAN / 2;
 const STRIDE = Object.freeze([1, SPAN, SPAN * SPAN]);
 /** Vueltas para emparejar el borde y la malla. */
 const BORDER_ROUNDS = 20, SMOOTH_ROUNDS = 4;
+/** Hasta qué distancia, en lados, la superficie va junto con la cuerda. */
+const REACH = 3;
+/** Un vértice que pide moverse más de tantas veces lo que la cuerda, y un margen en lados, se quedó sin superficie. */
+const STRAY_FACTOR = 3, STRAY_SLACK = 0.02;
+/** Cuánto puede moverse la cuerda, en lados, de una vez, y en cuántos pasos como mucho. */
+const STEP = 0.7, MAX_STEPS = 3;
+/** Cuánto se simplifica la cuerda para calcular, en lados: bastante menos que su radio. */
+const TOLERANCE = 0.08;
 /** Cuentas de ángulo sólido entre una pausa y la siguiente. */
 const BATCH = 64;
 
@@ -45,19 +53,23 @@ const CYCLES = TETRAHEDRA.map((corners) => Array.from({length: 16}, (_, mask) =>
  * @property {Float32Array} normals — ídem, hacia la misma cara en toda la superficie
  * @property {Uint32Array} triangles
  * @property {{pieces: number, borders: number, genus: number}} shape
+ * @property {boolean} fine — hizo falta la grilla más fina
  * @property {number} ropeStart — desde este vértice, todos están sobre la cuerda
  * @property {Float64Array} ropeAt — de cada uno de esos, dónde: vértice del nudo + fracción
+ * @property {Float64Array} nearestAt — de cada uno de los otros, el punto más cercano de la cuerda
  */
 
 /**
  * Calcula de a partes: cede el control seguido, para repartir el trabajo entre cuadros.
  * @param {import('../knots/knot.js').Knot} knot
+ * @param {boolean} [fine] — empezar por la grilla más fina
  * @returns {Generator<void, SeifertSurface>}
  */
-export function* seifertSurface(knot) {
+export function* seifertSurface(knot, fine = false) {
     let surface;
-    for (const cell of CELLS) {
+    for (const cell of fine ? CELLS.slice(1) : CELLS) {
         surface = yield* traceSurface(knot, cell);
+        surface.fine = cell !== CELLS[0];
         // Un borde por cuerda: si no, la grilla no llegó a separar dos hebras
         if (surface.shape.borders === knot.components.length) break;
     }
@@ -65,7 +77,7 @@ export function* seifertSurface(knot) {
 }
 
 function* traceSurface(knot, cell) {
-    const angle = new SolidAngle(knot), rope = knot.positions.slice();
+    const angle = new SolidAngle(knot, TOLERANCE), rope = knot.positions.slice();
     const nodes = new Map(), values = [], edges = new Map(), edgeNodes = [], faces = new Map(), faceNodes = [];
     const corners = [];   // por triángulo; los de la cuerda, como −1 − índice
     const pair = new Float64Array(2);
@@ -147,23 +159,62 @@ function* traceSurface(knot, cell) {
     const triangles = Uint32Array.from(corners, (corner) => (corner < 0 ? ropeStart - 1 - corner : corner));
     const sides = uniqueSides(triangles);
     yield;
-    const surface = {positions, normals, triangles, ropeStart, ropeAt, shape: surfaceShape(triangles, sides)};
+    const nearestAt = new Float64Array(ropeStart);
+    const surface = {positions, normals, triangles, ropeStart, ropeAt, nearestAt, shape: surfaceShape(triangles, sides)};
     // La grilla deja triángulos dados vuelta junto a la cuerda: se reparten antes de ajustarlos
     spreadBorder(surface, sides, knot);
     pinToRope(surface, {...knot, positions: rope});
     yield;
     smooth(surface, sides);
     yield;
-    const gradient = new Float64Array(3);
+    const point = new Float64Array(3);
     for (let v = 0; v < ropeStart; v++) {
-        const point = [...positions.subarray(3 * v, 3 * v + 3)];
-        settle(angle, point, cell / 2, pair, gradient);
-        positions.set(point, 3 * v);
-        normals.set(unit(gradient), 3 * v);
+        settle(surface, v, angle, cell / 2, true);
+        for (let c = 0; c < 3; c++) point[c] = positions[3 * v + c];
+        nearestAt[v] = nearestOnRope(knot, rope, point);
         if (v % BATCH === BATCH - 1) yield;
     }
     ropeNormals(surface);
     return surface;
+}
+
+/**
+ * Hace que la superficie acompañe a la cuerda que se movió un poco, sin armarla de nuevo.
+ * @param {SeifertSurface} surface
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {Float64Array} before — dónde estaba la cuerda
+ * @param {0|1|null} [turn] — qué mitad de los vértices llevar a la superficie exacta, que es lo que más tarda;
+ *   null: todos
+ */
+export function follow(surface, knot, before, turn = null) {
+    // Un movimiento grande se hace en pasos: Newton necesita empezar cerca
+    const steps = Math.min(MAX_STEPS, Math.max(1, Math.ceil(largestMove(knot.positions, before) / STEP)));
+    let from = before;
+    for (let k = 1; k <= steps; k++) {
+        const to = k === steps ? knot.positions : before.map((v, i) => v + k / steps * (knot.positions[i] - v));
+        followStep(surface, {...knot, positions: to}, from, turn);
+        from = to;
+    }
+    ropeNormals(surface);
+}
+
+function followStep(surface, knot, before, turn) {
+    const {positions: p, ropeStart, nearestAt} = surface, angle = new SolidAngle(knot, TOLERANCE);
+    const old = {...knot, positions: before}, now = new Float64Array(3), then = new Float64Array(3);
+    // Donde un agujero se cierra, la superficie desaparece de golpe y sus vértices no tienen adónde ir: se dispersarían.
+    // Se reconocen porque tendrían que saltar mucho más que la cuerda; esos quedan como están hasta la próxima malla
+    const limit = STRAY_FACTOR * largestMove(knot.positions, before) + STRAY_SLACK;
+    for (let v = 0; v < ropeStart; v++) {
+        // Primero va con el tramo de cuerda que tiene más cerca, tanto más cuanto más cerca
+        const vertex = Math.floor(nearestAt[v]), t = nearestAt[v] - vertex, o = 3 * v;
+        smoothPoint(knot, vertex, t, now);
+        smoothPoint(old, vertex, t, then);
+        const distance = (p[o] - then[0]) ** 2 + (p[o + 1] - then[1]) ** 2 + (p[o + 2] - then[2]) ** 2;
+        const share = 1 / (1 + distance / REACH ** 2);
+        for (let c = 0; c < 3; c++) p[o + c] += share * (now[c] - then[c]);
+        if (turn === null || v % 2 === turn) settle(surface, v, angle, limit, false);
+    }
+    pinToRope(surface, knot);
 }
 
 /**
@@ -178,7 +229,7 @@ export function genusBound(polynomial, components) {
 }
 
 /** Pone el borde sobre la cuerda tal como está ahora. */
-export function pinToRope({positions, ropeStart, ropeAt}, knot) {
+function pinToRope({positions, ropeStart, ropeAt}, knot) {
     for (let k = 0; k < ropeAt.length; k++) {
         const vertex = Math.floor(ropeAt[k]);
         smoothPoint(knot, vertex, ropeAt[k] - vertex, positions, 3 * (ropeStart + k));
@@ -315,15 +366,36 @@ function halfFromLevel(angle, x, y, z, out) {
     out[1] = re * TURN[1] + im * TURN[0];
 }
 
-/** Un paso de Newton hacia la superficie, de largo `limit` como mucho. Deja el gradiente en `gradient`. */
-function settle(angle, point, limit, pair, gradient) {
-    halfFromLevel(angle, ...point, pair);
-    angle.gradient(...point, gradient);
-    const [gx, gy, gz] = gradient, slope = gx * gx + gy * gy + gz * gz;
-    const excess = 2 * Math.atan2(-pair[1], -pair[0]);   // ω − nivel
-    const length = Math.abs(excess) / Math.sqrt(slope);
-    const step = -excess / slope * (length > limit ? limit / length : 1);
-    for (let c = 0; c < 3; c++) point[c] += step * gradient[c];
+const measured = new Float64Array(5);
+
+/**
+ * Un paso de Newton de un vértice hacia la superficie, y su normal.
+ * @param {number} limit — largo máximo del paso
+ * @param {boolean} clamp — si pide más: true, llegar hasta el límite; false, no moverlo
+ */
+function settle({positions: p, normals: n}, v, angle, limit, clamp) {
+    const o = 3 * v;
+    angle.halfAndGradient(p[o], p[o + 1], p[o + 2], measured);
+    const [re, im, gx, gy, gz] = measured, steep = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
+    // ω − nivel, en (−2π, 2π]
+    const excess = 2 * Math.atan2(-(re * TURN[1] + im * TURN[0]), -(re * TURN[0] - im * TURN[1]));
+    const length = Math.abs(excess) / steep;
+    if (length > limit && !clamp) return;
+    const step = -Math.sign(excess) * Math.min(length, limit) / steep;
+    p[o] += step * gx;
+    p[o + 1] += step * gy;
+    p[o + 2] += step * gz;
+    n[o] = gx / steep;
+    n[o + 1] = gy / steep;
+    n[o + 2] = gz / steep;
+}
+
+function largestMove(p, q) {
+    let most = 0;
+    for (let i = 0; i < p.length; i += 3) {
+        most = Math.max(most, (p[i] - q[i]) ** 2 + (p[i + 1] - q[i + 1]) ** 2 + (p[i + 2] - q[i + 2]) ** 2);
+    }
+    return Math.sqrt(most);
 }
 
 function unit([x, y, z]) {
@@ -389,17 +461,17 @@ function smooth({positions: p, ropeStart}, {ends}) {
 }
 
 /** Sobre la cuerda el gradiente no está definido: se toma el promedio de los vértices vecinos. */
-function ropeNormals({normals, triangles, ropeStart}) {
-    for (let i = 0; i < triangles.length; i += 3) {
-        const corners = triangles.subarray(i, i + 3);
-        for (const to of corners) {
-            if (to < ropeStart) continue;
-            for (const from of corners) {
-                if (from < ropeStart) for (let c = 0; c < 3; c++) normals[3 * to + c] += normals[3 * from + c];
-            }
+function ropeNormals({normals: n, triangles, ropeStart}) {
+    n.fill(0, 3 * ropeStart);
+    for (let i = 0; i < triangles.length; i++) {
+        const to = triangles[i];
+        if (to < ropeStart) continue;
+        for (let k = i - i % 3, end = k + 3; k < end; k++) {
+            const from = triangles[k];
+            if (from < ropeStart) for (let c = 0; c < 3; c++) n[3 * to + c] += n[3 * from + c];
         }
     }
-    for (let v = ropeStart; v < normals.length / 3; v++) normals.set(unit(normals.subarray(3 * v, 3 * v + 3)), 3 * v);
+    for (let v = ropeStart; v < n.length / 3; v++) n.set(unit(n.subarray(3 * v, 3 * v + 3)), 3 * v);
 }
 
 /** @returns {number} posición sobre la cuerda: vértice + fracción */

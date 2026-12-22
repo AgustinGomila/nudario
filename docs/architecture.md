@@ -99,9 +99,12 @@ sirve en cualquier posición y acompaña al nudo de manera continua.
 - `seifertSurface` recorre la superficie desde la cuerda, sobre una grilla de tetraedros. Donde la cuerda atraviesa un
   tetraedro el corte queda abierto: ese es el borde, y se lleva a la cuerda. Si no queda un borde por cuerda, dos hebras
   cayeron en el mismo cubo y se repite con una grilla más fina.
+- Para calcular, los lados casi alineados de la cuerda se unen: el error es mucho menor que su grosor y tarda la mitad.
 - Antes del ajuste final se empareja la malla: la grilla deja triángulos dados vuelta junto a la cuerda.
-- Es un generador: `KnotSurface` lo reparte entre cuadros (entre 10 y 30 ms en total) y mientras tanto pega el borde anterior
-  a la cuerda. Trabaja en los ejes propios del nudo, así que girarlo no obliga a recalcular.
+- Es un generador: `KnotSurface` lo reparte entre cuadros (entre 10 y 30 ms en total). Mientras tanto, `follow` lleva la
+  malla anterior con la cuerda y la ajusta a la superficie exacta, media por cuadro. Mover solo el borde dejaba el interior
+  atrasado, con pliegues, y daba un salto al llegar la malla nueva. Trabaja en los ejes propios del nudo, así que girarlo
+  no obliga a recalcular.
 - El género sale de contar vértices, lados y caras. No siempre es el mínimo: al moverse el nudo pueden aparecer agujeros
   de más. El grado del polinomio da una cota, y si coinciden, es el menor posible.
 

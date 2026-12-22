@@ -19,8 +19,8 @@ import {PointerControls} from './pointer-controls.js';
 
 /** Tiempo por cuadro para simular: deja lugar para dibujar a 60 fps. */
 const FRAME_BUDGET_MS = 9;
-/** Ídem, para calcular la superficie de Seifert. */
-const SURFACE_BUDGET_MS = 4;
+/** Ídem, para armar la malla de la superficie de Seifert. Acompañar a la cuerda lleva otro tanto. */
+const SURFACE_BUDGET_MS = 2.5;
 /** Cada cuánto se rehacen las medidas (polinomio y demás) mientras el nudo se mueve. */
 const MEASURE_INTERVAL_MS = 500;
 const AUTO_ROTATE_SPEED = 0.25;   // radianes por segundo

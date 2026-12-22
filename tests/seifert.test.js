@@ -23,6 +23,21 @@ function finish(work) {
     }
 }
 
+/** Qué parte de los triángulos mira al revés que la superficie. */
+function foldedShare(p, normals, triangles, ropeStart) {
+    let folded = 0;
+    for (let i = 0; i < triangles.length; i += 3) {
+        const [a, b, c] = [0, 1, 2].map((k) => p.subarray(3 * triangles[i + k], 3 * triangles[i + k] + 3));
+        const u = [0, 1, 2].map((k) => b[k] - a[k]), w = [0, 1, 2].map((k) => c[k] - a[k]);
+        const n = [0, 1, 2].map((k) => u[(k + 1) % 3] * w[(k + 2) % 3] - u[(k + 2) % 3] * w[(k + 1) % 3]);
+        const inner = [0, 1, 2].map((k) => triangles[i + k]).filter((v) => v < ropeStart);
+        const facing = inner.reduce((sum, v) => sum + n[0] * normals[3 * v] + n[1] * normals[3 * v + 1]
+            + n[2] * normals[3 * v + 2], 0);
+        if (facing < -1e-3) folded++;
+    }
+    return 3 * folded / triangles.length;
+}
+
 const ring = () => Knot.fromCurves([Array.from({length: 100}, (_, i) =>
     [Math.cos(i * Math.PI / 50), Math.sin(i * Math.PI / 50), 0])], 100);
 
@@ -34,8 +49,11 @@ test('ángulo sólido de un círculo: valor sobre el eje, y gradiente contra dif
         const measured = Math.abs(2 * Math.atan2(out[1], out[0]));
         assert.ok(Math.abs(measured - expected) < 0.01, `${height}: ${measured} ${expected}`);
     }
-    const point = [4, -3, 5], gradient = new Float64Array(3), h = 1e-4;
-    angle.gradient(...point, gradient);
+    const point = [4, -3, 5], both = new Float64Array(5), h = 1e-4;
+    angle.halfAndGradient(...point, both);
+    angle.half(...point, out);
+    assert.deepEqual([...both.subarray(0, 2)], [...out]);
+    const gradient = both.subarray(2);
     for (let c = 0; c < 3; c++) {
         const [before, after] = [-h, h].map((d) => {
             angle.half(...point.map((v, k) => v + (k === c ? d : 0)), out);
@@ -68,18 +86,7 @@ test('en todo el catálogo tiene dos caras y a la cuerda como único borde', () 
                 assert.ok(!sides.has(key), id);
                 sides.add(key);
             }
-            // Sin pliegues: casi ningún triángulo mira al revés que la superficie
-            let flipped = 0;
-            for (let i = 0; i < triangles.length; i += 3) {
-                const [a, b, c] = [0, 1, 2].map((k) => positions.subarray(3 * triangles[i + k], 3 * triangles[i + k] + 3));
-                const u = [0, 1, 2].map((k) => b[k] - a[k]), w = [0, 1, 2].map((k) => c[k] - a[k]);
-                const n = [0, 1, 2].map((k) => u[(k + 1) % 3] * w[(k + 2) % 3] - u[(k + 2) % 3] * w[(k + 1) % 3]);
-                const inner = [0, 1, 2].map((k) => triangles[i + k]).filter((v) => v < surface.ropeStart);
-                const facing = inner.reduce((sum, v) => sum + n[0] * surface.normals[3 * v]
-                    + n[1] * surface.normals[3 * v + 1] + n[2] * surface.normals[3 * v + 2], 0);
-                if (facing < -1e-3) flipped++;
-            }
-            worst = Math.max(worst, 3 * flipped / triangles.length);
+            worst = Math.max(worst, foldedShare(positions, surface.normals, triangles, surface.ropeStart));
             // Los lados sin pareja están sobre la cuerda, y la recorren entera
             const covered = new Set();
             for (const key of sides) {
@@ -126,6 +133,32 @@ test('girar el nudo no rehace la superficie; moverlo sí, de a partes y con el b
         updates++;
     }
     assert.ok(updates > 10, String(updates));
+});
+
+test('mientras el nudo se relaja la superficie no se atrasa ni se pliega, tarde lo que tarde la malla', () => {
+    for (const id of ['figureEight', 'sixThree', 'borromean']) {
+        const session = new KnotSession(), holder = new KnotSurface(), both = new Float64Array(5);
+        session.load(id);
+        session.advance(60, Infinity, still);
+        let worst = 0, folded = 0;
+        for (let frame = 0; frame < 60; frame++) {
+            session.advance(6, Infinity, still);
+            // Unas 12 partes por cuadro: la malla nueva tarda varios
+            let calls = 0;
+            holder.update(session.knot, session.frame, 12, () => calls++);
+            const {positions: p, normals, triangles, ropeStart} = holder.surface, angle = new SolidAngle(session.knot);
+            const late = [];
+            for (let v = 0; v < ropeStart; v += 5) {
+                angle.halfAndGradient(p[3 * v], p[3 * v + 1], p[3 * v + 2], both);
+                const [re, im, ...gradient] = both, off = 2 * Math.atan2(im, re) - 2.6 * Math.PI;
+                late.push(Math.abs(off - 4 * Math.PI * Math.round(off / (4 * Math.PI))) / Math.hypot(...gradient));
+            }
+            worst = Math.max(worst, late.sort((a, b) => a - b)[Math.floor(0.95 * late.length)]);
+            folded = Math.max(folded, foldedShare(p, normals, triangles, ropeStart));
+        }
+        assert.ok(worst < 0.1, `${id}: ${worst}`);
+        assert.ok(folded < 0.01, `${id}: ${folded}`);
+    }
 });
 
 test('los triángulos se dibujan del más lejano al más cercano', () => {
