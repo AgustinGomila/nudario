@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {closedLength, resampleClosed, sampleClosed} from '../src/core/geometry/curves.js';
+import {segmentDistance} from '../src/core/geometry/segments.js';
+import {random} from './helpers.js';
+
+const distance = (...points) => segmentDistance(Float64Array.from(points.flat()), 0, 1, 2, 3);
+
+test('distancia entre segmentos: casos conocidos', () => {
+    assert.equal(distance([-1, 0, 0], [1, 0, 0], [0, -1, 2], [0, 1, 2]), 2, 'cruzados');
+    assert.equal(distance([0, 0, 0], [1, 0, 0], [0, 3, 0], [1, 3, 0]), 3, 'paralelos');
+    assert.equal(distance([0, 0, 0], [1, 0, 0], [3, 0, 0], [4, 0, 0]), 2, 'alineados');
+    assert.equal(distance([0, 0, 0], [1, 0, 0], [4, 4, 0], [4, 9, 0]), 5, 'de punta a punta');
+    assert.equal(distance([1, 1, 1], [1, 1, 1], [1, 1, 4], [1, 5, 4]), 3, 'un punto');
+});
+
+test('distancia entre segmentos: coincide con una búsqueda por muestreo', () => {
+    const next = random(7), point = () => [next() * 4, next() * 4, next() * 4];
+    const at = (a, b, t) => a.map((v, c) => v + t * (b[c] - v));
+    for (let k = 0; k < 200; k++) {
+        const [a, b, c, d] = [point(), point(), point(), point()];
+        let sampled = Infinity;
+        for (let i = 0; i <= 60; i++) {
+            for (let j = 0; j <= 60; j++) {
+                const p = at(a, b, i / 60), q = at(c, d, j / 60);
+                sampled = Math.min(sampled, Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]));
+            }
+        }
+        const exact = distance(a, b, c, d);
+        assert.ok(exact <= sampled + 1e-12 && sampled - exact < 0.12, `${exact} contra ${sampled}`);
+    }
+});
+
+test('el remuestreo reparte los puntos a igual distancia y conserva el largo', () => {
+    const ellipse = sampleClosed((t) => [3 * Math.cos(t), Math.sin(t), 0], 2000);
+    const points = resampleClosed(ellipse, 100);
+    const gaps = points.map((p, i) => Math.hypot(...p.map((v, c) => v - points[(i + 1) % 100][c])));
+    assert.equal(points.length, 100);
+    assert.ok(Math.max(...gaps) / Math.min(...gaps) < 1.02);
+    assert.ok(Math.abs(closedLength(points) / closedLength(ellipse) - 1) < 0.002);
+});

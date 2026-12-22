@@ -1,0 +1,264 @@
+/**
+ * Relaxer — Relaja un nudo sin atravesar nunca la cuerda.
+ *
+ * Fuerzas sobre cada vértice, con el lado como unidad de longitud:
+ *   - resorte entre vecinos, hacia largo 1;
+ *   - rigidez: hacia el punto medio de sus vecinos;
+ *   - repulsión entre vértices no vecinos: abre el nudo y separa las hebras (ver Repulsion);
+ *   - contacto: dos lados no vecinos más cerca que CONTACT se empujan por sus puntos más
+ *     próximos, como si la cuerda tuviera cuerpo;
+ *   - tirón opcional de un vértice hacia un punto (arrastre con el puntero).
+ * Se integra con inercia, que acorta la relajación varias veces.
+ *
+ * ─── Por qué no puede romper el nudo ───────────────────────────────────
+ * Dos lados no vecinos a distancia d solo se tocan si sus puntos recorren entre los dos al
+ * menos d. Un punto de un lado se mueve a lo sumo lo que el vértice suyo que más se mueve.
+ * Entonces basta con que ningún vértice se mueva más que SAFETY · (d − MIN_CLEARANCE), con
+ * SAFETY < ½, para todo lado no vecino a los suyos: la deformación de un paso al siguiente es
+ * una isotopía, sin importar qué tan grandes sean las fuerzas. El tope se calcula en cada paso
+ * con distancias exactas entre segmentos.
+ *
+ * MIN_CLEARANCE existe por el redondeo: sin él dos hebras apretadas se acercan en proporción
+ * paso a paso hasta 1e-15, y ahí la aritmética ya no distingue de qué lado está cada una. El
+ * contacto hace que en la práctica no se llegue.
+ */
+
+import {segmentDistance} from '../geometry/segments.js';
+
+/** Fracción de la distancia que puede recorrer cada lado: ½ sería el límite exacto. */
+const SAFETY = 0.45;
+
+/** Distancia entre lados, en largos de lado, que nunca se reduce más. */
+const MIN_CLEARANCE = 1e-4;
+
+/** Distancia entre lados no vecinos a la que empiezan a empujarse, y con cuánta fuerza. */
+const CONTACT = 0.8;
+const CONTACT_STRENGTH = 0.5;
+
+/** Movimiento máximo por paso, en lados: acota la inercia aun lejos de otras hebras. */
+const MAX_STEP = 0.4;
+
+/** Más lejos que esto el tope de seguridad ya no es el que manda. */
+const GUARD_RANGE = MAX_STEP / SAFETY + MIN_CLEARANCE;
+
+/**
+ * Caída de la repulsión con la distancia. Medido con el catálogo (6000 pasos):
+ *   NEAR, 1/d⁴: todos llegan a una forma compacta y estable, sin estirar la cuerda (≤ 6 %).
+ *   FAR, 1/d³: alcanza más lejos y desenreda el círculo disfrazado, que con NEAR se traba; a
+ *   cambio tiende a apretar los nudos de verdad en una parte chica de la cuerda.
+ * @enum {string}
+ */
+export const Repulsion = Object.freeze({NEAR: 'near', FAR: 'far'});
+
+/** Intensidad de cada una: con estas, el nudo ya relajado mide parecido. */
+const REPULSION_STRENGTH = Object.freeze({[Repulsion.NEAR]: 0.2, [Repulsion.FAR]: 0.15});
+
+const SPRING = 0.4;
+const BENDING = 0.05;
+const MOMENTUM = 0.9;
+
+/** Vecinos sobre la curva que no se repelen: los separa el resorte. */
+const REPULSION_GAP = 2;
+
+/** Fuerza máxima de repulsión de un par: cerca de 0 crece sin límite. */
+const MAX_REPULSION = 0.5;
+
+/** El tirón se reparte en campana entre los vértices cercanos, para no sacar una punta. */
+const PULL_SPREAD = 4;
+const PULL_STRENGTH = 0.12;
+const MAX_PULL = 0.5;
+
+/**
+ * @typedef {Object} Pull
+ * @property {number} vertex
+ * @property {number[]} target — xyz
+ */
+
+export class Relaxer {
+    /** @param {import('../knots/knot.js').Knot} knot — se modifica en el lugar */
+    constructor(knot) {
+        this.knot = knot;
+        /** @type {string|null} — Repulsion; null: solo el contacto separa las hebras */
+        this.repulsion = Repulsion.NEAR;
+        /** @type {Pull|null} */
+        this.pull = null;
+        /** Movimiento del vértice que más se movió en el último paso. */
+        this.lastMovement = Infinity;
+        /** Distancia mínima entre lados no vecinos antes del último paso, hasta GUARD_RANGE. */
+        this.clearance = GUARD_RANGE;
+
+        const n = knot.vertexCount;
+        this._force = new Float64Array(3 * n);
+        this._velocity = new Float64Array(3 * n);
+        this._limit = new Float64Array(n);
+        this._middle = new Float64Array(3 * n);
+        this._halfLength = new Float64Array(n);
+        this._contact = new Float64Array(5);
+    }
+
+    /** Olvida la inercia: el próximo paso arranca en reposo. */
+    rest() {
+        this._velocity.fill(0);
+        this.lastMovement = Infinity;
+    }
+
+    step() {
+        this._force.fill(0);
+        this._addElasticity();
+        if (this.repulsion) this._addRepulsion(REPULSION_STRENGTH[this.repulsion], this.repulsion === Repulsion.NEAR);
+        if (this.pull) this._addPull(this.pull);
+        this._guard();
+        this._move();
+    }
+
+    // ─── Fuerzas ──────────────────────────────────────────────────────────
+
+    _addElasticity() {
+        const {positions: p, vertexCount: n, next, previous} = this.knot;
+        const f = this._force;
+        for (let i = 0; i < n; i++) {
+            const a = 3 * i, b = 3 * next[i], z = 3 * previous[i];
+            const dx = p[b] - p[a], dy = p[b + 1] - p[a + 1], dz = p[b + 2] - p[a + 2];
+            const length = Math.hypot(dx, dy, dz);
+            const k = length > 0 ? SPRING * (length - 1) / length : 0;
+            f[a] += k * dx;
+            f[a + 1] += k * dy;
+            f[a + 2] += k * dz;
+            f[b] -= k * dx;
+            f[b + 1] -= k * dy;
+            f[b + 2] -= k * dz;
+            // Flexión: el vértice va hacia el medio de sus vecinos y ellos compensan
+            for (let c = 0; c < 3; c++) {
+                const bend = BENDING * (p[z + c] - 2 * p[a + c] + p[b + c]);
+                f[a + c] += 2 * bend;
+                f[b + c] -= bend;
+                f[z + c] -= bend;
+            }
+        }
+    }
+
+    _addRepulsion(strength, near) {
+        const {positions: p, components, vertexCount: n, componentOf} = this.knot;
+        const f = this._force;
+        for (let i = 0; i < n; i++) {
+            const {start, count} = components[componentOf[i]];
+            const a = 3 * i;
+            const x = p[a], y = p[a + 1], z = p[a + 2];
+            let fx = 0, fy = 0, fz = 0;
+            for (let j = i + 1; j < n; j++) {
+                // Misma curva: separación por el camino corto
+                if (j < start + count) {
+                    const gap = j - i;
+                    if (gap <= REPULSION_GAP || count - gap <= REPULSION_GAP) continue;
+                }
+                const b = 3 * j;
+                const dx = x - p[b], dy = y - p[b + 1], dz = z - p[b + 2];
+                const d2 = dx * dx + dy * dy + dz * dz;
+                if (d2 === 0) continue;
+                // Fuerza strength / d⁴ o / d³; k ya incluye la división por d de la dirección
+                const d = Math.sqrt(d2);
+                const k = Math.min(near ? strength / (d2 * d2) : strength / (d2 * d), MAX_REPULSION) / d;
+                fx += k * dx;
+                fy += k * dy;
+                fz += k * dz;
+                f[b] -= k * dx;
+                f[b + 1] -= k * dy;
+                f[b + 2] -= k * dz;
+            }
+            f[a] += fx;
+            f[a + 1] += fy;
+            f[a + 2] += fz;
+        }
+    }
+
+    _addPull({vertex, target}) {
+        const {positions: p, components, componentOf} = this.knot;
+        const {start, count} = components[componentOf[vertex]];
+        const pull = target.map((v, c) => PULL_STRENGTH * (v - p[3 * vertex + c]));
+        const size = Math.hypot(...pull);
+        const scale = size > MAX_PULL ? MAX_PULL / size : 1;
+        const reach = Math.min(PULL_SPREAD, (count - 1) >> 1);
+        for (let k = -reach; k <= reach; k++) {
+            const i = start + (vertex - start + k + count) % count;
+            const weight = scale * (1 - (k / (reach + 1)) ** 2) ** 2;
+            for (let c = 0; c < 3; c++) this._force[3 * i + c] += weight * pull[c];
+        }
+    }
+
+    // ─── Movimiento seguro ────────────────────────────────────────────────
+
+    /**
+     * Recorre los pares de lados no vecinos que están cerca: anota cuánto puede moverse cada
+     * vértice sin que ninguno de sus lados alcance a otro, y suma las fuerzas de contacto.
+     */
+    _guard() {
+        const {positions: p, vertexCount: n, next} = this.knot;
+        const {_limit: limit, _middle: m, _halfLength: half, _contact: contact} = this;
+        limit.fill(MAX_STEP);
+        for (let i = 0; i < n; i++) {
+            const a = 3 * i, b = 3 * next[i];
+            for (let c = 0; c < 3; c++) m[a + c] = (p[a + c] + p[b + c]) / 2;
+            half[i] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) / 2;
+        }
+        let clearance = GUARD_RANGE;
+        for (let i = 0; i < n; i++) {
+            const i2 = next[i];
+            const x = m[3 * i], y = m[3 * i + 1], z = m[3 * i + 2], reach = half[i] + GUARD_RANGE;
+            for (let j = i + 1; j < n; j++) {
+                // Con los puntos medios más lejos que esto, los lados no pueden estar en rango
+                const dx = x - m[3 * j], dy = y - m[3 * j + 1], dz = z - m[3 * j + 2];
+                const near = reach + half[j];
+                if (dx * dx + dy * dy + dz * dz >= near * near) continue;
+                const j2 = next[j];
+                if (j === i2 || j2 === i) continue;
+                const d = segmentDistance(p, i, i2, j, j2, contact);
+                if (d < CONTACT && d > 0) this._addContact(i, i2, j, j2, d);
+                if (d < clearance) clearance = d;
+                const max = SAFETY * Math.max(0, d - MIN_CLEARANCE);
+                if (max < limit[i]) limit[i] = max;
+                if (max < limit[i2]) limit[i2] = max;
+                if (max < limit[j]) limit[j] = max;
+                if (max < limit[j2]) limit[j2] = max;
+            }
+        }
+        this.clearance = clearance;
+    }
+
+    /** Separa dos lados por sus puntos más cercanos (en `_contact`), repartido entre sus puntas. */
+    _addContact(i, i2, j, j2, d) {
+        const f = this._force, [s, t] = this._contact;
+        for (let c = 0; c < 3; c++) {
+            const push = CONTACT_STRENGTH * (CONTACT - d) / d * this._contact[2 + c];
+            f[3 * i + c] += (1 - s) * push;
+            f[3 * i2 + c] += s * push;
+            f[3 * j + c] -= (1 - t) * push;
+            f[3 * j2 + c] -= t * push;
+        }
+    }
+
+    _move() {
+        const {positions: p, vertexCount: n} = this.knot;
+        const {_force: f, _velocity: v, _limit: limit} = this;
+        let max = 0;
+        for (let i = 0; i < n; i++) {
+            const a = 3 * i;
+            let vx = MOMENTUM * v[a] + f[a], vy = MOMENTUM * v[a + 1] + f[a + 1], vz = MOMENTUM * v[a + 2] + f[a + 2];
+            const size = Math.hypot(vx, vy, vz);
+            if (size > limit[i]) {
+                const scale = limit[i] / size;
+                vx *= scale;
+                vy *= scale;
+                vz *= scale;
+            }
+            max = Math.max(max, Math.min(size, limit[i]));
+            // La velocidad es lo que de verdad se movió: un vértice frenado no acumula impulso
+            v[a] = vx;
+            v[a + 1] = vy;
+            v[a + 2] = vz;
+            p[a] += vx;
+            p[a + 1] += vy;
+            p[a + 2] += vz;
+        }
+        this.lastMovement = max;
+    }
+}

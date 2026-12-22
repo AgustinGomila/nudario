@@ -1,0 +1,82 @@
+/**
+ * crossings.js — Cruces de un nudo visto desde una dirección.
+ */
+
+/**
+ * @typedef {Object} Crossing
+ * @property {number} over — posición sobre la curva de arriba: vértice + fracción del lado
+ * @property {number} under — ídem, la de abajo
+ * @property {number} overComponent
+ * @property {number} underComponent
+ * @property {1|-1} sign — +1 si es derecho
+ */
+
+/** Dos vectores unitarios que con `direction` forman una base ortonormal derecha. */
+export function viewBasis(direction) {
+    const norm = Math.hypot(...direction);
+    const z = direction.map((v) => v / norm);
+    // El eje menos alineado con z, para que el producto no se anule
+    const axis = z.map(Math.abs).indexOf(Math.min(...z.map(Math.abs)));
+    const seed = [0, 0, 0];
+    seed[axis] = 1;
+    const x = cross(seed, z);
+    const length = Math.hypot(...x);
+    const right = x.map((v) => v / length);
+    return {right, up: cross(z, right), toward: z};
+}
+
+/**
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {number[]} direction — hacia el observador
+ * @returns {Crossing[]}
+ */
+export function findCrossings(knot, direction) {
+    const {vertexCount: n, next, componentOf} = knot;
+    const {x, y, z} = project(knot, viewBasis(direction));
+    const crossings = [];
+    for (let i = 0; i < n; i++) {
+        const i2 = next[i];
+        const ux = x[i2] - x[i], uy = y[i2] - y[i];
+        const minX = Math.min(x[i], x[i2]), maxX = Math.max(x[i], x[i2]);
+        for (let j = i + 1; j < n; j++) {
+            const j2 = next[j];
+            if (j === i2 || j2 === i) continue;
+            if (Math.max(x[j], x[j2]) < minX || Math.min(x[j], x[j2]) > maxX) continue;
+            const vx = x[j2] - x[j], vy = y[j2] - y[j];
+            const det = ux * vy - uy * vx;
+            if (det === 0) continue;
+            const wx = x[j] - x[i], wy = y[j] - y[i];
+            const s = (wx * vy - wy * vx) / det, t = (wx * uy - wy * ux) / det;
+            if (s < 0 || s >= 1 || t < 0 || t >= 1) continue;
+            const iOver = z[i] + s * (z[i2] - z[i]) > z[j] + t * (z[j2] - z[j]);
+            crossings.push({
+                over: iOver ? i + s : j + t,
+                under: iOver ? j + t : i + s,
+                overComponent: componentOf[iOver ? i : j],
+                underComponent: componentOf[iOver ? j : i],
+                // det es la componente hacia el observador de (lado i) × (lado j)
+                sign: (det > 0) === iOver ? 1 : -1,
+            });
+        }
+    }
+    return crossings;
+}
+
+/** Número de enlace entre dos componentes: media suma de los signos de sus cruces. */
+export function linkingNumber(crossings, a, b) {
+    let sum = 0;
+    for (const {overComponent: o, underComponent: u, sign} of crossings) {
+        if ((o === a && u === b) || (o === b && u === a)) sum += sign;
+    }
+    return sum / 2;
+}
+
+function project({positions: p, vertexCount: n}, {right, up, toward}) {
+    const along = (axis) => Float64Array.from({length: n}, (_, i) =>
+        p[3 * i] * axis[0] + p[3 * i + 1] * axis[1] + p[3 * i + 2] * axis[2]);
+    return {x: along(right), y: along(up), z: along(toward)};
+}
+
+function cross(a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+}

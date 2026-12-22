@@ -1,0 +1,11 @@
+{
+  "name": "nudario",
+  "version": "0.1.0",
+  "description": "Nudos matemáticos en 3D, en el navegador",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test"
+  }
+}

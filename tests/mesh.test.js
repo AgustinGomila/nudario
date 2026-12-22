@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {Relaxer} from '../src/core/dynamics/relaxer.js';
+import {CATALOG, buildKnot} from '../src/core/knots/catalog.js';
+import {OrbitCamera} from '../src/render/orbit-camera.js';
+import {TubeMesh, VERTEX_FLOATS} from '../src/render/tube-mesh.js';
+
+test('la malla no se retuerce: los anillos vecinos quedan alineados, también al cerrar', () => {
+    for (const entry of CATALOG) {
+        const knot = buildKnot(entry), mesh = new TubeMesh(knot), relaxer = new Relaxer(knot);
+        // Ya suave: en las curvas cerradas de la forma inicial las normales cambian solas
+        for (let k = 0; k < 500; k++) relaxer.step();
+        mesh.update(0.3);
+        const v = mesh.vertices;
+        assert.ok(v.every(Number.isFinite), entry.id);
+        // Cada triángulo une dos anillos seguidos; sin giro, sus normales casi coinciden
+        for (let k = 0; k < mesh.indices.length; k += 6) {
+            const a = mesh.indices[k] * VERTEX_FLOATS, b = mesh.indices[k + 2] * VERTEX_FLOATS;
+            const dot = v[a + 3] * v[b + 3] + v[a + 4] * v[b + 4] + v[a + 5] * v[b + 5];
+            assert.ok(dot > 0.9, `${entry.id}: ${dot}`);
+        }
+    }
+});
+
+test('la cámara deshace su propia proyección', () => {
+    const camera = new OrbitCamera();
+    camera.aspect = 1.7;
+    camera.rotate(1.1, -0.6);
+    const point = [3, -4, 5], {x, y, depth} = camera.project(point);
+    camera.unproject(x, y, depth).forEach((v, c) => assert.ok(Math.abs(v - point[c]) < 1e-9));
+    // Y coincide con la matriz que usa WebGL
+    const m = camera.viewProjection, clip = (r) => m[r] * 3 + m[4 + r] * -4 + m[8 + r] * 5 + m[12 + r];
+    assert.ok(Math.abs(clip(0) / clip(3) - x) < 1e-5 && Math.abs(clip(1) / clip(3) - y) < 1e-5);
+});

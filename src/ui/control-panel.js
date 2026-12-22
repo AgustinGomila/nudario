@@ -1,0 +1,137 @@
+/**
+ * ControlPanel — El panel lateral: catálogo, controles y datos.
+ *
+ * Lee y escribe `session` y `view`, y avisa con callbacks lo que excede al panel.
+ */
+
+import {CATALOG, buildKnot} from '../core/knots/catalog.js';
+import {drawThumbnail} from '../render/thumbnail.js';
+import {polynomialText} from './polynomial-text.js';
+import {STRINGS} from './strings.js';
+
+const THUMBNAIL_SIZE = 128;
+
+export class ControlPanel {
+    /**
+     * @param {Document} document
+     * @param {Object} options
+     * @param {import('../app/knot-session.js').KnotSession} options.session
+     * @param {{radius: number, colorAlong: boolean, autoRotate: boolean, stepsPerFrame: number}} options.view
+     * @param {{strandsCss: string[]}} options.theme
+     * @param {(id: string) => void} options.onSelect
+     * @param {() => void} options.onRecenter
+     */
+    constructor(document, {session, view, theme, onSelect, onRecenter}) {
+        this._document = document;
+        this._session = session;
+        this._view = view;
+        this._onSelect = onSelect;
+        this._cards = new Map();
+        this._buildCatalog(theme.strandsCss);
+        this._bindControls(onRecenter);
+        document.addEventListener('keydown', (e) => this._onKey(e));
+    }
+
+    /** @param {import('../core/knots/catalog.js').CatalogEntry} entry */
+    showEntry(entry) {
+        const {name, note} = STRINGS.knots[entry.id];
+        this._text('knot-symbol', entry.symbol);
+        this._text('knot-name', name);
+        this._text('knot-note', note);
+        for (const [id, card] of this._cards) card.setAttribute('aria-pressed', String(id === entry.id));
+    }
+
+    showPhase(phase, steps) {
+        this._text('phase', STRINGS.phases[phase]);
+        this._text('steps', STRINGS.steps(steps));
+        this._text('relax-toggle', this._session.relaxing ? STRINGS.pause : STRINGS.relax);
+    }
+
+    /** @param {ReturnType<import('../app/knot-session.js').KnotSession['measure']>} measures */
+    showMeasures({polynomial, determinant, intact, components}) {
+        this._text('measure-components', String(components));
+        this._text('measure-polynomial', polynomialText(polynomial));
+        this._text('measure-determinant', String(determinant));
+        this._text('measure-intact', intact ? STRINGS.intact : STRINGS.broken);
+        this._element('measure-intact').classList.toggle('is-broken', !intact);
+    }
+
+    _buildCatalog(colors) {
+        const list = this._element('catalog');
+        for (const entry of CATALOG) {
+            const card = this._document.createElement('button');
+            card.type = 'button';
+            card.className = 'card';
+            const canvas = this._document.createElement('canvas');
+            canvas.width = canvas.height = THUMBNAIL_SIZE;
+            canvas.setAttribute('aria-hidden', 'true');
+            drawThumbnail(canvas, buildKnot(entry), colors);
+            const name = this._document.createElement('span');
+            name.textContent = STRINGS.knots[entry.id].name;
+            card.append(canvas, name);
+            card.addEventListener('click', () => this._onSelect(entry.id));
+            this._cards.set(entry.id, card);
+            list.append(card);
+        }
+    }
+
+    _bindControls(onRecenter) {
+        const session = this._session, view = this._view;
+        this._element('relax-toggle').addEventListener('click', () => this._toggleRelaxing());
+        this._element('restart').addEventListener('click', () => this._restart());
+        this._element('recenter').addEventListener('click', onRecenter);
+
+        this._bindNumber('radius', view.radius, (v) => { view.radius = v; });
+        this._bindNumber('speed', view.stepsPerFrame, (v) => { view.stepsPerFrame = v; });
+        this._bindCheck('color-along', view.colorAlong, (v) => { view.colorAlong = v; });
+        this._bindCheck('auto-rotate', view.autoRotate, (v) => { view.autoRotate = v; });
+        for (const option of this._document.querySelectorAll('input[name="repulsion"]')) {
+            option.checked = option.value === session.repulsion;
+            option.addEventListener('change', () => { session.repulsion = option.value; });
+        }
+        this._onRecenter = onRecenter;
+    }
+
+    _bindNumber(id, value, apply) {
+        const input = this._element(id);
+        input.value = String(value);
+        input.addEventListener('input', () => apply(input.valueAsNumber));
+    }
+
+    _bindCheck(id, value, apply) {
+        const input = this._element(id);
+        input.checked = value;
+        input.addEventListener('change', () => apply(input.checked));
+    }
+
+    _onKey(e) {
+        // En un control, las teclas son del control
+        if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, input')) return;
+        const action = {
+            ' ': () => this._toggleRelaxing(), r: () => this._restart(), c: () => this._onRecenter(),
+        }[e.key.toLowerCase()];
+        if (!action) return;
+        e.preventDefault();
+        action();
+    }
+
+    _toggleRelaxing() {
+        this._session.relaxing = !this._session.relaxing;
+    }
+
+    _restart() {
+        this._onSelect(this._session.entry.id);
+    }
+
+    _element(id) {
+        const element = this._document.getElementById(id);
+        if (!element) throw new Error(`Falta #${id} en la página`);
+        return element;
+    }
+
+    /** Escribe solo si cambió: se llama en cada cuadro. */
+    _text(id, text) {
+        const element = this._element(id);
+        if (element.textContent !== text) element.textContent = text;
+    }
+}

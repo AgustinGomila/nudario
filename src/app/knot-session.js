@@ -1,0 +1,124 @@
+/**
+ * KnotSession — El nudo en pantalla y su relajación: estado y reglas, sin DOM ni WebGL.
+ *
+ * Decide cuándo simular (relajando o arrastrando), cuándo el nudo ya se acomodó y si sigue
+ * siendo el mismo.
+ */
+
+import {buildKnot, catalogEntry} from '../core/knots/catalog.js';
+import {Relaxer, Repulsion} from '../core/dynamics/relaxer.js';
+import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.js';
+
+/** Movimiento por paso (en lados) por debajo del cual el nudo se da por acomodado. */
+const SETTLED_MOVEMENT = 2e-4;
+
+/** @enum {string} */
+export const Phase = Object.freeze({RELAXING: 'relaxing', SETTLED: 'settled', PAUSED: 'paused'});
+
+export class KnotSession {
+    constructor() {
+        this.entry = null;
+        this.knot = null;
+        this.steps = 0;
+        this._relaxing = true;
+        this._settled = false;
+        this._repulsion = Repulsion.NEAR;
+        this._relaxer = null;
+        this._reference = [];
+    }
+
+    /** Carga un nudo del catálogo desde su forma inicial. */
+    load(id) {
+        this.entry = catalogEntry(id);
+        this.knot = buildKnot(this.entry);
+        this._relaxer = new Relaxer(this.knot);
+        this._reference = alexanderPolynomial(this.knot);
+        this.steps = 0;
+        this._settled = false;
+    }
+
+    get phase() {
+        if (!this._relaxing) return Phase.PAUSED;
+        return this._settled ? Phase.SETTLED : Phase.RELAXING;
+    }
+
+    get relaxing() {
+        return this._relaxing;
+    }
+
+    set relaxing(value) {
+        this._relaxing = value;
+        this._wake();
+    }
+
+    get repulsion() {
+        return this._repulsion;
+    }
+
+    set repulsion(value) {
+        this._repulsion = value;
+        this._wake();
+    }
+
+    // ─── Arrastre ─────────────────────────────────────────────────────────
+
+    get grabbedVertex() {
+        return this._relaxer.pull?.vertex ?? null;
+    }
+
+    grab(vertex, target) {
+        this._relaxer.pull = {vertex, target};
+        this._wake();
+    }
+
+    release() {
+        this._relaxer.pull = null;
+        this._wake();
+    }
+
+    // ─── Simulación ───────────────────────────────────────────────────────
+
+    /** Hay algo que simular. */
+    get active() {
+        return this._relaxer.pull !== null || (this._relaxing && !this._settled);
+    }
+
+    /**
+     * Avanza hasta `maxSteps` pasos o hasta que `now()` pase `deadline`.
+     * @param {number} maxSteps
+     * @param {number} deadline
+     * @param {() => number} [now]
+     */
+    advance(maxSteps, deadline, now = () => performance.now()) {
+        if (!this.active) return;
+        const relaxer = this._relaxer;
+        relaxer.repulsion = this._relaxing ? this._repulsion : null;
+        for (let k = 0; k < maxSteps && this.active; k++) {
+            relaxer.step();
+            this.steps++;
+            if (relaxer.pull === null && relaxer.lastMovement < SETTLED_MOVEMENT) this._settled = true;
+            if (now() >= deadline) break;
+        }
+        // Mientras se arrastra, recentrar movería la cuerda bajo el puntero
+        if (relaxer.pull === null) this.knot.center();
+    }
+
+    // ─── Medidas ──────────────────────────────────────────────────────────
+
+    /** Datos del nudo tal como está. `intact`: conserva el polinomio con el que empezó. */
+    measure() {
+        const polynomial = alexanderPolynomial(this.knot);
+        return {
+            polynomial,
+            determinant: knotDeterminant(polynomial),
+            intact: polynomial.join() === this._reference.join(),
+            components: this.knot.components.length,
+            length: this.knot.length(),
+        };
+    }
+
+    _wake() {
+        this._settled = false;
+        this._relaxer?.rest();
+    }
+}

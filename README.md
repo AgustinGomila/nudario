@@ -1,0 +1,47 @@
+# Nudario
+
+Nudos matemáticos en 3D, en el navegador: elegí uno, miralo relajarse y tirá de la cuerda con el mouse. La cuerda nunca
+se atraviesa a sí misma, así que siempre es el mismo nudo, y el polinomio de Alexander lo comprueba en vivo.
+
+JavaScript con ES Modules y WebGL2. Sin dependencias ni compilación.
+
+## Uso
+
+```bash
+npm start          # http://localhost:8080 (otro puerto: npm start 3000)
+npm test           # pruebas, con el corredor de Node (22 o posterior)
+```
+
+| Acción | Cómo |
+|---|---|
+| Tirar de la cuerda | Arrastrarla |
+| Girar la vista | Arrastrar el fondo |
+| Acercar | Rueda, o dos dedos |
+| Pausar o relajar | <kbd>Espacio</kbd> |
+| Reiniciar el nudo | <kbd>R</kbd> |
+| Recentrar | <kbd>C</kbd> |
+
+## Qué trae
+
+- Once nudos y enlaces, todos generados por fórmulas o trenzas: del trébol a los anillos borromeos, más un círculo
+  enredado que parece un nudo y no lo es.
+- Relajación con dos repulsiones: *cercana*, que da formas compactas, y *lejana*, que ayuda a desenredar.
+- Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
+
+## Estructura
+
+```
+src/
+  core/        Matemática pura, sin navegador
+    geometry/  Curvas y distancia entre segmentos
+    knots/     Nudo, generadores y catálogo
+    topology/  Cruces, número de enlace, polinomio de Alexander
+    dynamics/  Relajación que conserva el nudo
+  render/      Cámara, malla del tubo, WebGL2, miniaturas
+  ui/          Panel, textos y tema
+  app/         Sesión, puntero y bucle de cuadros
+tests/         Pruebas de cada capa y de la arquitectura
+tools/         Servidor de desarrollo
+```
+
+El diseño y sus porqués están en [docs/architecture.md](docs/architecture.md).

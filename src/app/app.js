@@ -1,0 +1,94 @@
+/**
+ * App — Une la sesión, el dibujo y la interfaz, y lleva el bucle de cuadros.
+ */
+
+import {CATALOG} from '../core/knots/catalog.js';
+import {KnotRenderer} from '../render/knot-renderer.js';
+import {OrbitCamera} from '../render/orbit-camera.js';
+import {ControlPanel} from '../ui/control-panel.js';
+import {readTheme} from '../ui/theme.js';
+import {KnotSession} from './knot-session.js';
+import {PointerControls} from './pointer-controls.js';
+
+/** Tiempo por cuadro para simular: deja lugar para dibujar a 60 fps. */
+const FRAME_BUDGET_MS = 9;
+/** Cada cuánto se rehacen las medidas (polinomio y demás) mientras el nudo se mueve. */
+const MEASURE_INTERVAL_MS = 500;
+const AUTO_ROTATE_SPEED = 0.25;   // radianes por segundo
+const HIGHLIGHT_RADIUS = 2.2;
+
+export class App {
+    /** @param {Document} document */
+    constructor(document) {
+        this.session = new KnotSession();
+        this.camera = new OrbitCamera();
+        this.theme = readTheme(document);
+        this.renderer = new KnotRenderer(document.getElementById('stage'));
+        this.pointer = new PointerControls(this.renderer.canvas, this.camera, this.session);
+        this.view = {radius: 0.36, colorAlong: false, autoRotate: false, stepsPerFrame: 6};
+        this.panel = new ControlPanel(document, {
+            session: this.session, view: this.view, theme: this.theme,
+            onSelect: (id) => this.load(id),
+            onRecenter: () => this.camera.recenter(),
+        });
+        this._lastFrame = 0;
+        this._lastMeasure = -Infinity;
+        this._measured = false;
+        this._frame = (time) => this._onFrame(time);
+    }
+
+    start() {
+        this.load(CATALOG[0].id);
+        requestAnimationFrame(this._frame);
+    }
+
+    load(id) {
+        this.session.load(id);
+        this.pointer.reset();
+        this.renderer.setKnot(this.session.knot);
+        this.camera.aspect = this.renderer.resize();
+        this.camera.recenter();
+        this.camera.follow(this.session.knot.radius(), true);
+        this._lastMeasure = -Infinity;
+        this.panel.showEntry(this.session.entry);
+    }
+
+    _onFrame(time) {
+        // Tras una pestaña oculta el salto de tiempo no debe girar la vista de golpe
+        const seconds = Math.min(time - this._lastFrame, 100) / 1000;
+        this._lastFrame = time;
+        const {session, camera, view} = this;
+
+        const active = session.active;
+        if (active) session.advance(view.stepsPerFrame, performance.now() + FRAME_BUDGET_MS);
+        if (view.autoRotate && session.grabbedVertex === null) camera.rotate(AUTO_ROTATE_SPEED * seconds, 0);
+
+        camera.aspect = this.renderer.resize();
+        // Con la cuerda en la mano, mover la cámara cambiaría el punto que se arrastra
+        if (session.grabbedVertex === null) camera.follow(session.knot.radius());
+        this.renderer.render(camera, {
+            radius: view.radius, colorAlong: view.colorAlong,
+            colors: this.theme.strands, background: this.theme.background, highlight: this._highlight(),
+        });
+
+        this._report(time, active);
+        requestAnimationFrame(this._frame);
+    }
+
+    _highlight() {
+        const vertex = this.session.grabbedVertex ?? this.pointer.hoveredVertex;
+        if (vertex === null) return null;
+        const p = this.session.knot.positions;
+        return {point: [p[3 * vertex], p[3 * vertex + 1], p[3 * vertex + 2]], radius: HIGHLIGHT_RADIUS};
+    }
+
+    /** Medidas cada tanto mientras algo se mueve, y una última al detenerse. */
+    _report(time, active) {
+        this.panel.showPhase(this.session.phase, this.session.steps);
+        if (active) this._measured = false;
+        if (this._measured || (this.session.active && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
+        this._lastMeasure = time;
+        this._measured = !this.session.active;
+        this.panel.showMeasures(this.session.measure());
+    }
+}

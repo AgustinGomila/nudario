@@ -1,0 +1,102 @@
+:root {
+    --stage: #ece8df;
+    --panel: #f7f5f0;
+    --ink: #23262b;
+    --muted: #6a6b6c;
+    --line: #d6d1c5;
+    --accent: #1f5f8b;
+    --strand-1: #1f6f9f;
+    --strand-2: #d1603d;
+    --strand-3: #6f9a3d;
+    --error: #b3261e;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    background: var(--stage);
+    color: var(--ink);
+    font: 15px/1.45 system-ui, sans-serif;
+}
+
+h1, h2, p, dl, dd, fieldset { margin: 0; padding: 0; }
+
+/* ─── Escena ─────────────────────────────────────────────────────────── */
+
+.stage { position: relative; min-height: 0; overflow: hidden; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+.caption { position: absolute; top: 24px; left: 28px; max-width: 340px; pointer-events: none; }
+.caption-symbol { font: 18px var(--serif); color: var(--muted); }
+.caption h2 { font: 34px/1.15 var(--serif); }
+.caption p:last-child { margin-top: 6px; color: var(--muted); }
+
+.status { position: absolute; left: 28px; bottom: 20px; color: var(--muted); font-variant-numeric: tabular-nums; pointer-events: none; }
+.error { position: absolute; inset: 40% 24px auto; text-align: center; color: var(--error); }
+
+/* ─── Panel ──────────────────────────────────────────────────────────── */
+
+.panel { overflow-y: auto; padding: 22px 20px 28px; background: var(--panel); border-left: 1px solid var(--line); }
+.panel h1 { font: 26px/1.1 var(--serif); }
+.panel section { margin-top: 22px; }
+.panel h2 { margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+
+.catalog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.card {
+    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px;
+    border: 1px solid transparent; border-radius: 8px; background: none; color: inherit;
+    font: 12px/1.25 system-ui, sans-serif; cursor: pointer;
+}
+.card canvas { width: 60px; height: 60px; }
+.card:hover { background: var(--stage); }
+.card[aria-pressed="true"] { border-color: var(--accent); background: #fff; }
+
+.actions { display: flex; gap: 8px; }
+.actions button {
+    flex: 1; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+    background: #fff; color: inherit; font: inherit; cursor: pointer;
+}
+.actions button:hover { border-color: var(--accent); }
+.actions .primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+.segmented { display: flex; flex-wrap: wrap; margin-top: 14px; border: 0; }
+.segmented legend { padding: 0 0 5px; }
+.segmented label { flex: 1; cursor: pointer; }
+.segmented input { position: absolute; opacity: 0; }
+.segmented span { display: block; padding: 6px; border: 1px solid var(--line); background: #fff; text-align: center; }
+.segmented label:first-of-type span { border-radius: 8px 0 0 8px; }
+.segmented label:last-of-type span { border-left: 0; border-radius: 0 8px 8px 0; }
+.segmented input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.field { display: grid; grid-template-columns: 80px 1fr; align-items: center; margin-top: 12px; }
+.field input { width: 100%; margin: 0; }
+.check { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; cursor: pointer; }
+.check input { margin: 0; }
+input { accent-color: var(--accent); }
+
+.hint { margin-top: 6px; color: var(--muted); font-size: 13px; }
+kbd { padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: #fff; font: 12px system-ui, sans-serif; }
+
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; }
+dt { color: var(--muted); }
+dd { text-align: right; font-variant-numeric: tabular-nums; }
+.is-broken { color: var(--error); font-weight: 600; }
+
+:is(button, input):focus-visible, .segmented input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 800px) {
+    body { height: auto; grid-template-columns: minmax(0, 1fr); }
+    .stage { position: sticky; top: 0; z-index: 1; height: 56dvh; background: var(--stage); }
+    .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+    .caption { top: 14px; left: 16px; right: 16px; }
+    .caption h2 { font-size: 24px; }
+    #knot-note { display: none; }
+    .status { left: 16px; bottom: 12px; }
+    .catalog { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+}

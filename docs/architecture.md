@@ -1,0 +1,54 @@
+# Arquitectura
+
+## Capas
+
+`core ← render ← ui ← app`: cada una importa solo de sí misma o de las que tiene a la izquierda. `core` no usa el DOM.
+`tests/architecture.test.js` lo comprueba.
+
+| Capa | Responsabilidad | Pieza central |
+|---|---|---|
+| `core` | Qué es un nudo, cómo se mueve, cómo se reconoce | `Knot`, `Relaxer`, `alexanderPolynomial` |
+| `render` | Dibujar un nudo que recibe | `KnotRenderer`, `TubeMesh`, `OrbitCamera` |
+| `ui` | Panel y textos | `ControlPanel`, `STRINGS` |
+| `app` | Unir todo y decidir cuándo simular | `App`, `KnotSession`, `PointerControls` |
+
+`KnotSession` concentra las reglas de uso (relajar, acomodado, pausa, arrastre) sin DOM ni WebGL, para poder probarlas
+en Node.
+
+## El nudo
+
+`Knot` guarda todos los vértices en un `Float64Array` plano (`x, y, z`) y cada componente como un tramo
+`{start, count}`. La unidad de largo es el lado: la cuerda inicial tiene lados de largo cercano a 1, y las constantes de
+la relajación están en esa unidad.
+
+## Relajación sin cortes
+
+Cada paso suma fuerzas (resorte, flexión, repulsión, contacto y tirón) y después limita el movimiento. La garantía
+viene del límite, no de las fuerzas:
+
+- Si dos lados no vecinos están a distancia *d*, para tocarse alguno de sus vértices tiene que moverse al menos *d*/2.
+- Ningún vértice se mueve más de 0,45 · (*d* − margen). Entonces ningún paso puede hacer que dos lados se crucen.
+- El margen (`MIN_CLEARANCE`) evita que un tirón sostenido acerque dos hebras hasta el límite de precisión. Sin él,
+  cinco de los once nudos del catálogo se cortaban.
+
+`tests/relaxer.test.js` compara el polinomio antes y después de relajar y de tirones violentos. El polinomio detecta
+casi cualquier corte, pero no todos: hay nudos distintos que lo comparten.
+
+## Polinomio de Alexander
+
+Se proyecta el nudo, se buscan los cruces, se arma la matriz de Fox y se calcula el determinante evaluándolo en varios
+puntos módulo un primo e interpolando. El resultado se normaliza en signo y en potencia de *t*. Un polinomio cero se
+representa como `[]`.
+
+## Agregar un nudo
+
+1. Una entrada en `core/knots/catalog.js`, con su polinomio publicado.
+2. Su nombre y su nota en `ui/strings.js`.
+
+Las pruebas recorren el catálogo: comprueban el polinomio, la relajación, los tirones y que tenga texto.
+
+## Límites conocidos
+
+- La repulsión compara todos los pares de vértices: el costo crece con el cuadrado del largo. Alcanza para los 100 a
+  200 vértices del catálogo; cuerdas mucho más largas pedirían una grilla espacial o un worker.
+- Con repulsión lejana algunos nudos siguen moviéndose muy despacio sin llegar a acomodarse.

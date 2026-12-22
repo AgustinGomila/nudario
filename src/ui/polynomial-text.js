@@ -1,0 +1,19 @@
+/** polynomial-text.js — Un polinomio como texto: [1, −3, 1] → "1 − 3t + t²". */
+
+const SUPERSCRIPTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+
+/** @param {number[]} coefficients — desde t⁰ */
+export function polynomialText(coefficients) {
+    const terms = coefficients.map((c, k) => ({c, k})).filter(({c}) => c !== 0);
+    if (terms.length === 0) return '0';
+    return terms.map(({c, k}, i) => {
+        const size = Math.abs(c);
+        const sign = i === 0 ? (c < 0 ? '−' : '') : c < 0 ? ' − ' : ' + ';
+        return sign + (size !== 1 || k === 0 ? size : '') + variable(k);
+    }).join('');
+}
+
+function variable(exponent) {
+    if (exponent === 0) return '';
+    return exponent === 1 ? 't' : `t${[...String(exponent)].map((d) => SUPERSCRIPTS[d]).join('')}`;
+}
