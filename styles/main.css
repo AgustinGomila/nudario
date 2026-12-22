@@ -20,6 +20,8 @@
     --arrow: light-dark(#16181c, #ffffff);
     --sign-plus: light-dark(#0f7a63, #45c9a8);
     --sign-minus: light-dark(#7a3aa8, #c08bf0);
+    --seifert-front: light-dark(#e2b04a, #d9a83f);
+    --seifert-back: light-dark(#9a86c9, #8d79c4);
     --error: light-dark(#b3261e, #f28b82);
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     color-scheme: light dark;
@@ -349,6 +351,10 @@ dd {
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+}
+
+#seifert-shape {
+    margin: 4px 0 12px;
 }
 
 /* ─── Movimientos de Reidemeister ────────────────────────────────────── */

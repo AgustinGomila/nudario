@@ -14,10 +14,13 @@ import {MoveLabels} from '../ui/move-labels.js';
 import {WallLabels} from '../ui/wall-labels.js';
 import {KnotSession} from './knot-session.js';
 import {MoveHistory} from './move-history.js';
+import {KnotSurface} from './knot-surface.js';
 import {PointerControls} from './pointer-controls.js';
 
 /** Tiempo por cuadro para simular: deja lugar para dibujar a 60 fps. */
 const FRAME_BUDGET_MS = 9;
+/** Ídem, para calcular la superficie de Seifert. */
+const SURFACE_BUDGET_MS = 4;
 /** Cada cuánto se rehacen las medidas (polinomio y demás) mientras el nudo se mueve. */
 const MEASURE_INTERVAL_MS = 500;
 const AUTO_ROTATE_SPEED = 0.25;   // radianes por segundo
@@ -33,6 +36,7 @@ export class App {
         this.room = new ProjectionRoom();
         this.wallLabels = new WallLabels(document.getElementById('wall-labels'));
         this.moves = new MoveHistory();
+        this.surface = new KnotSurface();
         this.moveLabels = new MoveLabels(document.getElementById('move-labels'));
         this.theme = readTheme(document);
         this.renderer = new KnotRenderer(document.getElementById('stage'));
@@ -42,6 +46,8 @@ export class App {
             walls: true,
             colorArcs: false,
             signs: false,
+            seifert: false,
+            seifertOpacity: 0.55,
             colorAlong: false,
             moves: false,
             holdMoves: false,
@@ -114,14 +120,24 @@ export class App {
         this.renderer.render(camera, {
             radius: view.radius, colorAlong: view.colorAlong,
             colors: this.theme.strands, arcColors: this.theme.arcs,
+            seifertColors: this.theme.seifert, seifertOpacity: view.seifertOpacity,
             signColors: this.theme.signs, arrow: this.theme.arrow, background: this.theme.background,
             wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
-        }, view.walls ? this.room : null);
+        }, view.walls ? this.room : null, this._updateSurface());
         this._showWallLabels();
         this._showMoves(time);
 
         this._report(time, active, held);
         requestAnimationFrame(this._frame);
+    }
+
+    /** La superficie para dibujar; null si no se pidió. */
+    _updateSurface() {
+        const {session, surface, view} = this;
+        if (view.seifert) surface.update(session.knot, session.frame, performance.now() + SURFACE_BUDGET_MS);
+        else surface.forget();
+        this.panel.showSurface(surface.surface?.shape ?? null, session.genusBound);
+        return view.seifert ? {surface: surface.surface, frame: session.frame} : null;
     }
 
     /** Habitación y cámara siguen el tamaño del nudo. */

@@ -36,6 +36,12 @@ export const STRINGS = Object.freeze({
     ].join(' · '),
     /** Movimiento de Reidemeister, con los cruces que suma o quita. */
     move: (type, change) => (change === 0 ? `R${type}` : `R${type} ${signed(change)}`),
+    /** Forma de la superficie de Seifert. `minimum`: el menor género posible según el polinomio; null si no dice nada. */
+    surface: ({pieces, genus}, minimum) => {
+        if (pieces > 1) return `Ahora: ${pieces} piezas separadas, con género ${genus} en total.`;
+        if (genus === minimum) return `Ahora: género ${genus}, el menor posible.`;
+        return `Ahora: género ${genus}.${minimum === null ? '' : ` Ninguna puede tener menos de ${minimum}.`}`;
+    },
     /** Uno por par de cuerdas; un nudo no tiene. */
     linking: (numbers) => (numbers.length ? numbers.map(signed).join(', ') : '—'),
     /** Cuenta todos los coloreos; los tres de un solo color existen siempre. */

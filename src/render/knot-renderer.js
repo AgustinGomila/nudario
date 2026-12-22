@@ -7,6 +7,7 @@
 import {createProgram} from './gl-program.js';
 import {RoomRenderer} from './room-renderer.js';
 import {setStrandColor} from './strand-color.js';
+import {SurfaceRenderer} from './surface-renderer.js';
 import {TubeMesh, VERTEX_FLOATS} from './tube-mesh.js';
 import {FRAGMENT_SHADER, VERTEX_SHADER} from './tube-shaders.js';
 
@@ -24,6 +25,8 @@ const LIGHT = Object.freeze([-0.35, 0.75, 0.56]);   // relativa a la cámara: de
  * @property {number[]} background — RGB 0..1
  * @property {number[]} wall — RGB 0..1 de las paredes
  * @property {number[]} grid — ídem, de su cuadrícula
+ * @property {number[][]} seifertColors — ídem, uno por cara de la superficie
+ * @property {number} seifertOpacity — 0..1
  * @property {{point: number[], radius: number}|null} highlight
  */
 
@@ -72,8 +75,10 @@ export class KnotRenderer {
      * @param {import('./orbit-camera.js').OrbitCamera} camera
      * @param {KnotStyle} style
      * @param {import('./projection-room.js').ProjectionRoom|null} [room]
+     * @param {{surface: import('../core/topology/seifert-surface.js').SeifertSurface, frame: Float64Array}|null}
+     *   [seifert] — la superficie y los ejes en que está
      */
-    render(camera, style, room = null) {
+    render(camera, style, room = null, seifert = null) {
         const gl = this._gl, {program, uniforms: u} = this._tube;
         if (!this._mesh || gl.isContextLost()) return;
         this._mesh.update(style.radius);
@@ -90,21 +95,28 @@ export class KnotRenderer {
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._mesh.vertices);
 
         const {right, up, back} = camera.basis;
+        const light = [0, 1, 2].map((c) => LIGHT[0] * right[c] + LIGHT[1] * up[c] + LIGHT[2] * back[c]);
         gl.uniformMatrix4fv(u.uViewProjection, false, viewProjection);
         gl.uniform3fv(u.uEye, camera.eye);
-        gl.uniform3fv(u.uLight, [0, 1, 2].map((c) => LIGHT[0] * right[c] + LIGHT[1] * up[c] + LIGHT[2] * back[c]));
+        gl.uniform3fv(u.uLight, light);
         gl.uniform3fv(u.uBackground, style.background);
         setStrandColor(gl, u, style);
         gl.uniform4fv(u.uHighlight, style.highlight ? [...style.highlight.point, style.highlight.radius] : [0, 0, 0, 0]);
         const reach = this._knot.radius();
         gl.uniform2f(u.uDepthRange, camera.distance - 0.3 * reach, camera.distance + reach);
         gl.drawElements(gl.TRIANGLES, this._mesh.indices.length, gl.UNSIGNED_INT, 0);
+        if (!seifert) return;
+        this._surfaceRenderer.render(seifert.surface, {
+            frame: seifert.frame, viewProjection, eye: camera.eye, light,
+            opacity: style.seifertOpacity, colors: style.seifertColors,
+        });
     }
 
     _createResources() {
         const gl = this._gl;
         this._tube = createProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
         this._roomRenderer = new RoomRenderer(gl);
+        this._surfaceRenderer = new SurfaceRenderer(gl);
         this._vertexArray = gl.createVertexArray();
         this._vertexBuffer = gl.createBuffer();
         this._indexBuffer = gl.createBuffer();

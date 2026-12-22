@@ -119,6 +119,12 @@
             </figure>
         </div>
         <label class="check"><input id="hold-moves" type="checkbox"><span>Frenar en cada movimiento</span></label>
+        <label class="check"><input id="seifert" type="checkbox"><span>Superficie de Seifert</span></label>
+        <p class="hint">Una superficie de dos caras, una de cada color, que tiene a la cuerda como único borde. Todo nudo
+            tiene muchas. El género cuenta sus agujeros, y solo el círculo sin nudo tiene una de género 0: un disco.</p>
+        <label class="field"><span>Opacidad</span><input id="seifert-opacity" max="1" min="0.1" step="0.05"
+                                                         type="range"></label>
+        <p class="hint" hidden id="seifert-shape"></p>
         <label class="check"><input id="auto-rotate" type="checkbox"><span>Girar el nudo solo</span></label>
         <fieldset class="segmented is-inline">
             <legend class="visually-hidden">Eje de giro</legend>

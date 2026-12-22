@@ -10,6 +10,8 @@ import {Relaxer, Repulsion} from '../core/dynamics/relaxer.js';
 import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.js';
 import {threeColorings} from '../core/topology/coloring.js';
 import {linkingNumbers, simplestView} from '../core/topology/crossings.js';
+import {genusBound} from '../core/topology/seifert-surface.js';
+import {rotateVectors} from '../core/geometry/rotation.js';
 
 /** Movimiento por paso (en lados) por debajo del cual el nudo se da por acomodado. */
 const SETTLED_MOVEMENT = 2e-4;
@@ -22,6 +24,8 @@ export class KnotSession {
         this.entry = null;
         this.knot = null;
         this.steps = 0;
+        /** Ejes propios del nudo, uno detrás de otro: giran con él. */
+        this.frame = identity();
         this._relaxing = true;
         this._settled = false;
         this._repulsion = Repulsion.NEAR;
@@ -69,6 +73,7 @@ export class KnotSession {
         this.knot = buildKnot(this.entry);
         this._relaxer = new Relaxer(this.knot);
         this._reference = alexanderPolynomial(this.knot);
+        this.frame = identity();
         this.steps = 0;
         this._settled = false;
     }
@@ -88,6 +93,7 @@ export class KnotSession {
     /** Gira el nudo en su lugar. Es rígido: si estaba acomodado, sigue acomodado. */
     rotate(axis, angle) {
         this._relaxer.rotate(axis, angle);
+        rotateVectors(this.frame, axis, angle);
     }
 
     /**
@@ -112,6 +118,11 @@ export class KnotSession {
 
     // ─── Medidas ──────────────────────────────────────────────────────────
 
+    /** Lo mínimo que puede valer el género de una superficie que lo tenga de borde; null si no se sabe. */
+    get genusBound() {
+        return genusBound(this._reference, this.knot.components.length);
+    }
+
     /** Datos del nudo tal como está. `intact`: conserva el polinomio con el que empezó. */
     measure() {
         const polynomial = alexanderPolynomial(this.knot), {crossings} = simplestView(this.knot);
@@ -131,3 +142,5 @@ export class KnotSession {
         this._relaxer?.rest();
     }
 }
+
+const identity = () => Float64Array.of(1, 0, 0, 0, 1, 0, 0, 0, 1);

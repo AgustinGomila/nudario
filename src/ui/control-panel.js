@@ -18,7 +18,7 @@ export class ControlPanel {
      * @param {Object} options
      * @param {import('../app/knot-session.js').KnotSession} options.session
      * @param {{radius: number, walls: boolean, colorArcs: boolean, signs: boolean, moves: boolean, holdMoves: boolean,
-     *   colorAlong: boolean, autoRotate: boolean, rotationAxis: 'x'|'y'|'z', stepsPerFrame: number}} options.view
+     *   seifert: boolean, seifertOpacity: number, colorAlong: boolean, autoRotate: boolean, rotationAxis: 'x'|'y'|'z', stepsPerFrame: number}} options.view
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
      * @param {() => void} options.onRecenter
@@ -77,6 +77,12 @@ export class ControlPanel {
         for (const type of [1, 2, 3]) this._text(`moves-${type}`, String(counts[type]));
     }
 
+    /** @param {{pieces: number, genus: number}|null} shape — null: no se muestra @param {number|null} minimum */
+    showSurface(shape, minimum) {
+        this._element('seifert-shape').hidden = !shape;
+        if (shape) this._text('seifert-shape', STRINGS.surface(shape, minimum));
+    }
+
     _buildCatalog() {
         const list = this._element('catalog');
         for (const entry of CATALOG) {
@@ -125,6 +131,14 @@ export class ControlPanel {
             view.holdMoves = v;
         });
         this._enableWallControls();
+        this._bindCheck('seifert', view.seifert, (v) => {
+            view.seifert = v;
+            this._element('seifert-opacity').disabled = !v;
+        });
+        this._bindNumber('seifert-opacity', view.seifertOpacity, (v) => {
+            view.seifertOpacity = v;
+        });
+        this._element('seifert-opacity').disabled = !view.seifert;
         this._bindCheck('color-along', view.colorAlong, (v) => {
             view.colorAlong = v;
         });

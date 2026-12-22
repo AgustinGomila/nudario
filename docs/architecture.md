@@ -89,6 +89,22 @@ puede cambiar la suma de los signos. Se sigue siempre el mismo lado de cada eje,
 «Frenar en cada movimiento» detiene la relajación y el giro automático un segundo; lo decide `App`, porque
 `KnotSession` no sabe de diagramas. Tirar de la cuerda no se frena.
 
+## Superficie de Seifert
+
+Desde cada punto del espacio la cuerda se ve con un ángulo sólido, que crece 4π al dar una vuelta alrededor de ella. Los
+puntos donde vale lo mismo forman una superficie de dos caras con la cuerda como borde. No hace falta un diagrama, así que
+sirve en cualquier posición y acompaña al nudo de manera continua.
+
+- `SolidAngle` trabaja con (cos ω/2, sen ω/2), que no tiene saltos, y suma los lados multiplicando complejos.
+- `seifertSurface` recorre la superficie desde la cuerda, sobre una grilla de tetraedros. Donde la cuerda atraviesa un
+  tetraedro el corte queda abierto: ese es el borde, y se lleva a la cuerda. Si no queda un borde por cuerda, dos hebras
+  cayeron en el mismo cubo y se repite con una grilla más fina.
+- Antes del ajuste final se empareja la malla: la grilla deja triángulos dados vuelta junto a la cuerda.
+- Es un generador: `KnotSurface` lo reparte entre cuadros (entre 10 y 30 ms en total) y mientras tanto pega el borde anterior
+  a la cuerda. Trabaja en los ejes propios del nudo, así que girarlo no obliga a recalcular.
+- El género sale de contar vértices, lados y caras. No siempre es el mínimo: al moverse el nudo pueden aparecer agujeros
+  de más. El grado del polinomio da una cota, y si coinciden, es el menor posible.
+
 ## Girar el nudo o la vista
 
 Girar la vista mueve la cámara: las paredes solo cambian de lado. Girar el nudo (`KnotSession.rotate`) mueve sus

@@ -31,6 +31,7 @@ npm test           # pruebas, con el corredor de Node (22 o posterior)
 - Coloreo de los diagramas con tres colores, para ver por qué el trébol no se deshace.
 - Signos de los cruces y número de enlace, con la suma que se ve desde cada pared.
 - Movimientos de Reidemeister, marcados en las paredes en el momento en que ocurren.
+- Superficie de Seifert translúcida, con opacidad regulable y su género: sigue al nudo mientras se mueve.
 - El polinomio de Alexander paso a paso: arcos, una ecuación por cruce, matriz y determinante, sobre el nudo tal como
   está.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
@@ -44,7 +45,8 @@ src/
   core/        Matemática pura, sin navegador
     geometry/  Curvas y distancia entre segmentos
     knots/     Nudo, generadores y catálogo
-    topology/  Cruces, diagramas, coloreos, número de enlace, polinomio de Alexander
+    topology/  Cruces, diagramas, coloreos, número de enlace, polinomio de Alexander,
+                 superficie de Seifert
     dynamics/  Relajación que conserva el nudo
   render/      Cámara, tubo, paredes con diagramas, WebGL2, miniaturas
   ui/          Panel, textos y tema
