@@ -17,6 +17,7 @@ const FRAME_BUDGET_MS = 9;
 /** Cada cuánto se rehacen las medidas (polinomio y demás) mientras el nudo se mueve. */
 const MEASURE_INTERVAL_MS = 500;
 const AUTO_ROTATE_SPEED = 0.25;   // radianes por segundo
+const VERTICAL = Object.freeze([0, 1, 0]);
 const HIGHLIGHT_RADIUS = 2.2;
 
 export class App {
@@ -29,7 +30,15 @@ export class App {
         this.theme = readTheme(document);
         this.renderer = new KnotRenderer(document.getElementById('stage'));
         this.pointer = new PointerControls(this.renderer.canvas, this.camera, this.session);
-        this.view = {radius: 0.36, walls: true, colorArcs: false, signs: false, colorAlong: false, autoRotate: false, stepsPerFrame: 6};
+        this.view = {
+            radius: 0.36,
+            walls: true,
+            colorArcs: false,
+            signs: false,
+            colorAlong: false,
+            autoRotate: false,
+            stepsPerFrame: 6
+        };
         this.panel = new ControlPanel(document, {
             session: this.session, view: this.view, theme: this.theme,
             onSelect: (id) => this.load(id),
@@ -75,7 +84,7 @@ export class App {
 
         const active = session.active;
         if (active) session.advance(view.stepsPerFrame, performance.now() + FRAME_BUDGET_MS);
-        if (view.autoRotate && session.grabbedVertex === null) camera.rotate(AUTO_ROTATE_SPEED * seconds, 0);
+        if (view.autoRotate && session.grabbedVertex === null) session.rotate(VERTICAL, AUTO_ROTATE_SPEED * seconds);
 
         camera.aspect = this.renderer.resize();
         // Con la cuerda en la mano, mover la cámara cambiaría el punto que se arrastra

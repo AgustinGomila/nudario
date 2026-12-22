@@ -32,7 +32,13 @@ export default async (p) => {
     p.exigir(session.knot.positions.some((v, i) => Math.abs(v - antes[i]) > 1), 'con Alt gira el nudo');
     salida.nudoGirado = p.foto();
 
+    const quieta = camera.yaw, previas = session.knot.positions.slice();
     p.tecla(' ');
+    p.cambiar('auto-rotate', true);
+    p.cuadros(30);
+    p.cambiar('auto-rotate', false);
+    p.exigir(camera.yaw === quieta && session.knot.positions.some((v, i) => Math.abs(v - previas[i]) > 0.5),
+        'girar solo mueve el nudo, no la vista');
     const {steps} = session;
     p.cuadros(10);
     p.exigir(session.steps === steps, 'en pausa no avanza');

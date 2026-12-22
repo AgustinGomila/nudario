@@ -2,29 +2,32 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
     <title>Nudario</title>
-    <meta name="description"
-          content="Nudos matemáticos en 3D: miralos relajarse, tirá de la cuerda y comprobá que siguen siendo el mismo nudo.">
-    <link rel="icon" href="data:,">
+    <meta content="Nudos matemáticos en 3D: miralos relajarse, tirá de la cuerda y comprobá que siguen siendo el mismo nudo."
+          name="description">
+    <link href="data:," rel="icon">
     <script>
         // Antes de dibujar la página, para que no parpadee en el otro tema (ver src/ui/theme.js)
-        try { document.documentElement.dataset.theme = localStorage.getItem('nudario-theme') ?? 'auto'; } catch {}
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem('nudario-theme') ?? 'auto';
+        } catch {
+        }
     </script>
-    <link rel="stylesheet" href="styles/main.css">
-    <script type="module" src="src/main.js"></script>
+    <link href="styles/main.css" rel="stylesheet">
+    <script src="src/main.js" type="module"></script>
 </head>
 <body>
 <main class="stage">
-    <canvas id="stage" aria-label="Nudo en 3D"></canvas>
-    <div id="wall-labels" class="wall-labels"></div>
+    <canvas aria-label="Nudo en 3D" id="stage"></canvas>
+    <div class="wall-labels" id="wall-labels"></div>
     <header class="caption">
-        <p id="knot-symbol" class="caption-symbol"></p>
+        <p class="caption-symbol" id="knot-symbol"></p>
         <h2 id="knot-name"></h2>
         <p id="knot-note"></p>
     </header>
     <p class="status"><span id="phase"></span> · <span id="steps"></span></p>
-    <p id="error" class="error" role="alert" hidden></p>
+    <p class="error" hidden id="error" role="alert"></p>
 </main>
 
 <aside class="panel">
@@ -32,23 +35,23 @@
 
     <section aria-labelledby="catalog-title">
         <h2 id="catalog-title">Nudos y enlaces</h2>
-        <div id="catalog" class="catalog"></div>
+        <div class="catalog" id="catalog"></div>
     </section>
 
     <section aria-labelledby="rope-title">
         <h2 id="rope-title">Cuerda</h2>
         <div class="actions">
-            <button id="relax-toggle" type="button" class="primary">Pausar</button>
+            <button class="primary" id="relax-toggle" type="button">Pausar</button>
             <button id="restart" type="button">Reiniciar</button>
         </div>
         <fieldset class="segmented">
             <legend>Repulsión</legend>
-            <label><input type="radio" name="repulsion" value="near"><span>Cercana</span></label>
-            <label><input type="radio" name="repulsion" value="far"><span>Lejana</span></label>
+            <label><input name="repulsion" type="radio" value="near"><span>Cercana</span></label>
+            <label><input name="repulsion" type="radio" value="far"><span>Lejana</span></label>
         </fieldset>
         <p class="hint">La cercana acomoda el nudo. La lejana lo abre más y ayuda a desenredar.</p>
-        <label class="field"><span>Velocidad</span><input id="speed" type="range" min="1" max="30" step="1"></label>
-        <label class="field"><span>Grosor</span><input id="radius" type="range" min="0.1" max="0.8" step="0.02"></label>
+        <label class="field"><span>Velocidad</span><input id="speed" max="30" min="1" step="1" type="range"></label>
+        <label class="field"><span>Grosor</span><input id="radius" max="0.8" min="0.1" step="0.02" type="range"></label>
     </section>
 
     <section aria-labelledby="view-title">
@@ -56,23 +59,25 @@
         <label class="check"><input id="walls" type="checkbox"><span>Diagramas en las paredes</span></label>
         <p class="hint">Cada pared muestra el nudo aplastado sobre un eje. La cantidad de cruces depende de dónde se
             mire; el polinomio, no.</p>
-        <label class="check"><input id="color-arcs" type="checkbox"><span>Colorear los arcos con tres colores</span></label>
+        <label class="check"><input id="color-arcs"
+                                    type="checkbox"><span>Colorear los arcos con tres colores</span></label>
         <p class="hint">En cada cruce se tocan tres arcos: tienen que ser todos iguales o todos distintos. Si se puede
             usando más de un color, se puede desde cualquier lado, y entonces el nudo no se deshace.</p>
         <label class="check"><input id="signs" type="checkbox"><span>Signos de los cruces</span></label>
-        <p class="hint">Siguiendo las flechas, un cruce es + si la hebra de abajo pasa de la derecha a la izquierda de la
+        <p class="hint">Siguiendo las flechas, un cruce es + si la hebra de abajo pasa de la derecha a la izquierda de
+            la
             de arriba, y − si pasa al revés. En un nudo la suma depende de dónde se mire. En un enlace se marcan los
             cruces entre cuerdas distintas, y ahí la suma nunca cambia: es el doble del número de enlace.</p>
-        <label class="check"><input id="auto-rotate" type="checkbox"><span>Girar sola</span></label>
+        <label class="check"><input id="auto-rotate" type="checkbox"><span>Girar el nudo solo</span></label>
         <label class="check"><input id="color-along" type="checkbox"><span>Color a lo largo de la cuerda</span></label>
         <div class="actions">
             <button id="recenter" type="button">Recentrar</button>
         </div>
         <fieldset class="segmented">
             <legend>Tema</legend>
-            <label><input type="radio" name="theme" value="auto"><span>Sistema</span></label>
-            <label><input type="radio" name="theme" value="light"><span>Claro</span></label>
-            <label><input type="radio" name="theme" value="dark"><span>Oscuro</span></label>
+            <label><input name="theme" type="radio" value="auto"><span>Sistema</span></label>
+            <label><input name="theme" type="radio" value="light"><span>Claro</span></label>
+            <label><input name="theme" type="radio" value="dark"><span>Oscuro</span></label>
         </fieldset>
     </section>
 
