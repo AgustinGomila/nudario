@@ -1,11 +1,14 @@
 /**
- * KnotRenderer — Dibuja un nudo como tubo en WebGL2.
+ * KnotRenderer — Dibuja la escena en WebGL2: el nudo como tubo y, si hay, las paredes.
  *
  * No conoce la simulación ni la interfaz: recibe el nudo, la cámara y un estilo por cuadro.
  */
 
+import {createProgram} from './gl-program.js';
+import {RoomRenderer} from './room-renderer.js';
+import {setStrandColor} from './strand-color.js';
 import {TubeMesh, VERTEX_FLOATS} from './tube-mesh.js';
-import {FRAGMENT_SHADER, MAX_COLORS, VERTEX_SHADER} from './tube-shaders.js';
+import {FRAGMENT_SHADER, VERTEX_SHADER} from './tube-shaders.js';
 
 const MAX_PIXEL_RATIO = 2;
 const LIGHT = Object.freeze([-0.35, 0.75, 0.56]);   // relativa a la cámara: derecha, arriba, atrás
@@ -16,6 +19,8 @@ const LIGHT = Object.freeze([-0.35, 0.75, 0.56]);   // relativa a la cámara: de
  * @property {boolean} colorAlong — color a lo largo de la curva en lugar de por componente
  * @property {number[][]} colors — RGB 0..1 por componente
  * @property {number[]} background — RGB 0..1
+ * @property {number[]} wall — RGB 0..1 de las paredes
+ * @property {number[]} grid — ídem, de su cuadrícula
  * @property {{point: number[], radius: number}|null} highlight
  */
 
@@ -23,7 +28,7 @@ export class KnotRenderer {
     /** @param {HTMLCanvasElement} canvas */
     constructor(canvas) {
         this.canvas = canvas;
-        const gl = canvas.getContext('webgl2', {antialias: true});
+        const gl = canvas.getContext('webgl2', {antialias: true, alpha: false});
         if (!gl) throw new Error('WebGL2 no disponible');
         this._gl = gl;
         this._knot = null;
@@ -63,28 +68,30 @@ export class KnotRenderer {
     /**
      * @param {import('./orbit-camera.js').OrbitCamera} camera
      * @param {KnotStyle} style
+     * @param {import('./projection-room.js').ProjectionRoom|null} [room]
      */
-    render(camera, style) {
-        const gl = this._gl, u = this._uniforms;
+    render(camera, style, room = null) {
+        const gl = this._gl, {program, uniforms: u} = this._tube;
         if (!this._mesh || gl.isContextLost()) return;
         this._mesh.update(style.radius);
 
         gl.viewport(0, 0, this.canvas.width, this.canvas.height);
         gl.clearColor(...style.background, 1);
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        const viewProjection = camera.viewProjection;
+        if (room) this._roomRenderer.render(room, this._knot, viewProjection, style);
         gl.enable(gl.DEPTH_TEST);
-        gl.useProgram(this._program);
+        gl.useProgram(program);
         gl.bindVertexArray(this._vertexArray);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._vertexBuffer);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._mesh.vertices);
 
         const {right, up, back} = camera.basis;
-        gl.uniformMatrix4fv(u.uViewProjection, false, camera.viewProjection);
+        gl.uniformMatrix4fv(u.uViewProjection, false, viewProjection);
         gl.uniform3fv(u.uEye, camera.eye);
         gl.uniform3fv(u.uLight, [0, 1, 2].map((c) => LIGHT[0] * right[c] + LIGHT[1] * up[c] + LIGHT[2] * back[c]));
         gl.uniform3fv(u.uBackground, style.background);
-        gl.uniform3fv(u.uColors, Array.from({length: MAX_COLORS}, (_, i) => style.colors[i % style.colors.length]).flat());
-        gl.uniform1i(u.uAlong, style.colorAlong ? 1 : 0);
+        setStrandColor(gl, u, style);
         gl.uniform4fv(u.uHighlight, style.highlight ? [...style.highlight.point, style.highlight.radius] : [0, 0, 0, 0]);
         const reach = this._knot.radius();
         gl.uniform2f(u.uDepthRange, camera.distance - 0.3 * reach, camera.distance + reach);
@@ -93,10 +100,8 @@ export class KnotRenderer {
 
     _createResources() {
         const gl = this._gl;
-        this._program = createProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
-        this._uniforms = Object.fromEntries(
-            ['uViewProjection', 'uEye', 'uLight', 'uBackground', 'uColors', 'uAlong', 'uHighlight', 'uDepthRange']
-                .map((name) => [name, gl.getUniformLocation(this._program, name)]));
+        this._tube = createProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
+        this._roomRenderer = new RoomRenderer(gl);
         this._vertexArray = gl.createVertexArray();
         this._vertexBuffer = gl.createBuffer();
         this._indexBuffer = gl.createBuffer();
@@ -107,23 +112,4 @@ export class KnotRenderer {
             gl.vertexAttribPointer(location, size, gl.FLOAT, false, 4 * VERTEX_FLOATS, 4 * offset);
         });
     }
-}
-
-function createProgram(gl, vertexSource, fragmentSource) {
-    const program = gl.createProgram();
-    for (const [type, source] of [[gl.VERTEX_SHADER, vertexSource], [gl.FRAGMENT_SHADER, fragmentSource]]) {
-        const shader = gl.createShader(type);
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-        gl.attachShader(program, shader);
-        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS) && !gl.isContextLost()) {
-            throw new Error(`Shader: ${gl.getShaderInfoLog(shader)}`);
-        }
-        gl.deleteShader(shader);
-    }
-    gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
-        throw new Error(`Programa: ${gl.getProgramInfoLog(program)}`);
-    }
-    return program;
 }

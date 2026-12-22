@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Nudario</title>
-    <meta name="description" content="Nudos matemáticos en 3D: miralos relajarse, tirá de la cuerda y comprobá que siguen siendo el mismo nudo.">
+    <meta name="description"
+          content="Nudos matemáticos en 3D: miralos relajarse, tirá de la cuerda y comprobá que siguen siendo el mismo nudo.">
     <link rel="icon" href="data:,">
     <link rel="stylesheet" href="styles/main.css">
     <script type="module" src="src/main.js"></script>
@@ -12,6 +13,7 @@
 <body>
 <main class="stage">
     <canvas id="stage" aria-label="Nudo en 3D"></canvas>
+    <div id="wall-labels" class="wall-labels"></div>
     <header class="caption">
         <p id="knot-symbol" class="caption-symbol"></p>
         <h2 id="knot-name"></h2>
@@ -47,18 +49,27 @@
 
     <section aria-labelledby="view-title">
         <h2 id="view-title">Vista</h2>
+        <label class="check"><input id="walls" type="checkbox"><span>Diagramas en las paredes</span></label>
+        <p class="hint">Cada pared muestra el nudo aplastado sobre un eje. La cantidad de cruces depende de dónde se
+            mire; el polinomio, no.</p>
         <label class="check"><input id="auto-rotate" type="checkbox"><span>Girar sola</span></label>
         <label class="check"><input id="color-along" type="checkbox"><span>Color a lo largo de la cuerda</span></label>
-        <div class="actions"><button id="recenter" type="button">Recentrar</button></div>
+        <div class="actions">
+            <button id="recenter" type="button">Recentrar</button>
+        </div>
     </section>
 
     <section aria-labelledby="measures-title">
         <h2 id="measures-title">Datos</h2>
         <dl>
-            <dt>Componentes</dt><dd id="measure-components"></dd>
-            <dt>Polinomio de Alexander</dt><dd id="measure-polynomial"></dd>
-            <dt>Determinante</dt><dd id="measure-determinant"></dd>
-            <dt>Sigue siendo el mismo</dt><dd id="measure-intact"></dd>
+            <dt>Componentes</dt>
+            <dd id="measure-components"></dd>
+            <dt>Polinomio de Alexander</dt>
+            <dd id="measure-polynomial"></dd>
+            <dt>Determinante</dt>
+            <dd id="measure-determinant"></dd>
+            <dt>Sigue siendo el mismo</dt>
+            <dd id="measure-intact"></dd>
         </dl>
     </section>
 

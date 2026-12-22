@@ -6,6 +6,8 @@
  * el giro que sobra al cerrar la vuelta se reparte a lo largo de la curva.
  */
 
+import {smoothPoint} from '../core/geometry/curves.js';
+
 /** Puntos por lado y vértices por anillo. */
 const SUBDIVISIONS = 3;
 const SIDES = 16;
@@ -36,21 +38,12 @@ export class TubeMesh {
     }
 
     _smooth() {
-        const {positions: p, vertexCount, next, previous} = this._knot;
         const path = this._path, tangent = this._tangent;
-        for (let i = 0; i < vertexCount; i++) {
-            const p0 = 3 * previous[i], p1 = 3 * i, p2 = 3 * next[i], p3 = 3 * next[next[i]];
+        for (let i = 0; i < this._knot.vertexCount; i++) {
             for (let s = 0; s < SUBDIVISIONS; s++) {
-                const t = s / SUBDIVISIONS, o = 3 * (i * SUBDIVISIONS + s);
-                let length = 0;
-                for (let c = 0; c < 3; c++) {
-                    const b = (p[p2 + c] - p[p0 + c]) / 2, e = (p[p3 + c] - p[p1 + c]) / 2, d = p[p2 + c] - p[p1 + c];
-                    const q = 3 * d - 2 * b - e, r = b + e - 2 * d;
-                    path[o + c] = p[p1 + c] + t * (b + t * (q + t * r));
-                    tangent[o + c] = b + t * (2 * q + 3 * t * r);
-                    length += tangent[o + c] ** 2;
-                }
-                length = Math.sqrt(length) || 1;
+                const o = 3 * (i * SUBDIVISIONS + s);
+                smoothPoint(this._knot, i, s / SUBDIVISIONS, path, o, tangent);
+                const length = Math.hypot(tangent[o], tangent[o + 1], tangent[o + 2]) || 1;
                 for (let c = 0; c < 3; c++) tangent[o + c] /= length;
             }
         }

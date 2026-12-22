@@ -18,6 +18,8 @@ export const STRINGS = Object.freeze({
     /** Por valor de Phase (app/knot-session.js). */
     phases: Object.freeze({relaxing: 'Relajando', settled: 'Acomodado', paused: 'En pausa'}),
     steps: (n) => `${n.toLocaleString('es')} pasos`,
+    /** Etiqueta de una pared. */
+    wall: (axis, crossings) => `${axis} · ${crossings} ${crossings === 1 ? 'cruce' : 'cruces'}`,
     pause: 'Pausar',
     relax: 'Relajar',
     intact: 'Sí',

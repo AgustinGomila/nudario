@@ -1,5 +1,7 @@
 :root {
     --stage: #ece8df;
+    --wall: #f6f3ec;
+    --wall-grid: #ddd7ca;
     --panel: #f7f5f0;
     --ink: #23262b;
     --muted: #6a6b6c;
@@ -38,6 +40,8 @@ h1, h2, p, dl, dd, fieldset { margin: 0; padding: 0; }
 .caption p:last-child { margin-top: 6px; color: var(--muted); }
 
 .status { position: absolute; left: 28px; bottom: 20px; color: var(--muted); font-variant-numeric: tabular-nums; pointer-events: none; }
+.wall-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.wall-labels span { position: absolute; transform: translate(-50%, -50%); color: var(--muted); font-size: 13px; white-space: nowrap; }
 .error { position: absolute; inset: 40% 24px auto; text-align: center; color: var(--error); }
 
 /* ─── Panel ──────────────────────────────────────────────────────────── */
@@ -77,6 +81,7 @@ h1, h2, p, dl, dd, fieldset { margin: 0; padding: 0; }
 .field { display: grid; grid-template-columns: 80px 1fr; align-items: center; margin-top: 12px; }
 .field input { width: 100%; margin: 0; }
 .check { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; cursor: pointer; }
+.check + .hint { margin: 0 0 12px; }
 .check input { margin: 0; }
 input { accent-color: var(--accent); }
 

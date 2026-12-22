@@ -5,8 +5,10 @@
 import {CATALOG} from '../core/knots/catalog.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
+import {AXES, ProjectionRoom} from '../render/projection-room.js';
 import {ControlPanel} from '../ui/control-panel.js';
 import {readTheme} from '../ui/theme.js';
+import {WallLabels} from '../ui/wall-labels.js';
 import {KnotSession} from './knot-session.js';
 import {PointerControls} from './pointer-controls.js';
 
@@ -22,10 +24,12 @@ export class App {
     constructor(document) {
         this.session = new KnotSession();
         this.camera = new OrbitCamera();
+        this.room = new ProjectionRoom();
+        this.wallLabels = new WallLabels(document.getElementById('wall-labels'));
         this.theme = readTheme(document);
         this.renderer = new KnotRenderer(document.getElementById('stage'));
         this.pointer = new PointerControls(this.renderer.canvas, this.camera, this.session);
-        this.view = {radius: 0.36, colorAlong: false, autoRotate: false, stepsPerFrame: 6};
+        this.view = {radius: 0.36, walls: true, colorAlong: false, autoRotate: false, stepsPerFrame: 6};
         this.panel = new ControlPanel(document, {
             session: this.session, view: this.view, theme: this.theme,
             onSelect: (id) => this.load(id),
@@ -48,7 +52,7 @@ export class App {
         this.renderer.setKnot(this.session.knot);
         this.camera.aspect = this.renderer.resize();
         this.camera.recenter();
-        this.camera.follow(this.session.knot.radius(), true);
+        this._fitView(true);
         this._lastMeasure = -Infinity;
         this.panel.showEntry(this.session.entry);
     }
@@ -65,14 +69,33 @@ export class App {
 
         camera.aspect = this.renderer.resize();
         // Con la cuerda en la mano, mover la cámara cambiaría el punto que se arrastra
-        if (session.grabbedVertex === null) camera.follow(session.knot.radius());
+        if (session.grabbedVertex === null) this._fitView();
+        else this.room.fit(session.knot.radius());
+        if (view.walls) this.room.update(session.knot, camera, view.radius);
         this.renderer.render(camera, {
             radius: view.radius, colorAlong: view.colorAlong,
-            colors: this.theme.strands, background: this.theme.background, highlight: this._highlight(),
-        });
+            colors: this.theme.strands, background: this.theme.background,
+            wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
+        }, view.walls ? this.room : null);
+        this._showWallLabels();
 
         this._report(time, active);
         requestAnimationFrame(this._frame);
+    }
+
+    /** Habitación y cámara siguen el tamaño del nudo. */
+    _fitView(immediate = false) {
+        const radius = this.session.knot.radius();
+        this.room.fit(radius, immediate);
+        this.camera.follow(this.view.walls ? this.room.viewRadius : radius, immediate);
+    }
+
+    _showWallLabels() {
+        const walls = this.view.walls ? this.room.walls : [];
+        this.wallLabels.show(walls.map((wall) => ({
+            ...this.camera.project(this.room.labelPoint(wall)),
+            axis: AXES[wall.axis], crossings: wall.diagram.crossings.length, opacity: wall.fade,
+        })));
     }
 
     _highlight() {

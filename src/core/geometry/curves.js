@@ -49,3 +49,22 @@ export function resampleClosed(points, count) {
 function difference(a, b) {
     return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 }
+
+/**
+ * Punto de la curva suave (Catmull–Rom) que pasa por los vértices de un nudo.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {number} vertex — inicio del lado
+ * @param {number} t — 0..1 sobre el lado
+ * @param {Float64Array|number[]} point — recibe xyz en point[o..]
+ * @param {number} [o]
+ * @param {Float64Array|null} [tangent] — ídem, la derivada sin normalizar
+ */
+export function smoothPoint({positions: p, next, previous}, vertex, t, point, o = 0, tangent = null) {
+    const p0 = 3 * previous[vertex], p1 = 3 * vertex, p2 = 3 * next[vertex], p3 = 3 * next[next[vertex]];
+    for (let c = 0; c < 3; c++) {
+        const b = (p[p2 + c] - p[p0 + c]) / 2, e = (p[p3 + c] - p[p1 + c]) / 2, d = p[p2 + c] - p[p1 + c];
+        const q = 3 * d - 2 * b - e, r = b + e - 2 * d;
+        point[o + c] = p[p1 + c] + t * (b + t * (q + t * r));
+        if (tangent) tangent[o + c] = b + t * (2 * q + 3 * t * r);
+    }
+}

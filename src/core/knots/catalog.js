@@ -18,6 +18,12 @@ import {closedBraid, figureEight, lissajous, torus} from './generators.js';
  * @property {number[]} alexander
  */
 
+/**
+ * Giro sobre z de todos los nudos, en radianes. Sin él, los ejes x e y miran a lo largo de un eje
+ * de simetría y varios cruces caen en el mismo punto del diagrama.
+ */
+const TURN = 0.3;
+
 /** @type {readonly CatalogEntry[]} */
 export const CATALOG = Object.freeze([
     {id: 'trefoil', symbol: '3₁', vertices: 120, curves: () => torus(2, 3), alexander: [1, -1, 1]},
@@ -61,5 +67,8 @@ export function catalogEntry(id) {
 
 /** @param {CatalogEntry} entry */
 export function buildKnot(entry) {
-    return Knot.fromCurves(entry.curves(), entry.vertices);
+    const cos = Math.cos(TURN), sin = Math.sin(TURN);
+    const curves = entry.curves().map((curve) =>
+        curve.map(([x, y, z]) => [cos * x - sin * y, sin * x + cos * y, z]));
+    return Knot.fromCurves(curves, entry.vertices);
 }

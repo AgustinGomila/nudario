@@ -1,7 +1,6 @@
 /** tube-shaders.js — Sombreado del tubo: luz difusa y brillo, con la zona señalada más clara. */
 
-/** Componentes con color propio; las siguientes repiten. */
-export const MAX_COLORS = 6;
+import {STRAND_COLOR} from './strand-color.js';
 
 export const VERTEX_SHADER = `#version 300 es
 layout(location = 0) in vec3 aPosition;
@@ -22,6 +21,7 @@ void main() {
 
 export const FRAGMENT_SHADER = `#version 300 es
 precision highp float;
+precision highp int;
 in vec3 vPosition;
 in vec3 vNormal;
 in float vAdvance;
@@ -29,20 +29,16 @@ flat in int vComponent;
 uniform vec3 uEye;
 uniform vec3 uLight;          // hacia la luz, unitario
 uniform vec3 uBackground;
-uniform vec3 uColors[${MAX_COLORS}];
-uniform bool uAlong;          // color según el avance en lugar de por componente
 uniform vec4 uHighlight;      // centro y radio; radio 0 = nada señalado
 uniform vec2 uDepthRange;     // distancia al ojo donde empieza y termina el velo
 out vec4 outColor;
 
-vec3 alongColor(float t) {
-    return 0.55 + 0.38 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.62)));
-}
+${STRAND_COLOR}
 
 void main() {
     vec3 n = normalize(vNormal);
     vec3 v = normalize(uEye - vPosition);
-    vec3 base = uAlong ? alongColor(vAdvance) : uColors[vComponent % ${MAX_COLORS}];
+    vec3 base = strandColor(vAdvance, vComponent);
     // Difusa envolvente: el lado en sombra conserva forma y color
     float diffuse = 0.5 + 0.5 * dot(n, uLight);
     float specular = pow(max(dot(n, normalize(uLight + v)), 0.0), 48.0);

@@ -8,7 +8,7 @@
 import {multiply, perspective, view} from './matrix.js';
 
 const FOV = 35 * Math.PI / 180;
-const INITIAL = Object.freeze({yaw: 0.35, pitch: 0.45});
+const INITIAL = Object.freeze({yaw: 0.75, pitch: 0.5});
 const MAX_PITCH = Math.PI / 2 - 0.01;
 const FIT_MARGIN = 1.12;
 /** Fracción de la diferencia que se corrige por cuadro al seguir el tamaño. */

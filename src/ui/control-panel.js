@@ -16,7 +16,7 @@ export class ControlPanel {
      * @param {Document} document
      * @param {Object} options
      * @param {import('../app/knot-session.js').KnotSession} options.session
-     * @param {{radius: number, colorAlong: boolean, autoRotate: boolean, stepsPerFrame: number}} options.view
+     * @param {{radius: number, walls: boolean, colorAlong: boolean, autoRotate: boolean, stepsPerFrame: number}} options.view
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
      * @param {() => void} options.onRecenter
@@ -83,6 +83,7 @@ export class ControlPanel {
 
         this._bindNumber('radius', view.radius, (v) => { view.radius = v; });
         this._bindNumber('speed', view.stepsPerFrame, (v) => { view.stepsPerFrame = v; });
+        this._bindCheck('walls', view.walls, (v) => { view.walls = v; });
         this._bindCheck('color-along', view.colorAlong, (v) => { view.colorAlong = v; });
         this._bindCheck('auto-rotate', view.autoRotate, (v) => { view.autoRotate = v; });
         for (const option of this._document.querySelectorAll('input[name="repulsion"]')) {

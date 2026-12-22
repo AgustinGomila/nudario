@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {Relaxer} from '../src/core/dynamics/relaxer.js';
+import {CATALOG, buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
+import {buildDiagram} from '../src/core/topology/diagram.js';
+import {diagramStrokes, STROKE_FLOATS} from '../src/render/diagram-strokes.js';
+import {OrbitCamera} from '../src/render/orbit-camera.js';
+import {ProjectionRoom} from '../src/render/projection-room.js';
+
+const AXES = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+
+function relaxed(entry, steps = 800) {
+    const knot = buildKnot(entry), relaxer = new Relaxer(knot);
+    for (let k = 0; k < steps; k++) relaxer.step();
+    return knot;
+}
+
+test('un arco por paso por abajo, y cada corte rodea solo su cruce', () => {
+    for (const entry of CATALOG) {
+        const knot = relaxed(entry);
+        for (const axis of AXES) {
+            const {crossings, arcs} = buildDiagram(knot, axis, 1.1);
+            knot.components.forEach(({start, count}, c) => {
+                const own = arcs.filter((a) => a.component === c);
+                const under = crossings.filter((x) => x.underComponent === c).map((x) => x.under - start);
+                const over = crossings.filter((x) => x.overComponent === c).map((x) => x.over - start);
+                assert.equal(own.length, Math.max(1, under.length), entry.id);
+                const drawn = (at) => own.some(({from, to}) => [at - count, at, at + count].some((v) => v >= from && v <= to));
+                assert.ok(own.every(({from, to}) => to >= from), entry.id);
+                assert.ok(over.every(drawn), `${entry.id}: se cortó una hebra de arriba`);
+                assert.ok(!under.some(drawn), `${entry.id}: no se cortó la de abajo`);
+            });
+        }
+    }
+});
+
+test('una pared nunca muestra menos cruces que el mínimo del nudo', () => {
+    const minimum = {trefoil: 3, figureEight: 4, cinquefoil: 5, threeTwist: 5, stevedore: 6, sixThree: 6,
+        torus34: 8, hopf: 2, whitehead: 5, borromean: 6, tangledCircle: 0};
+    for (const entry of CATALOG) {
+        const knot = relaxed(entry);
+        for (const axis of AXES) {
+            const {length} = buildDiagram(knot, axis, 1).crossings;
+            assert.ok(length >= minimum[entry.id], `${entry.id}: ${length}`);
+        }
+    }
+});
+
+test('visto desde atrás hay los mismos cruces, con arriba y abajo cambiados', () => {
+    const knot = relaxed(catalogEntry('stevedore'));
+    const front = buildDiagram(knot, [0, 0, 1], 1).crossings, back = buildDiagram(knot, [0, 0, -1], 1).crossings;
+    const key = (a, b) => `${a.toFixed(6)}/${b.toFixed(6)}`;
+    assert.deepEqual(front.map((c) => key(c.over, c.under)).sort(), back.map((c) => key(c.under, c.over)).sort());
+    assert.deepEqual(front.map((c) => c.sign).sort(), back.map((c) => c.sign).sort());
+});
+
+test('los trazos siguen la proyección del nudo', () => {
+    const knot = relaxed(catalogEntry('trefoil')), p = knot.positions;
+    const strokes = diagramStrokes(knot, [{component: 0, from: 0, to: knot.vertexCount}], 1);
+    assert.equal(strokes.length / STROKE_FLOATS, 3 * knot.vertexCount);
+    for (let i = 0; i < knot.vertexCount; i++) {
+        const o = 3 * i * STROKE_FLOATS;
+        assert.ok(Math.abs(strokes[o] - p[3 * i + 2]) < 1e-5 && Math.abs(strokes[o + 1] - p[3 * i]) < 1e-5);
+    }
+});
+
+test('las paredes quedan detrás del nudo desde cualquier ángulo', () => {
+    const knot = relaxed(catalogEntry('hopf'), 0), camera = new OrbitCamera(), room = new ProjectionRoom();
+    room.fit(knot.radius(), true);
+    camera.follow(room.viewRadius, true);
+    for (let k = 0; k < 40; k++) {
+        camera.rotate(0.7, k % 2 ? 0.9 : -1.1);
+        room.update(knot, camera, 0.3);
+        for (const {axis, side, fade} of room.walls) {
+            assert.ok(room.halfSize > knot.radius());
+            if (fade > 0) assert.ok(camera.eye[axis] * side > 0);
+        }
+    }
+});

@@ -8,7 +8,7 @@
 | Capa | Responsabilidad | Pieza central |
 |---|---|---|
 | `core` | Qué es un nudo, cómo se mueve, cómo se reconoce | `Knot`, `Relaxer`, `alexanderPolynomial` |
-| `render` | Dibujar un nudo que recibe | `KnotRenderer`, `TubeMesh`, `OrbitCamera` |
+| `render` | Dibujar un nudo que recibe | `KnotRenderer`, `TubeMesh`, `ProjectionRoom`, `OrbitCamera` |
 | `ui` | Panel y textos | `ControlPanel`, `STRINGS` |
 | `app` | Unir todo y decidir cuándo simular | `App`, `KnotSession`, `PointerControls` |
 
@@ -39,6 +39,13 @@ casi cualquier corte, pero no todos: hay nudos distintos que lo comparten.
 Se proyecta el nudo, se buscan los cruces, se arma la matriz de Fox y se calcula el determinante evaluándolo en varios
 puntos módulo un primo e interpolando. El resultado se normaliza en signo y en potencia de *t*. Un polinomio cero se
 representa como `[]`.
+
+## Diagramas en las paredes
+
+`buildDiagram` corta la hebra de abajo en cada cruce y devuelve los arcos que quedan. Son datos, no dibujo: los mismos
+arcos sirven para contar cruces, colorear o armar relaciones. `ProjectionRoom` ubica una pared por eje, siempre del
+lado opuesto a la cámara, y muestra lo que vería alguien mirándola de frente desde la habitación. Por eso al pasar al
+otro lado el diagrama se invierte: tiene los mismos cruces, con arriba y abajo cambiados.
 
 ## Agregar un nudo
 

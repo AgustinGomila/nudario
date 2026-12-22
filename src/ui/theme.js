@@ -2,13 +2,16 @@
 
 /**
  * @param {Document} document
- * @returns {{background: number[], strands: number[][], strandsCss: string[]}} RGB 0..1
+ * @returns {{background: number[], strands: number[][], strandsCss: string[], wall: number[], grid: number[]}} RGB 0..1
  */
 export function readTheme(document) {
     const style = getComputedStyle(document.documentElement);
     const read = (name) => style.getPropertyValue(name).trim();
     const strandsCss = ['--strand-1', '--strand-2', '--strand-3'].map(read);
-    return {background: parseHex(read('--stage')), strands: strandsCss.map(parseHex), strandsCss};
+    return {
+        background: parseHex(read('--stage')), wall: parseHex(read('--wall')), grid: parseHex(read('--wall-grid')),
+        strands: strandsCss.map(parseHex), strandsCss,
+    };
 }
 
 function parseHex(css) {
