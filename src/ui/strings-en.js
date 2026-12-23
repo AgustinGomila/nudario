@@ -253,12 +253,12 @@ export const ENGLISH = Object.freeze({
             prusik: {
                 name: 'Prusik',
                 note: 'A cord wrapped around a thicker rope. Loaded, it jams; unloaded, the hand slides it. Here the '
-                    + 'thick rope is rigid.',
+                    + 'thick rope is rigid, with a crossbar at the top.',
             },
         }),
         outcomes: Object.freeze({
             rest: 'No load', slips: 'Slipping…', held: 'Still', holds: 'It holds', loose: 'It came undone',
-            tied: 'Still tied', opens: 'Opening', slides: 'It slides',
+            tied: 'Still tied', opens: 'Opening', slides: 'It slides', blocked: 'It hit the crossbar',
         }),
         details: Object.freeze({
             rest: 'Raise the load to pull on the rope.',
@@ -281,8 +281,8 @@ export const ENGLISH = Object.freeze({
                 pushed: 'The hand pushes the knot along the thick rope.',
                 slips: 'Friction is not enough to stop the cord.',
                 holds: 'The load tightens the wraps. Remove it to see if the knot can be moved.',
-                top: 'It holds just as before. We do not push it higher because the rope would run out.',
                 slides: 'Without a load, the wraps loosen and the hand moves it. Load it again.',
+                blocked: 'The hand pushes, but the wraps cannot get past the crossbar. Load it again.',
                 loose: 'It came off the end. Try more friction.',
             }),
         }),

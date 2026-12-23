@@ -286,13 +286,13 @@ export const SPANISH = Object.freeze({
             prusik: {
                 name: 'Prusik',
                 note: 'Un cordín que rodea una cuerda más gruesa. Con carga se traba; sin carga, la mano lo corre. '
-                    + 'Acá la cuerda gruesa es rígida.',
+                    + 'Acá la cuerda gruesa es rígida, y arriba la atraviesa una traba.',
             },
         }),
         /** Por Outcome (core/rope/trial.js). */
         outcomes: Object.freeze({
             rest: 'Sin carga', slips: 'Se corre…', held: 'Quieto', holds: 'Aguanta', loose: 'Se soltó',
-            tied: 'Sigue atado', opens: 'Se abre', slides: 'Corre',
+            tied: 'Sigue atado', opens: 'Se abre', slides: 'Corre', blocked: 'Chocó con la traba',
         }),
         /** Ídem, qué hacer o qué significa. `tight`: el tope, mientras se tira de él. */
         details: Object.freeze({
@@ -312,7 +312,7 @@ export const SPANISH = Object.freeze({
         tail: Object.freeze({release: 'Soltar la cola', hold: 'Sostener la cola'}),
         tails: Object.freeze({release: 'Soltar las colas', hold: 'Sostener las colas'}),
         stopper: Object.freeze({release: 'Soltar las puntas', hold: 'Tirar de las puntas'}),
-        /** El Prusik. `pushed`: sin carga, antes de que se mueva. `top`: ya no se lo puede subir más. */
+        /** El Prusik. `pushed`: sin carga, antes de que se mueva. */
         grip: Object.freeze({
             release: 'Quitar la carga y empujar', hold: 'Volver a cargar',
             details: Object.freeze({
@@ -320,8 +320,8 @@ export const SPANISH = Object.freeze({
                 pushed: 'La mano empuja el nudo a lo largo de la cuerda gruesa.',
                 slips: 'La fricción no alcanza a frenar el cordín.',
                 holds: 'La carga aprieta las vueltas. Quitala para ver si se lo puede mover.',
-                top: 'Aguanta igual que antes. No lo subimos más porque se terminaría la cuerda.',
                 slides: 'Sin carga, las vueltas se aflojan y la mano lo mueve. Volvé a cargarlo.',
+                blocked: 'La mano empuja, pero las vueltas no pasan la traba. Volvé a cargarlo.',
                 loose: 'Se salió por la punta. Probá con más fricción.',
             }),
         }),

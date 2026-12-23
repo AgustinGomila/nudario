@@ -1,5 +1,5 @@
 /**
- * RopeMesh — Malla de las cuerdas abiertas y del poste. Sin WebGL: solo arrays.
+ * RopeMesh — Malla de las cuerdas abiertas, del poste y de su traba. Sin WebGL: solo arrays.
  *
  * Se parece a TubeMesh, pero acá la cuerda tiene puntas, redondeadas, y cada anillo gira con la torsión de la cuerda:
  * así se ve una línea pintada a lo largo. La simulación tiene el poste sobre el eje z; en pantalla es el vertical, y.
@@ -12,7 +12,7 @@ import {floatsOf} from './vertex-layout.js';
 
 /** Puntos por lado, vértices por anillo, y anillos de cada punta redondeada. */
 const SUBDIVISIONS = 3, SIDES = 16, CAP_RINGS = 4;
-const POST_SIDES = 48;
+const POST_SIDES = 48, TURN = 2 * Math.PI;
 
 /** Cada vértice: posición; normal; tensión 0..1, hacia la línea pintada −1..1, y si es del poste. */
 export const ROPE_LAYOUT = Object.freeze([3, 3, 3]);
@@ -33,16 +33,24 @@ export class RopeMesh {
             return {start, edges, rings: edges * SUBDIVISIONS + 1 + 2 * CAP_RINGS};
         });
         const rings = this._strands.reduce((sum, strand) => sum + strand.rings, 0), ropeVertices = rings * SIDES;
-        const postMesh = post > 0 ? buildPost(post, center) : {vertices: [], indices: []};
-        this.vertices = new Float32Array(ropeVertices * VERTEX_FLOATS + postMesh.vertices.length);
-        this.vertices.set(postMesh.vertices, ropeVertices * VERTEX_FLOATS);
+        const {bar} = rope, [x, y, z] = center.map((v) => -v), fixed = [];
+        if (post > 0) fixed.push(buildCylinder(post, POST_HALF_HEIGHT, [x, y, z], [0, 0, 1]));
+        if (bar) fixed.push(buildCylinder(bar.radius, bar.half, [x, y, z + bar.height], bar.way));
+        const fixedVertices = fixed.flatMap(({vertices}) => vertices);
+        this.vertices = new Float32Array(ropeVertices * VERTEX_FLOATS + fixedVertices.length);
+        this.vertices.set(fixedVertices, ropeVertices * VERTEX_FLOATS);
         const indices = [];
         let ring = 0;
         for (const strand of this._strands) {
             for (let k = 0; k + 1 < strand.rings; k++) pushFaces(indices, (ring + k) * SIDES, SIDES);
             ring += strand.rings;
         }
-        this.indices = Uint32Array.from([...indices, ...postMesh.indices.map((i) => i + ropeVertices)]);
+        let from = ropeVertices;
+        for (const part of fixed) {
+            for (const i of part.indices) indices.push(from + i);
+            from += part.vertices.length / VERTEX_FLOATS;
+        }
+        this.indices = Uint32Array.from(indices);
     }
 
     /**
@@ -181,15 +189,19 @@ function pushFaces(indices, from, sides) {
 /**
  * Un cilindro con sus dos tapas.
  * @param {number} radius
- * @param {number[]} center — de lo que se mira
+ * @param {number} half — la mitad del largo
+ * @param {number[]} middle — respecto de lo que se mira
+ * @param {number[]} axis — unitario
  */
-function buildPost(radius, center) {
-    const vertices = [], indices = [];
-    const ring = (r, z, normalAt) => {
+function buildCylinder(radius, half, middle, axis) {
+    const vertices = [], indices = [], u = unit(cross(axis, Math.abs(axis[2]) < 0.5 ? [0, 0, 1] : [0, 1, 0]));
+    const v = cross(axis, u), back = axis.map((c) => -c);
+    const ring = (r, along, normal) => {
         for (let s = 0; s < POST_SIDES; s++) {
-            const angle = 2 * Math.PI * s / POST_SIDES, x = Math.cos(angle), y = Math.sin(angle);
-            const point = [r * x - center[0], r * y - center[1], z - center[2]];
-            vertices.push(...toScreen(point), ...toScreen(normalAt(x, y)), 0, -1, 1);
+            const angle = TURN * s / POST_SIDES;
+            const out = u.map((c, k) => Math.cos(angle) * c + Math.sin(angle) * v[k]);
+            const point = middle.map((c, k) => c + r * out[k] + along * axis[k]);
+            vertices.push(...toScreen(point), ...toScreen(normal ?? out), 0, -1, 1);
         }
     };
     const pair = (first, second) => {
@@ -198,9 +210,8 @@ function buildPost(radius, center) {
         second();
         pushFaces(indices, from, POST_SIDES);
     };
-    const wall = (x, y) => [x, y, 0], top = () => [0, 0, 1], bottom = () => [0, 0, -1];
-    pair(() => ring(radius, -POST_HALF_HEIGHT, wall), () => ring(radius, POST_HALF_HEIGHT, wall));
-    pair(() => ring(radius, POST_HALF_HEIGHT, top), () => ring(0, POST_HALF_HEIGHT, top));
-    pair(() => ring(0, -POST_HALF_HEIGHT, bottom), () => ring(radius, -POST_HALF_HEIGHT, bottom));
+    pair(() => ring(radius, -half), () => ring(radius, half));
+    pair(() => ring(radius, half, axis), () => ring(0, half, axis));
+    pair(() => ring(0, -half, back), () => ring(radius, -half, back));
     return {vertices, indices};
 }

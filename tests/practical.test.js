@@ -121,16 +121,29 @@ test('el as de guía está bien atado: unido por arriba o por abajo, da 6₃ u 8
     }
 });
 
-test('la malla es cerrada, y del grosor de la cuerda', () => {
-    const {strands, post, twists} = buildPractical(CLOVE), rope = new Rope(strands, {post, twists});
-    const mesh = new RopeMesh(rope, post, [0, 0, 0]), edges = new Map();
-    mesh.update(1);
+/** Cada lado de la malla, una vez en cada sentido. */
+function assertClosed(mesh) {
+    const edges = new Map();
     assert.ok(mesh.vertices.every(Number.isFinite));
     for (let k = 0; k < mesh.indices.length; k += 3) {
         const [a, b, c] = mesh.indices.subarray(k, k + 3);
         for (const side of [[a, b], [b, c], [c, a]].map(String)) edges.set(side, (edges.get(side) ?? 0) + 1);
     }
     for (const count of edges.values()) assert.equal(count, 1, 'cada lado, una vez en cada sentido');
+}
+
+test('el poste del Prusik y su traba también son mallas cerradas', () => {
+    const {strands, post, bar} = buildPractical(PracticalKnot.PRUSIK);
+    const mesh = new RopeMesh(new Rope(strands, {post, bar}), post, [0, 0, 0]);
+    mesh.update(1);
+    assertClosed(mesh);
+});
+
+test('la malla es cerrada, y del grosor de la cuerda', () => {
+    const {strands, post, twists} = buildPractical(CLOVE), rope = new Rope(strands, {post, twists});
+    const mesh = new RopeMesh(rope, post, [0, 0, 0]);
+    mesh.update(1);
+    assertClosed(mesh);
     // El eje del poste es el vertical de la pantalla
     const last = mesh.vertices.subarray(-9);
     assert.ok(Math.hypot(last[0], last[2]) <= POST_RADIUS + 1e-6);

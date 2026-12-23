@@ -28,10 +28,10 @@ const PUSH_REACH = 2 * ROPE_RADIUS;
 export class Rope {
     /**
      * @param {number[][][]} strands — de cada cuerda, sus vértices, a distancia 1
-     * @param {{post?: number, friction?: number, twists?: boolean}} [options] — radio del poste (0: no hay), fricción,
-     *   y si la cuerda se tuerce y rueda
+     * @param {{post?: number, bar?: import('./contacts.js').Crossbar|null, friction?: number, twists?: boolean}}
+     *   [options] — radio del poste (0: no hay), su traba, fricción, y si la cuerda se tuerce y rueda
      */
-    constructor(strands, {post = 0, friction = 0, twists = false} = {}) {
+    constructor(strands, {post = 0, bar = null, friction = 0, twists = false} = {}) {
         const points = strands.flat();
         this.count = points.length;
         this.friction = friction;
@@ -49,6 +49,7 @@ export class Rope {
         /** Fuerza de la mano que empuja lo que rodea el poste, a lo largo de él; se reparte entre los vértices. */
         this.push = 0;
         this._post = post;
+        this.bar = bar;
         /** Por lado. */
         this.tension = new Float64Array(this.count);
         this.spins = new Float64Array(this.count);
@@ -57,7 +58,7 @@ export class Rope {
         this.twist = new Float64Array(this.count);
         /** Por cuerda: una dirección pegada a su primer lado, para ver cómo gira. */
         this.marks = strands.map((_, k) => perpendicularTo(this.direction(this.ends[2 * k])));
-        this._contacts = new Contacts(this, post);
+        this._contacts = new Contacts(this, post, bar);
         this._hold = () => this._holdEnds();
     }
 
@@ -121,6 +122,11 @@ export class Rope {
         this.pulls.forEach((pull, k) => {
             if (pull) this.spins[k % 2 ? this.ends[k] - 1 : this.ends[k]] = 0;
         });
+    }
+
+    /** Si algo toca la traba del poste. */
+    get touchesBar() {
+        return this._contacts.onBar;
     }
 
     /** Vértices que están contra el poste. */

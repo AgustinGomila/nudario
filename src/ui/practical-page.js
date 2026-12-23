@@ -154,8 +154,8 @@ export class PracticalPage {
 
     /** Escribe solo si algo cambió: el estado se lee en voz alta. */
     _showState() {
-        const {trial} = this, {outcome, load, held, isStopper, isGrip, isAtTop} = trial, texts = STRINGS.practical;
-        const shown = [outcome, load, held, isAtTop].join();
+        const {trial} = this, {outcome, load, held, isStopper, isGrip} = trial, texts = STRINGS.practical;
+        const shown = [outcome, load, held].join();
         if (shown === this._shown) return;
         this._shown = shown;
         this._outcome.textContent = texts.outcomes[outcome];
@@ -164,13 +164,12 @@ export class PracticalPage {
         const labels = isStopper ? texts.stopper : isGrip ? texts.grip
             : trial.rope.marks.length > 1 ? texts.tails : texts.tail;
         this._tail.textContent = labels[held ? 'release' : 'hold'];
-        this._tail.disabled = outcome === Outcome.LOOSE || isAtTop;
+        this._tail.disabled = outcome === Outcome.LOOSE;
     }
 
     /** Qué hacer ahora, o qué significa lo que se ve. @param {Trial} trial */
-    _detailOf({outcome, load, held, isStopper, isGrip, isAtTop}) {
+    _detailOf({outcome, load, held, isStopper, isGrip}) {
         const {details, grip, pulling} = STRINGS.practical;
-        if (isAtTop && outcome === Outcome.HOLDS) return grip.details.top;
         if (isGrip) return grip.details[outcome === Outcome.REST && !held ? 'pushed' : outcome];
         if (outcome !== Outcome.HELD) return details[outcome];
         return isStopper ? details.tight : pulling(load / Math.min(HAND, load));
