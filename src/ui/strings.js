@@ -34,6 +34,15 @@ const PRINTABLE_GAP = 0.4;
 const millimeters = (n) => `${n.toLocaleString('es', {maximumFractionDigits: 1})} mm`;
 
 /**
+ * «Trébol (3₁)». Los que no tienen nombre propio ya se llaman por su símbolo: «Nudo 8₅».
+ * @param {import('../core/knots/encyclopedia.js').EncyclopediaEntry} entry
+ */
+function nameWithSymbol(entry) {
+    const {name} = knotText(entry);
+    return name.includes(entry.symbol) ? name : `${name} (${entry.symbol})`;
+}
+
+/**
  * Qué es una pieza de un dibujo.
  * @param {import('../core/knots/identify.js').Identity} piece
  */
@@ -44,10 +53,11 @@ function pieceText({components, entries, unlinked, certain}) {
             : `No es ningún nudo de hasta ${COMPLETE_CROSSINGS} cruces: necesita más.`;
     }
     if (entries[0].crossings === 0) return certain ? 'No está anudado: es un círculo.' : 'Parece un círculo sin anudar.';
-    const names = entries.map((entry) => `${knotText(entry).name} (${entry.symbol})`).join(' + ');
+    const names = entries.map(nameWithSymbol).join(' + ');
     const sum = entries.length > 1 ? ', atados uno a continuación del otro' : '';
     if (certain) return `Es este: ${names}${sum}.`;
-    return `Tiene los mismos polinomios que ${names}${sum}. Lo más probable es que sea ese, pero no es una prueba.`;
+    const same = components > 1 ? 'el mismo polinomio de Jones y número de enlace' : 'los mismos polinomios';
+    return `Tiene ${same} que ${names}${sum}. Lo más probable es que sea ese, pero no es una prueba.`;
 }
 
 export const STRINGS = Object.freeze({

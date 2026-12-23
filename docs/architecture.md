@@ -210,7 +210,8 @@ Para agregar uno alcanza con su notación en `TABLE`, si su cantidad de cruces y
 (`dibujo-<puntos>-<cruces>`), y por eso en la dirección: no se guarda nada. `entries.js` lo pasa a 3D subiendo y bajando la
 cuerda en cada cruce, y comprueba que el resultado tenga los mismos polinomios que el dibujo.
 
-`identify.js` compara los de Alexander y de Jones con los de la enciclopedia. Cada grupo de cuerdas que no se cruza con el
+`identify.js` compara los polinomios de Alexander y de Jones con los de la enciclopedia. En un enlace, el sentido de las
+cuerdas de un dibujo es casual: ahí compara los coeficientes de Jones y los números de enlace sin signo. Cada grupo de cuerdas que no se cruza con el
 resto se identifica aparte.
 
 - Hasta ocho cruces, la respuesta es segura para un nudo: las pruebas comprueban que ni los primos ni sus sumas repiten

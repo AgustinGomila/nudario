@@ -1,12 +1,13 @@
 /**
  * identify.js — Qué nudo es un diagrama: se comparan sus polinomios de Alexander y de Jones con los de la enciclopedia.
+ * En un enlace, los de Jones y los números de enlace.
  *
  * Que coincidan no siempre alcanza: hay nudos distintos con los mismos. Pero entre los que se dibujan con hasta ocho cruces,
  * primos o sumas de primos, no hay dos iguales (tests/drawing.test.js). Con uno de esos dibujos la respuesta es segura.
  */
 
 import {alexanderOf, normalize} from '../topology/alexander.js';
-import {findCrossings} from '../topology/crossings.js';
+import {findCrossings, linkingNumbers} from '../topology/crossings.js';
 import {jonesPolynomial} from '../topology/jones.js';
 import {buildKnot} from './catalog.js';
 import {ENCYCLOPEDIA} from './encyclopedia.js';
@@ -56,9 +57,9 @@ export function table() {
     if (cachedTable) return cachedTable;
     const items = ENCYCLOPEDIA.map((entry) => {
         const knot = buildKnot(entry), crossings = findCrossings(knot, FRONT);
-        return {entry, alexander: alexanderOf(knot, crossings), jones: jonesPolynomial(knot, crossings)};
+        return {entry, key: keyOf(knot, crossings), alexander: alexanderOf(knot, crossings), jones: jonesPolynomial(knot, crossings)};
     });
-    const found = new Map(items.map(({entry, alexander, jones}) => [polynomialsKey(entry.components, alexander, jones), [entry]]));
+    const found = new Map(items.map(({entry, key}) => [key, [entry]]));
     // Los polinomios de una suma son el producto. Con hasta ocho cruces entran dos, y no tres
     const knots = items.filter(({entry}) => entry.components === 1 && entry.crossings > 0);
     knots.forEach((a, i) => {
@@ -66,7 +67,7 @@ export function table() {
             if (a.entry.crossings + b.entry.crossings > COMPLETE_CROSSINGS) break;
             for (const other of [b.jones, mirror(b.jones)]) {
                 const jones = {lowest: a.jones.lowest + other.lowest, coefficients: multiply(a.jones.coefficients, other.coefficients)};
-                found.set(polynomialsKey(1, normalize(multiply(a.alexander, b.alexander)), jones), [a.entry, b.entry]);
+                found.set(knotKey(normalize(multiply(a.alexander, b.alexander)), jones), [a.entry, b.entry]);
             }
         }
     });
@@ -103,19 +104,29 @@ function piecesOf(componentCount, crossings) {
  * @param {import('../topology/crossings.js').Crossing[]} crossings
  */
 function keyOf(knot, crossings) {
-    return polynomialsKey(knot.components.length, alexanderOf(knot, crossings), jonesPolynomial(knot, crossings));
+    const jones = jonesPolynomial(knot, crossings), {length} = knot.components;
+    return length === 1 ? knotKey(alexanderOf(knot, crossings), jones) : linkKey(linkingNumbers(crossings, length), jones);
 }
 
 /**
- * Lo mismo para un nudo y su imagen en el espejo. En un enlace, los exponentes de Jones dependen del sentido de cada
- * cuerda, que en un dibujo es casual: solo cuentan los coeficientes.
- * @param {number} components
+ * Lo mismo para un nudo y su imagen en el espejo.
  * @param {number[]} alexander — normalizado
  * @param {import('../topology/jones.js').Jones} jones
  */
-function polynomialsKey(components, alexander, jones) {
-    const sides = [jones, mirror(jones)].map(({lowest, coefficients}) => [components === 1 ? lowest : '', ...coefficients].join());
-    return components === 1 ? [components, alexander, sides.sort()[0]].join('|') : [components, sides.sort()[0]].join('|');
+function knotKey(alexander, jones) {
+    const sides = [jones, mirror(jones)].map(({lowest, coefficients}) => [lowest, ...coefficients].join());
+    return [1, alexander, sides.sort()[0]].join('|');
+}
+
+/**
+ * Lo mismo para un enlace, su imagen en el espejo, y cualquier sentido de sus cuerdas, que en un dibujo es casual. El
+ * sentido corre los exponentes de Jones, así que solo cuentan los coeficientes, y cambia el signo de los números de enlace.
+ * @param {number[]} linking — por par de cuerdas
+ * @param {import('../topology/jones.js').Jones} jones
+ */
+function linkKey(linking, jones) {
+    const sides = [jones, mirror(jones)].map(({coefficients}) => coefficients.join());
+    return ['enlace', linking.map(Math.abs).sort((a, b) => a - b), sides.sort()[0]].join('|');
 }
 
 /** El de la imagen en el espejo. @param {import('../topology/jones.js').Jones} jones */

@@ -7,7 +7,7 @@ import {BOARD, closeStroke, createDrawing, drawingId, flipCrossing, readDrawing,
 import {ENCYCLOPEDIA} from '../src/core/knots/encyclopedia.js';
 import {drawnEntry, findEntry} from '../src/core/knots/entries.js';
 import {COMPLETE_CROSSINGS, identify, table} from '../src/core/knots/identify.js';
-import {findCrossings} from '../src/core/topology/crossings.js';
+import {findCrossings, linkingNumbers} from '../src/core/topology/crossings.js';
 import {knotText, STRINGS} from '../src/ui/strings.js';
 
 const FRONT = [0, 0, 1];
@@ -18,6 +18,9 @@ const stroke = (curve, x = 500, y = 500, size = 380) => Array.from({length: 400}
 });
 const circle = (t) => [Math.cos(t), Math.sin(t)];
 const trefoil = (t) => [(Math.sin(t) + 2 * Math.sin(2 * t)) / 3, (Math.cos(t) - 2 * Math.cos(2 * t)) / 3];
+const figureEight = (t) => [Math.cos(3 * t), Math.sin(3 * t)].map((v) => v * (2 + Math.cos(2 * t)) / 3);
+/** El nudo tórico (2, 7): 7₁. */
+const septafoil = (t) => [Math.cos(2 * t), Math.sin(2 * t)].map((v) => v * (1 + 0.4 * Math.cos(7 * t)) / 1.4);
 const eight = (t) => [Math.sin(t), Math.sin(2 * t) / 2];
 const draw = (...strokes) => createDrawing(strokes.map(closeStroke));
 const identityOf = (drawing) => identify(drawing.curves.length, topologyOf(drawing));
@@ -40,6 +43,14 @@ test('cuerdas: enganchadas, encimadas y sueltas', () => {
     assert.ok(stacked.unlinked && !stacked.certain && stacked.entries.length === 0);
     assert.deepEqual(symbols(draw(stroke(circle, 200, 500, 100), stroke(trefoil, 650, 500, 250))), ['0₁', '3₁']);
     assert.deepEqual(symbols(draw(stroke(eight))), ['0₁']);
+});
+
+test('un enlace con el polinomio de Jones de otro, pero distinto número de enlace, no se confunde', () => {
+    // Un anillo alrededor de una hebra del ocho: los coeficientes son los de 6²₂, que está enlazado tres veces
+    const ringed = draw(stroke(figureEight), stroke(circle, 880, 500, 60));
+    assert.equal(ringed.crossings.length, 6);
+    assert.equal(Math.abs(linkingNumbers(topologyOf(ringed), 2)[0]), 1);
+    assert.deepEqual(symbols(ringed), ['']);
 });
 
 test('agregar una cuerda no cambia los cruces que ya estaban, y los nuevos alternan con ellos', () => {
@@ -115,7 +126,8 @@ test('lo que se dice de cada dibujo', () => {
     assert.equal(say(one), 'Es este: Trébol (3₁).');
     assert.equal(drawnEntry(one).symbol, '3₁');
     assert.equal(say(flipCrossing(one, 0)), 'No está anudado: es un círculo.');
-    assert.match(say(rings), /^Tiene los mismos polinomios que Enlace de Hopf/);
+    assert.match(say(rings), /^Tiene el mismo polinomio de Jones y número de enlace que Enlace de Hopf \(2²₁\)/);
+    assert.match(say(draw(stroke(septafoil))), /: Nudo 7₁\.$/);
     assert.equal(drawnEntry(rings).symbol, '');
     assert.match(say(flipCrossing(rings, 0)), /cuerdas sueltas/);
     assert.match(say(draw(stroke(circle, 200, 500, 100), stroke(trefoil, 650, 500, 250))), /^Son 2 piezas sueltas\. 1: No está.* 2: Es este/);
