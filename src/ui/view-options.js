@@ -1,5 +1,6 @@
-/** view-options.js — Lo que se elige en el panel sobre cómo se ve el nudo. */
+/** view-options.js — Lo que se elige en el panel sobre cómo se ve el nudo y cómo se mueve. */
 
+import {DEFAULT_INERTIA} from '../core/dynamics/relaxer.js';
 import {Axis} from '../render/projection-room.js';
 
 /**
@@ -19,6 +20,10 @@ import {Axis} from '../render/projection-room.js';
  * @property {'x'|'y'|'z'} rotationAxis — Axis
  * @property {number} rotationSpeed — radianes por segundo
  * @property {number} stepsPerFrame — pasos de relajación
+ * @property {number} repulsionStrength — cuántas veces la de siempre
+ * @property {number} inertia — parte de su movimiento que conserva la cuerda de un paso al otro
+ * @property {boolean} shaking — agitar la cuerda
+ * @property {number} shakeStrength — ver Relaxer.shake
  */
 
 /** @type {Readonly<ViewOptions>} como está la primera vez; después manda lo guardado (settings.js) */
@@ -38,4 +43,8 @@ export const DEFAULT_VIEW = Object.freeze({
     rotationAxis: Axis.Y,
     rotationSpeed: 0.25,
     stepsPerFrame: 6,
+    repulsionStrength: 1,
+    inertia: DEFAULT_INERTIA,
+    shaking: false,
+    shakeStrength: 0.04,
 });

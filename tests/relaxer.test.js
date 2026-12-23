@@ -39,6 +39,39 @@ for (const entry of CATALOG) {
     });
 }
 
+/** Los extremos de los controles de «Forma». */
+const EXTREMES = [
+    {repulsionStrength: 4}, {repulsionStrength: 0.2}, {inertia: 0.98}, {inertia: 0.5}, {shake: 0.12},
+    {repulsionStrength: 4, inertia: 0.98, shake: 0.12},
+];
+for (const entry of CATALOG) {
+    test(`con otra intensidad, otra inercia o agitado, tampoco cambia el nudo: ${entry.id}`, () => {
+        for (const options of EXTREMES) {
+            const knot = buildKnot(entry), next = random(entry.vertices);
+            const relaxer = Object.assign(new Relaxer(knot), options, {diameter: 0.72, random: next});
+            for (let pull = 0; pull < 4; pull++) {
+                relaxer.repulsion = Object.values(Repulsion)[pull % 2];
+                relaxer.pull = pull < 2 ? null : {
+                    vertex: Math.floor(next() * knot.vertexCount), target: [0, 1, 2].map(() => 120 * (next() - 0.5)),
+                };
+                for (let k = 0; k < 300; k++) relaxer.step();
+            }
+            assert.deepEqual(alexanderPolynomial(knot), entry.alexander, JSON.stringify(options));
+            assert.ok(knot.positions.every(Number.isFinite));
+        }
+    });
+}
+
+test('la inercia ayuda a desenredar, y sin agitar todo se repite igual', () => {
+    const radiusWith = (options) => {
+        const knot = buildKnot(catalogEntry('tangledCircle')), relaxer = Object.assign(new Relaxer(knot), options);
+        for (let k = 0; k < 4000; k++) relaxer.step();
+        return knot.radius();
+    };
+    assert.ok(radiusWith({inertia: 0.98}) > 1.2 * radiusWith({}));
+    assert.equal(radiusWith({}), radiusWith({repulsionStrength: 1, shake: 0}));
+});
+
 test('la relajación converge y casi no estira la cuerda', () => {
     const knot = buildKnot(catalogEntry('trefoil'));
     const relaxer = relax(knot, 4000);

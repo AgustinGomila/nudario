@@ -122,7 +122,8 @@ export const SPANISH = Object.freeze({
     }),
     /** Por id de la casilla: su etiqueta sobre el dibujo (ui/active-layers.js). */
     layers: Object.freeze({
-        'color-along': 'Color a lo largo', 'auto-rotate': 'Girando', 'color-arcs': 'Tres colores', signs: 'Signos',
+        'color-along': 'Color a lo largo', 'auto-rotate': 'Girando', shake: 'Agitando',
+        'color-arcs': 'Tres colores', signs: 'Signos',
         moves: 'Movimientos', seifert: 'Superficie', four: 'Giro en 4D', untangle: 'Desatar en 4D',
     }),
     /** La ventana para dibujar. */

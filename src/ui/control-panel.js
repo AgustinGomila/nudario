@@ -17,6 +17,7 @@ import {rememberSetting} from './settings.js';
 import {STRINGS} from './strings.js';
 import {themeChoice} from './theme.js';
 import {TopicTabs} from './topic-tabs.js';
+import {DEFAULT_VIEW} from './view-options.js';
 
 const THUMBNAIL_SIZE = 128;
 
@@ -24,6 +25,9 @@ const THUMBNAIL_SIZE = 128;
 const VIEW_NUMBERS = Object.freeze([
     [ElementId.RADIUS, 'radius'],
     [ElementId.SPEED, 'stepsPerFrame'],
+    [ElementId.REPULSION_STRENGTH, 'repulsionStrength'],
+    [ElementId.INERTIA, 'inertia'],
+    [ElementId.SHAKE_STRENGTH, 'shakeStrength'],
     [ElementId.SEIFERT_OPACITY, 'seifertOpacity'],
     [ElementId.FOUR_SPEED, 'fourSpeed'],
     [ElementId.ROTATION_SPEED, 'rotationSpeed'],
@@ -39,6 +43,11 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.FOUR_PLAY, 'fourPlay'],
     [ElementId.COLOR_ALONG, 'colorAlong'],
     [ElementId.AUTO_ROTATE, 'autoRotate'],
+    [ElementId.SHAKE, 'shaking'],
+]);
+/** Los que cambian cómo se acomoda el nudo: un recorrido los necesita en su valor inicial. */
+const TOUR_NUMBERS = Object.freeze([
+    [ElementId.REPULSION_STRENGTH, 'repulsionStrength'], [ElementId.INERTIA, 'inertia'],
 ]);
 /** Son del nudo que se está viendo: al terminar un recorrido se apagan, aunque antes estuvieran prendidas en otro. */
 const KNOT_CHECKS = Object.freeze([ElementId.FOUR, ElementId.UNTANGLE]);
@@ -193,6 +202,7 @@ export class ControlPanel {
      */
     arrange({layers, topic, repulsion, relaxing}) {
         for (const id of [ElementId.WALLS, ElementId.FOUR_PLAY, ...layers]) this._check(id, true);
+        for (const [id, option] of TOUR_NUMBERS) this._setNumber(id, DEFAULT_VIEW[option]);
         const {repulsion: chosen, relaxing: wasRelaxing} = this._session;
         if (chosen !== repulsion) this._undoLater(OptionGroup.REPULSION, () => this._setRepulsion(chosen));
         this._setRepulsion(repulsion);
@@ -333,11 +343,12 @@ export class ControlPanel {
 
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
     _enableControls() {
-        const {walls, moves, seifert, autoRotate} = this._view;
+        const {walls, moves, seifert, autoRotate, shaking} = this._view;
         for (const id of [ElementId.COLOR_ARCS, ElementId.SIGNS, ElementId.MOVES]) this._element(id).disabled = !walls;
         this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
         this._element(ElementId.SEIFERT_OPACITY).disabled = !seifert;
         this._element(ElementId.ROTATION_SPEED).disabled = !autoRotate;
+        this._element(ElementId.SHAKE_STRENGTH).disabled = !shaking;
     }
 
     /**
@@ -351,7 +362,10 @@ export class ControlPanel {
         input.value = String(value);
         // El control no pasa de sus límites: lo guardado, que puede venir de otra versión, tampoco
         if (input.valueAsNumber !== value) apply(input.valueAsNumber);
-        input.addEventListener('input', () => apply(input.valueAsNumber));
+        input.addEventListener('input', () => {
+            if (!this._arranging) this._undo.delete(id);
+            apply(input.valueAsNumber);
+        });
     }
 
     /**
@@ -395,8 +409,30 @@ export class ControlPanel {
         const before = !on && !KNOT_CHECKS.includes(id);
         this._undoLater(id, () => this._check(id, before));
         input.checked = on;
+        this._arrange(input, 'change');
+    }
+
+    /**
+     * Ídem, un control deslizante.
+     * @param {string} id
+     * @param {number} value
+     */
+    _setNumber(id, value) {
+        const input = this._element(id), before = input.valueAsNumber;
+        if (before === value) return;
+        this._undoLater(id, () => this._setNumber(id, before));
+        input.value = String(value);
+        this._arrange(input, 'input');
+    }
+
+    /**
+     * Avisa que cambió un control, sin que cuente como elegido a mano.
+     * @param {HTMLElement} input
+     * @param {string} event — el del navegador
+     */
+    _arrange(input, event) {
         this._arranging = true;
-        input.dispatchEvent(new Event('change'));
+        input.dispatchEvent(new Event(event));
         this._arranging = false;
     }
 

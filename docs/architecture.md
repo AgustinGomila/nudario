@@ -29,8 +29,8 @@ la relajación están en esa unidad.
 
 ## Relajación sin cortes
 
-Cada paso suma fuerzas (resorte, flexión, repulsión, contacto y tirón) y después limita el movimiento. La garantía
-viene del límite, no de las fuerzas:
+Cada paso suma fuerzas (resorte, flexión, repulsión, contacto, tirón y agitación) y después limita el movimiento. La
+garantía viene del límite, no de las fuerzas:
 
 - Entre dos lados no vecinos a distancia *d* cabe una franja de ese ancho, con un lado a cada costado.
 - Ningún vértice avanza hacia el otro lado más de 0,45 · (*d* − margen). La franja no se cierra, y ningún paso puede
@@ -222,9 +222,9 @@ recorrido, el nudo y las opciones que hacen falta; los textos están en `STRINGS
 `App` acomoda todo.
 
 - Lo que un paso no nombra vuelve a su valor inicial, así que no importa qué estaba prendido.
-- Al terminar, `ControlPanel.restore` vuelve a como estaba lo que cambió el recorrido: casillas, repulsión y pausa. Lo
-  que se tocó a mano mientras tanto queda como se lo dejó, igual que en lo guardado. El nudo es el del último paso, y el
-  giro en 4D y desatar se apagan.
+- Al terminar, `ControlPanel.restore` vuelve a como estaba lo que cambió el recorrido: casillas, repulsión, inercia y
+  pausa. Lo que se tocó a mano mientras tanto queda como se lo dejó, igual que en lo guardado. El nudo es el del
+  último paso, y el giro en 4D y desatar se apagan.
 - Si el nudo es el mismo, el paso siguiente conserva su forma. Elegir otro termina el recorrido.
 - `recorridos.js`, en la skill, comprueba que en cada paso se vea lo que dice su texto.
 
@@ -449,4 +449,6 @@ Las pruebas recorren el catálogo: comprueban el polinomio, la relajación, los 
   200 vértices del catálogo (0,2 ms por paso en una computadora de escritorio). Un dibujo de muchos cruces tiene entre
   300 y 450, y si las hebras están muy juntas, casi 800: se relaja igual, pero con menos pasos por cuadro. Cuerdas más
   largas pedirían una grilla espacial o un worker.
+- Con inercia de menos de 0,5 la cuerda puede vibrar sin acomodarse: su control no baja de ahí. Con 0,98 el círculo
+  enredado se desenreda en unos 3700 pasos, y no en 18 000. Agitarlo no lo ayuda: con mucha fuerza casi nunca llega.
 - Con repulsión lejana algunos nudos siguen moviéndose muy despacio sin llegar a acomodarse.

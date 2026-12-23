@@ -402,14 +402,16 @@
 
     <section id="relajacion">
         <h2>Relajar sin cortar</h2>
-        <p>En la app la cuerda es una cadena de vértices, y su unidad de medida es el largo de un lado. En cada paso se
-            suman unas pocas fuerzas: un resorte que mantiene el largo de los lados, una rigidez que evita las puntas, y
-            una repulsión entre los vértices que no son vecinos y un empuje entre las hebras que casi se tocan. A
-            distancia <i>d</i>, la repulsión cercana cae como 1/<i>d</i>⁴ y la lejana, como 1/<i>d</i>³.</p>
-        <p>Las fuerzas no garantizan nada: un tirón fuerte podría pasar una hebra a través de otra. La garantía es
-            geométrica. Entre dos lados separados por una distancia <i>d</i> cabe una franja de ese ancho, con uno a
-            cada costado. Si en un paso ningún vértice avanza hacia el otro lado más de una fracción <i>s</i> de esa
-            distancia,</p>
+        <p>En la app la cuerda es una cadena de vértices, y su unidad de medida es el largo de un lado. En cada paso
+            se suman unas pocas fuerzas: un resorte que mantiene el largo de los lados, una rigidez que evita las
+            puntas, y una repulsión entre los vértices que no son vecinos y un empuje entre las hebras que casi se
+            tocan. A distancia <i>d</i>, la repulsión cercana cae como 1/<i>d</i>⁴ y la lejana, como 1/<i>d</i>³. En
+            «Forma» se puede cambiar cuánto pesa la repulsión y cuánta inercia tiene la cuerda, o agitarla al
+            azar.</p>
+        <p>Las fuerzas, sean las que sean, no garantizan nada: un tirón fuerte podría pasar una hebra a través de
+            otra. La garantía es geométrica. Entre dos lados separados por una distancia <i>d</i> cabe una franja de
+            ese ancho, con uno a cada costado. Si en un paso ningún vértice avanza hacia el otro lado más de una
+            fracción <i>s</i> de esa distancia,</p>
         <math display="block"><mtext>avance</mtext><mo>≤</mo><mi>s</mi><mi>d</mi><mo>,</mo><mspace width="1em"/>
             <mi>s</mi><mo>&lt;</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>
         <p>la franja se achica, pero no se cierra: los lados no llegan a tocarse. Paso a paso, el nudo es siempre el

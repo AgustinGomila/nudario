@@ -43,7 +43,8 @@ completa y funciona sin conexión.
 
 - Once nudos y enlaces, todos generados por fórmulas o trenzas: del trébol a los anillos borromeos, más un círculo
   enredado que parece un nudo y no lo es.
-- Relajación con dos repulsiones: *cercana*, que da formas compactas, y *lejana*, que ayuda a desenredar.
+- Relajación con dos repulsiones: *cercana*, que da formas compactas, y *lejana*, que ayuda a desenredar. Se
+  puede cambiar su intensidad y la inercia de la cuerda, y también agitarla.
 - Tres paredes detrás del nudo, una por eje, con el diagrama plano que se ve desde cada una y su cantidad de cruces.
 - Coloreo de los diagramas con tres colores, para ver por qué el trébol no se deshace.
 - Signos de los cruces y número de enlace, con la suma que se ve desde cada pared.

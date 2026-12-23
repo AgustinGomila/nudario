@@ -7,7 +7,8 @@
  *   - repulsión entre vértices no vecinos: abre el nudo y separa las hebras (ver Repulsion);
  *   - contacto: dos lados no vecinos más cerca que el diámetro de la cuerda se empujan por sus
  *     puntos más próximos, como si tuviera cuerpo;
- *   - tirón opcional de un vértice hacia un punto (arrastre con el puntero).
+ *   - tirón opcional de un vértice hacia un punto (arrastre con el puntero);
+ *   - agitación opcional: un empujón al azar en cada vértice, distinto en cada paso.
  * Se integra con inercia, que acorta la relajación varias veces.
  *
  * ─── Por qué no puede romper el nudo ───────────────────────────────────
@@ -68,7 +69,8 @@ const REPULSION_STRENGTH = Object.freeze({[Repulsion.NEAR]: 0.2, [Repulsion.FAR]
 
 const SPRING = 0.4;
 const BENDING = 0.05;
-const MOMENTUM = 0.9;
+/** La parte de su movimiento que un vértice conserva de un paso al otro, si no se pide otra. */
+export const DEFAULT_INERTIA = 0.9;
 
 /** Vecinos sobre la curva que no se repelen: los separa el resorte. */
 const REPULSION_GAP = 2;
@@ -93,6 +95,14 @@ export class Relaxer {
         this.knot = knot;
         /** @type {string|null} — Repulsion; null: solo el contacto separa las hebras */
         this.repulsion = Repulsion.NEAR;
+        /** Cuántas veces la repulsión de siempre. */
+        this.repulsionStrength = 1;
+        /** 0: se frena enseguida; cerca de 1, rebota. */
+        this.inertia = DEFAULT_INERTIA;
+        /** El mayor empujón al azar por eje y por paso; 0: no se agita. */
+        this.shake = 0;
+        /** Para poder repetir una prueba. @type {() => number} — de 0 a 1 */
+        this.random = Math.random;
         /** @type {Pull|null} */
         this.pull = null;
         /** Movimiento del vértice que más se movió en el último paso. */
@@ -148,7 +158,11 @@ export class Relaxer {
     step() {
         this._force.fill(0);
         this._addElasticity();
-        if (this.repulsion) this._addRepulsion(REPULSION_STRENGTH[this.repulsion], this.repulsion === Repulsion.NEAR);
+        if (this.repulsion) {
+            const strength = this.repulsionStrength * REPULSION_STRENGTH[this.repulsion];
+            this._addRepulsion(strength, this.repulsion === Repulsion.NEAR);
+        }
+        if (this.shake > 0) this._addShake();
         if (this.pull) this._addPull(this.pull);
         this._guard();
         this._move();
@@ -217,6 +231,11 @@ export class Relaxer {
             f[a + 1] += fy;
             f[a + 2] += fz;
         }
+    }
+
+    _addShake() {
+        const f = this._force;
+        for (let a = 0; a < f.length; a++) f[a] += this.shake * (2 * this.random() - 1);
     }
 
     /**
@@ -320,9 +339,9 @@ export class Relaxer {
 
     _move() {
         const {positions: p, vertexCount: n} = this.knot;
-        const {_force: f, _velocity: v, _limits: limits, _limitCount: limitCount, _scale: scale} = this;
+        const {_force: f, _velocity: v, _limits: limits, _limitCount: limitCount, _scale: scale, inertia} = this;
         for (let a = 0; a < 3 * n; a += 3) {
-            const vx = MOMENTUM * v[a] + f[a], vy = MOMENTUM * v[a + 1] + f[a + 1], vz = MOMENTUM * v[a + 2] + f[a + 2];
+            const vx = inertia * v[a] + f[a], vy = inertia * v[a + 1] + f[a + 1], vz = inertia * v[a + 2] + f[a + 2];
             const size = Math.hypot(vx, vy, vz), k = size > MAX_STEP ? MAX_STEP / size : 1;
             v[a] = k * vx;
             v[a + 1] = k * vy;

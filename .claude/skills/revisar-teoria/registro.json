@@ -795,20 +795,22 @@
   {
     "seccion": "relajacion",
     "comienzo": "En la app la cuerda",
-    "huella": "fd3d96b064e6",
+    "huella": "78e94cd102b1",
     "revisado": "2026-12-23",
     "respaldo": [
-      "src/core/dynamics/relaxer.js"
+      "src/core/dynamics/relaxer.js",
+      "src/ui/control-panel.js"
     ]
   },
   {
     "seccion": "relajacion",
-    "comienzo": "Las fuerzas no garantizan nada:",
-    "huella": "8d439c140e6f",
+    "comienzo": "Las fuerzas, sean las que",
+    "huella": "3d02c858d045",
     "revisado": "2026-12-23",
     "respaldo": [
       "src/core/dynamics/relaxer.js",
-      "tests/relaxer.test.js: tirar con violencia no cambia el nudo: "
+      "tests/relaxer.test.js: tirar con violencia no cambia el nudo: ",
+      "tests/relaxer.test.js: con otra intensidad, otra inercia o agitado, tampoco cambia el nudo: "
     ]
   },
   {

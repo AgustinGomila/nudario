@@ -44,6 +44,7 @@ screen and works offline.
 - Eleven knots and links, all generated from formulas or braids: from the trefoil to the Borromean rings, plus a
   tangled circle that looks like a knot and is not.
 - Relaxation with two repulsions: *near*, which gives compact shapes, and *far*, which helps untangle.
+  Its strength and the inertia of the rope can be changed, and the rope can be shaken too.
 - Three walls behind the knot, one per axis, with the flat diagram seen from each one and its number of crossings.
 - Coloring of the diagrams with three colors, to see why the trefoil cannot be undone.
 - Crossing signs and linking number, with the sum seen from each wall.

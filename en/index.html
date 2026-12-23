@@ -233,12 +233,27 @@
             <p>The parts of the rope push each other away. In no step do they move far enough to pass through one
                 another: that is why the knot is always the same. <a href="teoria.html#relajacion">In the theory</a></p>
         </details>
+        <label class="field"><span>Strength</span>
+            <input aria-label="Repulsion strength" id="repulsion-strength" max="4" min="0.2" step="0.1"
+                   type="range"></label>
+        <label class="field"><span>Inertia</span>
+            <input id="inertia" max="0.98" min="0.5" step="0.02" type="range"></label>
+        <p class="hint">With a lot of inertia, the rope overshoots and bounces. With little, it stops right away.</p>
         <label class="field"><span>Speed</span><input id="speed" max="30" min="1" step="1" type="range"></label>
         <label class="field"><span>Thickness</span><input id="radius" max="1.5" min="0.1" step="0.02"
                                                           type="range"></label>
         <div class="option">
             <label class="check"><input id="color-along" type="checkbox">
                 <span>Color along the rope</span></label>
+        </div>
+        <div class="option">
+            <label class="check"><input id="shake" type="checkbox"><span>Shake the rope</span></label>
+            <div class="dependent">
+                <label class="field"><span>Force</span>
+                    <input aria-label="Shaking force" id="shake-strength" max="0.12" min="0.01" step="0.01"
+                           type="range"></label>
+            </div>
+            <p class="hint">It trembles at random and never rests, but the knot is always the same.</p>
         </div>
         <div class="option">
             <label class="check"><input id="auto-rotate" type="checkbox"><span>Rotate the knot by itself</span></label>

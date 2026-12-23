@@ -4,7 +4,7 @@
  * Carga el nudo, elige qué está haciendo (ver knot-modes.js) y mide si sigue siendo el mismo.
  */
 
-import {Repulsion} from '../core/dynamics/relaxer.js';
+import {DEFAULT_INERTIA, Repulsion} from '../core/dynamics/relaxer.js';
 import {rotateVectors} from '../core/geometry/rotation.js';
 import {buildKnot} from '../core/knots/catalog.js';
 import {findEntry} from '../core/knots/entries.js';
@@ -28,7 +28,9 @@ export class KnotSession {
         this._untangling = null;
         this._relaxing = true;
         /** @type {import('./knot-modes.js').Rope} */
-        this._rope = {repulsion: Repulsion.NEAR, diameter: 0};
+        this._rope = {
+            repulsion: Repulsion.NEAR, repulsionStrength: 1, diameter: 0, inertia: DEFAULT_INERTIA, shake: 0,
+        };
         this._reference = [];
         /** @type {import('../core/topology/arc-presentation.js').ArcPresentation|null} */
         this._arcs = null;
@@ -86,8 +88,7 @@ export class KnotSession {
 
     /** @param {string} value — Repulsion */
     set repulsion(value) {
-        this._rope.repulsion = value;
-        this._relaxation?.wake();
+        this.adjustRope({repulsion: value});
     }
 
     /** Grosor de la cuerda, en lados. */
@@ -97,9 +98,17 @@ export class KnotSession {
 
     /** @param {number} value */
     set diameter(value) {
-        if (value === this._rope.diameter) return;
-        this._rope.diameter = value;
-        // Más gruesa, sus hebras tienen que hacerse lugar
+        this.adjustRope({diameter: value});
+    }
+
+    /**
+     * Cambia cómo se comporta la cuerda. Si algo es distinto, vuelve a acomodarse: más gruesa, por ejemplo, sus hebras
+     * tienen que hacerse lugar.
+     * @param {Partial<import('./knot-modes.js').Rope>} changes
+     */
+    adjustRope(changes) {
+        if (Object.entries(changes).every(([name, value]) => this._rope[name] === value)) return;
+        Object.assign(this._rope, changes);
         this._relaxation?.wake();
     }
 

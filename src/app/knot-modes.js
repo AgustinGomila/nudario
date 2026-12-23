@@ -50,7 +50,10 @@ export const Phase = Object.freeze({
  * Cómo se comporta la cuerda al relajarse.
  * @typedef {Object} Rope
  * @property {string} repulsion — Repulsion
+ * @property {number} repulsionStrength — cuántas veces la de siempre
  * @property {number} diameter — en lados
+ * @property {number} inertia — ver Relaxer
+ * @property {number} shake — ídem; agitada, nunca se da por acomodada
  */
 
 /** El nudo en reposo, su relajación y los tirones. */
@@ -114,14 +117,17 @@ export class Relaxation {
      * @param {boolean} running — en pausa solo se mueve por los tirones
      * @param {Rope} rope
      */
-    advance({maxSteps, deadline, now}, running, {repulsion, diameter}) {
+    advance({maxSteps, deadline, now}, running, {repulsion, repulsionStrength, diameter, inertia, shake}) {
         const relaxer = this._relaxer;
         relaxer.diameter = diameter;
         relaxer.repulsion = running ? repulsion : null;
+        relaxer.repulsionStrength = repulsionStrength;
+        relaxer.inertia = inertia;
+        relaxer.shake = running ? shake : 0;
         for (let k = 0; k < maxSteps && this.active(running); k++) {
             relaxer.step();
             this.steps++;
-            if (relaxer.pull === null && relaxer.lastMovement < SETTLED_MOVEMENT) this._settled = true;
+            if (relaxer.pull === null && shake === 0 && relaxer.lastMovement < SETTLED_MOVEMENT) this._settled = true;
             if (now() >= deadline) break;
         }
         // Mientras se arrastra, recentrar movería la cuerda bajo el puntero

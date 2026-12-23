@@ -102,7 +102,8 @@ export const ENGLISH = Object.freeze({
             + 'knots with the same polynomial.',
     }),
     layers: Object.freeze({
-        'color-along': 'Color along the rope', 'auto-rotate': 'Rotating', 'color-arcs': 'Three colors', signs: 'Signs',
+        'color-along': 'Color along the rope', 'auto-rotate': 'Rotating', shake: 'Shaking',
+        'color-arcs': 'Three colors', signs: 'Signs',
         moves: 'Moves', seifert: 'Surface', four: '4D rotation', untangle: 'Untie in 4D',
     }),
     drawing: Object.freeze({
