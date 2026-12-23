@@ -12,6 +12,9 @@ uniform mat3 uFrame;
 uniform float uHalfSize;
 vec4 onWall(vec2 p) { return uViewProjection * vec4(uFrame * vec3(p, -uHalfSize), 1.0); }`;
 
+/** Celdas por lado de la pared, y ancho de sus líneas en píxeles. */
+const GRID_CELLS = 8, GRID_LINE = 0.8;
+
 export const WALL_VERTEX_SHADER = `#version 300 es
 ${PLACE}
 out vec2 vPlace;
@@ -30,9 +33,10 @@ uniform vec3 uBackground;
 uniform float uFade;
 out vec4 outColor;
 void main() {
-    vec2 cell = (vPlace * 0.5 + 0.5) * 8.0;
+    vec2 cell = (vPlace * 0.5 + 0.5) * ${GRID_CELLS.toFixed(1)};
     vec2 off = abs(cell - round(cell)) / fwidth(cell);
-    float line = 1.0 - smoothstep(0.4, 1.4, min(off.x, off.y));
+    // La parte del píxel que ocupa la línea
+    float line = clamp(0.5 + ${(GRID_LINE / 2).toFixed(2)} - min(off.x, off.y), 0.0, 1.0);
     outColor = vec4(mix(uBackground, mix(uWall, uGrid, line), uFade), 1.0);
 }`;
 
