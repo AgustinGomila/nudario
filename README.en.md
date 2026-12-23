@@ -6,6 +6,8 @@ title="Leer en español"></a>
 Mathematical knots in 3D, in the browser: choose one, watch it relax and pull the rope with the mouse. The rope never
 passes through itself, so it is always the same knot, and the Alexander polynomial checks it live.
 
+**[Open Nudario in the browser](https://agustingomila.github.io/nudario/en/)**, nothing to install.
+
 JavaScript with ES Modules and WebGL2. No dependencies, no build step.
 
 ## Usage

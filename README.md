@@ -6,6 +6,8 @@ title="Read in English"></a>
 Nudos matemáticos en 3D, en el navegador: elegí uno, miralo relajarse y tirá de la cuerda con el mouse. La cuerda nunca
 se atraviesa a sí misma, así que siempre es el mismo nudo, y el polinomio de Alexander lo comprueba en vivo.
 
+**[Abrir Nudario en el navegador](https://agustingomila.github.io/nudario/)**, sin instalar nada.
+
 JavaScript con ES Modules y WebGL2. Sin dependencias ni compilación.
 
 ## Uso
