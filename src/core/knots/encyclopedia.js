@@ -23,6 +23,7 @@ import {conway} from './tangles.js';
  * @property {number} crossings — la menor cantidad posible
  * @property {number} components
  * @property {number} order — en su grupo de la tabla
+ * @property {number} primes — de cuántos nudos primos es la suma: 1 si es primo, y 0 el círculo
  * @property {number} bridges — máximos que hacen falta, como mínimo, al mirarlo de costado
  * @property {number} vertices — resolución
  * @property {() => import('../geometry/curves.js').Point[][]} curves
@@ -97,7 +98,7 @@ function createEntry(crossings, components, order, notation, curves, crossingLis
     const symbol = `${crossings}${components > 1 ? superscript(components) : ''}${subscript(order)}`;
     return Object.freeze({
         id: components > 1 ? `enlace-${crossings}-${components}-${order}` : `nudo-${crossings}-${order}`,
-        symbol, notation, crossings, components, order,
+        symbol, notation, crossings, components, order, primes: crossings === 0 ? 0 : 1,
         bridges: crossings === 0 ? 1 : bridgesOf(notation, components), vertices, curves: () => curves(vertices),
         crossingList, round: crossingList !== null, chiral: CHIRAL.includes(symbol),
         known: crossings === 0 ? null : CATALOG.find((entry) => entry.symbol === symbol)?.id ?? null,

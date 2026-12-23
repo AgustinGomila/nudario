@@ -758,11 +758,36 @@
   {
     "seccion": "clasificar",
     "comienzo": "Dos nudos se suman atándolos",
-    "huella": "b3a0c81db022",
+    "huella": "c082feb1d3e6",
     "revisado": "2026-12-23",
     "respaldo": [
       "https://en.wikipedia.org/wiki/Prime_knot",
+      "https://en.wikipedia.org/wiki/Horst_Schubert",
       "https://faculty.etsu.edu/gardnerr/Knot-Theory/Notes-Livingston/Livingston-Knot-4-5.pdf"
+    ]
+  },
+  {
+    "seccion": "clasificar",
+    "comienzo": "También como con los números,",
+    "huella": "f782c3077c17",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Prime_knot",
+      "https://es.wikipedia.org/wiki/Anexo:Nudos_primos",
+      "tests/encyclopedia.test.js: están todos: la cantidad de cada grupo es la conocida"
+    ]
+  },
+  {
+    "seccion": "clasificar",
+    "comienzo": "Los compuestos más simples tienen",
+    "huella": "b071b0caa68f",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Granny_knot_(mathematics)",
+      "https://en.wikipedia.org/wiki/Square_knot_(mathematics)",
+      "https://es.wikipedia.org/wiki/Nudo_de_la_abuela",
+      "https://oeis.org/A086825",
+      "tests/encyclopedia.test.js: los compuestos: están todos, sin repetir, y cada uno es la suma que dice"
     ]
   },
   {
@@ -1139,6 +1164,16 @@
     "respaldo": [
       "https://en.wikipedia.org/wiki/Chiral_knot",
       "razón: se cuenta también el 8₁₇, que solo es igual a su imagen recorrido al revés"
+    ]
+  },
+  {
+    "seccion": "textos",
+    "comienzo": "Un nudo es primo si",
+    "huella": "53b7f48d4a99",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Prime_knot",
+      "src/core/knots/composite-knots.js"
     ]
   }
 ]

@@ -39,6 +39,7 @@ const TERMINOS = {
     quiral: [/\bquiral/i, /se llama quiral/],
     género: [/\bgéneros?\b/i, /es su género/],
     primo: [/\bprimos?\b/i, /se llaman primos/],
+    compuesto: [/\bcompuestos?\b/i, /son los compuestos/],
     puentes: [/\bpuentes\b/i, /número de puentes/],
     'índice de arcos': [/índice de arcos/i, /es un invariante: el índice de arcos/],
     muro: [/\bmuros?\b/i, /cruces por muros/],

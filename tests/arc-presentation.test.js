@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {KnotSession} from '../src/app/knot-session.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
+import {COMPOSITE_KNOTS} from '../src/core/knots/composite-knots.js';
 import {ENCYCLOPEDIA} from '../src/core/knots/encyclopedia.js';
 import {findEntry} from '../src/core/knots/entries.js';
 import {Knot} from '../src/core/knots/knot.js';
@@ -16,7 +17,7 @@ import {arcPairs} from '../src/ui/arc-figure.js';
 
 /** Vértices por arco al pasarla de vuelta a 3D. */
 const VERTICES = 20;
-const all = [...ENCYCLOPEDIA, ...TORUS_KNOTS].map((entry) => {
+const all = [...ENCYCLOPEDIA, ...COMPOSITE_KNOTS, ...TORUS_KNOTS].map((entry) => {
     const knot = buildKnot(entry);
     return {entry, knot, arcs: arcPresentation(knot)};
 });

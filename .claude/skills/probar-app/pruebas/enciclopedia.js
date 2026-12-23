@@ -58,7 +58,12 @@ export default async (p) => {
     p.exigir(fichas().length === 0, 'ninguno de ellos es igual a su espejo');
     salida.ninguno = $('count').textContent;
     $('reset').click();
-    p.exigir(fichas().length === 250 && doc.activeElement.name === 'crossings', 'se quitan los filtros');
+    filtrar('prime', '0');
+    p.exigir(fichas().length === 249, 'los 249 primos');
+    filtrar('prime', '1');
+    p.exigir(fichas().length === 42, 'los 42 compuestos');
+    $('reset').click();
+    p.exigir(fichas().length === 292 && doc.activeElement.name === 'crossings', 'se quitan los filtros');
 
     const abrir = (simbolo) => {
         fichas().find((ficha) => ficha.querySelector('strong').textContent === simbolo).click();
@@ -79,6 +84,7 @@ export default async (p) => {
     abrir('T(3, 4)');
     categoria('knots');
     abrir('10₁₂₃');
+    abrir('3₁ + 3₁*');
     const direccion = abrir('8₁₈');
 
     // La dirección de la ficha abre ese nudo en la app

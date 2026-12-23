@@ -57,8 +57,9 @@ completa y funciona sin conexión.
   está.
 - Presentación de arcos del nudo que se ve: el mismo nudo en una grilla, con tramos horizontales y verticales, y los
   verticales siempre por arriba.
-- Un catálogo con los nudos primos de hasta diez cruces, los enlaces de hasta nueve y los tóricos. Se filtran por
-  alternancia, tricoloridad, quiralidad y otros invariantes, y se agrupan por ellos. Cada uno se abre en 3D.
+- Un catálogo con los nudos de hasta diez cruces, primos y compuestos, los enlaces primos de hasta nueve y los tóricos.
+  Se filtran por primos, alternancia, tricoloridad, quiralidad y otros invariantes, y se agrupan por ellos. Cada uno se
+  abre en 3D.
 - Dibujar un nudo a mano: la página dice cuál es, lo muestra en 3D y se puede compartir con su dirección.
 - Armar nudos célticos en una grilla regular o circular, cambiando cruces por muros. También dice qué nudo son, los
   muestra en 3D y se comparten con su dirección.

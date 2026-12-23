@@ -247,15 +247,19 @@ marca los cruces. Gira uno por vez, porque con los dos a media vuelta dejarían 
 En la página se llama «Catálogo». El archivo, la dirección y el código conservan el nombre anterior, `enciclopedia` y
 `encyclopedia`, para no romper los enlaces ya compartidos. `core/knots/catalog.js` es otra cosa: los once del panel.
 
-Tiene tres categorías: los nudos primos de hasta diez cruces, los enlaces primos de hasta nueve, y los tóricos
-(`torus-knots.js`). `core/knots/encyclopedia.js` no guarda datos calculados: solo la notación de Conway de cada nudo o
-enlace, o el código de su diagrama, en el orden de las tablas de Rolfsen. Todo lo demás sale de ahí.
+Tiene tres categorías: los nudos de hasta diez cruces, primos y compuestos (`composite-knots.js`), los enlaces primos de
+hasta nueve, y los tóricos (`torus-knots.js`). `core/knots/encyclopedia.js` no guarda datos calculados: solo la notación
+de Conway de cada nudo o enlace, o el código de su diagrama, en el orden de las tablas de Rolfsen. Todo lo demás sale de
+ahí.
 
 - `conway()` arma la curva: ovillos racionales, reflejados y sumados. Los pocos que parten de un poliedro van como
   trenzas.
 - Los de nueve y diez cruces, y los enlaces de ocho y nueve, van con un código de Dowker (`knot-table.js`).
   `diagram-code.js` busca cómo entra en el plano y ubica cada cruce, tramo y región con un círculo que toca a sus
   vecinos: el dibujo ya sale redondeado. `codedTopology()` da los cruces sin armar la curva.
+- Los compuestos no están en ninguna tabla: `composite-knots.js` arma todas las sumas de primos que entran en diez
+  cruces, juntando sus códigos («bca-bca»). El signo dice cuál de las dos imágenes en el espejo va. No están en
+  `ENCYCLOPEDIA`, que es solo de primos y el círculo: `identify.js` ya calcula las sumas por su cuenta.
 - `invariantsOf()` calcula los invariantes. `tests/encyclopedia.test.js` comprueba que no haya repetidos, y los compara
   con los determinantes, los géneros y las cantidades publicadas.
 - Siete son quirales aunque su polinomio de Jones sea simétrico: van en `CHIRAL`. Al sumar otros hay que revisar los que

@@ -2,8 +2,8 @@
  * torus-knots.js — Los nudos y enlaces tóricos: los que se pueden apoyar en un toro sin que la cuerda se cruce.
  *
  * T(p, q) da p vueltas alrededor del eje y q por el tubo. Con p ≤ q se dibuja con q · (p − 1) cruces, y no hay manera
- * de usar menos (Murasugi). Es un nudo si p y q no tienen divisores en común; si no, el máximo común divisor es la
- * cantidad de cuerdas.
+ * de usar menos (Murasugi). Todos son primos. Es un nudo si p y q no tienen divisores en común; si no, el máximo común
+ * divisor es la cantidad de cuerdas.
  */
 
 import {BASE_VERTICES, VERTICES_PER_CROSSING} from './encyclopedia.js';
@@ -37,7 +37,7 @@ function createEntry(p, q) {
     const crossings = q * (p - 1);
     return Object.freeze({
         id: `toro-${p}-${q}`, symbol: `T(${p}, ${q})`, notation: '', crossings, components: gcd(p, q), order: q,
-        bridges: p, vertices: BASE_VERTICES + VERTICES_PER_CROSSING * crossings, curves: () => torus(p, q),
+        primes: 1, bridges: p, vertices: BASE_VERTICES + VERTICES_PER_CROSSING * crossings, curves: () => torus(p, q),
         crossingList: null, round: true, chiral: false, known: null, torus: [p, q], same: SAME[`${p}-${q}`] ?? null,
     });
 }

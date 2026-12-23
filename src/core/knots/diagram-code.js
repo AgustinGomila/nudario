@@ -3,7 +3,8 @@
  *
  * Es el código de Dowker: al recorrer las cuerdas se numeran los pasos por los cruces, y cada cruce junta uno impar con
  * uno par. Alcanza con decir, en orden, el par de cada impar: «bca» es 4 6 2, el trébol. Una mayúscula avisa que ahí la
- * cuerda deja de alternar, y una barra separa las cuerdas de un enlace.
+ * cuerda deja de alternar, y una barra separa las cuerdas de un enlace. Un nudo atado a continuación de otro se agrega
+ * con su propio código, después de un «+», o de un «-» si va su imagen en el espejo: «bca-bca».
  *
  * El código no dice cómo se cruzan las hebras en el papel, pero solo hay una manera que entra en el plano, y su imagen
  * en el espejo. Con ella se ubica todo con círculos que se tocan: uno por cruce, uno por tramo y uno por región.
@@ -28,6 +29,7 @@ const STEPS = 6;
  * @property {number} odd — su paso impar, contando desde 0: el que ocupa un lugar par
  * @property {number} even
  * @property {boolean} oddOver
+ * @property {boolean|null} turned — para qué lado se dibuja; null si lo decide el resto de su nudo
  */
 
 /**
@@ -43,14 +45,21 @@ const STEPS = 6;
 export function readCode(code) {
     const strands = [];
     let count = 0;
-    for (const {length} of code.split('|')) {
+    for (const {length} of code.replace(/[+-]/g, '').split('|')) {
         strands.push(Array.from({length: 2 * length}, (_, k) => count + k));
         count += 2 * length;
     }
-    const crossings = [...code.replaceAll('|', '')].map((letter, k) => {
-        const lower = letter.toLowerCase();
-        return {odd: 2 * k, even: 2 * (lower.charCodeAt(0) - FIRST_LETTER) + 1, oddOver: letter === lower};
-    });
+    const crossings = [];
+    for (const piece of code.replaceAll('|', '').split(/(?=[+-])/)) {
+        const first = crossings.length;
+        [...piece.replace(/[+-]/, '')].forEach((letter, k) => {
+            const lower = letter.toLowerCase();
+            crossings.push({
+                odd: 2 * (first + k), even: 2 * (first + lower.charCodeAt(0) - FIRST_LETTER) + 1,
+                oddOver: letter === lower, turned: k === 0 ? piece.startsWith('-') : null,
+            });
+        });
+    }
     return {strands, crossings};
 }
 
@@ -124,9 +133,11 @@ function planarCorners(crossings, before) {
         if (seen.has(edge)) [twin[end], twin[seen.get(edge)]] = [seen.get(edge), end];
         else seen.set(edge, end);
     });
-    // El primero se deja fijo: cambiarlos todos a la vez da la imagen en el espejo
-    for (let ways = 0; ways < 2 ** count; ways += 2) {
-        if (countFaces(twin, ways) !== count + 2) continue;
+    // El primero de cada nudo se deja fijo: cambiar todos los suyos a la vez da su imagen en el espejo
+    const bitsOf = (chosen) => crossings.reduce((bits, crossing, k) => (chosen(crossing) ? bits | 1 << k : bits), 0);
+    const fixed = bitsOf(({turned}) => turned !== null), wanted = bitsOf(({turned}) => turned);
+    for (let ways = 0; ways < 2 ** count; ways++) {
+        if ((ways & fixed) !== wanted || countFaces(twin, ways) !== count + 2) continue;
         return flat.map(([a, b, c, d], k) => (ways >> k & 1 ? [a, d, c, b] : [a, b, c, d]));
     }
     throw new Error('El código no es de un diagrama');

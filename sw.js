@@ -40,6 +40,7 @@ const FILES = [
     'src/core/geometry/vectors.js',
     'src/core/knots/catalog.js',
     'src/core/knots/celtic.js',
+    'src/core/knots/composite-knots.js',
     'src/core/knots/diagram-code.js',
     'src/core/knots/digits.js',
     'src/core/knots/drawing.js',

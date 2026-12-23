@@ -7,6 +7,7 @@
 
 import {Relaxer} from '../core/dynamics/relaxer.js';
 import {buildKnot} from '../core/knots/catalog.js';
+import {COMPOSITE_KNOTS} from '../core/knots/composite-knots.js';
 import {ENCYCLOPEDIA} from '../core/knots/encyclopedia.js';
 import {TORUS_KNOTS} from '../core/knots/torus-knots.js';
 import {COLORS} from '../core/topology/coloring.js';
@@ -33,17 +34,20 @@ export const Kind = Object.freeze({KNOTS: 'knots', LINKS: 'links', TORI: 'tori'}
 /** @enum {string} — ídem: por qué se agrupa */
 export const Grouping = Object.freeze({
     CROSSINGS: 'crossings', COMPONENTS: 'components', DETERMINANT: 'determinant', GENUS: 'genus', BRIDGES: 'bridges',
-    COLORINGS: 'colorings', ALTERNATING: 'alternating', MIRROR: 'mirror',
+    COLORINGS: 'colorings', ALTERNATING: 'alternating', MIRROR: 'mirror', PRIME: 'prime',
 });
 
 /** @enum {string} — por qué se filtra, en el orden en que se muestran */
 export const Filter = Object.freeze({
-    CROSSINGS: 'crossings', COMPONENTS: 'components', ALTERNATING: 'alternating', TRICOLOR: 'tricolor',
-    MIRROR: 'mirror', BRIDGES: 'bridges',
+    CROSSINGS: 'crossings', COMPONENTS: 'components', PRIME: 'prime', ALTERNATING: 'alternating',
+    TRICOLOR: 'tricolor', MIRROR: 'mirror', BRIDGES: 'bridges',
 });
 
 /** Los de sí o no: 0 es sí, para que en los grupos vaya primero. */
 export const YES_NO = Object.freeze([0, 1]);
+
+/** @enum {number} — valor de una ficha en PRIME, en el orden en que se muestran. El círculo no es ni uno ni otro. */
+export const Primality = Object.freeze({PRIME: 0, COMPOSITE: 1, NEITHER: 2});
 
 /** Por Grouping o Filter: el valor de una ficha. Los grupos van de menor a mayor. */
 const VALUE_OF = Object.freeze({
@@ -55,16 +59,18 @@ const VALUE_OF = Object.freeze({
     [Grouping.COLORINGS]: ({invariants}) => invariants.colorings,
     [Grouping.ALTERNATING]: ({invariants}) => (invariants.alternating ? 0 : 1),
     [Grouping.MIRROR]: ({invariants}) => (invariants.mirrored ? 0 : 1),
+    [Grouping.PRIME]: ({entry: {primes}}) => (
+        primes === 0 ? Primality.NEITHER : primes === 1 ? Primality.PRIME : Primality.COMPOSITE),
     [Filter.TRICOLOR]: ({invariants}) => (invariants.colorings > COLORS ? 0 : 1),
 });
 /** Filtros cuyos valores salen de las fichas de la categoría, sin calcular nada. Los demás son de sí o no. */
-const LISTED = Object.freeze([Filter.CROSSINGS, Filter.COMPONENTS, Filter.BRIDGES]);
+const LISTED = Object.freeze([Filter.CROSSINGS, Filter.COMPONENTS, Filter.PRIME, Filter.BRIDGES]);
 
 /** @typedef {import('../core/knots/encyclopedia.js').EncyclopediaEntry} Entry */
 
 /** Por Kind: lo que hay en cada categoría. @type {Readonly<Record<string, readonly Entry[]>>} */
 export const ENTRIES_OF = Object.freeze({
-    [Kind.KNOTS]: ENCYCLOPEDIA.filter(({components}) => components === 1),
+    [Kind.KNOTS]: [...ENCYCLOPEDIA.filter(({components}) => components === 1), ...COMPOSITE_KNOTS],
     [Kind.LINKS]: ENCYCLOPEDIA.filter(({components}) => components > 1),
     [Kind.TORI]: TORUS_KNOTS,
 });

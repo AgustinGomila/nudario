@@ -4,10 +4,11 @@ import {test} from 'node:test';
 import {KnotSession} from '../src/app/knot-session.js';
 import {Relaxer} from '../src/core/dynamics/relaxer.js';
 import {buildKnot, CATALOG} from '../src/core/knots/catalog.js';
+import {COMPOSITE_KNOTS} from '../src/core/knots/composite-knots.js';
 import {ENCYCLOPEDIA} from '../src/core/knots/encyclopedia.js';
 import {findEntry} from '../src/core/knots/entries.js';
 import {closedBraid} from '../src/core/knots/generators.js';
-import {table} from '../src/core/knots/identify.js';
+import {identify, table} from '../src/core/knots/identify.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {conway} from '../src/core/knots/tangles.js';
 import {TORUS_KNOTS} from '../src/core/knots/torus-knots.js';
@@ -16,7 +17,7 @@ import {findCrossings, simplestView} from '../src/core/topology/crossings.js';
 import {invariantsOf} from '../src/core/topology/invariants.js';
 import {jonesPolynomial} from '../src/core/topology/jones.js';
 import {COMPARED, repeatedOvers, roundedKnot} from '../src/ui/alternation-figure.js';
-import {DRAWN_STEPS, ENTRIES_OF, Filter, filtered, Item, Kind} from '../src/ui/encyclopedia-page.js';
+import {DRAWN_STEPS, ENTRIES_OF, Filter, filtered, Item, Kind, Primality} from '../src/ui/encyclopedia-page.js';
 import {jonesText} from '../src/ui/polynomial-text.js';
 import {knotText} from '../src/ui/knot-text.js';
 
@@ -191,19 +192,64 @@ test('cada tórico tiene los cruces y las cuerdas que dice, y es el que figura e
     }
 });
 
+test('los compuestos: están todos, sin repetir, y cada uno es la suma que dice', () => {
+    const sizes = Object.entries(Object.groupBy(COMPOSITE_KNOTS, (e) => e.crossings)).map(([n, g]) => [n, g.length]);
+    // Los de ocho, en OEIS A086825: 26 en total, menos los 21 primos
+    assert.deepEqual(Object.fromEntries(sizes), {6: 2, 7: 1, 8: 5, 9: 9, 10: 25});
+    const jonesOf = new Map(items.map(({entry, invariants}) => [entry.symbol, invariants.jones]));
+    const seen = new Set(), mirrored = [];
+    for (const entry of COMPOSITE_KNOTS) {
+        const {symbol} = entry, knot = buildKnot(entry), crossings = findCrossings(knot, FRONT);
+        const invariants = invariantsOf(knot, entry), {lowest, coefficients} = invariants.jones;
+        assert.deepEqual([knot.components.length, crossings.length], [1, entry.crossings], symbol);
+        assert.ok(repeatedOvers(knot).length === 0 && invariants.alternating, symbol);
+        assert.equal(bridgesUpTo(entry.crossingList(), 4), entry.bridges, symbol);
+        // El polinomio de Jones es el producto de los de sus partes: distingue cuál de las dos imágenes va
+        const product = symbol.split(' + ').reduce((total, part) => {
+            const {lowest: low, coefficients: own} = jonesOf.get(part.replace('*', ''));
+            // `lowest` va en mitades
+            return times(total, !part.endsWith('*') ? {lowest: low, coefficients: own}
+                : {lowest: 2 - low - 2 * own.length, coefficients: own.toReversed()});
+        }, {lowest: 0, coefficients: [1]});
+        assert.deepEqual({lowest, coefficients}, product, symbol);
+        // Y al dibujarlo a mano, la app lo reconoce como la suma de los mismos
+        const [{entries, others}] = identify(1, crossings), parts = symbol.replaceAll('*', '');
+        assert.ok([entries, ...others].some((found) => found.map((e) => e.symbol).join(' + ') === parts), symbol);
+        const sides = [coefficients.join(), coefficients.toReversed().join()].sort()[0];
+        seen.add([normalize(invariants.alexander), sides].join('|'));
+        if (invariants.mirrored) mirrored.push(symbol);
+    }
+    assert.equal(seen.size, COMPOSITE_KNOTS.length);
+    assert.deepEqual(mirrored.sort(), ['3₁ + 3₁*', '3₁ + 3₁* + 4₁', '4₁ + 4₁', '4₁ + 6₃', '5₁ + 5₁*', '5₂ + 5₂*']);
+});
+
+/** El producto de dos polinomios de Jones. */
+function times(a, b) {
+    const coefficients = Array(a.coefficients.length + b.coefficients.length - 1).fill(0);
+    a.coefficients.forEach((x, i) => b.coefficients.forEach((y, j) => { coefficients[i + j] += x * y; }));
+    return {lowest: a.lowest + b.lowest, coefficients};
+}
+
 test('los filtros del catálogo', () => {
     const count = (kind, chosen) => filtered(ENTRIES_OF[kind].map((entry) => new Item(entry)),
         new Map(Object.entries(chosen))).length;
-    assert.equal(count(Kind.KNOTS, {}), 250);
+    assert.equal(count(Kind.KNOTS, {}), 292);
     assert.equal(count(Kind.LINKS, {}), 130);
-    assert.equal(count(Kind.KNOTS, {[Filter.CROSSINGS]: 10}), 165);
+    for (const [value, expected] of [[Primality.PRIME, 249], [Primality.COMPOSITE, 42], [Primality.NEITHER, 1]]) {
+        assert.equal(count(Kind.KNOTS, {[Filter.PRIME]: value}), expected);
+    }
+    for (const kind of [Kind.LINKS, Kind.TORI]) {
+        assert.equal(count(kind, {[Filter.PRIME]: Primality.PRIME}), ENTRIES_OF[kind].length);
+    }
+    assert.equal(count(Kind.KNOTS, {[Filter.CROSSINGS]: 10, [Filter.PRIME]: Primality.PRIME}), 165);
     assert.equal(count(Kind.KNOTS, {[Filter.CROSSINGS]: 10, [Filter.ALTERNATING]: 1}), 42);
     assert.equal(count(Kind.KNOTS, {[Filter.CROSSINGS]: 9, [Filter.ALTERNATING]: 1}), 8);
-    // El círculo también es igual a su espejo
-    assert.equal(count(Kind.KNOTS, {[Filter.MIRROR]: 0}), 21);
+    // El círculo también es igual a su espejo, y seis compuestos
+    assert.equal(count(Kind.KNOTS, {[Filter.MIRROR]: 0}), 27);
+    assert.equal(count(Kind.KNOTS, {[Filter.MIRROR]: 0, [Filter.PRIME]: Primality.PRIME}), 20);
     // Se colorean los que tienen determinante múltiplo de 3
     const multiples = Object.values(DETERMINANTS).flat().filter((d) => d % 3 === 0).length;
-    assert.equal(count(Kind.KNOTS, {[Filter.TRICOLOR]: 0}), multiples);
+    assert.equal(count(Kind.KNOTS, {[Filter.TRICOLOR]: 0, [Filter.PRIME]: Primality.PRIME}), multiples);
     assert.equal(count(Kind.TORI, {[Filter.BRIDGES]: 5, [Filter.COMPONENTS]: 1}), 1);
 });
 
@@ -220,7 +266,8 @@ test('los del catálogo son los mismos que en la enciclopedia', () => {
 });
 
 test('relajarlos para dibujarlos no los cambia ni les agrega cruces', () => {
-    for (const {entry, invariants} of items.filter((item) => !item.entry.round)) {
+    const composites = COMPOSITE_KNOTS.map((entry) => ({entry, invariants: invariantsOf(buildKnot(entry), entry)}));
+    for (const {entry, invariants} of [...items, ...composites].filter((item) => !item.entry.round)) {
         const knot = buildKnot(entry), relaxer = new Relaxer(knot);
         for (let k = 0; k < DRAWN_STEPS; k++) relaxer.step();
         const crossings = findCrossings(knot, FRONT);
@@ -232,7 +279,8 @@ test('relajarlos para dibujarlos no los cambia ni les agrega cruces', () => {
 test('se abren en la app, con nombre, y siguen siendo el mismo nudo', () => {
     const session = new KnotSession();
     // De los que tienen código alcanza con uno de cada diez: los demás se arman igual
-    const opened = [...items.map(({entry}) => entry), ...TORUS_KNOTS].filter(({round}, k) => !round || k % 10 === 0);
+    const opened = [...items.map(({entry}) => entry), ...COMPOSITE_KNOTS, ...TORUS_KNOTS]
+        .filter(({round}, k) => !round || k % 10 === 0);
     for (const entry of opened) {
         session.load(entry.id);
         session.advance(30, Infinity, () => 0);

@@ -33,7 +33,7 @@ export function invariantsOf(knot, {crossings: crossingNumber, chiral = false}) 
         alexander, jones, determinant: knotDeterminant(alexander), genus: genusBound(alexander, knot.components.length),
         colorings: threeColorings(knot, crossings).length, linking,
         // Kauffman, Murasugi y Thistlethwaite: en uno primo, la extensión del de Jones llega a los cruces solo si es
-        // alternante
+        // alternante. En una suma se suman las extensiones, y los cruces de los del catálogo: también sirve
         alternating: coefficients.length - 1 === crossingNumber,
         mirrored: !chiral && isMirrorSymmetric(jones, linking, knot.components.length),
     };

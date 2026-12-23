@@ -7,6 +7,7 @@ import {findCrossings, FRONT} from '../topology/crossings.js';
 import {jonesPolynomial} from '../topology/jones.js';
 import {buildKnot, CATALOG} from './catalog.js';
 import {celticDrawing, celticId, readCeltic} from './celtic.js';
+import {COMPOSITE_KNOTS} from './composite-knots.js';
 import {drawingId, liftDrawing, readDrawing, topologyOf} from './drawing.js';
 import {BASE_VERTICES, ENCYCLOPEDIA, VERTICES_PER_CROSSING} from './encyclopedia.js';
 import {identify} from './identify.js';
@@ -39,7 +40,7 @@ let lastDrawn = null;
  *   |import('./torus-knots.js').TorusEntry|DrawnEntry|null}
  */
 export function findEntry(id) {
-    const known = [CATALOG, ENCYCLOPEDIA, TORUS_KNOTS].flat().find((entry) => entry.id === id);
+    const known = [CATALOG, ENCYCLOPEDIA, COMPOSITE_KNOTS, TORUS_KNOTS].flat().find((entry) => entry.id === id);
     if (known) return known;
     if (lastDrawn?.id === id) return lastDrawn;
     const pattern = readCeltic(id), drawing = readDrawing(id);

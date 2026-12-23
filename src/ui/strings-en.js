@@ -29,6 +29,8 @@ export const ENGLISH = Object.freeze({
             name: 'Tangled circle',
             note: 'It looks like a knot, but it is not. With far repulsion it comes undone by itself.',
         },
+        'suma-3-1-3-1': {name: 'Granny knot', note: 'Two identical trefoils, tied one after the other.'},
+        'suma-3-1-3-1e': {name: 'Square knot', note: 'A trefoil and its mirror image, tied in the same rope.'},
     }),
     phases: Object.freeze({
         relaxing: 'Relaxing', settled: 'Settled', paused: 'Paused', held: 'Held at a move',
@@ -265,8 +267,8 @@ export const ENGLISH = Object.freeze({
     }),
     encyclopedia: Object.freeze({
         error: 'The catalog could not be built: a newer browser is required.',
-        shortName: ({known, crossings, same}) => (known ? ENGLISH.knots[known].name : crossings === 0 ? 'Circle'
-            : same ? `= ${same}` : ''),
+        shortName: ({id, known, crossings, same}) => (ENGLISH.knots[known ?? id]?.name ?? (crossings === 0 ? 'Circle'
+            : same ? `= ${same}` : '')),
         title: (entry) => [entry.symbol, ENGLISH.encyclopedia.shortName(entry)].filter(Boolean)
             .join(entry.same ? ' ' : ' · '),
         shown: (shown, all) => (shown === all ? `All ${all} are shown.` : shown === 0
@@ -279,13 +281,14 @@ export const ENGLISH = Object.freeze({
         any: 'All',
         filters: Object.freeze({
             crossings: 'Crossings', components: 'Ropes', alternating: 'Alternation', tricolor: 'Three colors',
-            mirror: 'Chirality', bridges: 'Bridges',
+            mirror: 'Chirality', prime: 'Prime knots', bridges: 'Bridges',
         }),
         choices: Object.freeze({
             crossings: String, components: String, bridges: String,
             alternating: (value) => (value === 0 ? 'Alternating' : 'Non-alternating'),
             tricolor: (value) => (value === 0 ? 'Three-colorable' : 'Not three-colorable'),
             mirror: (value) => (value === 0 ? 'Same as mirror image' : 'Chiral'),
+            prime: (value) => ['Prime', 'Composite', 'Neither'][value],
         }),
         explanations: Object.freeze({
             crossings: 'The smallest number of crossings it can be drawn with. This is the classic classification: the '
@@ -304,6 +307,9 @@ export const ENGLISH = Object.freeze({
                 + 'Those that do not first appear at six crossings among links, and at eight among knots.',
             mirror: 'Whether it can be turned into its mirror image by moving the rope, regardless of the direction in '
                 + 'which it is traversed.',
+            prime: 'A knot is prime if it cannot be obtained by tying two others one after the other. If it can, it '
+                + 'is composite: the symbol says of which primes, and an asterisk, that the mirror image is used. The '
+                + 'circle is neither, like 1 among numbers.',
         }),
         groups: Object.freeze({
             crossings: (n) => plural(n, 'crossing', 'crossings'),
@@ -314,6 +320,7 @@ export const ENGLISH = Object.freeze({
             colorings: (n) => (n > COLORS ? `Colorable in ${n - COLORS} ways` : 'Not colorable'),
             alternating: (value) => (value === 0 ? 'Alternating' : 'Non-alternating'),
             mirror: (value) => (value === 0 ? 'Same as their mirror image' : 'Different from their mirror image'),
+            prime: (value) => ['Prime', 'Composite', 'Neither prime nor composite'][value],
         }),
         details: ({entry, invariants, alexander, jones}) => [
             ['Crossings', String(entry.crossings)],
@@ -328,6 +335,7 @@ export const ENGLISH = Object.freeze({
             ['Determinant', String(invariants.determinant)],
             ['Genus', String(invariants.genus)],
             ['Bridges', String(entry.bridges)],
+            ...(entry.primes ? [['Prime', entry.primes === 1 ? 'Yes' : `No: it is the sum of ${entry.primes}`]] : []),
             ['Three-colorable', coloringsText(invariants.colorings)],
             ['Alternating', invariants.alternating ? 'Yes' : 'No'],
             ['Same as its mirror image', invariants.mirrored ? 'Yes' : 'No'],

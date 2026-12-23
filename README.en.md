@@ -56,8 +56,9 @@ screen and works offline.
 - The Alexander polynomial step by step: arcs, one equation per crossing, matrix and determinant, on the knot as it is.
 - Arc presentation of the knot in view: the same knot on a grid, with horizontal and vertical stretches, and the
   vertical ones always on top.
-- A catalog with the prime knots with up to ten crossings, the prime links with up to nine and the torus knots. They can
-  be filtered and grouped by alternation, three-colorability, chirality and other invariants. Each one opens in 3D.
+- A catalog with the knots with up to ten crossings, prime and composite, the prime links with up to nine and the torus
+  knots. They can be filtered and grouped by primality, alternation, three-colorability, chirality and other invariants.
+  Each one opens in 3D.
 - Drawing a knot by hand: the page says which one it is, shows it in 3D, and it can be shared through its address.
 - Building Celtic knots on a regular or circular grid, replacing crossings with walls. It also says which knot they are,
   shows them in 3D, and they can be shared through their address.

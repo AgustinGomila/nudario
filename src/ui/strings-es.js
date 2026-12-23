@@ -32,6 +32,9 @@ export const SPANISH = Object.freeze({
             name: 'Círculo enredado',
             note: 'Parece un nudo y no lo es. Con repulsión lejana se deshace solo.'
         },
+        // Los dos compuestos más simples: core/knots/composite-knots.js
+        'suma-3-1-3-1': {name: 'Nudo de la abuela', note: 'Dos tréboles iguales, atados uno a continuación del otro.'},
+        'suma-3-1-3-1e': {name: 'Nudo llano', note: 'Un trébol y su imagen en el espejo, atados en la misma cuerda.'},
     }),
     /** Por valor de Phase (app/knot-modes.js). */
     phases: Object.freeze({
@@ -310,8 +313,8 @@ export const SPANISH = Object.freeze({
     encyclopedia: Object.freeze({
         error: 'No se pudo armar el catálogo: hace falta un navegador más nuevo.',
         /** Debajo del símbolo, en la ficha. */
-        shortName: ({known, crossings, same}) => (known ? SPANISH.knots[known].name : crossings === 0 ? 'Círculo'
-            : same ? `= ${same}` : ''),
+        shortName: ({id, known, crossings, same}) => (SPANISH.knots[known ?? id]?.name ?? (crossings === 0 ? 'Círculo'
+            : same ? `= ${same}` : '')),
         title: (entry) => [entry.symbol, SPANISH.encyclopedia.shortName(entry)].filter(Boolean)
             .join(entry.same ? ' ' : ' · '),
         shown: (shown, all) => (shown === all ? `Están los ${all}.` : shown === 0
@@ -326,13 +329,14 @@ export const SPANISH = Object.freeze({
         /** Por valor de Filter (ui/encyclopedia-page.js): su nombre, y cada opción. En los de sí o no, 0 es sí. */
         filters: Object.freeze({
             crossings: 'Cruces', components: 'Cuerdas', alternating: 'Alternancia', tricolor: 'Tricoloridad',
-            mirror: 'Quiralidad', bridges: 'Puentes',
+            mirror: 'Quiralidad', prime: 'Primos', bridges: 'Puentes',
         }),
         choices: Object.freeze({
             crossings: String, components: String, bridges: String,
             alternating: (value) => (value === 0 ? 'Alternantes' : 'No alternantes'),
             tricolor: (value) => (value === 0 ? 'Tricoloreables' : 'No tricoloreables'),
             mirror: (value) => (value === 0 ? 'Iguales a su espejo' : 'Quirales'),
+            prime: (value) => ['Primos', 'Compuestos', 'Ni uno ni otro'][value],
         }),
         /** Por valor de Grouping (ui/encyclopedia-page.js): qué mide, y el título de cada grupo. */
         explanations: Object.freeze({
@@ -352,6 +356,9 @@ export const SPANISH = Object.freeze({
                 + 'que no lo tienen recién aparecen con seis cruces en los enlaces, y con ocho en los nudos.',
             mirror: 'Si se lo puede llevar a su imagen en el espejo moviendo la cuerda, sin mirar en qué sentido se la '
                 + 'recorre.',
+            prime: 'Un nudo es primo si no se obtiene atando otros dos, uno a continuación del otro. Si se obtiene '
+                + 'así, es compuesto: el símbolo dice de qué primos, y un asterisco, que va la imagen en el espejo. El '
+                + 'círculo no es ni uno ni otro, como el 1 entre los números.',
         }),
         groups: Object.freeze({
             crossings: (n) => plural(n, 'cruce', 'cruces'),
@@ -363,6 +370,7 @@ export const SPANISH = Object.freeze({
             alternating: (value) => (value === 0 ? 'Alternantes' : 'No alternantes'),
             mirror: (value) => (value === 0 ? 'Iguales a su imagen en el espejo'
                 : 'Distintos de su imagen en el espejo'),
+            prime: (value) => ['Primos', 'Compuestos', 'Ni primo ni compuesto'][value],
         }),
         /** Los datos de una ficha abierta: nombre y valor. */
         details: ({entry, invariants, alexander, jones}) => [
@@ -378,6 +386,7 @@ export const SPANISH = Object.freeze({
             ['Determinante', String(invariants.determinant)],
             ['Género', String(invariants.genus)],
             ['Puentes', String(entry.bridges)],
+            ...(entry.primes ? [['Primo', entry.primes === 1 ? 'Sí' : `No: es la suma de ${entry.primes}`]] : []),
             ['Se colorea con tres', coloringsText(invariants.colorings)],
             ['Alternante', invariants.alternating ? 'Sí' : 'No'],
             ['Igual a su espejo', invariants.mirrored ? 'Sí' : 'No'],
