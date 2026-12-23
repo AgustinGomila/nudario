@@ -241,46 +241,111 @@ export const ENGLISH = Object.freeze({
                 name: 'Reef knot',
                 note: 'Two half knots, the second tied the other way round. Both ends of each rope come out '
                     + 'together, on the same side.',
+                steps: Object.freeze([
+                    'The two ropes, facing each other. They are tied together with both ends at once.',
+                    'The first half knot: each end makes a turn around the other rope.',
+                    'The ends come back and make the second half knot, the other way round.',
+                    'Each end comes out next to the standing part of its own rope. That is how to recognize a'
+                        + ' reef knot.',
+                ]),
             },
             abuela: {
                 name: 'Granny knot',
                 note: 'A reef knot gone wrong: both half knots go the same way. They look very much alike. '
                     + 'Compare how well each one holds.',
+                steps: Object.freeze([
+                    'The two ropes, facing each other, as in the reef knot.',
+                    'The first half knot: the same as in the reef knot.',
+                    'The second half knot goes the same way as the first. That is the only difference.',
+                    'It looks like a reef knot, but the turns do not oppose each other.',
+                ]),
             },
             ballestrinque: {
                 name: 'Clove hitch',
                 note: 'Two turns around the post that cross on top. The diagonal presses both parts of the '
                     + 'rope.',
+                steps: Object.freeze([
+                    'The end reaches the post.',
+                    'One turn around the post.',
+                    'The end crosses over the first turn.',
+                    'Another turn, the same way, higher up.',
+                    'The end goes under its own crossing, and comes out next to the beginning.',
+                ]),
             },
             vueltas: {
                 name: 'Two turns around the post',
                 note: 'Not a knot: the rope just goes around the post. Compare it with the clove hitch, which '
                     + 'also makes two turns.',
+                steps: Object.freeze([
+                    'The end reaches the post.',
+                    'One turn.',
+                    'Another turn, next to the first.',
+                    'The end comes out. Nothing presses on it: someone has to hold it.',
+                ]),
             },
             corredizo: {
                 name: 'Running loop',
                 note: 'The end is tied with an overhand knot around the rope itself, which passes inside. When the '
                     + 'tail is let go, the loop runs until it closes on the post.',
+                steps: Object.freeze([
+                    'The end reaches the post.',
+                    'It goes around the post and back toward the standing part.',
+                    'It runs next to the standing part, and starts to go around both.',
+                    'It finishes the turn around both.',
+                    'It goes through that turn. The standing part is still free to run.',
+                ]),
             },
             simple: {
                 name: 'Overhand knot',
                 note: 'The most basic one, and a stopper that keeps the rope from slipping out of a hole. It '
                     + 'tightens when both ends are pulled.',
+                steps: Object.freeze([
+                    'A rope, with nothing on it.',
+                    'The end crosses over the rope, which leaves a loop.',
+                    'It goes around the back, and shows up through the loop.',
+                    'It leaves the loop over the top. Pulling on both ends tightens it.',
+                ]),
             },
             'as-de-guia': {
                 name: 'Bowline',
                 note: 'A loop that does not slip. The standing part makes a turn, and the end goes in through it, '
                     + 'passes behind the standing part and goes back out the way it came.',
+                steps: Object.freeze([
+                    'The standing part comes from the load.',
+                    'Before reaching the post, it makes a small loop that crosses over itself.',
+                    'The end goes around the post.',
+                    'It enters the small loop from below.',
+                    'It goes behind the standing part.',
+                    'It goes back down through the same small loop. The end stays inside the big one.',
+                ]),
             },
             ocho: {
                 name: 'Figure-eight knot',
                 note: 'A stopper with half a turn more than the overhand knot, and bigger.',
+                steps: Object.freeze([
+                    'A rope, with nothing on it.',
+                    'The end crosses over the rope, which leaves a loop.',
+                    'It keeps going, around the outside of the loop.',
+                    'It enters the loop from above.',
+                    'It leaves under the loop, and crosses over its own turn.',
+                ]),
             },
             prusik: {
                 name: 'Prusik',
                 note: 'A cord wrapped around a thicker rope. Loaded, it jams; unloaded, the hand slides it. Here the '
                     + 'thick rope is rigid, with a crossbar at each end.',
+                steps: Object.freeze([
+                    'The end of the cord reaches the thick rope.',
+                    'Two wraps going up.',
+                    'It comes down over the wraps: this stretch is the bridge.',
+                    'Two more wraps, from the bottom toward the middle.',
+                    'The end comes out under the bridge, next to the other one. If the cord is a ring, it is '
+                        + 'passed through itself.',
+                ]),
             },
+        }),
+        tying: Object.freeze({
+            step: (number, count) => `Step ${number} of ${count}`, next: 'Next', load: 'Load it',
         }),
         outcomes: Object.freeze({
             rest: 'No load', slips: 'Slipping…', held: 'Still', holds: 'It holds', loose: 'It came undone',

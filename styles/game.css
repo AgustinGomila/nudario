@@ -112,15 +112,6 @@
     color: var(--accent);
 }
 
-/* «Jugar», arriba de los otros dos */
-.game .actions {
-    flex-wrap: wrap;
-}
-
-.game .actions .primary {
-    flex-basis: 100%;
-}
-
 .game .more {
     margin-top: 14px;
 }

@@ -29,8 +29,8 @@
         <a href="../nudos-practicos.html" hreflang="es" lang="es">Español</a></p>
     <h1>Practical knots</h1>
     <p>The knots of mathematics are closed, and their rope has no friction. The ones people tie to hold something
-        have ends, and friction is what keeps them tied. Here you can load one, let go of the tail and see if it jams
-        or slips.</p>
+        have ends, and friction is what keeps them tied. Here you can tie one step by step, load it, let go of
+        the tail and see if it jams or slips.</p>
     <p class="warning">This is a simplified model, to understand and compare. It cannot tell whether a knot will
         hold a real load.</p>
 </header>
@@ -74,27 +74,41 @@
         <div class="trial-panel">
             <h2 id="practical-name"></h2>
             <p id="practical-note"></p>
-            <div aria-live="polite" class="outcome">
-                <strong id="practical-outcome"></strong>
-                <p id="practical-detail"></p>
+            <div id="practical-trial">
+                <div aria-live="polite" class="outcome">
+                    <strong id="practical-outcome"></strong>
+                    <p id="practical-detail"></p>
+                </div>
+                <div class="actions">
+                    <button class="primary" id="practical-tail" type="button">Let go of the tails</button>
+                    <button id="practical-restart" type="button">Start again</button>
+                    <button id="practical-tie" type="button">Tie it step by step</button>
+                </div>
+                <label class="field"><span>Friction</span>
+                    <input autocomplete="off" id="practical-friction" max="0.6" min="0" step="0.02" type="range"
+                           value="0.38"></label>
+                <p class="range-ends"><span>Slippery</span><span>Rough</span></p>
+                <label class="field"><span>Load</span>
+                    <input autocomplete="off" id="practical-load" max="40" min="0" step="1" type="range"
+                           value="20"></label>
+                <p class="range-ends"><span>None</span><span>Heavy</span></p>
+                <p class="tension-scale"><span>Slack</span><span>Taut</span></p>
+                <p class="hint" id="practical-stripe">The white line is painted on the rope: it shows how it
+                    turns.</p>
+                <p class="hint" id="practical-closed">With its ends joined it becomes a closed knot:
+                    <a href="index.html" id="practical-closed-link"></a></p>
             </div>
-            <div class="actions">
-                <button class="primary" id="practical-tail" type="button">Let go of the tails</button>
-                <button id="practical-restart" type="button">Start again</button>
+            <div hidden id="practical-tying">
+                <div aria-live="polite" class="outcome">
+                    <strong id="practical-step"></strong>
+                    <p id="practical-step-text"></p>
+                </div>
+                <div class="actions">
+                    <button class="primary" id="practical-step-next" type="button">Next</button>
+                    <button id="practical-step-previous" type="button">Previous</button>
+                    <button id="practical-step-skip" type="button">Skip</button>
+                </div>
             </div>
-            <label class="field"><span>Friction</span>
-                <input autocomplete="off" id="practical-friction" max="0.6" min="0" step="0.02" type="range"
-                       value="0.38"></label>
-            <p class="range-ends"><span>Slippery</span><span>Rough</span></p>
-            <label class="field"><span>Load</span>
-                <input autocomplete="off" id="practical-load" max="40" min="0" step="1" type="range"
-                       value="20"></label>
-            <p class="range-ends"><span>None</span><span>Heavy</span></p>
-            <p class="tension-scale"><span>Slack</span><span>Taut</span></p>
-            <p class="hint" id="practical-stripe">The white line is painted on the rope: it shows how it
-                turns.</p>
-            <p class="hint" id="practical-closed">With its ends joined it becomes a closed knot:
-                <a href="index.html" id="practical-closed-link"></a></p>
         </div>
     </div>
     <p class="hint">Drag the drawing, or use the arrow keys, to turn the view. Two fingers, or Ctrl and the wheel,

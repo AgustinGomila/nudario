@@ -37,8 +37,8 @@
         <a href="en/nudos-practicos.html" hreflang="en" lang="en">English</a></p>
     <h1>Nudos prácticos</h1>
     <p>Los nudos de la matemática están cerrados, y la cuerda no roza. Los que se atan para sujetar algo tienen
-        puntas, y lo que los mantiene es la fricción. Acá se puede cargar uno, soltar la cola y ver si se traba o se
-        corre.</p>
+        puntas, y lo que los mantiene es la fricción. Acá se puede atar uno paso a paso, cargarlo, soltar
+        la cola y ver si se traba o se corre.</p>
     <p class="warning">Es un modelo simplificado, para entender y comparar. No sirve para decidir si un nudo
         aguanta una carga de verdad.</p>
 </header>
@@ -82,27 +82,41 @@
         <div class="trial-panel">
             <h2 id="practical-name"></h2>
             <p id="practical-note"></p>
-            <div aria-live="polite" class="outcome">
-                <strong id="practical-outcome"></strong>
-                <p id="practical-detail"></p>
+            <div id="practical-trial">
+                <div aria-live="polite" class="outcome">
+                    <strong id="practical-outcome"></strong>
+                    <p id="practical-detail"></p>
+                </div>
+                <div class="actions">
+                    <button class="primary" id="practical-tail" type="button">Soltar las colas</button>
+                    <button id="practical-restart" type="button">Empezar de nuevo</button>
+                    <button id="practical-tie" type="button">Atar paso a paso</button>
+                </div>
+                <label class="field"><span>Fricción</span>
+                    <input autocomplete="off" id="practical-friction" max="0.6" min="0" step="0.02" type="range"
+                           value="0.38"></label>
+                <p class="range-ends"><span>Resbalosa</span><span>Áspera</span></p>
+                <label class="field"><span>Carga</span>
+                    <input autocomplete="off" id="practical-load" max="40" min="0" step="1" type="range"
+                           value="20"></label>
+                <p class="range-ends"><span>Ninguna</span><span>Mucha</span></p>
+                <p class="tension-scale"><span>Floja</span><span>Tirante</span></p>
+                <p class="hint" id="practical-stripe">La línea blanca está pintada en la cuerda: muestra cómo
+                    gira.</p>
+                <p class="hint" id="practical-closed">Con las puntas unidas queda un nudo cerrado:
+                    <a href="index.html" id="practical-closed-link"></a></p>
             </div>
-            <div class="actions">
-                <button class="primary" id="practical-tail" type="button">Soltar las colas</button>
-                <button id="practical-restart" type="button">Empezar de nuevo</button>
+            <div hidden id="practical-tying">
+                <div aria-live="polite" class="outcome">
+                    <strong id="practical-step"></strong>
+                    <p id="practical-step-text"></p>
+                </div>
+                <div class="actions">
+                    <button class="primary" id="practical-step-next" type="button">Siguiente</button>
+                    <button id="practical-step-previous" type="button">Anterior</button>
+                    <button id="practical-step-skip" type="button">Saltear</button>
+                </div>
             </div>
-            <label class="field"><span>Fricción</span>
-                <input autocomplete="off" id="practical-friction" max="0.6" min="0" step="0.02" type="range"
-                       value="0.38"></label>
-            <p class="range-ends"><span>Resbalosa</span><span>Áspera</span></p>
-            <label class="field"><span>Carga</span>
-                <input autocomplete="off" id="practical-load" max="40" min="0" step="1" type="range"
-                       value="20"></label>
-            <p class="range-ends"><span>Ninguna</span><span>Mucha</span></p>
-            <p class="tension-scale"><span>Floja</span><span>Tirante</span></p>
-            <p class="hint" id="practical-stripe">La línea blanca está pintada en la cuerda: muestra cómo
-                gira.</p>
-            <p class="hint" id="practical-closed">Con las puntas unidas queda un nudo cerrado:
-                <a href="index.html" id="practical-closed-link"></a></p>
         </div>
     </div>
     <p class="hint">Arrastrar el dibujo, o las flechas, gira la vista. Dos dedos, o Ctrl y la rueda, acercan.</p>

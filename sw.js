@@ -65,6 +65,7 @@ const FILES = [
     'src/core/rope/practical-knots.js',
     'src/core/rope/rope.js',
     'src/core/rope/trial.js',
+    'src/core/rope/tying.js',
     'src/core/topology/alexander-steps.js',
     'src/core/topology/alexander.js',
     'src/core/topology/arc-presentation.js',

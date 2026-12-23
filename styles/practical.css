@@ -121,6 +121,19 @@
     margin-top: 6px;
 }
 
+/* El principal, arriba de los otros: así ninguno se parte en dos renglones */
+.trial-panel .actions {
+    flex-wrap: wrap;
+}
+
+.trial-panel .actions button {
+    white-space: nowrap;
+}
+
+.trial-panel .actions .primary {
+    flex-basis: 100%;
+}
+
 /* Con lugar para el texto más largo, para que los botones no se muevan */
 .outcome {
     min-height: 104px;

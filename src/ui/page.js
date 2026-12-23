@@ -196,6 +196,14 @@ export const PracticalId = Object.freeze({
     CLOSED: 'practical-closed',
     CLOSED_LINK: 'practical-closed-link',
     STRIPE: 'practical-stripe',
+    TRIAL: 'practical-trial',
+    TIE: 'practical-tie',
+    TYING: 'practical-tying',
+    STEP: 'practical-step',
+    STEP_TEXT: 'practical-step-text',
+    STEP_NEXT: 'practical-step-next',
+    STEP_PREVIOUS: 'practical-step-previous',
+    STEP_SKIP: 'practical-step-skip',
 });
 
 /** @enum {string} — id de los elementos de juego.html que el código busca */

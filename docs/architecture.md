@@ -265,6 +265,10 @@ que pase; acá la gracia es que pueda soltarse, y eso depende de fuerzas, veloci
 - El as de guía no enlaza a un nudo cerrado, porque depende de por dónde se unan las puntas: 6₃ u 8₂₀ (Wikipedia dice
   6₂, que acá sale con la cola afuera del lazo). Con la vuelta al revés salen otros, y no es un as de guía:
   `tests/practical.test.js` lo controla.
+- `Tying` los ata paso a paso, sin fuerzas: la punta recorre el camino del nudo terminado (`buildPractical`) y el resto
+  la sigue. Como el camino no se corta, ninguna hebra atraviesa a otra, y termina justo donde empieza `Trial`. `STOPS`
+  dice dónde se detiene en cada paso: si cambia la forma de un nudo hay que revisarlo, mirando que cada texto siga
+  siendo cierto. `tests/tying.test.js` comprueba los cruces de cada paso.
 - La página compara nudos y no da valores de resistencia: los umbrales son aproximados. Lo que dice de cada uno, con la
   cuerda del comienzo, lo comprueba `tests/practical.test.js`.
 

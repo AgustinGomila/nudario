@@ -277,46 +277,111 @@ export const SPANISH = Object.freeze({
                 name: 'Nudo llano',
                 note: 'Dos medios nudos, el segundo al revés que el primero. Las dos puntas de cada cuerda '
                     + 'salen juntas, del mismo lado.',
+                steps: Object.freeze([
+                    'Las dos cuerdas, enfrentadas. Se atan entre sí con las dos puntas a la vez.',
+                    'El primer medio nudo: cada punta da una vuelta alrededor de la otra cuerda.',
+                    'Las puntas vuelven, y hacen el segundo medio nudo al revés que el primero.',
+                    'Cada punta sale junto a la parte firme de su propia cuerda. Así se reconoce el llano.',
+                ]),
             },
             abuela: {
                 name: 'Nudo de la abuela',
                 note: 'Un llano mal hecho: los dos medios nudos van para el mismo lado. Se parecen mucho. '
                     + 'Compará cuánto aguanta cada uno.',
+                steps: Object.freeze([
+                    'Las dos cuerdas, enfrentadas, como en el llano.',
+                    'El primer medio nudo: igual que en el llano.',
+                    'El segundo medio nudo va para el mismo lado que el primero. Es la única diferencia.',
+                    'Parece un llano, pero las vueltas no se oponen.',
+                ]),
             },
             ballestrinque: {
                 name: 'Ballestrinque',
                 note: 'Dos vueltas al poste que se cruzan por encima. La diagonal aprieta las dos partes de la '
                     + 'cuerda.',
+                steps: Object.freeze([
+                    'La punta llega al poste.',
+                    'Una vuelta alrededor del poste.',
+                    'La punta cruza por encima de la primera vuelta.',
+                    'Otra vuelta, para el mismo lado, más arriba.',
+                    'La punta pasa por debajo de su propio cruce, y sale al lado del comienzo.',
+                ]),
             },
             vueltas: {
                 name: 'Dos vueltas al poste',
                 note: 'No es un nudo: la cuerda solo rodea el poste. Compará con el ballestrinque, que también '
                     + 'da dos vueltas.',
+                steps: Object.freeze([
+                    'La punta llega al poste.',
+                    'Una vuelta.',
+                    'Otra vuelta, al lado de la primera.',
+                    'La punta sale. Nada la aprieta: hay que sostenerla.',
+                ]),
             },
             corredizo: {
                 name: 'Lazo corredizo',
                 note: 'La punta se ata con un nudo simple alrededor de la propia cuerda, que pasa por adentro. Al '
                     + 'soltar la cola, el lazo corre hasta cerrarse sobre el poste.',
+                steps: Object.freeze([
+                    'La punta llega al poste.',
+                    'Rodea el poste y vuelve hacia la cuerda firme.',
+                    'Sigue al lado de la firme, y empieza a rodear las dos.',
+                    'Termina la vuelta alrededor de las dos.',
+                    'Pasa por adentro de esa vuelta. La firme queda libre para correr.',
+                ]),
             },
             simple: {
                 name: 'Nudo simple',
                 note: 'El más básico, y un tope para que la cuerda no se escape de un agujero. Se aprieta '
                     + 'tirando de las dos puntas.',
+                steps: Object.freeze([
+                    'Una cuerda, sin nada.',
+                    'La punta cruza por encima de la cuerda, y queda un lazo.',
+                    'Da la vuelta por detrás, y asoma por el lazo.',
+                    'Sale del lazo por encima. Se aprieta tirando de las dos puntas.',
+                ]),
             },
             'as-de-guia': {
                 name: 'As de guía',
                 note: 'Un lazo que no se corre. La cuerda firme hace una vuelta, y la punta entra por ahí, pasa por '
                     + 'detrás de la firme y vuelve a salir por donde entró.',
+                steps: Object.freeze([
+                    'La cuerda firme viene de la carga.',
+                    'Antes de llegar al poste, hace una vuelta chica que se cruza por encima.',
+                    'La punta rodea el poste.',
+                    'Entra en la vuelta chica, desde abajo.',
+                    'Pasa por detrás de la cuerda firme.',
+                    'Vuelve a bajar por la misma vuelta. La punta queda adentro del lazo.',
+                ]),
             },
             ocho: {
                 name: 'Nudo en ocho',
                 note: 'Un tope con media vuelta más que el nudo simple, y más grande.',
+                steps: Object.freeze([
+                    'Una cuerda, sin nada.',
+                    'La punta cruza por encima de la cuerda, y queda un lazo.',
+                    'Sigue de largo y rodea el lazo por afuera.',
+                    'Entra en el lazo, por arriba.',
+                    'Sale por debajo del lazo, y cruza por encima de su propia vuelta.',
+                ]),
             },
             prusik: {
                 name: 'Prusik',
                 note: 'Un cordín que rodea una cuerda más gruesa. Con carga se traba; sin carga, la mano lo corre. '
                     + 'Acá la cuerda gruesa es rígida, y la atraviesan dos trabas, una en cada extremo.',
+                steps: Object.freeze([
+                    'La punta del cordín llega a la cuerda gruesa.',
+                    'Dos vueltas hacia arriba.',
+                    'Baja por encima de las vueltas: ese tramo es el puente.',
+                    'Otras dos vueltas, desde abajo hacia el medio.',
+                    'La punta sale por debajo del puente, al lado de la otra. Si el cordín es un anillo, se '
+                        + 'lo pasa por adentro de sí mismo.',
+                ]),
             },
+        }),
+        /** Atar paso a paso: los textos de cada paso están en `knots`. */
+        tying: Object.freeze({
+            step: (number, count) => `Paso ${number} de ${count}`, next: 'Siguiente', load: 'Cargarlo',
         }),
         /** Por Outcome (core/rope/trial.js). */
         outcomes: Object.freeze({

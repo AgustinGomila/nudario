@@ -1,5 +1,6 @@
 /**
  * PracticalPage — La página de los nudos que se atan de verdad: se carga uno, se suelta la cola, y se ve si aguanta.
+ * También muestra cómo se ata, paso a paso.
  *
  * Usa su propia simulación (core/rope), porque acá la cuerda está abierta y todo depende de la fricción.
  */
@@ -7,6 +8,7 @@
 import {DEGREE} from '../core/geometry/rotation.js';
 import {PracticalKnot} from '../core/rope/practical-knots.js';
 import {HAND, Outcome, Trial} from '../core/rope/trial.js';
+import {FULL_TENSION, Tying} from '../core/rope/tying.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
 import {RopeRenderer} from '../render/rope-renderer.js';
 import {arrowOf} from './keys.js';
@@ -55,6 +57,11 @@ export const CLOSED = Object.freeze({
 /** Qué parte de la carga sostiene la traba de abajo, redondeada. @param {Trial} trial */
 const shareOf = ({barShare}) => Math.round(barShare / SHARE_STEP) * SHARE_STEP;
 
+/** Mientras se los ata, los que entonces ocupan más lugar que al empezar la prueba: el radio, como en VIEWS. */
+const TYING_RADIUS = Object.freeze({[PracticalKnot.OVERHAND]: 24});
+/** Quien pide menos movimiento en su sistema ve cada paso ya terminado. */
+const LESS_MOTION = '(prefers-reduced-motion: reduce)';
+
 export class PracticalPage {
     /** @param {Document} document — nudos-practicos.html */
     constructor(document) {
@@ -70,6 +77,12 @@ export class PracticalPage {
         this._options = optionsOf(document, OptionGroup.PRACTICAL_KNOT);
         this._camera = new OrbitCamera();
         this._pointers = new Map();
+        /** Mientras se lo ata, en lugar de la prueba. @type {Tying|null} */
+        this._tying = null;
+        this._steps = {
+            title: find(PracticalId.STEP), text: find(PracticalId.STEP_TEXT), next: find(PracticalId.STEP_NEXT),
+            previous: find(PracticalId.STEP_PREVIOUS),
+        };
         this._lastFrame = 0;
     }
 
@@ -77,7 +90,13 @@ export class PracticalPage {
         this._renderer = new RopeRenderer(this._canvas);
         this._paint();
         watchTheme(this._document, () => this._paint());
-        for (const option of this._options) option.addEventListener('change', () => this._begin());
+        for (const option of this._options) {
+            option.addEventListener('change', () => {
+                const wasTying = Boolean(this._tying);
+                this._begin();
+                if (wasTying) this._tie();
+            });
+        }
         findElement(this._document, PracticalId.RESTART).addEventListener('click', () => this._begin());
         this._tail.addEventListener('click', () => {
             this.trial.held = !this.trial.held;
@@ -89,6 +108,7 @@ export class PracticalPage {
         this._load.addEventListener('input', () => {
             this.trial.load = this._load.valueAsNumber;
         });
+        this._connectTying();
         this._connectCamera();
         this._begin();
         this._window.requestAnimationFrame((time) => this._onFrame(time));
@@ -99,6 +119,8 @@ export class PracticalPage {
         const knot = this._options.find(({checked}) => checked).value, changed = knot !== this.trial?.knot;
         this.trial = new Trial(knot, {friction: this._friction.valueAsNumber, load: this._load.valueAsNumber});
         const {yaw, pitch, radius, center} = VIEWS[knot];
+        this._tying = null;
+        this._showPanel();
         this._renderer.setRope(this.trial.rope, this.trial.post, center);
         if (changed) {
             this._camera.recenter();
@@ -109,6 +131,54 @@ export class PracticalPage {
         this._radius = radius;
         this._shown = null;
         this._showState();
+    }
+
+    /** Los botones para atarlo. */
+    _connectTying() {
+        const find = (id) => findElement(this._document, id), {next, previous} = this._steps;
+        find(PracticalId.TIE).addEventListener('click', () => {
+            this._tie();
+            // El botón que se tocó ya no está: con el teclado, se sigue desde el que lo reemplaza
+            next.focus({preventScroll: true});
+        });
+        next.addEventListener('click', () => (this._tying.isLast ? this._tryIt() : this._goToStep(1)));
+        previous.addEventListener('click', () => this._goToStep(-1));
+        find(PracticalId.STEP_SKIP).addEventListener('click', () => this._tryIt());
+    }
+
+    /** Empieza a atar el nudo elegido, desde la cuerda suelta. */
+    _tie() {
+        const {knot, post} = this.trial;
+        this._tying = new Tying(knot);
+        this._renderer.setRope(this._tying.rope, post, VIEWS[knot].center);
+        this._radius = TYING_RADIUS[knot] ?? this._radius;
+        this._showPanel();
+    }
+
+    /** Deja de atarlo, y lo prueba. */
+    _tryIt() {
+        this._begin();
+        this._tail.focus({preventScroll: true});
+    }
+
+    /** @param {number} change — cuántos pasos, hacia atrás si es negativo */
+    _goToStep(change) {
+        const tying = this._tying;
+        tying.goTo(tying.step + change);
+        if (this._window.matchMedia(LESS_MOTION).matches) tying.finishStep();
+        this._showPanel();
+    }
+
+    /** Los controles de la prueba, o los del paso que se está atando. */
+    _showPanel() {
+        const tying = this._tying, {title, text, next, previous} = this._steps, texts = STRINGS.practical;
+        findElement(this._document, PracticalId.TRIAL).hidden = Boolean(tying);
+        findElement(this._document, PracticalId.TYING).hidden = !tying;
+        if (!tying) return;
+        title.textContent = texts.tying.step(tying.step + 1, tying.stepCount);
+        text.textContent = texts.knots[tying.knot].steps[tying.step];
+        next.textContent = tying.isLast ? texts.tying.load : texts.tying.next;
+        previous.disabled = tying.step === 0;
     }
 
     /** @param {string} knot — PracticalKnot */
@@ -132,6 +202,11 @@ export class PracticalPage {
         this._lastFrame = time;
         // En la ventana de la app, la página queda cargada aunque no se vea
         if (this._canvas.clientWidth === 0) return;
+        if (this._tying) {
+            this._tying.advance(elapsed / 1000);
+            this.draw();
+            return;
+        }
         const start = performance.now();
         for (let left = elapsed * STEPS_PER_SECOND / 1000; left > 0; left -= STEP_GROUP) {
             this.trial.advance(STEP_GROUP);
@@ -140,10 +215,11 @@ export class PracticalPage {
         this.draw();
     }
 
-    /** Muestra la prueba como está ahora. */
+    /** Muestra la prueba, o el nudo a medio atar, como está ahora. */
     draw() {
-        this._showState();
-        this._renderer.render(this._fitted(), {...this._theme, fullTension: Math.max(HAND, this.trial.load)});
+        if (!this._tying) this._showState();
+        const fullTension = this._tying ? FULL_TENSION : Math.max(HAND, this.trial.load);
+        this._renderer.render(this._fitted(), {...this._theme, fullTension});
     }
 
     /** La cámara, a la distancia en que entra el nudo; salvo que se haya acercado a mano. */
