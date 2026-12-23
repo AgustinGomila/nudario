@@ -1,7 +1,7 @@
 /**
  * ControlPanel — Los controles de la página: la barra superior, el panel de cada tema y los botones debajo del nudo.
  *
- * Lee y escribe `session` y `view`, y avisa con callbacks lo que excede al panel.
+ * Lee y escribe `session` y `view`, guarda lo que se elige (settings.js) y avisa con callbacks lo que excede al panel.
  */
 
 import {DEGREE} from '../core/geometry/rotation.js';
@@ -12,6 +12,7 @@ import {ActiveLayers, LAYERS} from './active-layers.js';
 import {knotText} from './knot-text.js';
 import {CssClass, ElementId, findElement, MOVE_COUNTERS, optionsOf, OptionGroup} from './page.js';
 import {polynomialText} from './polynomial-text.js';
+import {rememberSetting} from './settings.js';
 import {STRINGS} from './strings.js';
 import {themeChoice} from './theme.js';
 import {TopicTabs} from './topic-tabs.js';
@@ -87,6 +88,8 @@ export class ControlPanel {
         this._view = view;
         this._onSelect = onSelect;
         this._cards = new Map();
+        /** Las casillas las está cambiando la app, y no quien la usa: no se guardan. */
+        this._arranging = false;
         this._tabs = new TopicTabs(this._element(ElementId.TOPICS), this._element(ElementId.PANEL),
             this._element(ElementId.PANEL_HIDE));
         this._layers = new ActiveLayers(document);
@@ -245,6 +248,7 @@ export class ControlPanel {
         });
         this._bindChoice(OptionGroup.REPULSION, session.repulsion, (v) => {
             session.repulsion = v;
+            this._remember('repulsion', v);
         });
         this._onRecenter = onRecenter;
     }
@@ -257,6 +261,16 @@ export class ControlPanel {
     _setView(option, value) {
         this._view[option] = value;
         this._enableControls();
+        this._remember(option, value);
+    }
+
+    /**
+     * Guarda una opción para la próxima vez.
+     * @param {keyof import('./settings.js').Settings} name
+     * @param {number|boolean|string} value
+     */
+    _remember(name, value) {
+        if (!this._arranging) rememberSetting(name, value);
     }
 
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
@@ -277,6 +291,8 @@ export class ControlPanel {
     _bindNumber(id, value, apply) {
         const input = this._element(id);
         input.value = String(value);
+        // El control no pasa de sus límites: lo guardado, que puede venir de otra versión, tampoco
+        if (input.valueAsNumber !== value) apply(input.valueAsNumber);
         input.addEventListener('input', () => apply(input.valueAsNumber));
     }
 
@@ -306,7 +322,8 @@ export class ControlPanel {
     }
 
     /**
-     * Cambia una casilla como si se la tocara; también si está apagada, que se actualiza recién en el próximo cuadro.
+     * Cambia una casilla como si se la tocara, pero sin guardarla; también si está apagada, que se actualiza recién en
+     * el próximo cuadro.
      * @param {string} id
      * @param {boolean} on
      */
@@ -314,7 +331,9 @@ export class ControlPanel {
         const input = this._element(id);
         if (input.checked === on) return;
         input.checked = on;
+        this._arranging = true;
         input.dispatchEvent(new Event('change'));
+        this._arranging = false;
     }
 
     /**

@@ -65,7 +65,7 @@ completa y funciona sin conexión.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
 
 En español e inglés: la primera vez sigue al navegador, y se cambia en la barra de arriba. Tema claro y oscuro: sigue al
-sistema, o se elige en la misma barra.
+sistema, o se elige en la misma barra. Las opciones del panel quedan guardadas en el navegador para la próxima vez.
 
 ## Estructura
 

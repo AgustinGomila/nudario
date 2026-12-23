@@ -97,6 +97,7 @@ const FILES = [
     'src/ui/page-overlay.js',
     'src/ui/page.js',
     'src/ui/polynomial-text.js',
+    'src/ui/settings.js',
     'src/ui/string-parts.js',
     'src/ui/strings-en.js',
     'src/ui/strings-es.js',

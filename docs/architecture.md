@@ -191,6 +191,10 @@ pone una etiqueta sobre el dibujo por cada cosa prendida, y tocarla la apaga. En
 panel es una hoja que se esconde con su manija o tocando el tema abierto. El nombre y las etiquetas tienen ahí su propia
 franja, arriba del dibujo, y las etiquetas van en un solo renglón que se desliza.
 
+`ui/settings.js` guarda en el navegador las opciones de la vista y la repulsión. Cada una se guarda recién cuando se la
+cambia a mano: las que prende un recorrido no reemplazan a las elegidas. El giro en 4D y desatar no se guardan, porque
+son del nudo que se está viendo. Un valor que ya no existe se ignora, y un número fuera de rango lo corrige su control.
+
 ## Bienvenida y recorridos
 
 La primera vez, `Welcome` muestra tres indicaciones debajo del dibujo. `ui/tours.js` dice, para cada paso de un

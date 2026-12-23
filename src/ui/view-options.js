@@ -21,7 +21,7 @@ import {Axis} from '../render/projection-room.js';
  * @property {number} stepsPerFrame — pasos de relajación
  */
 
-/** @type {Readonly<ViewOptions>} como está al abrir la página */
+/** @type {Readonly<ViewOptions>} como está la primera vez; después manda lo guardado (settings.js) */
 export const DEFAULT_VIEW = Object.freeze({
     radius: 0.36,
     walls: true,
