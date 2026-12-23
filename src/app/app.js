@@ -2,6 +2,7 @@
  * App — Une la sesión, el dibujo y la interfaz, y lleva el bucle de cuadros.
  */
 
+import {curvatureScale} from '../core/geometry/curvature.js';
 import {axisVector} from '../core/geometry/vectors.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
@@ -212,7 +213,7 @@ export class App {
             colors: this.theme.strands, arcColors: this.theme.arcs,
             seifertColors: this.theme.seifert, seifertOpacity: view.seifertOpacity,
             signColors: this.theme.signs, arrow: this.theme.arrow, background: this.theme.background,
-            heights: session.untangler?.heights ?? null, heightColors: this.theme.heights,
+            scale: this._colorScale(), beads: view.beads, orientation: view.orientation,
             wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
         }, view.walls ? this.room : null, this._updateSurface());
         this._showWallLabels();
@@ -220,6 +221,13 @@ export class App {
 
         this._report(time, active, held);
         requestAnimationFrame(this._frame);
+    }
+
+    /** Colores según la altura en 4D, que es lo que se está mostrando al desatar, o según la curvatura. */
+    _colorScale() {
+        const {session: {knot, untangler}, theme, view} = this;
+        if (untangler) return {values: untangler.heights, colors: theme.heights};
+        return view.colorCurvature ? {values: curvatureScale(knot), colors: theme.curvatures} : null;
     }
 
     /** La superficie para dibujar; null si no se pidió. */

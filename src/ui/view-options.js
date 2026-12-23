@@ -12,6 +12,9 @@ import {Axis} from '../render/projection-room.js';
  * @property {boolean} seifert — superficie de Seifert
  * @property {number} seifertOpacity — 0..1
  * @property {boolean} colorAlong — color a lo largo de la cuerda
+ * @property {boolean} colorCurvature — color según cuánto se dobla; no va junto con el anterior
+ * @property {boolean} beads — cuentas y varillas en lugar del tubo
+ * @property {boolean} orientation — flechas en el sentido en que se recorre la cuerda
  * @property {boolean} moves — marcar los movimientos de Reidemeister
  * @property {boolean} holdMoves — frenar en cada uno
  * @property {boolean} fourPlay — en 4D, girar solo
@@ -35,6 +38,9 @@ export const DEFAULT_VIEW = Object.freeze({
     seifert: false,
     seifertOpacity: 0.55,
     colorAlong: false,
+    colorCurvature: false,
+    beads: false,
+    orientation: false,
     moves: false,
     holdMoves: false,
     fourPlay: true,

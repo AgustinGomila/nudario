@@ -1,0 +1,126 @@
+/**
+ * knot-pieces.js — Las piezas que se dibujan sobre el nudo: cuentas, varillas y flechas. Sin WebGL: solo arrays.
+ *
+ * Hay una forma de cada una, un sólido de revolución de radio 1 entre z = 0 y z = 1. Cada pieza la estira entre dos
+ * puntos y le da su radio.
+ */
+
+import {floatsOf} from './vertex-layout.js';
+
+/** Cada vértice de una forma: dirección alrededor del eje (cos, sen); radio, z, y la normal en esos dos. */
+export const SHAPE_LAYOUT = Object.freeze([2, 4]);
+/** Cada pieza: comienzo; punta; radio; avance 0..1 sobre la curva, componente y valor para la escala de color. */
+export const PIECE_LAYOUT = Object.freeze([3, 3, 1, 3]);
+export const PIECE_FLOATS = floatsOf(PIECE_LAYOUT);
+
+/** Caras alrededor del eje, y de un polo al otro de la cuenta. */
+const SIDES = 16, BEAD_STEPS = 10;
+/** Radio de la varilla respecto del de la cuenta. */
+const STICK_RADIUS = 0.35;
+/** Flechas: cuánto sobresalen de la cuerda y cada cuánto hay una, en lados; y su largo, en radios de su base. */
+const ARROW_MARGIN = 0.5, ARROW_SPACING = 15, ARROW_LENGTH = 2.4;
+
+/**
+ * Los perfiles, como tramos: cada uno une dos puntos {radio, z, normal}.
+ * @typedef {[number, number, number, number]} ProfilePoint
+ */
+
+/** @type {ProfilePoint[]} de polo a polo */
+const BEAD_PROFILE = Array.from({length: BEAD_STEPS + 1}, (_, k) => {
+    const angle = Math.PI * k / BEAD_STEPS, cos = Math.cos(angle), sin = Math.sin(angle);
+    // La normal se corrige por lo que se estira: el diámetro a lo largo, el radio a lo ancho
+    return [sin, (1 - cos) / 2, sin, -2 * cos];
+});
+
+/** Formas como triángulos sueltos, listos para dibujar. */
+export const PieceShape = Object.freeze({
+    BEAD: revolve(BEAD_PROFILE.slice(1).map((end, k) => [BEAD_PROFILE[k], end])),
+    STICK: revolve([[[1, 0, 1, 0], [1, 1, 1, 0]]]),
+    ARROW: revolve([[[0, 0, 0, -1], [1, 0, 0, -1]], [[1, 0, 1, 1], [0, 1, 1, 1]]]),
+});
+
+/**
+ * Hace girar un perfil alrededor del eje.
+ * @param {[ProfilePoint, ProfilePoint][]} sections
+ */
+function revolve(sections) {
+    const out = [];
+    for (const [start, end] of sections) {
+        for (let s = 0; s < SIDES; s++) {
+            const [a, b] = [s, s + 1].map((k) => 2 * Math.PI * k / SIDES).map((t) => [Math.cos(t), Math.sin(t)]);
+            for (const [side, point] of [[a, start], [b, start], [a, end], [a, end], [b, start], [b, end]]) {
+                out.push(...side, ...point);
+            }
+        }
+    }
+    return Float32Array.from(out);
+}
+
+/**
+ * Una cuenta en cada vértice.
+ * @param {import('../core/knots/knot.js').Knot} knot
+ * @param {number} radius — en lados
+ * @param {Float64Array|null} values — por vértice, −1..1, para la escala de color
+ */
+export function beadPieces(knot, radius, values) {
+    return piecesOf(knot, (i, position) => ({
+        from: [position[0] - radius, position[1], position[2]], to: [position[0] + radius, position[1], position[2]],
+        radius, step: 0, value: values?.[i] ?? 0,
+    }));
+}
+
+/**
+ * Una varilla en cada lado.
+ * @param {import('../core/knots/knot.js').Knot} knot
+ * @param {number} radius — el de las cuentas, en lados
+ * @param {Float64Array|null} values — por vértice, −1..1, para la escala de color
+ */
+export function stickPieces(knot, radius, values) {
+    return piecesOf(knot, (i, position) => {
+        const end = knot.next[i];
+        return {
+            from: position, to: pointOf(knot, end), radius: STICK_RADIUS * radius, step: 0.5,
+            value: values ? (values[i] + values[end]) / 2 : 0,
+        };
+    });
+}
+
+/**
+ * Flechas repartidas a lo largo de cada curva, en el sentido en que se la recorre.
+ * @param {import('../core/knots/knot.js').Knot} knot
+ * @param {number} radius — de la cuerda, en lados
+ */
+export function arrowPieces(knot, radius) {
+    const base = radius + ARROW_MARGIN, half = ARROW_LENGTH * base / 2, out = [];
+    knot.components.forEach(({start, count}, component) => {
+        const total = Math.max(1, Math.round(count / ARROW_SPACING));
+        for (let k = 0; k < total; k++) {
+            const step = Math.floor((k + 0.5) * count / total), i = start + step;
+            const at = pointOf(knot, i), before = pointOf(knot, knot.previous[i]), after = pointOf(knot, knot.next[i]);
+            const along = after.map((v, c) => v - before[c]), length = Math.hypot(...along) || 1;
+            const reach = along.map((v) => half * v / length);
+            out.push(...at.map((v, c) => v - reach[c]), ...at.map((v, c) => v + reach[c]), base,
+                step / count, component, 0);
+        }
+    });
+    return Float32Array.from(out);
+}
+
+/**
+ * Una pieza por vértice.
+ * @param {import('../core/knots/knot.js').Knot} knot
+ * @param {(vertex: number, position: number[]) => {from: number[], to: number[], radius: number, step: number,
+ *   value: number}} pieceAt — `step`: cuánto más adelante del vértice está su centro, en lados
+ */
+function piecesOf(knot, pieceAt) {
+    const out = new Float32Array(knot.vertexCount * PIECE_FLOATS);
+    for (let i = 0; i < knot.vertexCount; i++) {
+        const {from, to, radius, step, value} = pieceAt(i, pointOf(knot, i)), component = knot.componentOf[i];
+        const {start, count} = knot.components[component];
+        out.set([...from, ...to, radius, (i - start + step) / count, component, value], i * PIECE_FLOATS);
+    }
+    return out;
+}
+
+/** @param {import('../core/knots/knot.js').Knot} knot @param {number} vertex */
+const pointOf = ({positions}, vertex) => [0, 1, 2].map((c) => positions[3 * vertex + c]);

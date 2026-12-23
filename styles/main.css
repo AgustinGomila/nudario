@@ -30,6 +30,10 @@
     --tension-low: light-dark(#2f72a8, #5a9fd4);
     --tension-middle: light-dark(#d9a92f, #e6bb4a);
     --tension-high: light-dark(#c8402c, #ee6a50);
+    /* la curvatura: casi recta, a medias y muy doblada */
+    --curvature-low: var(--tension-low);
+    --curvature-middle: var(--tension-middle);
+    --curvature-high: var(--tension-high);
     --stripe: light-dark(#ffffff, #ffffff);
     --post: light-dark(#b89a72, #9a8262);
     --error: light-dark(#b3261e, #f28b82);
@@ -1242,20 +1246,26 @@ dl + .actions {
     }
 }
 
-/* ─── Altura en 4D ───────────────────────────────────────────────────── */
+/* ─── Escalas de color ───────────────────────────────────────────────── */
 
-.height-scale {
+.color-scale {
+    --ramp: var(--height-below), var(--height-zero), var(--height-above);
+
     display: flex;
     justify-content: space-between;
     padding-top: 12px;
     background:
-        linear-gradient(90deg, var(--height-below), var(--height-zero), var(--height-above))
+        linear-gradient(90deg, var(--ramp))
         top / 100% 8px no-repeat;
     color: var(--muted);
     font-size: 13px;
 }
 
-.height-scale[hidden] {
+.color-scale.is-curvature {
+    --ramp: var(--curvature-low), var(--curvature-middle), var(--curvature-high);
+}
+
+.color-scale[hidden] {
     display: none;
 }
 

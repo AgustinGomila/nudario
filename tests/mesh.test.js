@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import {curvatures, curvatureScale} from '../src/core/geometry/curvature.js';
 import {Relaxer} from '../src/core/dynamics/relaxer.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
+import {Knot} from '../src/core/knots/knot.js';
 import {OrbitCamera} from '../src/render/orbit-camera.js';
+import {arrowPieces, beadPieces, PIECE_FLOATS, PieceShape, stickPieces} from '../src/render/knot-pieces.js';
 import {TubeMesh, VERTEX_FLOATS} from '../src/render/tube-mesh.js';
 
 test('la malla no se retuerce: los anillos vecinos quedan alineados, también al cerrar', () => {
@@ -58,4 +61,41 @@ test('la altura en 4D pasa a la malla, pareja entre vértices', () => {
     mesh.update(0.3, Float64Array.from({length: knot.vertexCount}, (_, i) => (i === 1 ? 0.75 : 0)));
     assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((ring) => Number(height(ring).toFixed(3))),
         [0, 0.25, 0.5, 0.75, 0.5, 0.25, 0]);
+});
+
+test('la curvatura de un círculo es pareja y suma una vuelta; en los nudos, más de dos', () => {
+    const circle = Knot.fromCurves([Array.from({length: 200}, (_, i) => (
+        [Math.cos(2 * Math.PI * i / 200), Math.sin(2 * Math.PI * i / 200), 0]))], 60);
+    const turns = (knot) => curvatures(knot).reduce((sum, v, i) => {
+        const {positions: p} = knot, side = (a, b) => Math.hypot(...[0, 1, 2].map((c) => p[3 * a + c] - p[3 * b + c]));
+        return sum + v * (side(i, knot.next[i]) + side(i, knot.previous[i])) / 2;
+    }, 0) / (2 * Math.PI);
+    assert.ok(Math.abs(turns(circle) - 1) < 1e-6);
+    curvatures(circle).forEach((v) => assert.ok(Math.abs(v - 2 * Math.PI / 60) < 0.005));
+    // Teorema de Fáry–Milnor
+    assert.ok(turns(buildKnot(catalogEntry('trefoil'))) > 2);
+    for (const entry of CATALOG) assert.ok(curvatureScale(buildKnot(entry)).every((v) => v >= -1 && v <= 1));
+});
+
+test('hay una cuenta por vértice y una varilla por lado, y las flechas siguen el sentido de la cuerda', () => {
+    for (const entry of CATALOG) {
+        const knot = buildKnot(entry), at = (i) => [...Float32Array.from(knot.positions.subarray(3 * i, 3 * i + 3))];
+        const beads = beadPieces(knot, 0.4, null), sticks = stickPieces(knot, 0.4, null);
+        assert.equal(beads.length, knot.vertexCount * PIECE_FLOATS);
+        for (let i = 0; i < knot.vertexCount; i++) {
+            const o = i * PIECE_FLOATS;
+            assert.deepEqual([...sticks.subarray(o, o + 3)], at(i));
+            assert.deepEqual([...sticks.subarray(o + 3, o + 6)], at(knot.next[i]));
+            at(i).forEach((v, c) => assert.ok(Math.abs((beads[o + c] + beads[o + 3 + c]) / 2 - v) < 1e-5));
+        }
+        const arrows = arrowPieces(knot, 0.4), found = new Set();
+        for (let o = 0; o < arrows.length; o += PIECE_FLOATS) {
+            const {start, count} = knot.components[arrows[o + 8]], i = start + Math.round(arrows[o + 7] * count);
+            const side = at(knot.next[i]).map((v, c) => v - at(knot.previous[i])[c]);
+            assert.ok(side.reduce((sum, v, c) => sum + v * (arrows[o + 3 + c] - arrows[o + c]), 0) > 0, entry.id);
+            found.add(arrows[o + 8]);
+        }
+        assert.equal(found.size, knot.components.length, 'todas las cuerdas tienen flechas');
+    }
+    for (const shape of Object.values(PieceShape)) assert.ok(shape.every(Number.isFinite));
 });

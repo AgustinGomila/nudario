@@ -1,10 +1,12 @@
 /**
- * KnotRenderer — Dibuja la escena en WebGL2: el nudo como tubo y, si hay, las paredes.
+ * KnotRenderer — Dibuja la escena en WebGL2: el nudo como tubo o como cuentas y varillas y, si hay, las paredes.
  *
  * No conoce la simulación ni la interfaz: recibe el nudo, la cámara y un estilo por cuadro.
  */
 
 import {createProgram, describeAttributes, fitCanvas, lightOf} from './gl-program.js';
+import {arrowPieces, beadPieces, PieceShape, stickPieces} from './knot-pieces.js';
+import {PieceRenderer} from './piece-renderer.js';
 import {RoomRenderer} from './room-renderer.js';
 import {setStrandColor} from './strand-color.js';
 import {SurfaceRenderer} from './surface-renderer.js';
@@ -24,7 +26,9 @@ const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
  * @property {boolean} colorAlong — color a lo largo de la curva en lugar de por componente
  * @property {number[][]} colors — RGB 0..1 por componente
  * @property {number[][]} arcColors — ídem, los tres del coloreo de los diagramas
- * @property {number[]} arrow — RGB 0..1 de las flechas sobre los diagramas
+ * @property {boolean} beads — cuentas y varillas en lugar del tubo
+ * @property {boolean} orientation — flechas en el sentido en que se recorre la cuerda
+ * @property {number[]} arrow — RGB 0..1 de las flechas, sobre la cuerda y sobre los diagramas
  * @property {number[][]} signColors — ídem, cruce positivo y negativo
  * @property {number[]} background — RGB 0..1
  * @property {number[]} wall — RGB 0..1 de las paredes
@@ -32,8 +36,8 @@ const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
  * @property {number[][]} seifertColors — ídem, uno por cara de la superficie
  * @property {number} seifertOpacity — 0..1
  * @property {{point: number[], radius: number}|null} highlight
- * @property {Float64Array|null} heights — altura en w de cada vértice, −1..1, para colorear según ella; null: no se usa
- * @property {number[][]} heightColors — RGB 0..1: abajo, en w = 0 y arriba
+ * @property {{values: Float64Array, colors: number[][]}|null} scale — para colorear según un valor de cada vértice,
+ *   −1..1; los colores, RGB 0..1, en −1, 0 y 1. null: no se usa
  */
 
 export class KnotRenderer {
@@ -78,9 +82,8 @@ export class KnotRenderer {
      *   [seifert] — la superficie y los ejes en que está
      */
     render(camera, style, room = null, seifert = null) {
-        const gl = this._gl, {program, uniforms: u} = this._tube;
+        const gl = this._gl;
         if (!this._mesh || gl.isContextLost()) return;
-        this._mesh.update(style.radius, style.heights);
 
         gl.viewport(0, 0, this.canvas.width, this.canvas.height);
         gl.clearColor(...style.background, 1);
@@ -88,29 +91,62 @@ export class KnotRenderer {
         const viewProjection = camera.viewProjection;
         if (room) this._roomRenderer.render(room, this._knot, viewProjection, style);
         gl.enable(gl.DEPTH_TEST);
-        gl.useProgram(program);
+        if (style.beads) this._drawBeads(camera, style);
+        else this._drawTube(camera, style);
+        if (style.orientation) this._drawArrows(camera, style);
+        if (!seifert) return;
+        this._surfaceRenderer.render(seifert.surface, {
+            frame: seifert.frame, viewProjection, eye: camera.eye, light: lightOf(camera),
+            opacity: style.seifertOpacity, colors: style.seifertColors,
+        });
+    }
+
+    /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
+    _drawTube(camera, style) {
+        const gl = this._gl;
+        this._mesh.update(style.radius, style.scale?.values);
+        this._use(this._tube, camera, style);
         gl.bindVertexArray(this._vertexArray);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._vertexBuffer);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._mesh.vertices);
+        gl.drawElements(gl.TRIANGLES, this._mesh.indices.length, gl.UNSIGNED_INT, 0);
+    }
 
-        const light = lightOf(camera);
-        gl.uniformMatrix4fv(u.uViewProjection, false, viewProjection);
+    /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
+    _drawBeads(camera, style) {
+        const {radius, scale} = style, values = scale?.values ?? null, pieces = this._pieceRenderer;
+        this._use(pieces.shader, camera, style);
+        pieces.draw(PieceShape.STICK, stickPieces(this._knot, radius, values));
+        pieces.draw(PieceShape.BEAD, beadPieces(this._knot, radius, values));
+    }
+
+    /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
+    _drawArrows(camera, style) {
+        const pieces = this._pieceRenderer;
+        this._use(pieces.shader, camera, {...style, colors: [style.arrow], colorAlong: false, scale: null});
+        pieces.draw(PieceShape.ARROW, arrowPieces(this._knot, style.radius));
+    }
+
+    /**
+     * Pone en uso un programa con el sombreado del tubo.
+     * @param {ReturnType<typeof createProgram>} shader
+     * @param {import('./orbit-camera.js').OrbitCamera} camera
+     * @param {KnotStyle} style
+     */
+    _use({program, uniforms: u}, camera, style) {
+        const gl = this._gl;
+        gl.useProgram(program);
+        gl.uniformMatrix4fv(u.uViewProjection, false, camera.viewProjection);
         gl.uniform3fv(u.uEye, camera.eye);
-        gl.uniform3fv(u.uLight, light);
+        gl.uniform3fv(u.uLight, lightOf(camera));
         gl.uniform3fv(u.uBackground, style.background);
         setStrandColor(gl, u, style);
-        gl.uniform1i(u.uByHeight, style.heights ? 1 : 0);
-        gl.uniform3fv(u.uHeightColors, style.heightColors.flat());
-        const {highlight} = style;
+        const {highlight, scale} = style;
+        gl.uniform1i(u.uByScale, scale ? 1 : 0);
+        if (scale) gl.uniform3fv(u.uScaleColors, scale.colors.flat());
         gl.uniform4fv(u.uHighlight, highlight ? [...highlight.point, highlight.radius] : NO_HIGHLIGHT);
         const reach = this._knot.radius();
         gl.uniform2f(u.uDepthRange, camera.distance - VEIL_START * reach, camera.distance + reach);
-        gl.drawElements(gl.TRIANGLES, this._mesh.indices.length, gl.UNSIGNED_INT, 0);
-        if (!seifert) return;
-        this._surfaceRenderer.render(seifert.surface, {
-            frame: seifert.frame, viewProjection, eye: camera.eye, light,
-            opacity: style.seifertOpacity, colors: style.seifertColors,
-        });
     }
 
     _createResources() {
@@ -118,6 +154,7 @@ export class KnotRenderer {
         this._tube = createProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
         this._roomRenderer = new RoomRenderer(gl);
         this._surfaceRenderer = new SurfaceRenderer(gl);
+        this._pieceRenderer = new PieceRenderer(gl);
         this._vertexArray = gl.createVertexArray();
         this._vertexBuffer = gl.createBuffer();
         this._indexBuffer = gl.createBuffer();

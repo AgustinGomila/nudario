@@ -62,16 +62,18 @@ export function createProgram(gl, vertexSource, fragmentSource) {
 }
 
 /**
- * Describe un buffer de floats con los atributos uno detrás de otro, en las ubicaciones 0, 1, 2…
+ * Describe un buffer de floats con los atributos uno detrás de otro, en ubicaciones seguidas.
  * Trabaja sobre el vertex array y el buffer enlazados.
  * @param {WebGL2RenderingContext} gl
  * @param {readonly number[]} sizes — floats de cada atributo
  * @param {boolean} [instanced] — avanza por instancia y no por vértice
+ * @param {number} [first] — ubicación del primero
  */
-export function describeAttributes(gl, sizes, instanced = false) {
+export function describeAttributes(gl, sizes, instanced = false, first = 0) {
     const stride = floatsOf(sizes) * Float32Array.BYTES_PER_ELEMENT;
     let offset = 0;
-    sizes.forEach((size, location) => {
+    sizes.forEach((size, k) => {
+        const location = first + k;
         gl.enableVertexAttribArray(location);
         gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride, offset);
         if (instanced) gl.vertexAttribDivisor(location, 1);

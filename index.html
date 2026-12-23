@@ -252,6 +252,15 @@
         <div class="option">
             <label class="check"><input id="color-along" type="checkbox">
                 <span>Color a lo largo de la cuerda</span></label>
+            <label class="check"><input id="color-curvature" type="checkbox"><span>Color por curvatura</span></label>
+            <p class="color-scale is-curvature" hidden id="curvature-scale">
+                <span>Casi recta</span><span>Muy doblada</span></p>
+        </div>
+        <div class="option">
+            <label class="check"><input id="beads" type="checkbox"><span>Cuentas y varillas</span></label>
+            <label class="check"><input id="orientation" type="checkbox"><span>Flechas de orientación</span></label>
+            <p class="hint">La cuerda es una cadena de tramos rectos. Las flechas muestran en qué sentido se la
+                recorre: de eso salen los signos de los cruces.</p>
         </div>
         <div class="option">
             <label class="check"><input id="shake" type="checkbox"><span>Agitar la cuerda</span></label>
@@ -431,7 +440,7 @@
         <div class="option">
             <label class="check"><input id="untangle" type="checkbox"><span>Desatar en 4D</span></label>
             <div class="dependent">
-                <p class="height-scale" hidden id="height-scale">
+                <p class="color-scale" hidden id="height-scale">
                     <span>w &lt; 0</span><span>w = 0</span><span>w &gt; 0</span></p>
             </div>
             <p class="hint">Con lugar para esquivarse, todo nudo se deshace. Al apagarlo vuelve el de antes.</p>

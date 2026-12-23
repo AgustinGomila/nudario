@@ -245,6 +245,15 @@
         <div class="option">
             <label class="check"><input id="color-along" type="checkbox">
                 <span>Color along the rope</span></label>
+            <label class="check"><input id="color-curvature" type="checkbox"><span>Color by curvature</span></label>
+            <p class="color-scale is-curvature" hidden id="curvature-scale">
+                <span>Almost straight</span><span>Sharply bent</span></p>
+        </div>
+        <div class="option">
+            <label class="check"><input id="beads" type="checkbox"><span>Beads and sticks</span></label>
+            <label class="check"><input id="orientation" type="checkbox"><span>Orientation arrows</span></label>
+            <p class="hint">The rope is a chain of straight stretches. The arrows show which way it is traveled: the
+                signs of the crossings come from that.</p>
         </div>
         <div class="option">
             <label class="check"><input id="shake" type="checkbox"><span>Shake the rope</span></label>
@@ -425,7 +434,7 @@
         <div class="option">
             <label class="check"><input id="untangle" type="checkbox"><span>Untie in 4D</span></label>
             <div class="dependent">
-                <p class="height-scale" hidden id="height-scale">
+                <p class="color-scale" hidden id="height-scale">
                     <span>w &lt; 0</span><span>w = 0</span><span>w &gt; 0</span></p>
             </div>
             <p class="hint">With room to dodge, every knot comes undone. Turn it off to get the original back.</p>

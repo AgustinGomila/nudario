@@ -46,6 +46,7 @@ completa y funciona sin conexión.
 - Relajación con dos repulsiones: *cercana*, que da formas compactas, y *lejana*, que ayuda a desenredar. Se
   puede cambiar su intensidad y la inercia de la cuerda, y también agitarla.
 - Tres paredes detrás del nudo, una por eje, con el diagrama plano que se ve desde cada una y su cantidad de cruces.
+- La cuerda coloreada según cuánto se dobla, como cuentas y varillas, o con flechas que muestran su orientación.
 - Coloreo de los diagramas con tres colores, para ver por qué el trébol no se deshace.
 - Signos de los cruces y número de enlace, con la suma que se ve desde cada pared.
 - Movimientos de Reidemeister, marcados en las paredes en el momento en que ocurren.

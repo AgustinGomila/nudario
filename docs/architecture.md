@@ -393,6 +393,18 @@ acostado. Sigue las hebras en diagonal hasta que se cierran y da un `Drawing`, e
 - `CelticEditor` es la grilla que se toca. La usan la ventana de la app (`CelticDialog`) y la teoría (`CelticBench`).
 - `strand-paths.js` dibuja las cuerdas cortadas en los cruces, también las de los dibujos a mano.
 
+## La cuerda a la vista
+
+El tubo sale de `TubeMesh`. Las cuentas, las varillas y las flechas son formas de revolución repetidas
+(`knot-pieces.js`) y usan el mismo sombreado (`PieceRenderer`).
+
+- `KnotStyle.scale` colorea según un valor por vértice, de −1 a 1. Lo usan la altura en 4D y la curvatura; al desatar en
+  4D gana la altura.
+- La escala de la curvatura es fija, la misma en todos los nudos: si dependiera del máximo de cada uno, cambiaría de
+  color toda la cuerda al acomodarse una sola punta.
+- Las paredes no se colorean por curvatura: la del diagrama no es la de la cuerda.
+- Las flechas van en el sentido de los vértices, el mismo con que se calculan los signos de los cruces.
+
 ## Exportar
 
 `render/solid.js` arma la cuerda como sólido, con la misma malla del dibujo pero sin la costura de cada cuerda, en

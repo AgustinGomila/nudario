@@ -1,6 +1,6 @@
 /**
  * tube-shaders.js — Sombreado del tubo: luz difusa y brillo, con la zona señalada más clara. El color, por cuerda o por
- * altura en w.
+ * una escala: la altura en w, o la curvatura.
  */
 
 import {STRAND_COLOR} from './strand-color.js';
@@ -19,18 +19,18 @@ vec3 shade(vec3 base, vec3 n, vec3 v, vec3 light) {
 export const VERTEX_SHADER = `#version 300 es
 layout(location = 0) in vec3 aPosition;
 layout(location = 1) in vec3 aNormal;
-layout(location = 2) in vec3 aCurve;   // avance 0..1, componente, altura en w −1..1
+layout(location = 2) in vec3 aCurve;   // avance 0..1, componente, valor −1..1 para la escala de color
 uniform mat4 uViewProjection;
 out vec3 vPosition;
 out vec3 vNormal;
 out float vAdvance;
-out float vHeight;
+out float vValue;
 flat out int vComponent;
 void main() {
     vPosition = aPosition;
     vNormal = aNormal;
     vAdvance = aCurve.x;
-    vHeight = aCurve.z;
+    vValue = aCurve.z;
     vComponent = int(aCurve.y);
     gl_Position = uViewProjection * vec4(aPosition, 1.0);
 }`;
@@ -41,28 +41,28 @@ precision highp int;
 in vec3 vPosition;
 in vec3 vNormal;
 in float vAdvance;
-in float vHeight;
+in float vValue;
 flat in int vComponent;
 uniform vec3 uEye;
 uniform vec3 uLight;          // hacia la luz, unitario
 uniform vec3 uBackground;
 uniform vec4 uHighlight;      // centro y radio; radio 0 = nada señalado
 uniform vec2 uDepthRange;     // distancia al ojo donde empieza y termina el velo
-uniform bool uByHeight;       // color según la altura en w
-uniform vec3 uHeightColors[3];   // abajo, en w = 0 y arriba
+uniform bool uByScale;        // color según el valor
+uniform vec3 uScaleColors[3];   // en −1, 0 y 1
 out vec4 outColor;
 
 ${STRAND_COLOR}
 ${SHADE}
 
-vec3 heightColor(float height) {
-    return mix(uHeightColors[1], height < 0.0 ? uHeightColors[0] : uHeightColors[2], abs(height));
+vec3 scaleColor(float value) {
+    return mix(uScaleColors[1], value < 0.0 ? uScaleColors[0] : uScaleColors[2], abs(value));
 }
 
 void main() {
     vec3 n = normalize(vNormal);
     vec3 v = normalize(uEye - vPosition);
-    vec3 base = uByHeight ? heightColor(vHeight) : strandColor(vAdvance, vComponent);
+    vec3 base = uByScale ? scaleColor(vValue) : strandColor(vAdvance, vComponent);
     vec3 color = shade(base, n, v, uLight);
     if (uHighlight.w > 0.0) {
         float near = 1.0 - smoothstep(0.4 * uHighlight.w, uHighlight.w, distance(vPosition, uHighlight.xyz));

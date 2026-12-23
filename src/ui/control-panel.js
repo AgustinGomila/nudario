@@ -42,9 +42,14 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.SEIFERT, 'seifert'],
     [ElementId.FOUR_PLAY, 'fourPlay'],
     [ElementId.COLOR_ALONG, 'colorAlong'],
+    [ElementId.COLOR_CURVATURE, 'colorCurvature'],
+    [ElementId.BEADS, 'beads'],
+    [ElementId.ORIENTATION, 'orientation'],
     [ElementId.AUTO_ROTATE, 'autoRotate'],
     [ElementId.SHAKE, 'shaking'],
 ]);
+/** La cuerda tiene un color por vez: prender una de estas casillas apaga la otra. */
+const ROPE_COLORS = Object.freeze([ElementId.COLOR_ALONG, ElementId.COLOR_CURVATURE]);
 /** Los que cambian cómo se acomoda el nudo: un recorrido los necesita en su valor inicial. */
 const TOUR_NUMBERS = Object.freeze([
     [ElementId.REPULSION_STRENGTH, 'repulsionStrength'], [ElementId.INERTIA, 'inertia'],
@@ -343,12 +348,13 @@ export class ControlPanel {
 
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
     _enableControls() {
-        const {walls, moves, seifert, autoRotate, shaking} = this._view;
+        const {walls, moves, seifert, autoRotate, shaking, colorCurvature} = this._view;
         for (const id of [ElementId.COLOR_ARCS, ElementId.SIGNS, ElementId.MOVES]) this._element(id).disabled = !walls;
         this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
         this._element(ElementId.SEIFERT_OPACITY).disabled = !seifert;
         this._element(ElementId.ROTATION_SPEED).disabled = !autoRotate;
         this._element(ElementId.SHAKE_STRENGTH).disabled = !shaking;
+        this._element(ElementId.CURVATURE_SCALE).hidden = !colorCurvature;
     }
 
     /**
@@ -394,7 +400,22 @@ export class ControlPanel {
             // Elegida a mano, ya no vuelve al terminar el recorrido
             if (!this._arranging) this._undo.delete(id);
             apply(input.checked);
+            if (input.checked && ROPE_COLORS.includes(id)) this._turnOffOthers(id);
         });
+    }
+
+    /**
+     * Apaga el otro color de la cuerda, también para la próxima vez.
+     * @param {string} chosen — id de la casilla que se prendió
+     */
+    _turnOffOthers(chosen) {
+        for (const [id, option] of VIEW_CHECKS) {
+            if (id === chosen || !ROPE_COLORS.includes(id)) continue;
+            if (!this._arranging) this._undo.delete(id);
+            if (!this._view[option]) continue;
+            this._element(id).checked = false;
+            this._setView(option, false);
+        }
     }
 
     /**
