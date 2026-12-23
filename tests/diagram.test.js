@@ -69,13 +69,21 @@ test('los trazos siguen la proyección del nudo', () => {
     }
 });
 
+test('el trazo de las paredes ocupa siempre lo mismo de la habitación', () => {
+    const room = new ProjectionRoom();
+    room.fit(10, true);
+    const share = room.lineRadius / room.halfSize;
+    room.fit(25, true);
+    assert.ok(Math.abs(room.lineRadius / room.halfSize - share) < 1e-12);
+});
+
 test('las paredes quedan detrás del nudo desde cualquier ángulo', () => {
     const knot = relaxed(catalogEntry('hopf'), 0), camera = new OrbitCamera(), room = new ProjectionRoom();
     room.fit(knot.radius(), true);
     camera.follow(room.viewRadius, true);
     for (let k = 0; k < 40; k++) {
         camera.rotate(0.7, k % 2 ? 0.9 : -1.1);
-        room.update(knot, camera, 0.3);
+        room.update(knot, camera);
         for (const {axis, side, fade} of room.walls) {
             assert.ok(room.halfSize > knot.radius());
             if (fade > 0) assert.ok(camera.eye[axis] * side > 0);

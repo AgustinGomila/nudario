@@ -147,7 +147,7 @@ export class App {
         // Con la cuerda en la mano, mover la cámara cambiaría el punto que se arrastra
         if (session.grabbedVertex === null) this._fitView();
         else this.room.fit(session.knot.radius());
-        if (view.walls) this.room.update(session.knot, camera, view.radius, view);
+        if (view.walls) this.room.update(session.knot, camera, view);
         else this.room.forgetMoves();
         this.renderer.render(camera, {
             radius: view.radius, colorAlong: view.colorAlong,

@@ -30,14 +30,15 @@ const FADE_RANGE = Object.freeze([0.03, 0.2]);
 /** Posición de las etiquetas, en medias habitaciones. */
 const LABEL_AT = 0.86;
 
-/** Ancho del trazo respecto del tubo, y luz entre un arco cortado y la hebra que lo tapa. */
-const LINE_WIDTH = 0.9;
-const GAP = 0.45;
+/**
+ * Medio ancho del trazo, y luz entre un arco cortado y la hebra que lo tapa, en medias habitaciones. No dependen del
+ * grosor de la cuerda: con una gruesa los pasos por detrás se taparían, y el nudo tiene que destacarse de sus sombras.
+ */
+const LINE = 0.011, GAP = 0.014;
 
 export class ProjectionRoom {
     constructor() {
         this.halfSize = 1;
-        this.lineRadius = 0;
         /**
          * `coloring`: color de cada arco, 0..2; null si no se pidió o no hay ninguno con más de un color.
          * `signs`: los cruces a marcar y su suma; null si no se pidieron.
@@ -50,6 +51,11 @@ export class ProjectionRoom {
         this._painters = AXES.map(() => new ArcPainter());
         // Siempre desde el lado positivo: que la pared cambie de lado no es un movimiento
         this._trackers = AXES.map((_, axis) => new ReidemeisterTracker(axisVector(axis)));
+    }
+
+    /** Medio ancho del trazo de los diagramas. */
+    get lineRadius() {
+        return LINE * this.halfSize;
     }
 
     /** Radio que tiene que encuadrar la cámara. */
@@ -71,18 +77,16 @@ export class ProjectionRoom {
      * Rehace las paredes para esta vista.
      * @param {import('../core/knots/knot.js').Knot} knot
      * @param {import('./orbit-camera.js').OrbitCamera} camera
-     * @param {number} tubeRadius
      * @param {{colorArcs?: boolean, signs?: boolean, moves?: boolean}} [show] — coloreo con tres colores; signos de
      *   los cruces; movimientos de Reidemeister
      */
-    update(knot, camera, tubeRadius, {colorArcs = false, signs = false, moves = false} = {}) {
-        this.lineRadius = LINE_WIDTH * tubeRadius;
-        const {back} = camera.basis;
+    update(knot, camera, {colorArcs = false, signs = false, moves = false} = {}) {
+        const {back} = camera.basis, cut = 2 * this.lineRadius + GAP * this.halfSize;
         if (!moves) this.forgetMoves();
         this.walls = AXES.map((_, axis) => {
             const side = back[axis] < 0 ? -1 : 1;
             // Medio trazo de cada hebra, más la luz
-            const diagram = buildDiagram(knot, axisVector(axis, side), 2 * this.lineRadius + GAP);
+            const diagram = buildDiagram(knot, axisVector(axis, side), cut);
             return {
                 axis, side, diagram, fade: smoothstep(...FADE_RANGE, Math.abs(back[axis])),
                 coloring: colorArcs ? this._painters[axis].paint(knot, diagram) : null,
