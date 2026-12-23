@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1" name="viewport">
     <title>Catalog · Nudario</title>
-    <meta content="Knots with up to eight crossings and links with up to seven, classified by their invariants."
+    <meta content="Knots with up to ten crossings, links with up to nine and torus knots, by their invariants."
           name="description">
     <link href="../icono.svg" rel="icon" type="image/svg+xml">
     <link href="../iconos/apple-180.png" rel="apple-touch-icon">
@@ -27,14 +27,24 @@
     <p class="standalone"><a href="index.html">← Back to Nudario</a> · <a href="teoria.html">The theory</a> ·
         <a href="../enciclopedia.html" hreflang="es" lang="es">Español</a></p>
     <h1>Catalog of knots and links</h1>
-    <p>All prime knots with up to eight crossings and prime links with up to seven. Prime ones are those that cannot be
-        obtained by tying two others one after the other. Of each one and its mirror image, only one is listed.</p>
+    <p>All prime knots with up to ten crossings, prime links with up to nine, and those that lie on a torus. Prime ones
+        are those that cannot be obtained by tying two others one after the other. Of each one and its
+        mirror image, only one is listed.</p>
 </header>
 
 <main>
     <p class="error" hidden id="encyclopedia-error" role="alert"></p>
-    <div class="filters">
-        <label><span>Classify by</span>
+    <fieldset class="segmented">
+        <legend class="visually-hidden">Category</legend>
+        <label><input autocomplete="off" checked name="encyclopedia-kind" type="radio"
+                value="knots"><span>Knots</span></label>
+        <label><input autocomplete="off" name="encyclopedia-kind" type="radio"
+                value="links"><span>Links</span></label>
+        <label><input autocomplete="off" name="encyclopedia-kind" type="radio"
+                value="tori"><span>Tori</span></label>
+    </fieldset>
+    <div class="filters" id="encyclopedia-filters">
+        <label><span>Group by</span>
             <select autocomplete="off" id="encyclopedia-grouping">
                 <option value="crossings">Crossings</option>
                 <option value="components">Ropes</option>
@@ -46,17 +56,10 @@
                 <option value="mirror">Mirror image</option>
             </select>
         </label>
-        <fieldset class="segmented">
-            <legend class="visually-hidden">Show</legend>
-            <label><input autocomplete="off" checked name="encyclopedia-kind" type="radio"
-                    value="all"><span>All</span></label>
-            <label><input autocomplete="off" name="encyclopedia-kind" type="radio"
-                    value="knots"><span>Knots</span></label>
-            <label><input autocomplete="off" name="encyclopedia-kind" type="radio"
-                    value="links"><span>Links</span></label>
-        </fieldset>
     </div>
-    <p aria-live="polite" class="explanation" id="encyclopedia-explanation"></p>
+    <p class="filtered"><span aria-live="polite" id="encyclopedia-count"></span>
+        <button id="encyclopedia-reset" type="button">Clear filters</button></p>
+    <p class="explanation" id="encyclopedia-explanation"></p>
     <div id="encyclopedia-groups"></div>
 </main>
 

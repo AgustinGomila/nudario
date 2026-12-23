@@ -1,8 +1,15 @@
-/** EncyclopediaPage — Las fichas de enciclopedia.html, agrupadas por el invariante que se elija. */
+/**
+ * EncyclopediaPage — Las fichas de enciclopedia.html: tres categorías, filtros, y grupos por un invariante.
+ *
+ * Son cientos, así que todo se hace cuando hace falta: las fichas de una categoría, al abrirla; los invariantes, al
+ * filtrar o agrupar por ellos; y los dibujos, de a poco, primero los que se están mostrando.
+ */
 
 import {Relaxer} from '../core/dynamics/relaxer.js';
 import {buildKnot} from '../core/knots/catalog.js';
 import {ENCYCLOPEDIA} from '../core/knots/encyclopedia.js';
+import {TORUS_KNOTS} from '../core/knots/torus-knots.js';
+import {COLORS} from '../core/topology/coloring.js';
 import {invariantsOf} from '../core/topology/invariants.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {CssClass, EncyclopediaId, findElement, optionsOf, OptionGroup} from './page.js';
@@ -12,22 +19,33 @@ import {readTheme, watchTheme} from './theme.js';
 
 const TEXT = STRINGS.encyclopedia;
 /** Píxeles de lado de cada dibujo: el doble de lo que mide en la página. */
-const CARD_SIZE = 208, DETAIL_SIZE = 560;
+const CARD_SIZE = 144, DETAIL_SIZE = 560;
 /** Grosor de la cuerda, respecto del dibujo: más fina que en el panel, porque hay más cruces. */
 const LINE = 0.042;
 /** Pasos de relajación antes de dibujarlos: redondean el diagrama sin agregarle cruces. */
 export const DRAWN_STEPS = 220;
+/** Tiempo por cuadro para dibujar fichas: la página tiene que responder mientras tanto. */
+const DRAWING_MS = 10;
 
-/** @enum {string} — value de las opciones de enciclopedia.html */
-export const Kind = Object.freeze({ALL: 'all', KNOTS: 'knots', LINKS: 'links'});
+/** @enum {string} — value de las categorías de enciclopedia.html */
+export const Kind = Object.freeze({KNOTS: 'knots', LINKS: 'links', TORI: 'tori'});
 
-/** @enum {string} — ídem: por qué se clasifica */
+/** @enum {string} — ídem: por qué se agrupa */
 export const Grouping = Object.freeze({
     CROSSINGS: 'crossings', COMPONENTS: 'components', DETERMINANT: 'determinant', GENUS: 'genus', BRIDGES: 'bridges',
     COLORINGS: 'colorings', ALTERNATING: 'alternating', MIRROR: 'mirror',
 });
 
-/** Por Grouping: el valor de una ficha. Los grupos van de menor a mayor, y los sí antes que los no. */
+/** @enum {string} — por qué se filtra, en el orden en que se muestran */
+export const Filter = Object.freeze({
+    CROSSINGS: 'crossings', COMPONENTS: 'components', ALTERNATING: 'alternating', TRICOLOR: 'tricolor',
+    MIRROR: 'mirror', BRIDGES: 'bridges',
+});
+
+/** Los de sí o no: 0 es sí, para que en los grupos vaya primero. */
+export const YES_NO = Object.freeze([0, 1]);
+
+/** Por Grouping o Filter: el valor de una ficha. Los grupos van de menor a mayor. */
 const VALUE_OF = Object.freeze({
     [Grouping.CROSSINGS]: ({entry}) => entry.crossings,
     [Grouping.COMPONENTS]: ({entry}) => entry.components,
@@ -37,17 +55,62 @@ const VALUE_OF = Object.freeze({
     [Grouping.COLORINGS]: ({invariants}) => invariants.colorings,
     [Grouping.ALTERNATING]: ({invariants}) => (invariants.alternating ? 0 : 1),
     [Grouping.MIRROR]: ({invariants}) => (invariants.mirrored ? 0 : 1),
+    [Filter.TRICOLOR]: ({invariants}) => (invariants.colorings > COLORS ? 0 : 1),
+});
+/** Filtros cuyos valores salen de las fichas de la categoría, sin calcular nada. Los demás son de sí o no. */
+const LISTED = Object.freeze([Filter.CROSSINGS, Filter.COMPONENTS, Filter.BRIDGES]);
+
+/** @typedef {import('../core/knots/encyclopedia.js').EncyclopediaEntry} Entry */
+
+/** Por Kind: lo que hay en cada categoría. @type {Readonly<Record<string, readonly Entry[]>>} */
+export const ENTRIES_OF = Object.freeze({
+    [Kind.KNOTS]: ENCYCLOPEDIA.filter(({components}) => components === 1),
+    [Kind.LINKS]: ENCYCLOPEDIA.filter(({components}) => components > 1),
+    [Kind.TORI]: TORUS_KNOTS,
 });
 
+/** Una ficha. La curva y los invariantes se calculan la primera vez que se los pide. */
+export class Item {
+    /** @param {Entry} entry */
+    constructor(entry) {
+        this.entry = entry;
+        /** Ya está redondeado, y se puede dibujar. */
+        this.ready = false;
+        /** @type {HTMLButtonElement|null} */
+        this.card = null;
+        /** @type {HTMLCanvasElement|null} */
+        this.canvas = null;
+    }
+
+    get knot() {
+        this._knot ??= buildKnot(this.entry);
+        return this._knot;
+    }
+
+    get invariants() {
+        this._invariants ??= invariantsOf(this.knot, this.entry);
+        return this._invariants;
+    }
+
+    /** Redondea la curva para dibujarla, si todavía no le tocó. */
+    prepare() {
+        if (this.ready) return;
+        if (!this.entry.round) {
+            const relaxer = new Relaxer(this.knot);
+            for (let k = 0; k < DRAWN_STEPS; k++) relaxer.step();
+        }
+        this.ready = true;
+    }
+}
+
 /**
- * @typedef {Object} Item
- * @property {import('../core/knots/encyclopedia.js').EncyclopediaEntry} entry
- * @property {import('../core/topology/invariants.js').Invariants} invariants
- * @property {import('../core/knots/knot.js').Knot} knot
- * @property {boolean} ready — ya se relajó, y se puede dibujar
- * @property {HTMLButtonElement} card
- * @property {HTMLCanvasElement} canvas
+ * Los que cumplen con todos los filtros.
+ * @param {Item[]} items
+ * @param {Map<string, number>} chosen — por Filter, el valor pedido
  */
+export function filtered(items, chosen) {
+    return items.filter((item) => [...chosen].every(([filter, value]) => VALUE_OF[filter](item) === value));
+}
 
 export class EncyclopediaPage {
     /** @param {Document} document */
@@ -55,19 +118,32 @@ export class EncyclopediaPage {
         this._document = document;
         this._groups = findElement(document, EncyclopediaId.GROUPS);
         this._grouping = findElement(document, EncyclopediaId.GROUPING);
+        this._count = findElement(document, EncyclopediaId.COUNT);
+        this._reset = findElement(document, EncyclopediaId.RESET);
         this._kinds = optionsOf(document, OptionGroup.ENCYCLOPEDIA_KIND);
         this._dialog = findElement(document, EncyclopediaId.DETAIL);
-        /** @type {Item[]} */
-        this._items = [];
+        /** @type {Map<string, Item[]>} por Kind, las categorías que ya se abrieron */
+        this._items = new Map();
+        /** @type {Item[]} los que se están mostrando, en orden */
+        this._shown = [];
+        /** Hay un cuadro pedido para seguir dibujando. */
+        this._drawing = false;
         /** @type {Item|null} la ficha abierta */
         this._open = null;
     }
 
     start() {
-        this._items = ENCYCLOPEDIA.map((entry) => this._createItem(entry));
         this._strands = readTheme(this._document).strandsCss;
+        /** @type {Map<string, HTMLSelectElement>} por Filter */
+        this._filters = new Map(Object.values(Filter).map((filter) => [filter, this._createFilter(filter)]));
         this._grouping.addEventListener('change', () => this._show());
-        for (const option of this._kinds) option.addEventListener('change', () => this._show());
+        for (const option of this._kinds) option.addEventListener('change', () => this._changeKind());
+        this._reset.addEventListener('click', () => {
+            for (const select of this._filters.values()) select.value = '';
+            this._show();
+            // El botón se apaga: el foco no puede quedar en él
+            this._filters.values().next().value.focus();
+        });
         findElement(this._document, EncyclopediaId.DETAIL_CLOSE).addEventListener('click', () => this._dialog.close());
         // Dentro de la app, esta página sigue abierta detrás del nudo elegido
         findElement(this._document, EncyclopediaId.DETAIL_OPEN).addEventListener('click', () => this._dialog.close());
@@ -75,55 +151,52 @@ export class EncyclopediaPage {
             this._open = null;
         });
         watchTheme(this._document, () => this._repaint());
-        this._show();
-        this._drawNext(this._items.values());
+        this._changeKind();
+    }
+
+    get _kind() {
+        return this._kinds.find((option) => option.checked).value;
+    }
+
+    // ─── Fichas ───────────────────────────────────────────────────────────
+
+    /** Las de una categoría. @param {string} kind — Kind */
+    _itemsOf(kind) {
+        if (!this._items.has(kind)) this._items.set(kind, ENTRIES_OF[kind].map((entry) => this._createItem(entry)));
+        return this._items.get(kind);
     }
 
     /**
-     * @param {import('../core/knots/encyclopedia.js').EncyclopediaEntry} entry
+     * @param {Entry} entry
      * @returns {Item}
      */
     _createItem(entry) {
-        const knot = buildKnot(entry), card = this._document.createElement('button');
-        const canvas = this._createCanvas(CARD_SIZE), symbol = this._document.createElement('strong');
-        const name = this._document.createElement('span');
+        const item = new Item(entry), create = (tag) => this._document.createElement(tag);
+        const card = create('button'), canvas = create('canvas'), symbol = create('strong'), name = create('span');
         card.type = 'button';
         card.className = CssClass.CARD;
+        canvas.width = canvas.height = CARD_SIZE;
+        canvas.setAttribute('aria-hidden', 'true');
         symbol.textContent = entry.symbol;
         name.textContent = TEXT.shortName(entry);
         card.append(canvas, symbol, name);
-        const item = {entry, invariants: invariantsOf(knot, entry.crossings), knot, ready: false, card, canvas};
         card.addEventListener('click', () => this._showDetail(item));
-        return item;
+        return Object.assign(item, {card, canvas});
     }
 
-    /** @param {number} size — píxeles de lado */
-    _createCanvas(size) {
-        const canvas = this._document.createElement('canvas');
-        canvas.width = canvas.height = size;
-        canvas.setAttribute('aria-hidden', 'true');
-        return canvas;
-    }
-
-    /**
-     * Relaja y dibuja uno por cuadro, para que la página responda mientras tanto.
-     * @param {Iterator<Item>} items — los que faltan
-     */
-    _drawNext(items) {
-        const {done, value: item} = items.next();
-        if (done) return;
-        this._prepare(item);
-        requestAnimationFrame(() => this._drawNext(items));
-    }
-
-    /** Lo relaja, si todavía no le tocó, y lo dibuja. @param {Item} item */
-    _prepare(item) {
-        if (!item.ready) {
-            const relaxer = new Relaxer(item.knot);
-            for (let k = 0; k < DRAWN_STEPS; k++) relaxer.step();
-            item.ready = true;
+    /** Dibuja los que faltan de los que se muestran, un rato por cuadro. */
+    _drawPending() {
+        const end = performance.now() + DRAWING_MS;
+        for (const item of this._shown) {
+            if (item.ready) continue;
+            if (performance.now() > end) {
+                requestAnimationFrame(() => this._drawPending());
+                return;
+            }
+            item.prepare();
+            this._paint(item);
         }
-        this._paint(item);
+        this._drawing = false;
     }
 
     /** @param {Item} item */
@@ -138,27 +211,78 @@ export class EncyclopediaPage {
 
     _repaint() {
         this._strands = readTheme(this._document).strandsCss;
-        for (const item of this._items) this._paint(item);
+        for (const item of [...this._items.values()].flat()) this._paint(item);
+    }
+
+    // ─── Filtros y grupos ─────────────────────────────────────────────────
+
+    /**
+     * @param {string} filter — Filter
+     * @returns {HTMLSelectElement}
+     */
+    _createFilter(filter) {
+        const label = this._document.createElement('label'), name = this._document.createElement('span');
+        const select = this._document.createElement('select');
+        name.textContent = TEXT.filters[filter];
+        select.autocomplete = 'off';
+        select.name = filter;
+        select.addEventListener('change', () => this._show());
+        label.append(name, select);
+        findElement(this._document, EncyclopediaId.FILTERS).append(label);
+        return select;
+    }
+
+    /** Pasa a la categoría elegida. Los filtros que también sirven en ella se conservan. */
+    _changeKind() {
+        const items = this._itemsOf(this._kind);
+        for (const [filter, select] of this._filters) {
+            const values = LISTED.includes(filter)
+                ? [...new Set(items.map(VALUE_OF[filter]))].sort((a, b) => a - b) : YES_NO;
+            const before = select.value;
+            select.replaceChildren(this._createOption('', TEXT.any),
+                ...values.map((value) => this._createOption(String(value), TEXT.choices[filter](value))));
+            select.value = values.map(String).includes(before) ? before : '';
+            // Con un solo valor no hay nada que elegir: los nudos tienen todos una cuerda
+            select.parentElement.hidden = values.length < 2;
+        }
+        this._show();
+    }
+
+    /**
+     * @param {string} value
+     * @param {string} text
+     */
+    _createOption(value, text) {
+        const option = this._document.createElement('option');
+        option.value = value;
+        option.textContent = text;
+        return option;
     }
 
     /** Arma los grupos con las fichas que correspondan. */
     _show() {
-        const grouping = this._grouping.value, kind = this._kinds.find((option) => option.checked).value;
-        const shown = this._items.filter(({entry}) => (
-            kind === Kind.ALL || (entry.components > 1) === (kind === Kind.LINKS)));
-        const groups = Map.groupBy(shown, VALUE_OF[grouping]);
+        const grouping = this._grouping.value, items = this._itemsOf(this._kind);
+        const chosen = new Map([...this._filters].filter(([, {value}]) => value !== '')
+            .map(([filter, {value}]) => [filter, Number(value)]));
+        const groups = Map.groupBy(filtered(items, chosen), VALUE_OF[grouping]);
+        const values = [...groups.keys()].sort((a, b) => a - b);
+        this._shown = values.flatMap((value) => groups.get(value));
+        this._reset.disabled = chosen.size === 0;
+        this._count.textContent = TEXT.shown(this._shown.length, items.length);
         findElement(this._document, EncyclopediaId.EXPLANATION).textContent = TEXT.explanations[grouping];
-        this._groups.replaceChildren(...[...groups.keys()].sort((a, b) => a - b).map((value) => {
+        this._groups.replaceChildren(...values.map((value) => {
             const section = this._document.createElement('section'), title = this._document.createElement('h2');
             const count = this._document.createElement('small'), grid = this._document.createElement('div');
-            const items = groups.get(value);
-            count.textContent = TEXT.count(items);
+            count.textContent = TEXT.count(groups.get(value));
             title.append(TEXT.groups[grouping](value), ' ', count);
             grid.className = CssClass.CARDS;
-            grid.append(...items.map(({card}) => card));
+            grid.append(...groups.get(value).map(({card}) => card));
             section.append(title, grid);
             return section;
         }));
+        if (this._drawing) return;
+        this._drawing = true;
+        requestAnimationFrame(() => this._drawPending());
     }
 
     /** @param {Item} item */
@@ -178,7 +302,8 @@ export class EncyclopediaPage {
             return [dt, dd];
         }));
         findElement(this._document, EncyclopediaId.DETAIL_OPEN).href = `index.html#${entry.id}`;
-        this._prepare(item);
+        item.prepare();
+        this._paint(item);
         this._dialog.showModal();
     }
 }

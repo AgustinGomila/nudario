@@ -131,6 +131,7 @@ export const TheoryId = Object.freeze({
     JONES: 'theory-jones',
     CHIRALITY: 'theory-chirality',
     CHIRALITY_RESULT: 'theory-chirality-result',
+    ALTERNATION: 'theory-alternation',
     CELTIC_BOARD: 'theory-celtic-board',
     CELTIC_COLUMNS: 'theory-celtic-columns',
     CELTIC_COLUMNS_NAME: 'theory-celtic-columns-name',
@@ -146,6 +147,9 @@ export const TheoryId = Object.freeze({
 export const EncyclopediaId = Object.freeze({
     ERROR: 'encyclopedia-error',
     GROUPING: 'encyclopedia-grouping',
+    FILTERS: 'encyclopedia-filters',
+    RESET: 'encyclopedia-reset',
+    COUNT: 'encyclopedia-count',
     EXPLANATION: 'encyclopedia-explanation',
     GROUPS: 'encyclopedia-groups',
     DETAIL: 'encyclopedia-detail',

@@ -9,6 +9,7 @@
  */
 
 import {BOARD} from './drawing.js';
+import {gcd} from './generators.js';
 
 /** PANEL: la grilla regular. WHEEL: la misma, cerrada en un anillo. @enum {string} */
 export const Layout = Object.freeze({PANEL: 'panel', WHEEL: 'rueda'});
@@ -114,7 +115,7 @@ export function resized(pattern, columns, rows) {
 
 /** Cuántas cuerdas tiene la trama sin muros. @param {{layout: string, columns: number, rows: number}} size */
 export const plainStrandCount = ({layout, columns, rows}) => (
-    divisor(columns, layout === Layout.WHEEL ? 2 * rows : rows));
+    gcd(columns, layout === Layout.WHEEL ? 2 * rows : rows));
 
 /** @param {CelticPattern} pattern */
 export const celticId = ({layout, columns, rows, marks}) => `celtico-${layout}-${columns}x${rows}-${marks.join('')}`;
@@ -243,9 +244,6 @@ function traceStrands(pattern) {
 
 /** Nombre de un lugar. @param {number} x @param {number} y */
 const spotKey = (x, y) => `${x},${y}`;
-
-/** Máximo común divisor. @param {number} a @param {number} b @returns {number} */
-const divisor = (a, b) => (b ? divisor(b, a % b) : a);
 
 /**
  * Nombre de un tramo: el lugar de donde baja, y hacia qué lado.

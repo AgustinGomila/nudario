@@ -194,6 +194,31 @@
     font-weight: 800;
 }
 
+/* Dos dibujos para comparar */
+.pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.pair figure {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+}
+
+.pair canvas {
+    width: 100%;
+    max-width: 240px;
+}
+
+.pair figcaption {
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+}
+
 /* Un nudo y su imagen. La línea entre los dos es el espejo */
 .mirror {
     display: grid;

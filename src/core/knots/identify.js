@@ -2,9 +2,8 @@
  * identify.js — Qué nudo es un diagrama: se comparan sus polinomios de Alexander y de Jones con los de la enciclopedia.
  * En un enlace, los de Jones y los números de enlace.
  *
- * Que coincidan no siempre alcanza: hay nudos distintos con los mismos. Pero entre los que se dibujan con hasta ocho
- * cruces, primos o sumas de primos, no hay dos iguales (tests/drawing.test.js). Con uno de esos dibujos la respuesta es
- * segura.
+ * Que coincidan no siempre alcanza: hay nudos distintos con los mismos. Pero están todos los que se dibujan con hasta
+ * diez cruces, primos o sumas de primos: con uno de esos dibujos la respuesta es segura, o queda entre dos.
  */
 
 import {alexanderOf, normalize} from '../topology/alexander.js';
@@ -14,7 +13,7 @@ import {buildKnot} from './catalog.js';
 import {ENCYCLOPEDIA} from './encyclopedia.js';
 
 /** Todos los nudos que se dibujan con hasta estos cruces están en la tabla. */
-export const COMPLETE_CROSSINGS = 8;
+export const COMPLETE_CROSSINGS = 10;
 /** Hasta acá se comprobó que solo el círculo tiene polinomio de Jones 1 (Tuzun y Sikora). */
 const TRIVIAL_CROSSINGS = 22;
 
@@ -24,6 +23,8 @@ const TRIVIAL_CROSSINGS = 22;
  * @property {number} components
  * @property {import('./encyclopedia.js').EncyclopediaEntry[]} entries — vacía: ninguno coincide; más de uno: atados uno
  *   a continuación del otro
+ * @property {import('./encyclopedia.js').EncyclopediaEntry[][]} others — otras respuestas posibles, con los mismos
+ *   polinomios
  * @property {boolean} unlinked — varias cuerdas, con los polinomios de unos círculos sueltos
  * @property {boolean} certain — es ese, y no otro con los mismos polinomios
  */
@@ -35,47 +36,93 @@ const TRIVIAL_CROSSINGS = 22;
  */
 export function identify(componentCount, crossings) {
     return piecesOf(componentCount, crossings).map(({components, crossings: own}) => {
-        const key = keyOf({components}, own), entries = table().get(key) ?? [];
+        const key = keyOf({components}, own);
+        // En un dibujo de pocos cruces no puede estar uno que necesita más
+        const [entries = [], ...others] = (table().get(key) ?? []).filter((found) => (
+            own.length > COMPLETE_CROSSINGS || crossingSum(found) <= own.length));
         const isKnot = components.length === 1, trivial = isKnot && entries[0]?.crossings === 0;
         return {
-            components: components.length, entries,
+            components: components.length, entries, others,
             unlinked: !isKnot && key === keyOf({components}, []),
-            certain: isKnot && own.length <= (trivial ? TRIVIAL_CROSSINGS : COMPLETE_CROSSINGS),
+            certain: isKnot && others.length === 0 && own.length <= (trivial ? TRIVIAL_CROSSINGS : COMPLETE_CROSSINGS),
         };
     });
 }
 
 /**
- * Los nudos de la tabla y sus sumas, por sus polinomios. Se arma la primera vez que hace falta.
- * @type {Map<string, import('./encyclopedia.js').EncyclopediaEntry[]>|null}
+ * Los nudos de la tabla y sus sumas, por sus polinomios. Se arma la primera vez que hace falta. Cada respuesta es una
+ * lista: más de uno, si están atados uno a continuación del otro.
+ * @type {Map<string, import('./encyclopedia.js').EncyclopediaEntry[][]>|null}
  */
 let cachedTable = null;
 
-/** @returns {Map<string, import('./encyclopedia.js').EncyclopediaEntry[]>} */
+/** @returns {Map<string, import('./encyclopedia.js').EncyclopediaEntry[][]>} */
 export function table() {
     if (cachedTable) return cachedTable;
-    const items = ENCYCLOPEDIA.map((entry) => {
-        const knot = buildKnot(entry), crossings = findCrossings(knot, FRONT);
-        const alexander = alexanderOf(knot, crossings), jones = jonesPolynomial(knot, crossings);
-        return {entry, key: keyOf(knot, crossings), alexander, jones};
-    });
-    const found = new Map(items.map(({entry, key}) => [key, [entry]]));
-    // Los polinomios de una suma son el producto. Con hasta ocho cruces entran dos, y no tres
-    const knots = items.filter(({entry}) => entry.components === 1 && entry.crossings > 0);
-    knots.forEach((a, i) => {
-        for (const b of knots.slice(i)) {
-            if (a.entry.crossings + b.entry.crossings > COMPLETE_CROSSINGS) break;
-            for (const other of [b.jones, mirror(b.jones)]) {
-                const jones = {
-                    lowest: a.jones.lowest + other.lowest,
-                    coefficients: multiply(a.jones.coefficients, other.coefficients),
+    const found = new Map(), keep = (key, entries) => {
+        const same = found.get(key);
+        if (same) same.push(entries);
+        else found.set(key, [entries]);
+    };
+    const knots = [];
+    for (const entry of ENCYCLOPEDIA) {
+        const {knot, crossings} = diagramOf(entry), jones = jonesPolynomial(knot, crossings);
+        if (entry.components > 1) {
+            keep(linkKey(linkingNumbers(crossings, entry.components), jones), [entry]);
+            continue;
+        }
+        const alexander = alexanderOf(knot, crossings);
+        keep(knotKey(alexander, jones), [entry]);
+        if (entry.crossings > 0) knots.push({entry, alexander, jones});
+    }
+    // Los polinomios de una suma son el producto
+    const addSums = (sum, first) => {
+        for (let k = first; k < knots.length; k++) {
+            const {entry, alexander, jones} = knots[k], entries = [...sum.entries, entry];
+            if (crossingSum(entries) > COMPLETE_CROSSINGS) break;
+            const product = normalize(multiply(sum.alexander, alexander));
+            const versions = new Map([jones, mirror(jones)].map((side) => {
+                const both = {
+                    lowest: sum.jones.lowest + side.lowest,
+                    coefficients: multiply(sum.jones.coefficients, side.coefficients),
                 };
-                found.set(knotKey(normalize(multiply(a.alexander, b.alexander)), jones), [a.entry, b.entry]);
+                return [knotKey(product, both), both];
+            }));
+            for (const [key, both] of versions) {
+                if (!found.get(key)?.some((known) => sameKnots(known, entries))) keep(key, entries);
+                addSums({entries, alexander: product, jones: both}, k);
             }
         }
-    });
+    };
+    knots.forEach(({entry, alexander, jones}, k) => addSums({entries: [entry], alexander, jones}, k));
     return cachedTable = found;
 }
+
+/**
+ * Un diagrama de uno de la tabla: de su código, si lo tiene, que es más rápido que armar la curva.
+ * @param {import('./encyclopedia.js').EncyclopediaEntry} entry
+ * @returns {{knot: {components: Object[]}, crossings: import('../topology/crossings.js').Crossing[]}}
+ */
+function diagramOf(entry) {
+    if (entry.crossingList) {
+        const {components, crossings} = entry.crossingList();
+        return {knot: {components}, crossings};
+    }
+    const knot = buildKnot(entry);
+    return {knot, crossings: findCrossings(knot, FRONT)};
+}
+
+/**
+ * Los cruces que hacen falta para dibujarlos juntos.
+ * @param {import('./encyclopedia.js').EncyclopediaEntry[]} entries
+ */
+const crossingSum = (entries) => entries.reduce((sum, {crossings}) => sum + crossings, 0);
+
+/**
+ * @param {import('./encyclopedia.js').EncyclopediaEntry[]} a
+ * @param {import('./encyclopedia.js').EncyclopediaEntry[]} b
+ */
+const sameKnots = (a, b) => a.length === b.length && a.every((entry, k) => entry === b[k]);
 
 /**
  * Las cuerdas que se cruzan van juntas; las demás se pueden separar.

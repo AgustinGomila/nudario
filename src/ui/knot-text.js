@@ -30,12 +30,13 @@ export function identityText(pieces) {
 }
 
 /** @param {import('../core/knots/identify.js').Identity} piece */
-function pieceText({components, entries, unlinked, certain}) {
+function pieceText({components, entries, others, unlinked, certain}) {
     const isLink = components > 1;
     if (unlinked) return TEXT.unlinked;
     if (entries.length === 0) return isLink ? TEXT.unknownLink : TEXT.unknownKnot(COMPLETE_CROSSINGS);
     if (entries[0].crossings === 0) return certain ? TEXT.circle : TEXT.likelyCircle;
-    const names = TEXT.names(entries.map(nameWithSymbol));
+    const names = [entries, ...others].map((found) => TEXT.names(found.map(nameWithSymbol))).join(TEXT.or);
+    if (others.length && !isLink) return TEXT.oneOf(names);
     if (certain) return TEXT.certain(names);
     return isLink ? TEXT.likelyLink(names) : TEXT.likelyKnot(names);
 }

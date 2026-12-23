@@ -55,8 +55,8 @@ completa y funciona sin conexión.
 - Giro del nudo sobre el eje que se elija. Los dos giros tienen velocidad regulable.
 - El polinomio de Alexander paso a paso: arcos, una ecuación por cruce, matriz y determinante, sobre el nudo tal como
   está.
-- Un catálogo con los nudos primos de hasta ocho cruces y los enlaces de hasta siete, clasificados por cruces,
-  determinante, género y otros invariantes. Cada uno se abre en 3D.
+- Un catálogo con los nudos primos de hasta diez cruces, los enlaces de hasta nueve y los tóricos. Se filtran por
+  alternancia, tricoloridad, quiralidad y otros invariantes, y se agrupan por ellos. Cada uno se abre en 3D.
 - Dibujar un nudo a mano: la página dice cuál es, lo muestra en 3D y se puede compartir con su dirección.
 - Armar nudos célticos en una grilla regular o circular, cambiando cruces por muros. También dice qué nudo son, los
   muestra en 3D y se comparten con su dirección.

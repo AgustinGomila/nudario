@@ -153,6 +153,9 @@ export const SPANISH = Object.freeze({
         likelyCircle: 'Parece un círculo sin anudar.',
         /** Más de un nombre: es una suma. */
         names: (names) => names.join(' + ') + (names.length > 1 ? ', atados uno a continuación del otro' : ''),
+        /** Entre dos nombres que podrían ser. */
+        or: ', o ',
+        oneOf: (names) => `Tiene los mismos polinomios que ${names}: con eso solo no se sabe cuál es.`,
         certain: (names) => `Es este: ${names}.`,
         likelyKnot: (names) => `Tiene los mismos polinomios que ${names}. ${NO_PROOF}`,
         likelyLink: (names) => `Tiene el mismo polinomio de Jones y número de enlace que ${names}. ${NO_PROOF}`,
@@ -245,6 +248,9 @@ export const SPANISH = Object.freeze({
                 done: 'Volvió a su lugar, y en ningún momento fue igual al de al lado.',
             }),
         }),
+        /** `repeats`: veces que la cuerda pasa por arriba dos veces seguidas. */
+        alternation: (symbol, repeats) => (repeats === 0 ? `${symbol}: siempre alterna`
+            : `${symbol}: ${plural(repeats, 'vez', 'veces')} pasa por arriba dos cruces seguidos`),
         celtic: Object.freeze({
             /** Por Layout: la cuenta de las cuerdas, sin muros. */
             plain: Object.freeze({
@@ -278,20 +284,37 @@ export const SPANISH = Object.freeze({
         },
     }),
     /** Nombre y nota en la app de uno que está solo en el catálogo. */
-    unnamed: ({symbol, components, crossings}) => ({
-        name: `${components > 1 ? 'Enlace' : 'Nudo'} ${symbol}`,
+    unnamed: ({symbol, components, crossings, torus}) => ({
+        name: `${components > 1 ? 'Enlace' : 'Nudo'} ${torus ? 'tórico ' : ''}${symbol}`,
         note: `Del catálogo: ${plural(crossings, 'cruce', 'cruces')} como mínimo.`,
     }),
     encyclopedia: Object.freeze({
         error: 'No se pudo armar el catálogo: hace falta un navegador más nuevo.',
         /** Debajo del símbolo, en la ficha. */
-        shortName: ({known, crossings}) => (known ? SPANISH.knots[known].name : crossings === 0 ? 'Círculo' : ''),
-        title: (entry) => [entry.symbol, SPANISH.encyclopedia.shortName(entry)].filter(Boolean).join(' · '),
+        shortName: ({known, crossings, same}) => (known ? SPANISH.knots[known].name : crossings === 0 ? 'Círculo'
+            : same ? `= ${same}` : ''),
+        title: (entry) => [entry.symbol, SPANISH.encyclopedia.shortName(entry)].filter(Boolean)
+            .join(entry.same ? ' ' : ' · '),
+        shown: (shown, all) => (shown === all ? `Están los ${all}.` : shown === 0
+            ? 'Ninguno cumple con todos los filtros.' : `Se ven ${shown} de ${all}.`),
         count: (items) => {
             const links = items.filter(({entry}) => entry.components > 1).length, knots = items.length - links;
             return [knots && plural(knots, 'nudo', 'nudos'), links && plural(links, 'enlace', 'enlaces')]
                 .filter(Boolean).join(' y ');
         },
+        /** La opción de no filtrar. */
+        any: 'Todos',
+        /** Por valor de Filter (ui/encyclopedia-page.js): su nombre, y cada opción. En los de sí o no, 0 es sí. */
+        filters: Object.freeze({
+            crossings: 'Cruces', components: 'Cuerdas', alternating: 'Alternancia', tricolor: 'Tricoloridad',
+            mirror: 'Quiralidad', bridges: 'Puentes',
+        }),
+        choices: Object.freeze({
+            crossings: String, components: String, bridges: String,
+            alternating: (value) => (value === 0 ? 'Alternantes' : 'No alternantes'),
+            tricolor: (value) => (value === 0 ? 'Tricoloreables' : 'No tricoloreables'),
+            mirror: (value) => (value === 0 ? 'Iguales a su espejo' : 'Quirales'),
+        }),
         /** Por valor de Grouping (ui/encyclopedia-page.js): qué mide, y el título de cada grupo. */
         explanations: Object.freeze({
             crossings: 'La menor cantidad de cruces con que se lo puede dibujar. Es la clasificación clásica: el '
@@ -330,7 +353,8 @@ export const SPANISH = Object.freeze({
                 ['Cuerdas', String(entry.components)],
                 ['Número de enlace', invariants.linking.map(signed).join(', ')],
             ] : []),
-            ['Notación de Conway', entry.notation.replaceAll('-', MINUS)],
+            ...(entry.same ? [['En las tablas', entry.same]] : []),
+            ...(entry.notation ? [['Notación de Conway', entry.notation.replaceAll('-', MINUS)]] : []),
             ['Polinomio de Alexander', alexander],
             ['Polinomio de Jones', jones],
             ['Determinante', String(invariants.determinant)],

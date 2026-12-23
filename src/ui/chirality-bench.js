@@ -171,7 +171,7 @@ export class ChiralityBench {
  * @param {number} at — vértice + fracción del lado
  * @returns {number[]} xy
  */
-function pointAt({positions: p, next}, at) {
+export function pointAt({positions: p, next}, at) {
     const from = Math.floor(at), to = next[from], t = at - from;
     return [0, 1].map((c) => p[3 * from + c] + t * (p[3 * to + c] - p[3 * from + c]));
 }

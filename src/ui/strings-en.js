@@ -128,6 +128,8 @@ export const ENGLISH = Object.freeze({
         circle: 'It is not knotted: it is a circle.',
         likelyCircle: 'It looks like an unknotted circle.',
         names: (names) => names.join(' + ') + (names.length > 1 ? ', tied one after the other' : ''),
+        or: ', or ',
+        oneOf: (names) => `It has the same polynomials as ${names}: that alone does not tell which one it is.`,
         certain: (names) => `This is it: ${names}.`,
         likelyKnot: (names) => `It has the same polynomials as ${names}. ${NO_PROOF}`,
         likelyLink: (names) => `It has the same Jones polynomial and linking number as ${names}. ${NO_PROOF}`,
@@ -213,6 +215,8 @@ export const ENGLISH = Object.freeze({
                 done: 'It is back in place, and at no point was it the same as the one next to it.',
             }),
         }),
+        alternation: (symbol, repeats) => (repeats === 0 ? `${symbol}: it always alternates`
+            : `${symbol}: ${plural(repeats, 'time', 'times')} it goes over two crossings in a row`),
         celtic: Object.freeze({
             plain: Object.freeze({
                 panel: (columns, rows, ropes, summary) => `No walls, gcd(${columns}, ${rows}) = ${ropes}: ${summary}`,
@@ -238,19 +242,35 @@ export const ENGLISH = Object.freeze({
                 : 'The rule holds, and with more than one color! So this knot cannot be undone.';
         },
     }),
-    unnamed: ({symbol, components, crossings}) => ({
-        name: `${components > 1 ? 'Link' : 'Knot'} ${symbol}`,
+    unnamed: ({symbol, components, crossings, torus}) => ({
+        name: torus ? `Torus ${components > 1 ? 'link' : 'knot'} ${symbol}`
+            : `${components > 1 ? 'Link' : 'Knot'} ${symbol}`,
         note: `From the catalog: at least ${plural(crossings, 'crossing', 'crossings')}.`,
     }),
     encyclopedia: Object.freeze({
         error: 'The catalog could not be built: a newer browser is required.',
-        shortName: ({known, crossings}) => (known ? ENGLISH.knots[known].name : crossings === 0 ? 'Circle' : ''),
-        title: (entry) => [entry.symbol, ENGLISH.encyclopedia.shortName(entry)].filter(Boolean).join(' · '),
+        shortName: ({known, crossings, same}) => (known ? ENGLISH.knots[known].name : crossings === 0 ? 'Circle'
+            : same ? `= ${same}` : ''),
+        title: (entry) => [entry.symbol, ENGLISH.encyclopedia.shortName(entry)].filter(Boolean)
+            .join(entry.same ? ' ' : ' · '),
+        shown: (shown, all) => (shown === all ? `All ${all} are shown.` : shown === 0
+            ? 'None matches all the filters.' : `Showing ${shown} of ${all}.`),
         count: (items) => {
             const links = items.filter(({entry}) => entry.components > 1).length, knots = items.length - links;
             return [knots && plural(knots, 'knot', 'knots'), links && plural(links, 'link', 'links')]
                 .filter(Boolean).join(' and ');
         },
+        any: 'All',
+        filters: Object.freeze({
+            crossings: 'Crossings', components: 'Ropes', alternating: 'Alternation', tricolor: 'Three colors',
+            mirror: 'Chirality', bridges: 'Bridges',
+        }),
+        choices: Object.freeze({
+            crossings: String, components: String, bridges: String,
+            alternating: (value) => (value === 0 ? 'Alternating' : 'Non-alternating'),
+            tricolor: (value) => (value === 0 ? 'Three-colorable' : 'Not three-colorable'),
+            mirror: (value) => (value === 0 ? 'Same as mirror image' : 'Chiral'),
+        }),
         explanations: Object.freeze({
             crossings: 'The smallest number of crossings it can be drawn with. This is the classic classification: the '
                 + 'large number in the symbol.',
@@ -285,7 +305,8 @@ export const ENGLISH = Object.freeze({
                 ['Ropes', String(entry.components)],
                 ['Linking number', invariants.linking.map(signed).join(', ')],
             ] : []),
-            ['Conway notation', entry.notation.replaceAll('-', MINUS)],
+            ...(entry.same ? [['In the tables', entry.same]] : []),
+            ...(entry.notation ? [['Conway notation', entry.notation.replaceAll('-', MINUS)]] : []),
             ['Alexander polynomial', alexander],
             ['Jones polynomial', jones],
             ['Determinant', String(invariants.determinant)],

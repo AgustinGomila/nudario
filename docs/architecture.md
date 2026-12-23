@@ -231,18 +231,26 @@ marca los cruces. Gira uno por vez, porque con los dos a media vuelta dejarían 
 En la página se llama «Catálogo». El archivo, la dirección y el código conservan el nombre anterior, `enciclopedia` y
 `encyclopedia`, para no romper los enlaces ya compartidos. `core/knots/catalog.js` es otra cosa: los once del panel.
 
-`core/knots/encyclopedia.js` no guarda datos calculados: solo la notación de Conway de cada nudo o enlace, en el orden
-de las tablas de Rolfsen. Todo lo demás sale de ahí.
+Tiene tres categorías: los nudos primos de hasta diez cruces, los enlaces primos de hasta nueve, y los tóricos
+(`torus-knots.js`). `core/knots/encyclopedia.js` no guarda datos calculados: solo la notación de Conway de cada nudo o
+enlace, o el código de su diagrama, en el orden de las tablas de Rolfsen. Todo lo demás sale de ahí.
 
 - `conway()` arma la curva: ovillos racionales, reflejados y sumados. Los pocos que parten de un poliedro van como
   trenzas.
-- `invariantsOf()` calcula los invariantes. El de Jones separa a todos los de la lista entre sí, y así
-  `tests/encyclopedia.test.js` comprueba que no haya repetidos; los determinantes confirman la numeración.
-- La página relaja uno por cuadro antes de dibujarlo, con la misma relajación que la app.
+- Los de nueve y diez cruces, y los enlaces de ocho y nueve, van con un código de Dowker (`knot-table.js`).
+  `diagram-code.js` busca cómo entra en el plano y ubica cada cruce, tramo y región con un círculo que toca a sus
+  vecinos: el dibujo ya sale redondeado. `codedTopology()` da los cruces sin armar la curva.
+- `invariantsOf()` calcula los invariantes. `tests/encyclopedia.test.js` comprueba que no haya repetidos, y los compara
+  con los determinantes, los géneros y las cantidades publicadas.
+- Siete son quirales aunque su polinomio de Jones sea simétrico: van en `CHIRAL`. Al sumar otros hay que revisar los que
+  den «iguales a su espejo», porque el polinomio solo no lo demuestra.
+- La página calcula cuando hace falta: los invariantes, al filtrar o agrupar por ellos, y los dibujos, de a poco,
+  primero los que se ven. Los que no tienen código se relajan antes, con la misma relajación que la app.
 - `findEntry` (`core/knots/entries.js`) busca en los del panel, en el catálogo, y si no, lee el id como un dibujo o una
   trama céltica.
 
-Para agregar uno alcanza con su notación en `TABLE`, si su cantidad de cruces y de cuerdas ya tiene lugar.
+Para agregar uno alcanza con su código en `CODED`, si su cantidad de cruces y de cuerdas ya tiene lugar. De las tablas
+publicadas se toma solo qué nudo lleva cada número; los códigos los calcula un programa propio.
 
 ## Dibujar e identificar
 
@@ -254,8 +262,9 @@ bajando la cuerda en cada cruce, y comprueba que el resultado tenga los mismos p
 cuerdas de un dibujo es casual: ahí compara los coeficientes de Jones y los números de enlace sin signo. Cada grupo de
 cuerdas que no se cruza con el resto se identifica aparte.
 
-- Hasta ocho cruces, la respuesta es segura para un nudo: las pruebas comprueban que ni los primos ni sus sumas repiten
-  polinomios. Con más cruces, o en un enlace, la página dice que coinciden y que no es una prueba.
+- Hasta diez cruces, la respuesta es segura para un nudo: están todos, primos y sumas. Seis pares comparten los dos
+  polinomios, y ahí se nombran los dos. Con más cruces, o en un enlace, la página dice que coinciden y que no es una
+  prueba.
 - Que sea un círculo es seguro hasta 22 cruces, por el resultado de Tuzun y Sikora; se aceptan 20.
 - Al agregar una cuerda, los cruces que ya estaban no cambian.
 - El de Jones se calcula agregando un cruce por vez y juntando los estados iguales, no recorriendo los 2ⁿ.

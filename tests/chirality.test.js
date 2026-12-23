@@ -48,7 +48,7 @@ test('cada etapa tiene su texto', () => {
     }
 });
 
-test('siete de los 35 nudos de la tabla tienen el polinomio de Jones de su imagen', () => {
+test('26 de los 249 nudos tienen el polinomio de Jones de su imagen, y veinte son iguales a ella', () => {
     const knots = ENCYCLOPEDIA.filter(({components, crossings}) => components === 1 && crossings > 0);
     const jones = (knot) => {
         const {lowest, coefficients} = jonesPolynomial(knot, findCrossings(knot, FRONT));
@@ -58,6 +58,8 @@ test('siete de los 35 nudos de la tabla tienen el polinomio de Jones de su image
         const knot = buildKnot(entry);
         return jones(knot) === jones(knot.mirrored());
     });
-    assert.equal(knots.length, 35);
-    assert.deepEqual(same.map(({symbol}) => symbol), ['4₁', '6₃', '8₃', '8₉', '8₁₂', '8₁₇', '8₁₈']);
+    assert.deepEqual([knots.length, same.length], [249, 26]);
+    const equal = same.filter(({chiral}) => !chiral);
+    assert.deepEqual([4, 6, 8, 10].map((n) => equal.filter(({crossings}) => crossings === n).length), [1, 1, 5, 13]);
+    assert.ok(equal.length === 20 && same.some(({symbol, chiral}) => symbol === '9₄₂' && chiral));
 });

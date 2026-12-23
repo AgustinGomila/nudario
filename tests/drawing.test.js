@@ -75,22 +75,30 @@ test('un trazo: se cierra aunque se pase de largo, y uno muy corto no cuenta', (
 
 test('los diagramas de la enciclopedia, dibujados de nuevo, se reconocen', () => {
     for (const entry of ENCYCLOPEDIA) {
-        const knot = buildKnot(entry);
-        assert.deepEqual(identify(knot.components.length, findCrossings(knot, FRONT)).map(({entries}) => entries),
-            [[entry]], entry.symbol);
+        const knot = buildKnot(entry), [piece, ...rest] = identify(knot.components.length, findCrossings(knot, FRONT));
+        const names = [piece.entries, ...piece.others].map((found) => found.map(({symbol}) => symbol).join('#'));
+        assert.ok(names.includes(entry.symbol) && rest.length === 0, entry.symbol);
+        assert.equal(piece.certain, entry.components === 1 && names.length === 1, entry.symbol);
     }
     const tangled = buildKnot(catalogEntry('tangledCircle'));
     assert.deepEqual(identify(1, findCrossings(tangled, FRONT))[0].entries[0].symbol, '0₁');
 });
 
-test('ningún par de nudos de hasta ocho cruces comparte los dos polinomios', () => {
-    // 35 primos, el círculo y las sumas: 3+3 y 3+5 (dos) en dos versiones, 3+4 y 4+4 en una
-    const knots = [...table()].filter(([key]) => key.startsWith('1|')).map(([, entries]) => entries);
-    const sums = knots.filter((entries) => entries.length === 2)
-        .map((entries) => entries.map(({symbol}) => symbol).join('#')).sort();
-    assert.equal(knots.length - sums.length, ENCYCLOPEDIA.filter((e) => e.components === 1).length);
-    assert.deepEqual(sums, ['3₁#3₁', '3₁#3₁', '3₁#4₁', '3₁#5₁', '3₁#5₁', '3₁#5₂', '3₁#5₂', '4₁#4₁']);
-    assert.ok(knots.flat().every(({crossings}) => crossings <= COMPLETE_CROSSINGS));
+test('entre los nudos de hasta diez cruces, primos o sumas, solo seis pares comparten los dos polinomios', () => {
+    const answers = [...table()].filter(([key]) => key.startsWith('1|')).map(([, found]) => found);
+    const nameOf = (entries) => entries.map(({symbol}) => symbol).join('#');
+    assert.deepEqual(answers.filter((found) => found.length > 1).map((found) => found.map(nameOf).join(' ')).sort(),
+        ['10₂₅ 10₅₆', '10₄₀ 10₁₀₃', '5₁ 10₁₃₂', '8₁₆ 10₁₅₆', '8₈ 10₁₂₉', '9₁₂ 4₁#5₂']);
+    const primes = answers.flat().filter((entries) => entries.length === 1);
+    assert.equal(primes.length, ENCYCLOPEDIA.filter((e) => e.components === 1).length);
+    // Hasta ocho cruces: 3+3 y 3+5 (dos) en dos versiones, 3+4 y 4+4 en una
+    const crossingsOf = (entries) => entries.reduce((sum, {crossings}) => sum + crossings, 0);
+    const sums = answers.flat().filter((entries) => entries.length > 1);
+    assert.deepEqual(sums.filter((entries) => crossingsOf(entries) <= 8).map(nameOf).sort(),
+        ['3₁#3₁', '3₁#3₁', '3₁#4₁', '3₁#5₁', '3₁#5₁', '3₁#5₂', '3₁#5₂', '4₁#4₁']);
+    // Tres tréboles: los tres iguales, o uno distinto
+    assert.equal(sums.filter((entries) => nameOf(entries) === '3₁#3₁#3₁').length, 2);
+    assert.equal(Math.max(...sums.map(crossingsOf)), COMPLETE_CROSSINGS);
 });
 
 /** Trazos al azar, siempre los mismos: curvas suaves con varias vueltas. */
@@ -139,7 +147,13 @@ test('lo que se dice de cada dibujo', () => {
     assert.match(say(flipCrossing(rings, 0)), /cuerdas sueltas/);
     assert.match(say(draw(stroke(circle, 200, 500, 100), stroke(trefoil, 650, 500, 250))),
         /^Son 2 piezas sueltas\. 1: No está.* 2: Es este/);
-    const unknown = {entries: [], unlinked: false, certain: false};
+    // Con un solo recorrido de cinco cruces no puede ser el 10₁₃₂
+    const cinquefoil = (t) => [Math.cos(2 * t), Math.sin(2 * t)].map((v) => v * (1 + 0.4 * Math.cos(5 * t)) / 1.4);
+    assert.equal(say(draw(stroke(cinquefoil))), 'Es este: Cinquefoil (5₁).');
+    const unknown = {entries: [], others: [], unlinked: false, certain: false};
+    assert.match(identityText([{...unknown, components: 1, entries: [findEntry('trefoil')],
+        others: [[findEntry('figureEight')]]}]),
+        /que Trébol \(3₁\), o Ocho \(4₁\):/);
     assert.match(identityText([{...unknown, components: 1}]), /más/);
     assert.match(identityText([{...unknown, components: 2}]), /no está en el catálogo/);
     assert.match(identityText([{...unknown, components: 1, entries: [ENCYCLOPEDIA[1], ENCYCLOPEDIA[1]],

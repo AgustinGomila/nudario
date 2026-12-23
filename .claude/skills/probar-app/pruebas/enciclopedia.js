@@ -1,4 +1,4 @@
-/** Enciclopedia: cada clasificación, una ficha abierta, el celular, y abrir uno en la app. */
+/** Catálogo: las categorías, los filtros, cada agrupación, una ficha abierta, el celular, y abrir uno en la app. */
 export default async (p) => {
     const marco = document.createElement('iframe');
     marco.style.cssText = 'position: fixed; inset: 0; z-index: 9; width: 100%; height: 100%; border: 0';
@@ -17,8 +17,11 @@ export default async (p) => {
     p.exigir(pintada($('detail-drawing')), 'una ficha abierta enseguida ya tiene su dibujo');
     $('detail-close').click();
     const todas = () => fichas().every((ficha) => pintada(ficha.querySelector('canvas')));
-    for (let k = 0; k < 200 && !todas(); k++) await new Promise((r) => setTimeout(r, 50));
-    p.exigir(todas(), 'todas tienen su dibujo');
+    const dibujadas = async (donde) => {
+        for (let k = 0; k < 200 && !todas(); k++) await new Promise((r) => setTimeout(r, 50));
+        p.exigir(todas(), `todas tienen su dibujo: ${donde}`);
+    };
+    await dibujadas('nudos');
 
     const clasificar = (valor) => {
         $('grouping').value = valor;
@@ -33,11 +36,29 @@ export default async (p) => {
         entra(value);
     }
     clasificar('crossings');
-    for (const opcion of doc.querySelectorAll('input[name="encyclopedia-kind"]')) {
-        opcion.click();
-        salida.grupos[opcion.value] = fichas().length;
+    const categoria = (valor) => doc.querySelector(`input[value="${valor}"]`).click();
+    for (const {value} of doc.querySelectorAll('input[name="encyclopedia-kind"]')) {
+        categoria(value);
+        await dibujadas(value);
+        salida.grupos[value] = fichas().length;
+        entra(value);
     }
-    doc.querySelector('input[value="all"]').click();
+
+    const filtrar = (nombre, valor) => {
+        const lista = doc.querySelector(`#encyclopedia-filters select[name="${nombre}"]`);
+        lista.value = valor;
+        lista.dispatchEvent(new Event('change'));
+    };
+    categoria('knots');
+    p.exigir($('reset').disabled, 'sin filtros no hay nada que quitar');
+    filtrar('crossings', '10');
+    filtrar('alternating', '1');
+    p.exigir(fichas().length === 42, 'los 42 no alternantes de diez cruces');
+    filtrar('mirror', '0');
+    p.exigir(fichas().length === 0, 'ninguno de ellos es igual a su espejo');
+    salida.ninguno = $('count').textContent;
+    $('reset').click();
+    p.exigir(fichas().length === 250 && doc.activeElement.name === 'crossings', 'se quitan los filtros');
 
     const abrir = (simbolo) => {
         fichas().find((ficha) => ficha.querySelector('strong').textContent === simbolo).click();
@@ -50,8 +71,14 @@ export default async (p) => {
     };
     marco.style.width = '390px';
     entra('celular');
+    categoria('links');
+    entra('enlaces en el celular');
     abrir('6³₂');
     marco.style.width = '100%';
+    categoria('tori');
+    abrir('T(3, 4)');
+    categoria('knots');
+    abrir('10₁₂₃');
     const direccion = abrir('8₁₈');
 
     // La dirección de la ficha abre ese nudo en la app

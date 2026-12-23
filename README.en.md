@@ -54,8 +54,8 @@ screen and works offline.
   the fourth.
 - Rotation of the knot around the axis of your choice. Both rotations have adjustable speed.
 - The Alexander polynomial step by step: arcs, one equation per crossing, matrix and determinant, on the knot as it is.
-- A catalog with the prime knots with up to eight crossings and the prime links with up to seven, classified by
-  crossings, determinant, genus and other invariants. Each one opens in 3D.
+- A catalog with the prime knots with up to ten crossings, the prime links with up to nine and the torus knots. They can
+  be filtered and grouped by alternation, three-colorability, chirality and other invariants. Each one opens in 3D.
 - Drawing a knot by hand: the page says which one it is, shows it in 3D, and it can be shared through its address.
 - Building Celtic knots on a regular or circular grid, replacing crossings with walls. It also says which knot they are,
   shows them in 3D, and they can be shared through their address.

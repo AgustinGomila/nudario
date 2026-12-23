@@ -38,6 +38,7 @@
             <li><a href="#alexander">The Alexander polynomial</a></li>
             <li><a href="#jones">The Jones polynomial</a></li>
             <li><a href="#quiralidad">Chirality</a></li>
+            <li><a href="#alternancia">Alternation</a></li>
             <li><a href="#seifert">Seifert surfaces</a></li>
             <li><a href="#cuatro">The fourth dimension</a></li>
             <li><a href="#relajacion">Relaxing without cutting</a></li>
@@ -206,10 +207,30 @@
             this does not lead from one to the other either. Today it can be seen with the Jones polynomial: in the
             table above, that of the trefoil and that of its image are different.</p>
         <p>Not every knot is chiral. The figure eight can be turned into its image by moving the rope, without cutting
-            it. Of the 35 prime knots with three to eight crossings, only seven are like that: 4₁, 6₃, 8₃, 8₉, 8₁₂, 8₁₇
-            and 8₁₈.</p>
+            it. Of the 249 prime knots with three to ten crossings, only twenty are like that: 4₁, 6₃, five with
+            eight crossings and thirteen with ten.</p>
         <p>The Jones polynomial is not always enough: the knot 9₄₂ is chiral, and its polynomial is the same as that of
             its image.</p>
+    </section>
+
+    <section id="alternancia">
+        <h2>Alternation</h2>
+        <p>Following the rope in a diagram, at each crossing it passes over or under. If it always takes turns, the
+            diagram is alternating, and a knot is alternating if it has a diagram like that. Looking at one drawing is
+            not enough: the same knot also has diagrams that do not alternate.</p>
+        <div class="pair" id="theory-alternation"></div>
+        <p>Up to seven crossings, every knot is alternating. At eight, the first three that are not appear: 8₁₉, 8₂₀ and
+            8₂₁. At nine they are 8 out of 49, and at ten, 42 out of 165. Among links, the more crossings, the rarer the
+            alternating ones: Morwen Thistlethwaite proved in 1998 that their proportion tends to zero.</p>
+        <h3>No crossings to spare</h3>
+        <p>In an alternating diagram none can be saved, except those that split it into two pieces joined only by that
+            crossing. Peter Tait assumed it in the 19th century, and in 1987 Louis Kauffman, Kunio Murasugi and
+            Thistlethwaite proved it, all three with the Jones polynomial.</p>
+        <p>This gives a way to recognize them. The difference between the largest and the smallest exponent of the Jones
+            polynomial of a prime knot equals its smallest number of crossings if it is alternating, and is less if it
+            is not. For the trefoil, <i>t</i> + <i>t</i>³ − <i>t</i>⁴, it is 4 − 1 = 3. For 8₁₉ it is 5, and it needs
+            eight crossings: that is how the <a href="enciclopedia.html">catalog</a>, which can be filtered by
+            alternation, decides.</p>
     </section>
 
     <section id="seifert">
@@ -290,7 +311,7 @@
         <h2>Classifying knots</h2>
         <p>Tables order knots by their smallest number of crossings, and they are more than a century old. Making them
             without repetitions is not easy: the ten-crossing table listed the same knot twice until Kenneth Perko
-            noticed it in 1973. The <a href="enciclopedia.html">catalog</a> has those with up to eight.</p>
+            noticed it in 1973. The <a href="enciclopedia.html">catalog</a> has those with up to ten.</p>
         <h3>Sums</h3>
         <p>Two knots are added by tying them one after the other in the same rope. Those that cannot be obtained this
             way, except by adding a circle, are prime, and tables list only those. As with numbers, every knot is a sum
@@ -300,11 +321,12 @@
         <h3>Mirror images</h3>
         <p>A knot and its mirror image have the same crossings, with over and under swapped. Even when they are
             different, like the two trefoils, tables list only one.</p>
-        <h3>Alternating knots</h3>
-        <p>A diagram is alternating if, following the rope, it passes over once and then under once. If, in addition, it
-            has no crossings that can be removed by flipping one part, it cannot be drawn with fewer. This had been
-            suspected since the 19th century, and was proved in 1987 thanks to the Jones polynomial. Up to seven
-            crossings, every knot has a diagram like this. At eight, the first three that do not appear.</p>
+        <h3>Torus knots</h3>
+        <p>Some knots can lie on a torus, the surface of a doughnut, without the rope crossing itself. T(<i>p</i>,
+            <i>q</i>) goes <i>p</i> times around the hole and <i>q</i> times around the tube. It is a single rope if
+            <i>p</i> and <i>q</i> have no common divisors; otherwise, a link. The trefoil is T(2, 3), and 8₁₉ is T(3,
+            4). With <i>p</i> less than <i>q</i>, they need <i>q</i>(<i>p</i> − 1)
+            crossings and <i>p</i> bridges.</p>
         <h3>Bridges</h3>
         <p>Seen from the side, a knot goes up and down. The smallest number of maxima it can be arranged with is its
             bridge number. Only the circle has one.</p>
@@ -323,10 +345,10 @@
         <p>“Draw a knot” finds the crossings of the stroke, calculates the Alexander and Jones polynomials, and compares
             them with those in the catalog and those of the sums of its knots. A match is not always a proof:</p>
         <ul>
-            <li>For a knot with up to eight crossings, it is. They are all on the list, and no two have the same
-                polynomials.</li>
-            <li>With more, it is not: 10₁₃₂ has both polynomials equal to those of 5₁. That is why the app says “most
-                likely”.</li>
+            <li>For a knot with up to ten crossings, it is: they are all on the list. There are only six cases of two
+                with the same polynomials, such as 5₁ and 10₁₃₂, and there the app names both.</li>
+            <li>With more crossings, it is not: it may be one that is not on the list. That is why the app says it is
+                not a proof.</li>
             <li>If the Jones polynomial is 1, it is a circle, by the result of Tuzun and Sikora: the app accepts
                 drawings with up to 20 crossings.</li>
             <li>For a link, the Jones polynomial depends on the direction of each rope. Its coefficients and the linking
@@ -377,9 +399,6 @@
             also works the other way: Jonathan Gross and Thomas Tucker proved that every alternating link can be drawn
             like this, on a large enough grid and with the right walls. Those that are not alternating, such as 8₁₉,
             never come out.</p>
-        <p>Also, an alternating diagram has no crossings to spare, except those that split it into two pieces joined
-            only by that crossing. Peter Tait assumed it in the 19th century, and in 1987 Louis Kauffman, Kunio Murasugi
-            and Morwen Thistlethwaite proved it, all three with the Jones polynomial.</p>
     </section>
 
     <section id="tabla">

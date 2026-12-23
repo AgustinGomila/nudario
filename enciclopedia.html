@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1" name="viewport">
     <title>Catálogo · Nudario</title>
-    <meta content="Los nudos de hasta ocho cruces y los enlaces de hasta siete, clasificados por sus invariantes."
+    <meta content="Nudos de hasta diez cruces, enlaces de hasta nueve y tóricos, clasificados por sus invariantes."
           name="description">
     <link href="icono.svg" rel="icon" type="image/svg+xml">
     <link href="iconos/apple-180.png" rel="apple-touch-icon">
@@ -35,15 +35,24 @@
     <p class="standalone"><a href="index.html">← Volver a Nudario</a> · <a href="teoria.html">La teoría</a> ·
         <a href="en/enciclopedia.html" hreflang="en" lang="en">English</a></p>
     <h1>Catálogo de nudos y enlaces</h1>
-    <p>Todos los nudos primos de hasta ocho cruces y los enlaces primos de hasta siete. Primos son los que no se
-        obtienen atando otros dos, uno a continuación del otro. De cada uno y su imagen en el espejo figura uno
-        solo.</p>
+    <p>Todos los nudos primos de hasta diez cruces, los enlaces primos de hasta nueve, y los que se apoyan en un toro.
+        Primos son los que no se obtienen atando otros dos, uno a continuación del otro. De cada uno y su imagen en el
+        espejo figura uno solo.</p>
 </header>
 
 <main>
     <p class="error" hidden id="encyclopedia-error" role="alert"></p>
-    <div class="filters">
-        <label><span>Clasificar por</span>
+    <fieldset class="segmented">
+        <legend class="visually-hidden">Categoría</legend>
+        <label><input autocomplete="off" checked name="encyclopedia-kind" type="radio"
+                value="knots"><span>Nudos</span></label>
+        <label><input autocomplete="off" name="encyclopedia-kind" type="radio"
+                value="links"><span>Enlaces</span></label>
+        <label><input autocomplete="off" name="encyclopedia-kind" type="radio"
+                value="tori"><span>Toros</span></label>
+    </fieldset>
+    <div class="filters" id="encyclopedia-filters">
+        <label><span>Agrupar por</span>
             <select autocomplete="off" id="encyclopedia-grouping">
                 <option value="crossings">Cruces</option>
                 <option value="components">Cuerdas</option>
@@ -55,17 +64,10 @@
                 <option value="mirror">Imagen en el espejo</option>
             </select>
         </label>
-        <fieldset class="segmented">
-            <legend class="visually-hidden">Mostrar</legend>
-            <label><input autocomplete="off" checked name="encyclopedia-kind" type="radio"
-                    value="all"><span>Todos</span></label>
-            <label><input autocomplete="off" name="encyclopedia-kind" type="radio"
-                    value="knots"><span>Nudos</span></label>
-            <label><input autocomplete="off" name="encyclopedia-kind" type="radio"
-                    value="links"><span>Enlaces</span></label>
-        </fieldset>
     </div>
-    <p aria-live="polite" class="explanation" id="encyclopedia-explanation"></p>
+    <p class="filtered"><span aria-live="polite" id="encyclopedia-count"></span>
+        <button id="encyclopedia-reset" type="button">Quitar los filtros</button></p>
+    <p class="explanation" id="encyclopedia-explanation"></p>
     <div id="encyclopedia-groups"></div>
 </main>
 

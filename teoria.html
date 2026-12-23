@@ -46,6 +46,7 @@
             <li><a href="#alexander">El polinomio de Alexander</a></li>
             <li><a href="#jones">El polinomio de Jones</a></li>
             <li><a href="#quiralidad">Quiralidad</a></li>
+            <li><a href="#alternancia">Alternancia</a></li>
             <li><a href="#seifert">Superficies de Seifert</a></li>
             <li><a href="#cuatro">La cuarta dimensión</a></li>
             <li><a href="#relajacion">Relajar sin cortar</a></li>
@@ -211,8 +212,28 @@
             tampoco así se llega de uno al otro. Hoy se ve con el polinomio de Jones: en la tabla de arriba, el del
             trébol y el de su imagen son distintos.</p>
         <p>No todos los nudos son quirales. El ocho se puede llevar a su imagen moviendo la cuerda, sin cortarla. De los
-            35 nudos primos de entre tres y ocho cruces, solo siete son así: 4₁, 6₃, 8₃, 8₉, 8₁₂, 8₁₇ y 8₁₈.</p>
+            249 nudos primos de entre tres y diez cruces, solo veinte son así: 4₁, 6₃, cinco de ocho cruces y trece de
+            diez.</p>
         <p>El de Jones no siempre alcanza: el nudo 9₄₂ es quiral, y su polinomio es igual al de su imagen.</p>
+    </section>
+
+    <section id="alternancia">
+        <h2>Alternancia</h2>
+        <p>Al recorrer la cuerda en un diagrama, en cada cruce se pasa por arriba o por abajo. Si siempre es una vez y
+            una, el diagrama es alternante, y un nudo es alternante si tiene alguno así. No alcanza con mirar un dibujo:
+            el mismo nudo también tiene diagramas que no alternan.</p>
+        <div class="pair" id="theory-alternation"></div>
+        <p>Hasta siete cruces todos los nudos son alternantes. Con ocho aparecen los primeros tres que no: 8₁₉, 8₂₀ y
+            8₂₁. Con nueve son 8 de 49, y con diez, 42 de 165. Entre los enlaces, cuantos más cruces, más raros son los
+            alternantes: Morwen Thistlethwaite probó en 1998 que su proporción tiende a cero.</p>
+        <h3>No sobran cruces</h3>
+        <p>En un diagrama alternante no se puede ahorrar ninguno, salvo los que lo parten en dos piezas unidas solo por
+            ese cruce. Peter Tait lo supuso en el siglo XIX, y lo probaron en 1987 Louis Kauffman, Kunio Murasugi y
+            Thistlethwaite, los tres con el polinomio de Jones.</p>
+        <p>De ahí sale una manera de reconocerlos. La diferencia entre el mayor y el menor exponente del polinomio de
+            Jones de un nudo primo es igual a su cantidad mínima de cruces si es alternante, y menor si no lo es. En el
+            trébol, <i>t</i> + <i>t</i>³ − <i>t</i>⁴, es 4 − 1 = 3. En el 8₁₉ es 5, y necesita ocho cruces: así decide
+            el <a href="enciclopedia.html">catálogo</a>, que se puede filtrar por alternancia.</p>
     </section>
 
     <section id="seifert">
@@ -292,7 +313,7 @@
         <h2>Clasificar nudos</h2>
         <p>Las tablas ordenan los nudos por su menor cantidad de cruces, y tienen más de un siglo. No es fácil hacerlas
             sin repetir: en la de diez cruces figuraron dos veces el mismo hasta que Kenneth Perko lo notó, en 1973. El
-            <a href="enciclopedia.html">catálogo</a> tiene los de hasta ocho.</p>
+            <a href="enciclopedia.html">catálogo</a> tiene los de hasta diez.</p>
         <h3>Sumas</h3>
         <p>Dos nudos se suman atándolos uno a continuación del otro en la misma cuerda. Los que no se obtienen así,
             salvo sumando un círculo, son primos, y las tablas traen solo esos. Como con los números, todo nudo es una
@@ -302,11 +323,12 @@
         <h3>Espejos</h3>
         <p>Un nudo y su imagen en el espejo tienen los mismos cruces, con arriba y abajo cambiados. Aunque sean
             distintos, como los dos tréboles, las tablas traen solo uno.</p>
-        <h3>Alternantes</h3>
-        <p>Un diagrama es alternante si, al recorrer la cuerda, se pasa una vez por arriba y una por abajo. Si además no
-            tiene cruces que se puedan sacar dando vuelta una parte, ya no se puede dibujar con menos. Eso se sospechaba
-            desde el siglo XIX, y se demostró en 1987 gracias al polinomio de Jones. Hasta siete cruces, todos los nudos
-            tienen un diagrama así. Con ocho aparecen los primeros tres que no.</p>
+        <h3>Tóricos</h3>
+        <p>Hay nudos que se pueden apoyar en un toro, la superficie de una rosquilla, sin que la cuerda se cruce.
+            T(<i>p</i>, <i>q</i>) da <i>p</i> vueltas alrededor del agujero y <i>q</i> por el tubo. Es una sola cuerda
+            si <i>p</i> y <i>q</i> no tienen divisores en común; si no, un enlace. El trébol es T(2, 3), y el 8₁₉, T(3,
+            4). Con <i>p</i> menor que <i>q</i>, necesitan <i>q</i>(<i>p</i> − 1) cruces y
+            <i>p</i> puentes.</p>
         <h3>Puentes</h3>
         <p>Mirado de costado, un nudo sube y baja. La menor cantidad de máximos con que se lo puede acomodar es su
             número de puentes. Solo el círculo tiene uno.</p>
@@ -325,10 +347,9 @@
         <p>«Dibujar un nudo» busca los cruces del trazo, calcula los polinomios de Alexander y de Jones, y los compara
             con los del catálogo y los de las sumas de sus nudos. Que coincidan no siempre es una prueba:</p>
         <ul>
-            <li>Hasta ocho cruces, lo es para un nudo. Están todos en la lista, y no hay dos con los mismos
-                polinomios.</li>
-            <li>Con más, no: el 10₁₃₂ tiene los dos polinomios iguales a los del 5₁. Por eso la app dice «lo más
-                probable».</li>
+            <li>Con hasta diez cruces, lo es para un nudo: están todos en la lista. Hay solo seis casos de dos con los
+                mismos polinomios, como el 5₁ y el 10₁₃₂, y ahí la app nombra a los dos.</li>
+            <li>Con más cruces, no: puede ser uno que no está en la lista, y la app dice que no es una prueba.</li>
             <li>Si el de Jones es 1, es un círculo, por el resultado de Tuzun y Sikora: la app acepta dibujos de hasta
                 20 cruces.</li>
             <li>En un enlace, el de Jones depende del sentido de cada cuerda. Se comparan sus coeficientes y el número
@@ -378,9 +399,6 @@
             al revés: Jonathan Gross y Thomas Tucker probaron que todo enlace alternante se puede dibujar así, en una
             grilla bastante grande y con los muros adecuados. Los que no son alternantes, como el 8₁₉, no salen
             nunca.</p>
-        <p>Además, en un diagrama alternante no sobran cruces, salvo los que lo parten en dos piezas unidas solo por él.
-            Peter Tait lo supuso en el siglo XIX, y lo probaron en 1987 Louis Kauffman, Kunio Murasugi y Morwen
-            Thistlethwaite, los tres con el polinomio de Jones.</p>
     </section>
 
     <section id="tabla">

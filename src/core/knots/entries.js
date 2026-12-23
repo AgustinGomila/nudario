@@ -10,6 +10,7 @@ import {celticDrawing, celticId, readCeltic} from './celtic.js';
 import {drawingId, liftDrawing, readDrawing, topologyOf} from './drawing.js';
 import {BASE_VERTICES, ENCYCLOPEDIA, VERTICES_PER_CROSSING} from './encyclopedia.js';
 import {identify} from './identify.js';
+import {TORUS_KNOTS} from './torus-knots.js';
 
 /**
  * @typedef {Object} DrawnEntry
@@ -34,10 +35,11 @@ let lastDrawn = null;
 
 /**
  * @param {string} id
- * @returns {import('./catalog.js').CatalogEntry|import('./encyclopedia.js').EncyclopediaEntry|DrawnEntry|null}
+ * @returns {import('./catalog.js').CatalogEntry|import('./encyclopedia.js').EncyclopediaEntry
+ *   |import('./torus-knots.js').TorusEntry|DrawnEntry|null}
  */
 export function findEntry(id) {
-    const known = CATALOG.find((entry) => entry.id === id) ?? ENCYCLOPEDIA.find((entry) => entry.id === id);
+    const known = [CATALOG, ENCYCLOPEDIA, TORUS_KNOTS].flat().find((entry) => entry.id === id);
     if (known) return known;
     if (lastDrawn?.id === id) return lastDrawn;
     const pattern = readCeltic(id), drawing = readDrawing(id);
