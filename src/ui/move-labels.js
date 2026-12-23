@@ -1,5 +1,6 @@
 /** MoveLabels — Carteles que marcan cada movimiento de Reidemeister donde pasó y se desvanecen. */
 
+import {CssClass} from './page.js';
 import {STRINGS} from './strings.js';
 
 export class MoveLabels {
@@ -13,7 +14,7 @@ export class MoveLabels {
     show(moves) {
         while (this._labels.length < moves.length) {
             const label = this._container.ownerDocument.createElement('span');
-            label.className = 'move';
+            label.className = CssClass.MOVE;
             this._container.append(label);
             this._labels.push(label);
         }

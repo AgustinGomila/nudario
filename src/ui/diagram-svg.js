@@ -1,18 +1,26 @@
 /** DiagramSvg — Un diagrama con sus arcos numerados y sus cruces con letra, para explicarlo. */
 
+import {ArcRole} from '../core/topology/alexander-steps.js';
 import {diagramOutline} from '../render/diagram-outline.js';
+import {CssClass, roleClass} from './page.js';
 
 const NAMESPACE = 'http://www.w3.org/2000/svg';
 /** Medidas respecto del ancho del diagrama. */
 const LINE = 0.016, LABEL = 0.027, BESIDE = 0.055, MARGIN = 0.07, BARB = 0.036;
 /** Lugar de la flecha sobre su arco; el número va en la mitad. */
 const ARROW_AT = 0.78;
+/** De cada lado de la punta con el arco, en radianes. */
+const BARB_ANGLE = 0.5;
+/** Tamaño de las letras, en radios del círculo: la de un cruce, y los números de una cifra o de más. */
+const CROSSING_SIZE = 1.6, NUMBER_SIZE = Object.freeze({short: 1.4, long: 1.15});
+/** Corte de los arcos, en anchos de línea. */
+const GAP_LINES = 2;
 
 /**
  * Corte de los arcos para este dibujo, en unidades del nudo.
  * @param {import('../core/knots/knot.js').Knot} knot
  */
-export const outlineGap = (knot) => 2 * knot.radius() * LINE * 2;
+export const outlineGap = (knot) => 2 * knot.radius() * LINE * GAP_LINES;
 
 export class DiagramSvg {
     /** @param {SVGSVGElement} svg */
@@ -38,14 +46,14 @@ export class DiagramSvg {
         this._svg.style.setProperty('--line', String(LINE * size));
 
         this._arcs = outline.arcs.map((line, k) => {
-            const own = line.map(flip), group = this._create('g', {class: 'arc'});
+            const own = line.map(flip), group = this._create('g', {class: CssClass.ARC});
             group.append(this._create('path', {d: path(own)}), this._create('path', {d: arrow(own, BARB * size)}),
                 ...this._label(own[own.length >> 1], String(k + 1), LABEL * size));
             return group;
         });
         this._crossings = outline.crossings.map(({at, beside}, k) => {
             const [x, y] = flip([0, 1].map((c) => at[c] + BESIDE * size * beside[c]));
-            const text = this._create('text', {class: 'crossing', x, y, 'font-size': 1.6 * LABEL * size});
+            const text = this._create('text', {class: CssClass.CROSSING, x, y, 'font-size': CROSSING_SIZE * LABEL * size});
             text.textContent = crossingName(k);
             return text;
         });
@@ -59,12 +67,12 @@ export class DiagramSvg {
      * @param {{over: number, right: number, left: number}|null} relation
      */
     focus(crossing, relation) {
-        this._svg.classList.toggle('is-focused', relation !== null);
+        this._svg.classList.toggle(CssClass.FOCUSED, relation !== null);
         this._arcs.forEach((arc, k) => {
-            const role = relation && ['over', 'right', 'left'].find((name) => relation[name] === k);
-            arc.setAttribute('class', role ? `arc is-${role}` : 'arc');
+            const role = relation && Object.values(ArcRole).find((name) => relation[name] === k);
+            arc.setAttribute('class', role ? `${CssClass.ARC} ${roleClass(role)}` : CssClass.ARC);
         });
-        this._crossings.forEach((text, k) => text.classList.toggle('is-current', k === crossing));
+        this._crossings.forEach((text, k) => text.classList.toggle(CssClass.CURRENT, k === crossing));
     }
 
     /**
@@ -74,7 +82,7 @@ export class DiagramSvg {
      * @param {number} radius
      */
     _label([x, y], content, radius) {
-        const text = this._create('text', {x, y, 'font-size': (content.length > 1 ? 1.15 : 1.4) * radius});
+        const text = this._create('text', {x, y, 'font-size': (content.length > 1 ? NUMBER_SIZE.long : NUMBER_SIZE.short) * radius});
         text.textContent = content;
         return [this._create('circle', {cx: x, cy: y, r: radius}), text];
     }
@@ -108,5 +116,5 @@ function arrow(points, size) {
     const k = Math.max(1, Math.round(ARROW_AT * (points.length - 1)));
     const [x, y] = points[k], angle = Math.atan2(y - points[k - 1][1], x - points[k - 1][0]);
     const barb = (turn) => [x - size * Math.cos(angle + turn), y - size * Math.sin(angle + turn)];
-    return path([barb(0.5), [x, y], barb(-0.5)]);
+    return path([barb(BARB_ANGLE), [x, y], barb(-BARB_ANGLE)]);
 }

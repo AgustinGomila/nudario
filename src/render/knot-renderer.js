@@ -4,14 +4,18 @@
  * No conoce la simulación ni la interfaz: recibe el nudo, la cámara y un estilo por cuadro.
  */
 
-import {createProgram} from './gl-program.js';
+import {createProgram, describeAttributes} from './gl-program.js';
 import {RoomRenderer} from './room-renderer.js';
 import {setStrandColor} from './strand-color.js';
 import {SurfaceRenderer} from './surface-renderer.js';
-import {TubeMesh, VERTEX_FLOATS} from './tube-mesh.js';
+import {TubeMesh, VERTEX_LAYOUT} from './tube-mesh.js';
 import {FRAGMENT_SHADER, VERTEX_SHADER} from './tube-shaders.js';
 
 const MAX_PIXEL_RATIO = 2;
+/** Lo de atrás se funde con el fondo: desde dónde, en radios del nudo hacia la cámara. Termina a un radio del centro. */
+const VEIL_START = 0.3;
+/** Centro y radio de lo señalado. */
+const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
 const LIGHT = Object.freeze([-0.35, 0.75, 0.56]);   // relativa a la cámara: derecha, arriba, atrás
 
 /**
@@ -101,9 +105,9 @@ export class KnotRenderer {
         gl.uniform3fv(u.uLight, light);
         gl.uniform3fv(u.uBackground, style.background);
         setStrandColor(gl, u, style);
-        gl.uniform4fv(u.uHighlight, style.highlight ? [...style.highlight.point, style.highlight.radius] : [0, 0, 0, 0]);
+        gl.uniform4fv(u.uHighlight, style.highlight ? [...style.highlight.point, style.highlight.radius] : NO_HIGHLIGHT);
         const reach = this._knot.radius();
-        gl.uniform2f(u.uDepthRange, camera.distance - 0.3 * reach, camera.distance + reach);
+        gl.uniform2f(u.uDepthRange, camera.distance - VEIL_START * reach, camera.distance + reach);
         gl.drawElements(gl.TRIANGLES, this._mesh.indices.length, gl.UNSIGNED_INT, 0);
         if (!seifert) return;
         this._surfaceRenderer.render(seifert.surface, {
@@ -122,9 +126,6 @@ export class KnotRenderer {
         this._indexBuffer = gl.createBuffer();
         gl.bindVertexArray(this._vertexArray);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._vertexBuffer);
-        [[0, 3, 0], [1, 3, 3], [2, 2, 6]].forEach(([location, size, offset]) => {
-            gl.enableVertexAttribArray(location);
-            gl.vertexAttribPointer(location, size, gl.FLOAT, false, 4 * VERTEX_FLOATS, 4 * offset);
-        });
+        describeAttributes(gl, VERTEX_LAYOUT);
     }
 }

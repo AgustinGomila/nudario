@@ -8,13 +8,15 @@ import {foxDeterminant, normalize} from './alexander.js';
 import {simplestView} from './crossings.js';
 import {arcRelations, buildDiagram} from './diagram.js';
 
+/** @enum {string} — papel de un arco en un cruce, visto desde la hebra de arriba en su sentido */
+export const ArcRole = Object.freeze({OVER: 'over', RIGHT: 'right', LEFT: 'left'});
+
 /**
  * @typedef {Object} AlexanderSteps
  * @property {number[]} direction — hacia el observador
  * @property {import('./crossings.js').Crossing[]} crossings
  * @property {import('./diagram.js').Arc[]} arcs
- * @property {{over: number, right: number, left: number}[]} relations — arcos de cada cruce, vistos desde la
- *   hebra de arriba en su sentido
+ * @property {{over: number, right: number, left: number}[]} relations — arcos de cada cruce, por ArcRole
  * @property {number[][][]} matrix — por cruce y arco, el coeficiente [de 1, de t]
  * @property {number[]} determinant — sin la última fila ni la última columna, tal como sale
  * @property {number[]} polynomial — el anterior, sin el factor ±tᵏ

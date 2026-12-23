@@ -4,10 +4,21 @@
  */
 
 /** La misma clave se lee en index.html antes de dibujar la página, para que no parpadee. */
-const STORAGE_KEY = 'nudario-theme';
+export const STORAGE_KEY = 'nudario-theme';
 
 /** @enum {string} — AUTO: el del sistema */
 export const ThemeChoice = Object.freeze({AUTO: 'auto', LIGHT: 'light', DARK: 'dark'});
+
+/** Propiedades de styles/main.css con los colores que usa el dibujo; las listas, en el orden de sus índices. */
+export const ColorProperty = Object.freeze({
+    BACKGROUND: '--stage', WALL: '--wall', GRID: '--wall-grid', ARROW: '--arrow',
+    STRANDS: Object.freeze(['--strand-1', '--strand-2', '--strand-3']),
+    ARCS: Object.freeze(['--arc-1', '--arc-2', '--arc-3']),
+    SIGNS: Object.freeze(['--sign-plus', '--sign-minus']),
+    SEIFERT: Object.freeze(['--seifert-front', '--seifert-back']),
+});
+/** Valor máximo de cada componente en CSS. */
+const MAX_CHANNEL = 255;
 
 /** @param {Document} document @returns {string} ThemeChoice */
 export function themeChoice(document) {
@@ -40,13 +51,13 @@ export function readTheme(document) {
         return getComputedStyle(probe).color;
     };
     const rgb = (name) => parseRgb(css(name));
-    const strandsCss = ['--strand-1', '--strand-2', '--strand-3'].map(css);
+    const strandsCss = ColorProperty.STRANDS.map(css);
     const theme = {
-        background: rgb('--stage'), wall: rgb('--wall'), grid: rgb('--wall-grid'),
+        background: rgb(ColorProperty.BACKGROUND), wall: rgb(ColorProperty.WALL), grid: rgb(ColorProperty.GRID),
         strands: strandsCss.map(parseRgb), strandsCss,
-        arcs: ['--arc-1', '--arc-2', '--arc-3'].map(rgb),
-        signs: ['--sign-plus', '--sign-minus'].map(rgb), arrow: rgb('--arrow'),
-        seifert: ['--seifert-front', '--seifert-back'].map(rgb),
+        arcs: ColorProperty.ARCS.map(rgb),
+        signs: ColorProperty.SIGNS.map(rgb), arrow: rgb(ColorProperty.ARROW),
+        seifert: ColorProperty.SEIFERT.map(rgb),
     };
     probe.remove();
     return theme;
@@ -59,5 +70,5 @@ export function readTheme(document) {
 function parseRgb(css) {
     const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(css);
     if (!match) throw new Error(`Color inválido: "${css}" (se espera uno opaco)`);
-    return match.slice(1).map((v) => Number(v) / 255);
+    return match.slice(1).map((v) => Number(v) / MAX_CHANNEL);
 }

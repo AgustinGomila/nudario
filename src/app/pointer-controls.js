@@ -7,8 +7,11 @@
 
 /** Distancia máxima a la cuerda, en píxeles, para agarrarla. */
 const PICK_DISTANCE = Object.freeze({mouse: 14, pen: 18, touch: 28});
+/** Radianes por píxel, y zoom por unidad de rueda. */
 const ROTATE_SPEED = 0.008;
 const WHEEL_SPEED = 0.0012;
+/** @enum {string} — MOVE: sobre el fondo */
+const Cursor = Object.freeze({MOVE: 'move', GRAB: 'grab', GRABBING: 'grabbing'});
 
 export class PointerControls {
     /**
@@ -163,6 +166,6 @@ export class PointerControls {
 
     _updateCursor() {
         const down = this._pointers.size > 0;
-        this._canvas.style.cursor = down ? 'grabbing' : this.hoveredVertex !== null ? 'grab' : 'move';
+        this._canvas.style.cursor = down ? Cursor.GRABBING : this.hoveredVertex !== null ? Cursor.GRAB : Cursor.MOVE;
     }
 }

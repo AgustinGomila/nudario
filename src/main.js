@@ -1,4 +1,5 @@
 import {App} from './app/app.js';
+import {ElementId, findElement} from './ui/page.js';
 import {STRINGS} from './ui/strings.js';
 
 try {
@@ -8,7 +9,7 @@ try {
     window.nudario = app;
 } catch (error) {
     console.error(error);
-    const message = document.getElementById('error');
+    const message = findElement(document, ElementId.ERROR);
     message.textContent = STRINGS.startError;
     message.hidden = false;
 }

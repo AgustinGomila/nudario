@@ -1,10 +1,15 @@
 /** strings.js — Textos que arma el código. Los fijos están en index.html. */
 
+import {COLORS} from '../core/topology/coloring.js';
+
+/** El menos tipográfico: del ancho del +. */
+export const MINUS = '−';
+
 /**
- * Entero con su signo; el menos es el tipográfico.
+ * Entero con su signo.
  * @param {number} n
  */
-const signed = (n) => (n > 0 ? `+${n}` : String(n).replace('-', '−'));
+const signed = (n) => (n > 0 ? `+${n}` : String(n).replace('-', MINUS));
 
 export const STRINGS = Object.freeze({
     startError: 'No se pudo iniciar: hace falta un navegador con WebGL2.',
@@ -24,7 +29,7 @@ export const STRINGS = Object.freeze({
             note: 'Parece un nudo y no lo es. Con repulsión lejana se deshace solo.'
         },
     }),
-    /** Por valor de Phase (app/knot-session.js), más `held`: frenado en un movimiento de Reidemeister. */
+    /** Por valor de Phase (app/knot-session.js). */
     phases: Object.freeze({relaxing: 'Relajando', settled: 'Acomodado', paused: 'En pausa', held: 'Frenado en un movimiento',
         four: 'Girando en 4D, sin relajarse'}),
     steps: (n) => `${n.toLocaleString('es')} pasos`,
@@ -49,7 +54,7 @@ export const STRINGS = Object.freeze({
     /** Uno por par de cuerdas; un nudo no tiene. */
     linking: (numbers) => (numbers.length ? numbers.map(signed).join(', ') : '—'),
     /** Cuenta todos los coloreos; los tres de un solo color existen siempre. */
-    colorings: (count) => (count > 3 ? `Sí, de ${count - 3} maneras` : 'No'),
+    colorings: (count) => (count > COLORS ? `Sí, de ${count - COLORS} maneras` : 'No'),
     /** La ventana del polinomio paso a paso. Los cruces se nombran con letras y los arcos con números. */
     alexander: Object.freeze({
         arcs: (arcs, crossings) => (crossings === 0
@@ -62,6 +67,11 @@ export const STRINGS = Object.freeze({
             from: 10,
             text: 'Son muchos cruces. Si dejás que el nudo se relaje y volvés a abrir esta ventana, van a ser menos.',
         }),
+        /** La ecuación de un cruce, por ArcRole: lo que une cada término con el anterior y lo que multiplica al arco. */
+        equation: Object.freeze({
+            over: {join: ' ', factor: '(1 − t) '}, right: {join: ' + ', factor: 't '}, left: {join: ' − ', factor: ''}, end: ' = 0',
+        }),
+        emptyCell: '·',
         noCrossings: 'Sin cruces no hay ecuaciones.',
         unknown: (arc) => `x${[...String(arc)].map((d) => '₀₁₂₃₄₅₆₇₈₉'[d]).join('')}`,
         rule: 'Parate sobre el arco de arriba, mirando hacia donde va su flecha. Ese arco lleva 1 − t, el que queda a la '
@@ -79,7 +89,7 @@ export const STRINGS = Object.freeze({
         viewColumns: Object.freeze(['Desde', 'Cruces', 'Determinante', 'Polinomio']),
         colors: (value) => `Con t = −1 el polinomio vale ${value}, sin contar el signo: es el dato «Determinante». Y cada `
             + 'ecuación pasa a decir que el doble del arco de arriba es la suma de los otros dos, que es la regla de los '
-            + `tres colores. Por eso un nudo se colorea justo cuando ese número es múltiplo de 3: este ${value % 3 ? 'no' : 'sí'}.`,
+            + `tres colores. Por eso un nudo se colorea justo cuando ese número es múltiplo de 3: este ${value % COLORS ? 'no' : 'sí'}.`,
         limits: 'Si dos nudos tienen polinomios distintos, son distintos. Al revés no vale: hay nudos distintos con el '
             + 'mismo polinomio.',
     }),

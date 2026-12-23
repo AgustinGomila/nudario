@@ -38,6 +38,12 @@ const STEP = 0.7, MAX_STEPS = 3;
 const TOLERANCE = 0.08;
 /** Cuentas de ángulo sólido entre una pausa y la siguiente. */
 const BATCH = 64;
+/** La fracción de un lado no llega a 1: ese punto es ya el vértice siguiente. */
+const LAST_FRACTION = 0.999;
+/** Más que los vértices de cualquier malla: con él, dos índices entran en un solo número. */
+const INDEX_SPAN = 2 ** 26;
+/** Esquinas de un cubo, como suma de bits x=1, y=2, z=4. */
+const CORNERS = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7]);
 
 /**
  * Los seis tetraedros de un cubo, todos con la diagonal 0–7. Cada esquina es una suma de bits x=1, y=2, z=4,
@@ -97,9 +103,9 @@ function* traceSurface(knot, cell) {
         }
         return index;
     };
-    const edgeVertex = (cube, a, b) => numbered(edges, edgeNodes, 8 * shifted(cube, a) + (b ^ a), cube, a, b);
+    const edgeVertex = (cube, a, b) => numbered(edges, edgeNodes, CORNERS.length * shifted(cube, a) + (b ^ a), cube, a, b);
     const ropeVertex = (cube, [a, b, c]) => -1
-        - numbered(faces, faceNodes, 64 * shifted(cube, a) + 8 * (b ^ a) + (c ^ a), cube, a, b, c);
+        - numbered(faces, faceNodes, CORNERS.length * (CORNERS.length * shifted(cube, a) + (b ^ a)) + (c ^ a), cube, a, b, c);
 
     const queue = [], seen = new Set();
     const visit = (cube) => {
@@ -112,7 +118,7 @@ function* traceSurface(knot, cell) {
     let pending = 0;
     while (queue.length > 0) {
         const cube = queue.pop(), before = values.length;
-        const at = [0, 1, 2, 3, 4, 5, 6, 7].map((corner) => valueOf(shifted(cube, corner)));
+        const at = CORNERS.map((corner) => valueOf(shifted(cube, corner)));
         // El corte es donde el seno cambia de signo con coseno negativo: ω/2 pasa por el nivel
         const crosses = (a, b) => {
             const sa = values[at[a] + 1], sb = values[at[b] + 1];
@@ -491,7 +497,7 @@ function uniqueSides(triangles) {
     const index = new Map(), ends = [], uses = [];
     for (let i = 0; i < triangles.length; i++) {
         const a = triangles[i], b = triangles[i % 3 === 2 ? i - 2 : i + 1];
-        const key = Math.min(a, b) * 2 ** 26 + Math.max(a, b), found = index.get(key);
+        const key = Math.min(a, b) * INDEX_SPAN + Math.max(a, b), found = index.get(key);
         if (found === undefined) {
             index.set(key, uses.length);
             ends.push(a, b);
@@ -581,7 +587,7 @@ function nearestOnRope({next}, p, [x, y, z]) {
         const a = 3 * i, b = 3 * next[i];
         const dx = p[b] - p[a], dy = p[b + 1] - p[a + 1], dz = p[b + 2] - p[a + 2];
         const ex = x - p[a], ey = y - p[a + 1], ez = z - p[a + 2];
-        const t = Math.max(0, Math.min(0.999, (ex * dx + ey * dy + ez * dz) / (dx * dx + dy * dy + dz * dz)));
+        const t = Math.max(0, Math.min(LAST_FRACTION, (ex * dx + ey * dy + ez * dz) / (dx * dx + dy * dy + dz * dz)));
         const distance = (ex - t * dx) ** 2 + (ey - t * dy) ** 2 + (ez - t * dz) ** 2;
         if (distance < best) {
             best = distance;

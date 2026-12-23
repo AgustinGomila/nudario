@@ -4,6 +4,10 @@
 
 /** Medidas relativas al lado del lienzo. */
 const LINE = 0.065, GAP = 0.055, MARGIN = 0.1;
+/** @enum {string} — modos del lienzo */
+const Composite = Object.freeze({ERASE: 'destination-out', PAINT: 'source-over'});
+/** Para borrar importa que sea opaco, no cuál. */
+const OPAQUE = '#000';
 
 /**
  * @param {HTMLCanvasElement} canvas — cuadrado
@@ -23,10 +27,10 @@ export function drawThumbnail(canvas, knot, colors) {
     ctx.clearRect(0, 0, size, size);
     for (const i of order) {
         // De abajo hacia arriba: cada lado borra un margen a sus costados y después se pinta
-        ctx.globalCompositeOperation = 'destination-out';
+        ctx.globalCompositeOperation = Composite.ERASE;
         ctx.lineCap = 'butt';
-        stroke(ctx, size * (LINE + GAP), '#000', [[x(i), y(i)], [x(next[i]), y(next[i])]]);
-        ctx.globalCompositeOperation = 'source-over';
+        stroke(ctx, size * (LINE + GAP), OPAQUE, [[x(i), y(i)], [x(next[i]), y(next[i])]]);
+        ctx.globalCompositeOperation = Composite.PAINT;
         ctx.lineCap = 'round';
         // Con sus vecinos, para tapar lo que el margen les borró
         const run = [previous[i], i, next[i], next[next[i]]];

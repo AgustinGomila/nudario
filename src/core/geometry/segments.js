@@ -5,6 +5,9 @@
  * esto miles de veces por cuadro y no puede crear objetos.
  */
 
+/** Dos lados se toman por paralelos si el cuadrado del seno de su ángulo no pasa de esto. */
+const PARALLEL = 1e-12;
+
 /**
  * Lleva un número al intervalo 0..1.
  * @param {number} v
@@ -45,7 +48,7 @@ export function segmentDistance(p, a, b, c, d, contact = null) {
     } else {
         const det = uu * vv - uv * uv;
         // Paralelos (det ≈ 0): cualquier s sirve, el recorte de t hace el resto
-        s = det > 1e-12 * uu * vv ? clamp01((uv * vw - uw * vv) / det) : 0;
+        s = det > PARALLEL * uu * vv ? clamp01((uv * vw - uw * vv) / det) : 0;
         t = (uv * s + vw) / vv;
         if (t < 0) {
             t = 0;

@@ -20,8 +20,10 @@ const SETTLED_MOVEMENT = 2e-4;
 /** En 4D hay tramos que se estiran: cada lado se parte en tantos. */
 const FOUR_DETAIL = 2;
 
-/** @enum {string} — FOUR: girando en cuatro dimensiones */
-export const Phase = Object.freeze({RELAXING: 'relaxing', SETTLED: 'settled', PAUSED: 'paused', FOUR: 'four'});
+/** @enum {string} — HELD: frenado en un movimiento de Reidemeister, lo decide la app; FOUR: girando en cuatro dimensiones */
+export const Phase = Object.freeze({
+    RELAXING: 'relaxing', SETTLED: 'settled', PAUSED: 'paused', HELD: 'held', FOUR: 'four',
+});
 
 export class KnotSession {
     constructor() {

@@ -5,20 +5,23 @@
  * relajarse no se sale de la vista.
  */
 
+import {DEGREE} from '../core/geometry/rotation.js';
 import {multiply, perspective, view} from './matrix.js';
 
-const FOV = 35 * Math.PI / 180;
-const INITIAL = Object.freeze({yaw: 0.75, pitch: 0.5});
+const FOV = 35 * DEGREE;
+const INITIAL = Object.freeze({yaw: 0.75, pitch: 0.5, distance: 50});
 const MAX_PITCH = Math.PI / 2 - 0.01;
 const FIT_MARGIN = 1.12;
 /** Fracción de la diferencia que se corrige por cuadro al seguir el tamaño. */
 const FOLLOW = 0.08;
+/** Lo que se dibuja, en distancias al centro. */
+const CLIP = Object.freeze({near: 0.02, far: 4});
 const ZOOM_RANGE = Object.freeze([3, 400]);
 
 export class OrbitCamera {
     constructor() {
         this.aspect = 1;
-        this.distance = 50;
+        this.distance = INITIAL.distance;
         this.recenter();
     }
 
@@ -33,7 +36,7 @@ export class OrbitCamera {
     }
 
     get viewProjection() {
-        const projection = perspective(FOV, this.aspect, this.distance * 0.02, this.distance * 4);
+        const projection = perspective(FOV, this.aspect, CLIP.near * this.distance, CLIP.far * this.distance);
         return multiply(projection, view(this.eye, this.basis));
     }
 

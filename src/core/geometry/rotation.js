@@ -1,4 +1,14 @@
-/** rotation.js — Giros en el espacio. */
+/** rotation.js — Ejes y giros en el espacio. */
+
+/** Un grado, en radianes. */
+export const DEGREE = Math.PI / 180;
+
+/**
+ * Vector unitario sobre un eje.
+ * @param {number} axis — 0, 1 o 2
+ * @param {number} [length] — con signo
+ */
+export const axisVector = (axis, length = 1) => [0, 1, 2].map((c) => (c === axis ? length : 0));
 
 /**
  * Gira en el lugar todos los vectores de un array plano xyz (fórmula de Rodrigues).

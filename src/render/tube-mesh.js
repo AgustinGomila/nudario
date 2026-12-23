@@ -7,13 +7,18 @@
  */
 
 import {smoothPoint} from '../core/geometry/curves.js';
+import {axisVector} from '../core/geometry/rotation.js';
+import {floatsOf} from './gl-program.js';
 
 /** Puntos por lado y vértices por anillo. */
 const SUBDIVISIONS = 3;
 const SIDES = 16;
 
-/** Floats por vértice: posición (3), normal (3), avance 0..1 sobre la curva, componente. */
-export const VERTEX_FLOATS = 8;
+/** Cada vértice: posición; normal; avance 0..1 sobre la curva y componente. En floats por atributo. */
+export const VERTEX_LAYOUT = Object.freeze([3, 3, 2]);
+export const VERTEX_FLOATS = floatsOf(VERTEX_LAYOUT);
+/** Dos triángulos por cara. */
+const FACE_INDICES = 6;
 
 export class TubeMesh {
     /** @param {import('../core/knots/knot.js').Knot} knot */
@@ -65,9 +70,7 @@ export class TubeMesh {
         const first = 3 * from;
         // Cualquier perpendicular sirve para empezar: se usa el eje menos alineado
         const axis = [0, 1, 2].reduce((a, b) => (Math.abs(t[first + b]) < Math.abs(t[first + a]) ? b : a));
-        const seed = [0, 0, 0];
-        seed[axis] = 1;
-        perpendicular(seed, t, first, n, first);
+        perpendicular(axisVector(axis), t, first, n, first);
         for (let k = 1; k < rings; k++) {
             const o = first + 3 * k;
             perpendicular([n[o - 3], n[o - 2], n[o - 1]], t, o, n, o);
@@ -126,7 +129,7 @@ export class TubeMesh {
  * @param {number} rings — en total
  */
 function buildIndices(knot, rings) {
-    const indices = new Uint32Array(rings * SIDES * 6);
+    const indices = new Uint32Array(rings * SIDES * FACE_INDICES);
     let o = 0;
     knot.components.forEach(({start, count}, component) => {
         const from = start * SUBDIVISIONS + component, total = count * SUBDIVISIONS;
@@ -135,7 +138,7 @@ function buildIndices(knot, rings) {
             for (let s = 0; s < SIDES; s++) {
                 const s2 = (s + 1) % SIDES;
                 indices.set([a + s, a + s2, b + s, b + s, a + s2, b + s2], o);
-                o += 6;
+                o += FACE_INDICES;
             }
         }
     });

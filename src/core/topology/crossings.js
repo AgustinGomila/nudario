@@ -2,6 +2,8 @@
  * crossings.js — Cruces de un nudo visto desde una dirección.
  */
 
+import {axisVector} from '../geometry/rotation.js';
+
 /**
  * @typedef {Object} Crossing
  * @property {number} over — posición sobre la curva de arriba: vértice + fracción del lado
@@ -26,9 +28,7 @@ export function viewBasis(direction) {
     const z = direction.map((v) => v / norm);
     // El eje menos alineado con z, para que el producto no se anule
     const axis = z.map(Math.abs).indexOf(Math.min(...z.map(Math.abs)));
-    const seed = [0, 0, 0];
-    seed[axis] = 1;
-    const x = cross(seed, z);
+    const x = cross(axisVector(axis), z);
     const length = Math.hypot(...x);
     const right = x.map((v) => v / length);
     return {right, up: cross(z, right), toward: z};

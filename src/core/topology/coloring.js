@@ -8,6 +8,9 @@
 
 import {arcRelations} from './diagram.js';
 
+/** Cuántos colores hay: 0, 1 y 2. Es también cuántos coloreos usan uno solo. */
+export const COLORS = 3;
+
 /**
  * Todos los coloreos, incluidos los tres de un solo color.
  * @param {import('../knots/knot.js').Knot} knot
@@ -18,13 +21,13 @@ export function threeColorings(knot, crossings) {
     const {relations, arcCount} = arcRelations(knot, crossings);
     const rows = relations.map(({over, incoming, outgoing}) => {
         const row = new Array(arcCount).fill(0);
-        for (const arc of [over, incoming, outgoing]) row[arc] = (row[arc] + 1) % 3;
+        for (const arc of [over, incoming, outgoing]) row[arc] = (row[arc] + 1) % COLORS;
         return row;
     });
     let colorings = [new Array(arcCount).fill(0)];
     for (const solution of kernel(rows, arcCount)) {
-        colorings = [0, 1, 2].flatMap((factor) =>
-            colorings.map((coloring) => coloring.map((c, arc) => (c + factor * solution[arc]) % 3)));
+        colorings = Array.from({length: COLORS}, (_, factor) => factor).flatMap((factor) =>
+            colorings.map((coloring) => coloring.map((c, arc) => (c + factor * solution[arc]) % COLORS)));
     }
     return colorings;
 }
@@ -50,10 +53,10 @@ function kernel(rows, columns) {
         }
         [rows[rank], rows[found]] = [rows[found], rows[rank]];
         const inverse = rows[rank][column];   // módulo 3, 1 y 2 son su propio inverso
-        const pivot = rows[rank] = rows[rank].map((v) => v * inverse % 3);
+        const pivot = rows[rank] = rows[rank].map((v) => v * inverse % COLORS);
         rows.forEach((row, r) => {
             const factor = row[column];
-            if (r !== rank && factor !== 0) rows[r] = row.map((v, c) => (v + (3 - factor) * pivot[c]) % 3);
+            if (r !== rank && factor !== 0) rows[r] = row.map((v, c) => (v + (COLORS - factor) * pivot[c]) % COLORS);
         });
         pivots.push(column);
     }
@@ -61,7 +64,7 @@ function kernel(rows, columns) {
         const solution = new Array(columns).fill(0);
         solution[column] = 1;
         pivots.forEach((pivot, r) => {
-            solution[pivot] = (3 - rows[r][column]) % 3;
+            solution[pivot] = (COLORS - rows[r][column]) % COLORS;
         });
         return solution;
     });

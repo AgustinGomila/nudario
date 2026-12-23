@@ -1,5 +1,7 @@
 /** MoveHistory — Movimientos de Reidemeister vistos: cuántos de cada tipo, y los recientes para mostrarlos. */
 
+import {MoveType} from '../core/topology/reidemeister.js';
+
 /** Cuánto queda a la vista cada uno. */
 const VISIBLE_MS = 1600;
 /** Al relajar un nudo enredado hay muchos a la vez: se muestran los últimos. */
@@ -11,8 +13,8 @@ export class MoveHistory {
     }
 
     clear() {
-        /** Por tipo: 1, 2, 3. */
-        this.counts = {1: 0, 2: 0, 3: 0};
+        /** Por MoveType. */
+        this.counts = Object.fromEntries(Object.values(MoveType).map((type) => [type, 0]));
         this._recent = [];
     }
 

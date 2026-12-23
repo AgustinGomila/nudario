@@ -20,11 +20,14 @@ const NEWBORN = 2.5;
 /** Veces que se parte un cuadro a la mitad. */
 const MAX_DEPTH = 14;
 
+/** @enum {number} — con el número que les da la teoría: un rulo, dos hebras que se cruzan, un triángulo */
+export const MoveType = Object.freeze({LOOP: 1, PAIR: 2, TRIANGLE: 3});
+
 /**
  * @typedef {Object} Move
- * @property {1|2|3|null} type — null: no se pudo separar
+ * @property {number|null} type — MoveType; null: no se pudo separar
  * @property {number} change — cruces que suma (+) o quita (−)
- * @property {number} sign — en el movimiento 1, el signo del cruce; si no, 0
+ * @property {number} sign — en LOOP, el signo del cruce; si no, 0
  * @property {number} at — dónde pasó, como posición sobre la curva (vértice + fracción)
  */
 
@@ -99,20 +102,20 @@ function singleMove(knot, before, after) {
         // Los tres cruces de un triángulo se intercambian de a dos, una vez sobre cada hebra
         const corners = new Set(swaps.flat());
         if (swaps.length !== 3 || corners.size !== 3) return null;
-        return [{type: 3, change: 0, sign: 0, at: pairs[swaps[0][0]].after.over}];
+        return [{type: MoveType.TRIANGLE, change: 0, sign: 0, at: pairs[swaps[0][0]].after.over}];
     }
     if (swaps.length > 0) return null;
     const [a, b] = loose;
     if (!b) {
         const loop = a.overComponent === a.underComponent
             && Math.abs(slide(knot, a.overComponent, a.over, a.under)) < NEWBORN;
-        return loop ? [{type: 1, change, sign: a.sign, at: a.over}] : null;
+        return loop ? [{type: MoveType.LOOP, change, sign: a.sign, at: a.over}] : null;
     }
     const together = change !== 0 && a.sign !== b.sign
         && a.overComponent === b.overComponent && a.underComponent === b.underComponent
         && Math.abs(slide(knot, a.overComponent, a.over, b.over)) < NEWBORN
         && Math.abs(slide(knot, a.underComponent, a.under, b.under)) < NEWBORN;
-    return together ? [{type: 2, change, sign: 0, at: a.over}] : null;
+    return together ? [{type: MoveType.PAIR, change, sign: 0, at: a.over}] : null;
 }
 
 /**

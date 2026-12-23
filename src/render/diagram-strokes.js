@@ -1,12 +1,16 @@
 /** diagram-strokes.js — Los arcos de un diagrama como segmentos para dibujar. Sin WebGL. */
 
 import {smoothPoint} from '../core/geometry/curves.js';
+import {floatsOf} from './gl-program.js';
 
 /** Segmentos por lado. */
 const SUBDIVISIONS = 3;
 
-/** Floats por segmento: (u, v) de cada punta, avance 0..1 sobre la curva, índice de color. */
-export const STROKE_FLOATS = 6;
+/** Cada segmento: (u, v) de cada punta; avance 0..1 sobre la curva e índice de color. En floats por atributo. */
+export const STROKE_LAYOUT = Object.freeze([4, 2]);
+export const STROKE_FLOATS = floatsOf(STROKE_LAYOUT);
+/** Margen para reconocer un múltiplo de 1 / SUBDIVISIONS a pesar del redondeo. */
+const ROUNDING = 1e-6;
 
 /**
  * @param {import('../core/knots/knot.js').Knot} knot
@@ -29,7 +33,7 @@ export function diagramStrokes(knot, arcs, axis, coloring = null) {
         let previous = place(from), at = from;
         while (at < to) {
             // Se detiene en los múltiplos de 1 / SUBDIVISIONS: los puntos no se deslizan al moverse el corte
-            const end = Math.min(to, (Math.floor(at * SUBDIVISIONS + 1e-6) + 1) / SUBDIVISIONS);
+            const end = Math.min(to, (Math.floor(at * SUBDIVISIONS + ROUNDING) + 1) / SUBDIVISIONS);
             const current = place(end);
             strokes.push(...previous, ...current, (((at + end) / 2 / count) % 1 + 1) % 1, color);
             previous = current;

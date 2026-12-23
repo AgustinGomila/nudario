@@ -2,18 +2,20 @@
  * App — Une la sesión, el dibujo y la interfaz, y lleva el bucle de cuadros.
  */
 
+import {axisVector} from '../core/geometry/rotation.js';
 import {CATALOG} from '../core/knots/catalog.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
-import {AXES, ProjectionRoom} from '../render/projection-room.js';
+import {AXES, Axis, ProjectionRoom} from '../render/projection-room.js';
 import {AlexanderDialog} from '../ui/alexander-dialog.js';
 import {ControlPanel} from '../ui/control-panel.js';
+import {ElementId, findElement} from '../ui/page.js';
 import {STRINGS} from '../ui/strings.js';
 import {chooseTheme, readTheme} from '../ui/theme.js';
 import {MoveLabels} from '../ui/move-labels.js';
 import {WallLabels} from '../ui/wall-labels.js';
 import {FourSurface} from './four-surface.js';
-import {KnotSession} from './knot-session.js';
+import {KnotSession, Phase} from './knot-session.js';
 import {MoveHistory} from './move-history.js';
 import {KnotSurface} from './knot-surface.js';
 import {PointerControls} from './pointer-controls.js';
@@ -24,9 +26,30 @@ const FRAME_BUDGET_MS = 9;
 const SURFACE_BUDGET_MS = 2.5;
 /** Cada cuánto se rehacen las medidas (polinomio y demás) mientras el nudo se mueve. */
 const MEASURE_INTERVAL_MS = 500;
+/** Tras una pestaña oculta el salto de tiempo no debe girar el nudo de golpe. */
+const MAX_FRAME_MS = 100;
 /** Cuánto se frena el nudo en cada movimiento de Reidemeister, si se pidió. */
 const HOLD_MS = 1000;
 const HIGHLIGHT_RADIUS = 2.2;
+
+/** Lo que se elige en el panel, como está al abrir la página. */
+const DEFAULT_VIEW = Object.freeze({
+    radius: 0.36,
+    walls: true,
+    colorArcs: false,
+    signs: false,
+    seifert: false,
+    seifertOpacity: 0.55,
+    colorAlong: false,
+    moves: false,
+    holdMoves: false,
+    fourPlay: true,
+    fourSpeed: 0.5,   // radianes por segundo, igual que rotationSpeed
+    autoRotate: false,
+    rotationAxis: Axis.Y,
+    rotationSpeed: 0.25,
+    stepsPerFrame: 6,
+});
 
 export class App {
     /** @param {Document} document */
@@ -34,31 +57,15 @@ export class App {
         this.session = new KnotSession();
         this.camera = new OrbitCamera();
         this.room = new ProjectionRoom();
-        this.wallLabels = new WallLabels(document.getElementById('wall-labels'));
+        this.wallLabels = new WallLabels(findElement(document, ElementId.WALL_LABELS));
         this.moves = new MoveHistory();
         this.surface = new KnotSurface();
         this.fourSurface = new FourSurface();
-        this.moveLabels = new MoveLabels(document.getElementById('move-labels'));
+        this.moveLabels = new MoveLabels(findElement(document, ElementId.MOVE_LABELS));
         this.theme = readTheme(document);
-        this.renderer = new KnotRenderer(document.getElementById('stage'));
+        this.renderer = new KnotRenderer(findElement(document, ElementId.STAGE));
         this.pointer = new PointerControls(this.renderer.canvas, this.camera, this.session);
-        this.view = {
-            radius: 0.36,
-            walls: true,
-            colorArcs: false,
-            signs: false,
-            seifert: false,
-            seifertOpacity: 0.55,
-            colorAlong: false,
-            moves: false,
-            holdMoves: false,
-            fourPlay: true,
-            fourSpeed: 0.5,   // radianes por segundo, igual que rotationSpeed
-            autoRotate: false,
-            rotationAxis: 'y',
-            rotationSpeed: 0.25,
-            stepsPerFrame: 6
-        };
+        this.view = {...DEFAULT_VIEW};
         this.alexander = new AlexanderDialog(document);
         this.panel = new ControlPanel(document, {
             session: this.session, view: this.view, theme: this.theme,
@@ -114,8 +121,7 @@ export class App {
      * @param {number} time — milisegundos, de requestAnimationFrame
      */
     _onFrame(time) {
-        // Tras una pestaña oculta el salto de tiempo no debe girar la vista de golpe
-        const seconds = Math.min(time - this._lastFrame, 100) / 1000;
+        const seconds = Math.min(time - this._lastFrame, MAX_FRAME_MS) / 1000;
         this._lastFrame = time;
         const {session, camera, view} = this;
 
@@ -124,7 +130,7 @@ export class App {
         const active = session.active;
         if (active && !held) session.advance(view.stepsPerFrame, performance.now() + FRAME_BUDGET_MS);
         if (view.autoRotate && !held && session.grabbedVertex === null) {
-            session.rotate(AXES.map((axis) => (axis === view.rotationAxis ? 1 : 0)), view.rotationSpeed * seconds);
+            session.rotate(axisVector(AXES.indexOf(view.rotationAxis)), view.rotationSpeed * seconds);
         }
 
         if (session.four && view.fourPlay && !held) {
@@ -224,7 +230,7 @@ export class App {
      * @param {boolean} held — frenado en un movimiento de Reidemeister
      */
     _report(time, active, held) {
-        this.panel.showPhase(held && (active || this.session.four) ? 'held' : this.session.phase, this.session.steps);
+        this.panel.showPhase(held && (active || this.session.four) ? Phase.HELD : this.session.phase, this.session.steps);
         if (active) this._measured = false;
         if (this._measured || (this.session.active && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
         this._lastMeasure = time;

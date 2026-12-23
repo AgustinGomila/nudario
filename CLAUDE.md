@@ -8,6 +8,9 @@ Leer `docs/architecture.md` antes de cambiar la relajación o las capas.
 - Identificadores en inglés; comentarios, documentación, textos y commits en español.
 - Al crear una función o cambiarle los parámetros, actualizar su JSDoc: todos, en orden, con `{tipo}` y nombre, y una
   aclaración si el nombre no alcanza. En `src` y `tools` lo comprueba `tests/jsdoc.test.js`.
+- Sin literales sueltos: los conjuntos cerrados de valores van en una colección congelada (`Phase`, `MoveType`), los
+  números con significado en una constante con su unidad, y los nombres que se comparten con la página en `ui/page.js`.
+  Quedan como están los nombres del navegador (`'click'`) y la matemática evidente (`/ 2`, xyz).
 - Commits con prefijo `Perf:`, `Fix:`, `Feat:`, `Docs:`, `Cleanup:` o `Chore:`, sin `Co-Authored-By`.
 - Todo cambio en `core/dynamics` tiene que mantener el nudo intacto: `tests/relaxer.test.js`.
 - Los colores se definen en `styles/main.css` y el dibujo 3D los lee de ahí (`ui/theme.js`).

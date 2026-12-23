@@ -1,0 +1,100 @@
+/**
+ * page.js — Los nombres que el código comparte con index.html y styles/main.css.
+ *
+ * Están juntos para que cambiar uno sea cambiarlo acá: `tests/page.test.js` comprueba que existan del otro lado.
+ */
+
+import {MoveType} from '../core/topology/reidemeister.js';
+
+/** @enum {string} — id de los elementos que el código busca */
+export const ElementId = Object.freeze({
+    STAGE: 'stage',
+    WALL_LABELS: 'wall-labels',
+    MOVE_LABELS: 'move-labels',
+    KNOT_SYMBOL: 'knot-symbol',
+    KNOT_NAME: 'knot-name',
+    KNOT_NOTE: 'knot-note',
+    PHASE: 'phase',
+    STEPS: 'steps',
+    ERROR: 'error',
+    CATALOG: 'catalog',
+    RELAX_TOGGLE: 'relax-toggle',
+    RESTART: 'restart',
+    SPEED: 'speed',
+    RADIUS: 'radius',
+    WALLS: 'walls',
+    COLOR_ARCS: 'color-arcs',
+    SIGNS: 'signs',
+    MOVES: 'moves',
+    HOLD_MOVES: 'hold-moves',
+    SEIFERT: 'seifert',
+    SEIFERT_OPACITY: 'seifert-opacity',
+    SEIFERT_SHAPE: 'seifert-shape',
+    FOUR: 'four',
+    FOUR_ANGLE: 'four-angle',
+    FOUR_PLAY: 'four-play',
+    FOUR_SPEED: 'four-speed',
+    AUTO_ROTATE: 'auto-rotate',
+    ROTATION_SPEED: 'rotation-speed',
+    COLOR_ALONG: 'color-along',
+    RECENTER: 'recenter',
+    MEASURE_COMPONENTS: 'measure-components',
+    MEASURE_POLYNOMIAL: 'measure-polynomial',
+    MEASURE_DETERMINANT: 'measure-determinant',
+    MEASURE_LINKING: 'measure-linking',
+    MEASURE_COLORINGS: 'measure-colorings',
+    MEASURE_INTACT: 'measure-intact',
+    ALEXANDER_OPEN: 'alexander-open',
+    ALEXANDER: 'alexander',
+    ALEXANDER_NAME: 'alexander-name',
+    ALEXANDER_CLOSE: 'alexander-close',
+    ALEXANDER_DIAGRAM: 'alexander-diagram',
+    ALEXANDER_BODY: 'alexander-body',
+    ALEXANDER_PREVIOUS: 'alexander-previous',
+    ALEXANDER_NEXT: 'alexander-next',
+});
+
+/** Por MoveType: el id de su contador. */
+export const MOVE_COUNTERS = Object.freeze({
+    [MoveType.LOOP]: 'moves-1', [MoveType.PAIR]: 'moves-2', [MoveType.TRIANGLE]: 'moves-3',
+});
+
+/** @enum {string} — name de cada grupo de opciones, de las que se elige una */
+export const OptionGroup = Object.freeze({
+    REPULSION: 'repulsion', ROTATION_AXIS: 'rotation-axis', THEME: 'theme', ALEXANDER_STAGE: 'alexander-stage',
+});
+
+/** @enum {string} — clases que pone el código */
+export const CssClass = Object.freeze({
+    CARD: 'card', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
+    MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',
+    CURRENT: 'is-current', FOCUSED: 'is-focused', STRUCK: 'is-struck', BROKEN: 'is-broken',
+});
+
+/**
+ * Clase de un arco según su papel en un cruce.
+ * @param {string} role — ArcRole
+ */
+export const roleClass = (role) => `is-${role}`;
+
+/**
+ * Las opciones de un grupo.
+ * @param {ParentNode} parent
+ * @param {string} group — OptionGroup
+ * @returns {HTMLInputElement[]}
+ */
+export function optionsOf(parent, group) {
+    return [...parent.querySelectorAll(`input[name="${group}"]`)];
+}
+
+/**
+ * Busca un elemento que tiene que estar en la página.
+ * @param {Document} document
+ * @param {string} id — ElementId
+ * @returns {HTMLElement}
+ */
+export function findElement(document, id) {
+    const element = document.getElementById(id);
+    if (!element) throw new Error(`Falta #${id} en la página`);
+    return element;
+}

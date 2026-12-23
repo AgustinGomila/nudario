@@ -5,8 +5,8 @@
  */
 
 import {ARROW_WIDTH, arrowStrokes, signStrokes} from './diagram-marks.js';
-import {diagramStrokes, STROKE_FLOATS} from './diagram-strokes.js';
-import {createProgram} from './gl-program.js';
+import {diagramStrokes, STROKE_FLOATS, STROKE_LAYOUT} from './diagram-strokes.js';
+import {createProgram, describeAttributes} from './gl-program.js';
 import {
     STROKE_FRAGMENT_SHADER,
     STROKE_VERTEX_SHADER,
@@ -24,6 +24,8 @@ const DISC_RADIUS = 0.046;
 const WASH = 0.28;
 /** Trazo de + y −, en radios del disco. */
 const GLYPH_WIDTH = 0.17;
+/** Paredes y trazos son rectángulos, que arma el shader. */
+const QUAD_CORNERS = 4;
 
 export class RoomRenderer {
     /** @param {WebGL2RenderingContext} gl */
@@ -36,11 +38,7 @@ export class RoomRenderer {
         this._strokeBuffer = gl.createBuffer();
         gl.bindVertexArray(this._strokeArray);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._strokeBuffer);
-        [[0, 4, 0], [1, 2, 4]].forEach(([location, size, offset]) => {
-            gl.enableVertexAttribArray(location);
-            gl.vertexAttribPointer(location, size, gl.FLOAT, false, 4 * STROKE_FLOATS, 4 * offset);
-            gl.vertexAttribDivisor(location, 1);
-        });
+        describeAttributes(gl, STROKE_LAYOUT, true);
     }
 
     /**
@@ -60,7 +58,7 @@ export class RoomRenderer {
             this._useOnWall(this._wall, room, wall, viewProjection, color, style);
             gl.uniform3fv(this._wall.uniforms.uGrid, style.grid);
             gl.bindVertexArray(this._emptyArray);
-            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, QUAD_CORNERS);
         }
         for (const wall of room.walls) {
             if (wall.fade === 0) continue;
@@ -92,7 +90,7 @@ export class RoomRenderer {
         gl.bindVertexArray(this._strokeArray);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._strokeBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(strokes), gl.STREAM_DRAW);
-        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, strokes.length / STROKE_FLOATS);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, QUAD_CORNERS, strokes.length / STROKE_FLOATS);
     }
 
     /**

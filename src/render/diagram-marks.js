@@ -23,6 +23,8 @@ export const SIGN_COLOR = Object.freeze({PLUS: 0, MINUS: 1, GLYPH: 2});
 const GLYPH = 0.55;
 /** Lo más que se aleja un disco de su cruce, en múltiplos de lo que necesita con hebras perpendiculares. */
 const MAX_SHIFT = 2;
+/** Evita dividir por cero cuando las dos hebras van casi juntas. */
+const MIN_HALF_SINE = 1e-6;
 
 /**
  * Flechas finas sobre los arcos, en el sentido de la cuerda.
@@ -72,7 +74,7 @@ export function signStrokes(knot, crossings, axis, lineRadius, radius) {
         const dx = top.along[0] - bottom.along[0], dy = top.along[1] - bottom.along[1];
         const size = Math.hypot(dx, dy) || 1;
         const halfSine = Math.sqrt(Math.max(0, 1 - size * size / 4));
-        const shift = (lineRadius + radius) * Math.min(MAX_SHIFT, 1 / Math.max(halfSine, 1e-6)) / size;
+        const shift = (lineRadius + radius) * Math.min(MAX_SHIFT, 1 / Math.max(halfSine, MIN_HALF_SINE)) / size;
         const x = top.point[0] + shift * dx, y = top.point[1] + shift * dy;
         discs.push(x, y, x, y, 0, sign > 0 ? SIGN_COLOR.PLUS : SIGN_COLOR.MINUS);
         for (const [u, v] of sign > 0 ? [horizontal, vertical] : [horizontal]) {

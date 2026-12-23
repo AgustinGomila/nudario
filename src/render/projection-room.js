@@ -7,12 +7,16 @@
  */
 
 import {smoothPoint} from '../core/geometry/curves.js';
+import {axisVector} from '../core/geometry/rotation.js';
 import {signedCrossings} from '../core/topology/crossings.js';
 import {buildDiagram} from '../core/topology/diagram.js';
 import {ReidemeisterTracker} from '../core/topology/reidemeister.js';
 import {ArcPainter} from './arc-painter.js';
 
-export const AXES = Object.freeze(['x', 'y', 'z']);
+/** @enum {string} */
+export const Axis = Object.freeze({X: 'x', Y: 'y', Z: 'z'});
+/** En el orden de las coordenadas. */
+export const AXES = Object.freeze(Object.values(Axis));
 
 /** Media habitación, en radios del nudo, y cuánto del camino hacia ese tamaño hace por cuadro. */
 const SIZE = 1.55;
@@ -45,7 +49,7 @@ export class ProjectionRoom {
         this.walls = [];
         this._painters = AXES.map(() => new ArcPainter());
         // Siempre desde el lado positivo: que la pared cambie de lado no es un movimiento
-        this._trackers = AXES.map((_, axis) => new ReidemeisterTracker(AXES.map((_, c) => (c === axis ? 1 : 0))));
+        this._trackers = AXES.map((_, axis) => new ReidemeisterTracker(axisVector(axis)));
     }
 
     /** Radio que tiene que encuadrar la cámara. */
@@ -77,10 +81,8 @@ export class ProjectionRoom {
         if (!moves) this.forgetMoves();
         this.walls = AXES.map((_, axis) => {
             const side = back[axis] < 0 ? -1 : 1;
-            const direction = [0, 0, 0];
-            direction[axis] = side;
             // Medio trazo de cada hebra, más la luz
-            const diagram = buildDiagram(knot, direction, 2 * this.lineRadius + GAP);
+            const diagram = buildDiagram(knot, axisVector(axis, side), 2 * this.lineRadius + GAP);
             return {
                 axis, side, diagram, fade: smoothstep(...FADE_RANGE, Math.abs(back[axis])),
                 coloring: colorArcs ? this._painters[axis].paint(knot, diagram) : null,

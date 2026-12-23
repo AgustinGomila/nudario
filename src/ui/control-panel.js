@@ -4,9 +4,14 @@
  * Lee y escribe `session` y `view`, y avisa con callbacks lo que excede al panel.
  */
 
+import {DEGREE} from '../core/geometry/rotation.js';
 import {buildKnot, CATALOG, catalogEntry} from '../core/knots/catalog.js';
+import {MoveType} from '../core/topology/reidemeister.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {polynomialText} from './polynomial-text.js';
+import {
+    CssClass, ElementId, findElement, MOVE_COUNTERS, optionsOf, OptionGroup,
+} from './page.js';
 import {STRINGS} from './strings.js';
 import {themeChoice} from './theme.js';
 
@@ -35,17 +40,17 @@ export class ControlPanel {
         this._buildCatalog();
         this.showTheme(theme);
         this._bindControls(onRecenter);
-        this._element('alexander-open').addEventListener('click', onExplain);
-        this._bindChoice('theme', themeChoice(document), onTheme);
+        this._element(ElementId.ALEXANDER_OPEN).addEventListener('click', onExplain);
+        this._bindChoice(OptionGroup.THEME, themeChoice(document), onTheme);
         document.addEventListener('keydown', (e) => this._onKey(e));
     }
 
     /** @param {import('../core/knots/catalog.js').CatalogEntry} entry */
     showEntry(entry) {
         const {name, note} = STRINGS.knots[entry.id];
-        this._text('knot-symbol', entry.symbol);
-        this._text('knot-name', name);
-        this._text('knot-note', note);
+        this._text(ElementId.KNOT_SYMBOL, entry.symbol);
+        this._text(ElementId.KNOT_NAME, name);
+        this._text(ElementId.KNOT_NOTE, note);
         for (const [id, card] of this._cards) card.setAttribute('aria-pressed', String(id === entry.id));
     }
 
@@ -61,52 +66,52 @@ export class ControlPanel {
 
     /**
      * Estado de la relajación.
-     * @param {string} phase — Phase, o 'held' si está frenado en un movimiento de Reidemeister
+     * @param {string} phase — Phase
      * @param {number} steps — pasos simulados
      */
     showPhase(phase, steps) {
-        this._text('phase', STRINGS.phases[phase]);
-        this._text('steps', STRINGS.steps(steps));
-        this._text('relax-toggle', this._session.relaxing ? STRINGS.pause : STRINGS.relax);
+        this._text(ElementId.PHASE, STRINGS.phases[phase]);
+        this._text(ElementId.STEPS, STRINGS.steps(steps));
+        this._text(ElementId.RELAX_TOGGLE, this._session.relaxing ? STRINGS.pause : STRINGS.relax);
     }
 
     /** @param {ReturnType<import('../app/knot-session.js').KnotSession['measure']>} measures */
     showMeasures({polynomial, determinant, linking, colorings, intact, components}) {
-        this._text('measure-components', String(components));
-        this._text('measure-polynomial', polynomialText(polynomial));
-        this._text('measure-determinant', String(determinant));
-        this._text('measure-linking', STRINGS.linking(linking));
-        this._text('measure-colorings', STRINGS.colorings(colorings));
-        this._text('measure-intact', intact ? STRINGS.intact : STRINGS.broken);
-        this._element('measure-intact').classList.toggle('is-broken', !intact);
+        this._text(ElementId.MEASURE_COMPONENTS, String(components));
+        this._text(ElementId.MEASURE_POLYNOMIAL, polynomialText(polynomial));
+        this._text(ElementId.MEASURE_DETERMINANT, String(determinant));
+        this._text(ElementId.MEASURE_LINKING, STRINGS.linking(linking));
+        this._text(ElementId.MEASURE_COLORINGS, STRINGS.colorings(colorings));
+        this._text(ElementId.MEASURE_INTACT, intact ? STRINGS.intact : STRINGS.broken);
+        this._element(ElementId.MEASURE_INTACT).classList.toggle(CssClass.BROKEN, !intact);
     }
 
-    /** @param {{1: number, 2: number, 3: number}} counts — movimientos de Reidemeister por tipo */
+    /** @param {Object<number, number>} counts — movimientos de Reidemeister, por MoveType */
     showMoves(counts) {
-        for (const type of [1, 2, 3]) this._text(`moves-${type}`, String(counts[type]));
+        for (const type of Object.values(MoveType)) this._text(MOVE_COUNTERS[type], String(counts[type]));
     }
 
     /** @param {{pieces: number, genus: number}|null} shape — null: no se muestra @param {number|null} minimum */
     showSurface(shape, minimum) {
-        this._element('seifert-shape').hidden = !shape;
-        if (shape) this._text('seifert-shape', STRINGS.surface(shape, minimum));
+        this._element(ElementId.SEIFERT_SHAPE).hidden = !shape;
+        if (shape) this._text(ElementId.SEIFERT_SHAPE, STRINGS.surface(shape, minimum));
     }
 
     /** @param {boolean} on @param {number} angle — radianes */
     showFour(on, angle) {
-        this._element('four').checked = on;
-        for (const id of ['four-play', 'four-angle', 'four-speed']) this._element(id).disabled = !on;
-        this._element('relax-toggle').disabled = on;
-        const degrees = String(Math.round(angle * 180 / Math.PI));
-        if (this._element('four-angle').value !== degrees) this._element('four-angle').value = degrees;
+        this._element(ElementId.FOUR).checked = on;
+        for (const id of [ElementId.FOUR_PLAY, ElementId.FOUR_ANGLE, ElementId.FOUR_SPEED]) this._element(id).disabled = !on;
+        this._element(ElementId.RELAX_TOGGLE).disabled = on;
+        const degrees = String(Math.round(angle / DEGREE));
+        if (this._element(ElementId.FOUR_ANGLE).value !== degrees) this._element(ElementId.FOUR_ANGLE).value = degrees;
     }
 
     _buildCatalog() {
-        const list = this._element('catalog');
+        const list = this._element(ElementId.CATALOG);
         for (const entry of CATALOG) {
             const card = this._document.createElement('button');
             card.type = 'button';
-            card.className = 'card';
+            card.className = CssClass.CARD;
             const canvas = this._document.createElement('canvas');
             canvas.width = canvas.height = THUMBNAIL_SIZE;
             canvas.setAttribute('aria-hidden', 'true');
@@ -125,69 +130,69 @@ export class ControlPanel {
      */
     _bindControls(onRecenter) {
         const session = this._session, view = this._view;
-        this._element('relax-toggle').addEventListener('click', () => this._toggleRelaxing());
-        this._element('restart').addEventListener('click', () => this._restart());
-        this._element('recenter').addEventListener('click', onRecenter);
+        this._element(ElementId.RELAX_TOGGLE).addEventListener('click', () => this._toggleRelaxing());
+        this._element(ElementId.RESTART).addEventListener('click', () => this._restart());
+        this._element(ElementId.RECENTER).addEventListener('click', onRecenter);
 
-        this._bindNumber('radius', view.radius, (v) => {
+        this._bindNumber(ElementId.RADIUS, view.radius, (v) => {
             view.radius = v;
         });
-        this._bindNumber('speed', view.stepsPerFrame, (v) => {
+        this._bindNumber(ElementId.SPEED, view.stepsPerFrame, (v) => {
             view.stepsPerFrame = v;
         });
-        this._bindCheck('walls', view.walls, (v) => {
+        this._bindCheck(ElementId.WALLS, view.walls, (v) => {
             view.walls = v;
             this._enableWallControls();
         });
-        this._bindCheck('color-arcs', view.colorArcs, (v) => {
+        this._bindCheck(ElementId.COLOR_ARCS, view.colorArcs, (v) => {
             view.colorArcs = v;
         });
-        this._bindCheck('signs', view.signs, (v) => {
+        this._bindCheck(ElementId.SIGNS, view.signs, (v) => {
             view.signs = v;
         });
-        this._bindCheck('moves', view.moves, (v) => {
+        this._bindCheck(ElementId.MOVES, view.moves, (v) => {
             view.moves = v;
             this._enableWallControls();
         });
-        this._bindCheck('hold-moves', view.holdMoves, (v) => {
+        this._bindCheck(ElementId.HOLD_MOVES, view.holdMoves, (v) => {
             view.holdMoves = v;
         });
         this._enableWallControls();
-        this._bindCheck('seifert', view.seifert, (v) => {
+        this._bindCheck(ElementId.SEIFERT, view.seifert, (v) => {
             view.seifert = v;
-            this._element('seifert-opacity').disabled = !v;
+            this._element(ElementId.SEIFERT_OPACITY).disabled = !v;
         });
-        this._bindNumber('seifert-opacity', view.seifertOpacity, (v) => {
+        this._bindNumber(ElementId.SEIFERT_OPACITY, view.seifertOpacity, (v) => {
             view.seifertOpacity = v;
         });
-        this._element('seifert-opacity').disabled = !view.seifert;
-        this._bindCheck('four', session.four !== null, (v) => session.setFour(v));
-        this._bindCheck('four-play', view.fourPlay, (v) => {
+        this._element(ElementId.SEIFERT_OPACITY).disabled = !view.seifert;
+        this._bindCheck(ElementId.FOUR, session.four !== null, (v) => session.setFour(v));
+        this._bindCheck(ElementId.FOUR_PLAY, view.fourPlay, (v) => {
             view.fourPlay = v;
         });
-        this._bindNumber('four-speed', view.fourSpeed, (v) => {
+        this._bindNumber(ElementId.FOUR_SPEED, view.fourSpeed, (v) => {
             view.fourSpeed = v;
         });
-        this._bindNumber('four-angle', 0, (degrees) => {
-            session.fourAngle = degrees * Math.PI / 180;
+        this._bindNumber(ElementId.FOUR_ANGLE, 0, (degrees) => {
+            session.fourAngle = degrees * DEGREE;
             // Mover el control a mano lo frena: si no, se escaparía del puntero
-            view.fourPlay = this._element('four-play').checked = false;
+            view.fourPlay = this._element(ElementId.FOUR_PLAY).checked = false;
         });
-        this._bindCheck('color-along', view.colorAlong, (v) => {
+        this._bindCheck(ElementId.COLOR_ALONG, view.colorAlong, (v) => {
             view.colorAlong = v;
         });
-        this._bindCheck('auto-rotate', view.autoRotate, (v) => {
+        this._bindCheck(ElementId.AUTO_ROTATE, view.autoRotate, (v) => {
             view.autoRotate = v;
-            this._element('rotation-speed').disabled = !v;
+            this._element(ElementId.ROTATION_SPEED).disabled = !v;
         });
-        this._bindNumber('rotation-speed', view.rotationSpeed, (v) => {
+        this._bindNumber(ElementId.ROTATION_SPEED, view.rotationSpeed, (v) => {
             view.rotationSpeed = v;
         });
-        this._element('rotation-speed').disabled = !view.autoRotate;
-        this._bindChoice('rotation-axis', view.rotationAxis, (v) => {
+        this._element(ElementId.ROTATION_SPEED).disabled = !view.autoRotate;
+        this._bindChoice(OptionGroup.ROTATION_AXIS, view.rotationAxis, (v) => {
             view.rotationAxis = v;
         });
-        this._bindChoice('repulsion', session.repulsion, (v) => {
+        this._bindChoice(OptionGroup.REPULSION, session.repulsion, (v) => {
             session.repulsion = v;
         });
         this._onRecenter = onRecenter;
@@ -196,8 +201,8 @@ export class ControlPanel {
     /** Sin paredes no hay diagramas que marcar, y sin movimientos no hay en qué frenar. */
     _enableWallControls() {
         const {walls, moves} = this._view;
-        for (const id of ['color-arcs', 'signs', 'moves']) this._element(id).disabled = !walls;
-        this._element('hold-moves').disabled = !walls || !moves;
+        for (const id of [ElementId.COLOR_ARCS, ElementId.SIGNS, ElementId.MOVES]) this._element(id).disabled = !walls;
+        this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
     }
 
     /**
@@ -214,12 +219,12 @@ export class ControlPanel {
 
     /**
      * Une un grupo de opciones, de las que se elige una.
-     * @param {string} name — el de los controles del grupo
+     * @param {string} group — OptionGroup
      * @param {string} value — la elegida al empezar
      * @param {(value: string) => void} apply
      */
-    _bindChoice(name, value, apply) {
-        for (const option of this._document.querySelectorAll(`input[name="${name}"]`)) {
+    _bindChoice(group, value, apply) {
+        for (const option of optionsOf(this._document, group)) {
             option.checked = option.value === value;
             option.addEventListener('change', () => apply(option.value));
         }
@@ -266,9 +271,7 @@ export class ControlPanel {
      * @param {string} id
      */
     _element(id) {
-        const element = this._document.getElementById(id);
-        if (!element) throw new Error(`Falta #${id} en la página`);
-        return element;
+        return findElement(this._document, id);
     }
 
     /**
