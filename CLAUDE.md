@@ -7,7 +7,7 @@ Leer `docs/architecture.md` antes de cambiar la relajación o las capas.
 - Capas `core ← render ← ui ← app`, comprobadas por `tests/architecture.test.js`.
 - Identificadores en inglés; comentarios, documentación, textos y commits en español.
 - La página está en español (raíz, `ui/strings-es.js`) y en inglés (`en/`, `ui/strings-en.js`): todo cambio de textos o
-  de HTML va en los dos. Lo comprueba `tests/language.test.js`.
+  de HTML va en los dos, y en los dos README. Lo comprueba `tests/language.test.js`.
 - Al crear una función o cambiarle los parámetros, actualizar su JSDoc: todos, en orden, con `{tipo}` y nombre, y una
   aclaración si el nombre no alcanza. En `src` y `tools` lo comprueba `tests/jsdoc.test.js`.
 - Sin literales sueltos: los conjuntos cerrados de valores van en una colección congelada (`Phase`, `MoveType`), los

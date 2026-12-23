@@ -1,0 +1,85 @@
+# Nudario
+
+<a href="README.md" hreflang="es"><img alt="Leer en español" height="20" src="docs/flags/es.svg"
+title="Leer en español"></a>
+
+Mathematical knots in 3D, in the browser: choose one, watch it relax and pull the rope with the mouse. The rope never
+passes through itself, so it is always the same knot, and the Alexander polynomial checks it live.
+
+JavaScript with ES Modules and WebGL2. No dependencies, no build step.
+
+## Usage
+
+```bash
+npm start          # http://localhost:8080 (another port: npm start 3000)
+npm test           # tests, with the Node test runner (22 or later)
+```
+
+It needs a browser with WebGL2 from 2024 onwards: Chrome or Edge 123, Firefox 125, Safari 17.5.
+
+| Action             | How                     |
+|--------------------|-------------------------|
+| Pull the rope      | Drag it                 |
+| Rotate the view    | Drag the background     |
+| Rotate the knot    | <kbd>Alt</kbd> and drag |
+| Zoom               | Wheel, or two fingers   |
+| Pause or relax     | <kbd>Space</kbd>        |
+| Restart the knot   | <kbd>R</kbd>            |
+| Recenter           | <kbd>C</kbd>            |
+
+You can also pull the rope, rotate and draw using only the keyboard: the keys are listed under “Help”.
+
+## What it includes
+
+- Eleven knots and links, all generated from formulas or braids: from the trefoil to the Borromean rings, plus a
+  tangled circle that looks like a knot and is not.
+- Relaxation with two repulsions: *near*, which gives compact shapes, and *far*, which helps untangle.
+- Three walls behind the knot, one per axis, with the flat diagram seen from each one and its number of crossings.
+- Coloring of the diagrams with three colors, to see why the trefoil cannot be undone.
+- Crossing signs and linking number, with the sum seen from each wall.
+- Reidemeister moves, marked on the walls as they happen.
+- A translucent Seifert surface, with adjustable opacity and its genus: it follows the knot as it moves.
+- Rotation in four dimensions, seen in projection, with its diagrams and its surface.
+- Untying in four dimensions: there every knot comes undone without cutting the rope, and the color shows the height in
+  the fourth.
+- Rotation of the knot around the axis of your choice. Both rotations have adjustable speed.
+- The Alexander polynomial step by step: arcs, one equation per crossing, matrix and determinant, on the knot as it is.
+- An encyclopedia with the prime knots with up to eight crossings and the prime links with up to seven, classified by
+  crossings, determinant, genus and other invariants. Each one opens in 3D.
+- Drawing a knot by hand: the page says which one it is, shows it in 3D, and it can be shared through its address.
+- Exporting the knot as it looks, to STL for 3D printing or to OBJ for another program, with its measurements in
+  millimeters.
+- Short tours to get started, such as “Why can’t the trefoil be untied?”.
+- A theory page, with diagrams to color by hand and tables calculated on the spot.
+- Alexander polynomial and determinant, calculated from the current position of the rope.
+
+In Spanish and English: the first time it follows the browser, and it can be changed in the top bar. Light and dark
+theme: it follows the system, or is chosen in the same bar.
+
+## Structure
+
+```
+src/
+  core/        Pure mathematics, no browser
+    geometry/  Curves and distance between segments
+    knots/     Knot, generators, catalog and encyclopedia; hand drawings and identification
+    topology/  Crossings, diagrams, colorings, linking number, Alexander and Jones polynomials,
+                 Reidemeister moves, Seifert surface
+    dynamics/  Relaxation that preserves the knot, and untying in 4D
+  render/      Camera, tube, walls with diagrams, WebGL2, thumbnails, STL and OBJ files
+  ui/          Topic bar, panel, windows, tours, theory and encyclopedia pages, texts by language and theme
+  app/         Session, pointer, page address and frame loop
+en/            The three pages in English; the Spanish ones are in the root
+tests/         Tests for each layer and for the architecture
+tools/         Development server and JSDoc reader for the tests
+```
+
+Besides `npm test`, there are tests that open the app in Chrome and compare it against another revision, with
+screenshots: `node .claude/skills/probar-app/probar.mjs`. They are explained in
+[their guide](.claude/skills/probar-app/SKILL.md), in Spanish.
+
+The code comments and the design document, [docs/architecture.md](docs/architecture.md), are also in Spanish.
+
+## License
+
+[MIT](LICENSE).

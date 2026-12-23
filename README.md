@@ -1,5 +1,8 @@
 # Nudario
 
+<a href="README.en.md" hreflang="en"><img alt="Read in English" height="20" src="docs/flags/gb.svg"
+title="Read in English"></a>
+
 Nudos matemáticos en 3D, en el navegador: elegí uno, miralo relajarse y tirá de la cuerda con el mouse. La cuerda nunca
 se atraviesa a sí misma, así que siempre es el mismo nudo, y el polinomio de Alexander lo comprueba en vivo.
 
@@ -50,7 +53,8 @@ También se puede tirar de la cuerda, girar y dibujar solo con el teclado: las t
 - Una página de teoría, con diagramas para colorear a mano y tablas calculadas en el momento.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
 
-Tema claro y oscuro: sigue al sistema, o se elige en la barra de arriba.
+En español e inglés: la primera vez sigue al navegador, y se cambia en la barra de arriba. Tema claro y oscuro: sigue al
+sistema, o se elige en la misma barra.
 
 ## Estructura
 
@@ -63,8 +67,9 @@ src/
                  movimientos de Reidemeister, superficie de Seifert
     dynamics/  Relajación que conserva el nudo, y desatado en 4D
   render/      Cámara, tubo, paredes con diagramas, WebGL2, miniaturas, archivos STL y OBJ
-  ui/          Barra de temas, panel, ventanas, recorridos, páginas de teoría y enciclopedia, textos y tema
+  ui/          Barra de temas, panel, ventanas, recorridos, páginas de teoría y enciclopedia, textos por idioma y tema
   app/         Sesión, puntero, dirección de la página y bucle de cuadros
+en/            Las tres páginas en inglés; las de español están en la raíz
 tests/         Pruebas de cada capa y de la arquitectura
 tools/         Servidor de desarrollo y lector de JSDoc para las pruebas
 ```

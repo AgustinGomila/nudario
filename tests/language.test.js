@@ -78,3 +78,11 @@ test('los archivos que piden las páginas en inglés existen', () => {
         }
     }
 });
+
+test('cada README lleva al otro con su bandera', () => {
+    for (const [from, to, flag] of [['README.md', 'README.en.md', 'gb'], ['README.en.md', 'README.md', 'es']]) {
+        const text = read(from);
+        assert.ok(text.includes(`<a href="${to}"`) && text.includes(`src="docs/flags/${flag}.svg"`), from);
+        assert.ok(existsSync(new URL(`docs/flags/${flag}.svg`, ROOT)), flag);
+    }
+});
