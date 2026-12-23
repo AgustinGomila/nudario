@@ -38,8 +38,11 @@ viene del límite, no de las fuerzas:
   dos hebras que se tocan: no podrían separarse ni deslizarse.
 - El margen (`MIN_CLEARANCE`) evita que un tirón sostenido acerque dos hebras hasta el límite de precisión. Sin él,
   cinco de los once nudos del catálogo se cortaban.
-- Otro tope igual, a una distancia mayor (`CLEARANCE`), le da cuerpo a la cuerda: las hebras se apoyan en lugar de
-  atravesarse a la vista. Corresponde al grosor inicial; con uno mayor, los tubos apretados se siguen superponiendo.
+- Otro tope igual, a una distancia mayor, le da cuerpo a la cuerda: las hebras se apoyan en lugar de atravesarse a la
+  vista. Sigue al grosor elegido (`Relaxer.diameter`). Con una cuerda gruesa, los lados que siguen en la misma vuelta
+  quedan más cerca que eso sin estar apoyados: a esos no se los separa.
+- En pausa solo se mueve lo que se tira. Si ahí se engrosa la cuerda, las hebras que ya estaban cerca quedan metidas una
+  en la otra hasta que se tire de ella o se siga relajando.
 
 `tests/relaxer.test.js` compara el polinomio antes y después de relajar y de tirones violentos. El polinomio detecta
 casi cualquier corte, pero no todos: hay nudos distintos que lo comparten.

@@ -101,3 +101,17 @@ test('girar en 4D y desatar se excluyen', () => {
     s.load('hopf');
     assert.equal(s.untangler, null);
 });
+
+test('al engrosar la cuerda, un nudo ya acomodado se vuelve a hacer lugar', () => {
+    const session = new KnotSession();
+    session.load('figureEight');
+    session.diameter = 0.72;
+    session.advance(20000, Infinity, () => 0);
+    assert.equal(session.phase, Phase.SETTLED);
+    session.diameter = 0.72;
+    assert.equal(session.phase, Phase.SETTLED);
+    session.diameter = 3;
+    assert.equal(session.phase, Phase.RELAXING);
+    session.advance(300, Infinity, () => 0);
+    assert.ok(session.measure().intact);
+});

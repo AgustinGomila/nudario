@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {Relaxer, Repulsion} from '../src/core/dynamics/relaxer.js';
+import {segmentDistance} from '../src/core/geometry/segments.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {alexanderPolynomial} from '../src/core/topology/alexander.js';
@@ -76,6 +77,45 @@ test('dos hebras apretadas no quedan pegadas: se separan al soltarlas', () => {
     assert.ok(relax(sixThree, 5000, Repulsion.FAR).clearance > 0.6);
     assert.deepEqual(alexanderPolynomial(sixThree), catalogEntry('sixThree').alexander);
 });
+
+/** Distancia entre las hebras más cercanas, sin contar los lados que siguen en la misma vuelta. */
+function strandDistance({positions, vertexCount, next, componentOf, components}, diameter) {
+    const turn = Math.ceil(Math.PI / 2 * diameter) + 2;
+    let smallest = Infinity;
+    for (let i = 0; i < vertexCount; i++) {
+        for (let j = i + 1; j < vertexCount; j++) {
+            const {count} = components[componentOf[i]];
+            if (componentOf[i] === componentOf[j] && Math.min(j - i, count - j + i) < turn) continue;
+            smallest = Math.min(smallest, segmentDistance(positions, i, next[i], j, next[j]));
+        }
+    }
+    return smallest;
+}
+
+for (const diameter of [0.72, 2, 3]) {
+    test(`al tirar de una cuerda de ${diameter} lados de grosor, sus hebras no se meten una en la otra`, () => {
+        for (const id of ['tangledCircle', 'sixThree', 'borromean']) {
+            for (const repulsion of [null, ...Object.values(Repulsion)]) {
+                const entry = catalogEntry(id), knot = buildKnot(entry), next = random(7);
+                const relaxer = relax(knot, 0, repulsion);
+                relaxer.diameter = diameter;
+                for (let k = 0; k < 200; k++) relaxer.step();
+                for (let pull = 0; pull < 3; pull++) {
+                    const vertex = Math.floor(next() * knot.vertexCount);
+                    const target = [0, 1, 2].map((c) => knot.positions[3 * vertex + c] + 40 * (next() - 0.5));
+                    relaxer.pull = {vertex, target};
+                    for (let k = 1; k <= 300; k++) {
+                        relaxer.step();
+                        if (k % 20) continue;
+                        const distance = strandDistance(knot, diameter);
+                        assert.ok(distance > 0.93 * diameter, `${id}, ${repulsion}: ${distance}`);
+                    }
+                }
+                assert.deepEqual(alexanderPolynomial(knot), entry.alexander, id);
+            }
+        }
+    });
+}
 
 test('dos hebras casi en contacto pueden alejarse', () => {
     // Dos anillos paralelos a una distancia menor que cualquier margen

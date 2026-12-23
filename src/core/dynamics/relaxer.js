@@ -5,8 +5,8 @@
  *   - resorte entre vecinos, hacia largo 1;
  *   - rigidez: hacia el punto medio de sus vecinos;
  *   - repulsión entre vértices no vecinos: abre el nudo y separa las hebras (ver Repulsion);
- *   - contacto: dos lados no vecinos más cerca que CONTACT se empujan por sus puntos más
- *     próximos, como si la cuerda tuviera cuerpo;
+ *   - contacto: dos lados no vecinos más cerca que el diámetro de la cuerda se empujan por sus
+ *     puntos más próximos, como si tuviera cuerpo;
  *   - tirón opcional de un vértice hacia un punto (arrastre con el puntero).
  * Se integra con inercia, que acorta la relajación varias veces.
  *
@@ -20,7 +20,7 @@
  * Solo se limita el acercamiento. Limitar el movimiento en toda dirección también es seguro, pero
  * traba: dos hebras que se tocan no podrían ni separarse ni deslizarse.
  *
- * Hay dos topes con esa forma. El de CLEARANCE le da cuerpo a la cuerda: corrige la dirección del
+ * Hay dos topes con esa forma. El de `diameter` le da cuerpo a la cuerda: corrige la dirección del
  * movimiento para que las hebras se apoyen sin atravesarse a la vista. Como un vértice puede
  * tener varios a la vez, se cumple de forma aproximada. El de MIN_CLEARANCE es el que garantiza
  * el nudo: se aplica al final y es exacto, porque achica el movimiento entero.
@@ -35,21 +35,23 @@ const SAFETY = 0.45;
 /** Distancia entre lados, en largos de lado, que nunca se reduce más: margen para el redondeo. */
 const MIN_CLEARANCE = 1e-4;
 
-/** Distancia a la que dos hebras se apoyan: el diámetro del tubo con el grosor inicial, y un poco más. */
+/** Distancia a la que se apoyan dos hebras de una cuerda fina. Más cerca, un lado ya no alcanza a doblarse. */
 const CLEARANCE = 0.74;
+/** Aire que queda entre dos hebras apoyadas. */
+const AIR = 0.02;
 
 /** Vueltas para acomodar el movimiento de un vértice a todos sus apoyos. */
 const PROJECTION_PASSES = 4;
 
-/** Distancia entre lados no vecinos a la que empiezan a empujarse, y con cuánta fuerza. */
-const CONTACT = 0.8;
+/** Cuánto antes de apoyarse empiezan a empujarse dos hebras, y con cuánta fuerza. */
+const CONTACT_MARGIN = 0.06;
 const CONTACT_STRENGTH = 0.5;
 
 /** Movimiento máximo por paso, en lados: acota la inercia aun lejos de otras hebras. */
 const MAX_STEP = 0.4;
 
-/** Más lejos que esto el tope de seguridad ya no es el que manda. */
-const GUARD_RANGE = MAX_STEP / SAFETY + CLEARANCE;
+/** A más que esto de apoyarse, ningún tope manda. */
+const GUARD_RANGE = MAX_STEP / SAFETY;
 
 /**
  * Caída de la repulsión con la distancia. Medido con el catálogo (6000 pasos):
@@ -95,8 +97,9 @@ export class Relaxer {
         this.pull = null;
         /** Movimiento del vértice que más se movió en el último paso. */
         this.lastMovement = Infinity;
-        /** Distancia mínima entre lados no vecinos antes del último paso, hasta GUARD_RANGE. */
-        this.clearance = GUARD_RANGE;
+        /** Distancia mínima entre lados no vecinos antes del último paso, hasta GUARD_RANGE + el apoyo. */
+        this.clearance = Infinity;
+        this.diameter = 0;
 
         const n = knot.vertexCount;
         this._force = new Float64Array(3 * n);
@@ -108,6 +111,22 @@ export class Relaxer {
         this._halfLength = new Float64Array(n);
         this._contact = new Float64Array(5);
         this._scale = new Float64Array(n);
+    }
+
+    /** Grosor de la cuerda, en lados: sus hebras se apoyan en lugar de meterse una en la otra. */
+    get diameter() {
+        return this._diameter;
+    }
+
+    /** @param {number} value */
+    set diameter(value) {
+        this._diameter = value;
+        this._rest = Math.max(CLEARANCE, value + AIR);
+        /**
+         * Hasta cuántos lados más allá, un tramo está cerca de otro solo por ser su continuación: la media vuelta
+         * más cerrada que puede dar una cuerda de ese grosor.
+         */
+        this._bend = Math.floor(Math.PI / 2 * this._rest);
     }
 
     /** Olvida la inercia: el próximo paso arranca en reposo. */
@@ -225,18 +244,19 @@ export class Relaxer {
      * vértice al otro lado, y suma las fuerzas de contacto.
      */
     _guard() {
-        const {positions: p, vertexCount: n, next} = this.knot;
-        const {_middle: m, _halfLength: half, _contact: contact} = this;
+        const {positions: p, vertexCount: n, next, components, componentOf} = this.knot;
+        const {_middle: m, _halfLength: half, _contact: contact, _rest: thick, _bend: bend} = this;
+        const range = GUARD_RANGE + thick;
         this._limitCount = 0;
         for (let i = 0; i < n; i++) {
             const a = 3 * i, b = 3 * next[i];
             for (let c = 0; c < 3; c++) m[a + c] = (p[a + c] + p[b + c]) / 2;
             half[i] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) / 2;
         }
-        let clearance = GUARD_RANGE;
+        let clearance = range;
         for (let i = 0; i < n; i++) {
-            const i2 = next[i];
-            const x = m[3 * i], y = m[3 * i + 1], z = m[3 * i + 2], reach = half[i] + GUARD_RANGE;
+            const i2 = next[i], {start, count} = components[componentOf[i]];
+            const x = m[3 * i], y = m[3 * i + 1], z = m[3 * i + 2], reach = half[i] + range;
             for (let j = i + 1; j < n; j++) {
                 // Con los puntos medios más lejos que esto, los lados no pueden estar en rango
                 const dx = x - m[3 * j], dy = y - m[3 * j + 1], dz = z - m[3 * j + 2];
@@ -245,13 +265,15 @@ export class Relaxer {
                 const j2 = next[j];
                 if (j === i2 || j2 === i) continue;
                 const d = segmentDistance(p, i, i2, j, j2, contact);
-                if (d < CONTACT && d > 0) this._addContact(i, i2, j, j2, d);
+                const isBend = j < start + count && (j - i <= bend || count - j + i <= bend);
+                const rest = isBend ? CLEARANCE : thick;
+                if (d < rest + CONTACT_MARGIN && d > 0) this._addContact({i, i2, j, j2, d, rest});
                 if (d < clearance) clearance = d;
-                if (d >= GUARD_RANGE) continue;
-                this._addLimit(i, d, -1);
-                this._addLimit(i2, d, -1);
-                this._addLimit(j, d, 1);
-                this._addLimit(j2, d, 1);
+                if (d >= GUARD_RANGE + rest) continue;
+                this._addLimit(i, d, rest, -1);
+                this._addLimit(i2, d, rest, -1);
+                this._addLimit(j, d, rest, 1);
+                this._addLimit(j2, d, rest, 1);
             }
         }
         this.clearance = clearance;
@@ -259,16 +281,18 @@ export class Relaxer {
 
     /**
      * Separa dos lados por sus puntos más cercanos (en `_contact`), repartido entre sus puntas.
-     * @param {number} i — primer vértice de un lado
-     * @param {number} i2 — el otro vértice de ese lado
-     * @param {number} j — primer vértice del otro lado
-     * @param {number} j2 — su otro vértice
-     * @param {number} d — distancia entre los dos
+     * @param {Object} pair
+     * @param {number} pair.i — primer vértice de un lado
+     * @param {number} pair.i2 — el otro vértice de ese lado
+     * @param {number} pair.j — primer vértice del otro lado
+     * @param {number} pair.j2 — su otro vértice
+     * @param {number} pair.d — distancia entre los dos
+     * @param {number} pair.rest — a cuánta se apoyan
      */
-    _addContact(i, i2, j, j2, d) {
+    _addContact({i, i2, j, j2, d, rest}) {
         const f = this._force, [s, t] = this._contact;
         for (let c = 0; c < 3; c++) {
-            const push = CONTACT_STRENGTH * (CONTACT - d) / d * this._contact[2 + c];
+            const push = CONTACT_STRENGTH * (rest + CONTACT_MARGIN - d) / d * this._contact[2 + c];
             f[3 * i + c] += (1 - s) * push;
             f[3 * i2 + c] += s * push;
             f[3 * j + c] -= (1 - t) * push;
@@ -280,16 +304,17 @@ export class Relaxer {
      * Tope para un vértice de un lado del par en `_contact`; `sign` orienta la normal hacia el otro.
      * @param {number} vertex
      * @param {number} d — distancia entre los dos lados
+     * @param {number} rest — a cuánta se apoyan
      * @param {1|-1} sign
      */
-    _addLimit(vertex, d, sign) {
+    _addLimit(vertex, d, rest, sign) {
         // Los objetos se reusan de un paso al otro: son cientos por paso
         const limit = this._limits[this._limitCount++] ??= {at: 0, x: 0, y: 0, z: 0, rest: 0, safe: 0};
         limit.at = 3 * vertex;
         limit.x = d > 0 ? sign * this._contact[2] / d : 0;
         limit.y = d > 0 ? sign * this._contact[3] / d : 0;
         limit.z = d > 0 ? sign * this._contact[4] / d : 0;
-        limit.rest = SAFETY * Math.max(0, d - CLEARANCE);
+        limit.rest = SAFETY * Math.max(0, d - rest);
         limit.safe = SAFETY * Math.max(0, d - MIN_CLEARANCE);
     }
 

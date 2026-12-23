@@ -27,7 +27,8 @@ export class KnotSession {
         /** @type {Untangling|null} */
         this._untangling = null;
         this._relaxing = true;
-        this._repulsion = Repulsion.NEAR;
+        /** @type {import('./knot-modes.js').Rope} */
+        this._rope = {repulsion: Repulsion.NEAR, diameter: 0};
         this._reference = [];
         /** @type {import('../core/topology/arc-presentation.js').ArcPresentation|null} */
         this._arcs = null;
@@ -80,12 +81,25 @@ export class KnotSession {
     }
 
     get repulsion() {
-        return this._repulsion;
+        return this._rope.repulsion;
     }
 
     /** @param {string} value — Repulsion */
     set repulsion(value) {
-        this._repulsion = value;
+        this._rope.repulsion = value;
+        this._relaxation?.wake();
+    }
+
+    /** Grosor de la cuerda, en lados. */
+    get diameter() {
+        return this._rope.diameter;
+    }
+
+    /** @param {number} value */
+    set diameter(value) {
+        if (value === this._rope.diameter) return;
+        this._rope.diameter = value;
+        // Más gruesa, sus hebras tienen que hacerse lugar
         this._relaxation?.wake();
     }
 
@@ -150,7 +164,7 @@ export class KnotSession {
      * @param {() => number} [now]
      */
     advance(maxSteps, deadline, now = () => performance.now()) {
-        if (this.active) this._mode.advance({maxSteps, deadline, now}, this._relaxing, this._repulsion);
+        if (this.active) this._mode.advance({maxSteps, deadline, now}, this._relaxing, this._rope);
     }
 
     // ─── Cuatro dimensiones ───────────────────────────────────────────────

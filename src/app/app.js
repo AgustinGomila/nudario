@@ -174,6 +174,7 @@ export class App {
         // Con la cuerda en la mano no se frena: tiene que seguir al puntero
         const held = view.walls && view.moves && view.holdMoves && session.grabbedVertex === null
             && time < this._heldUntil;
+        session.diameter = 2 * view.radius;
         const active = session.active;
         if (active && !held) session.advance(view.stepsPerFrame, performance.now() + FRAME_BUDGET_MS);
         if (view.autoRotate && !held && session.grabbedVertex === null) {

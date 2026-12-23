@@ -35,7 +35,7 @@ export const Phase = Object.freeze({
  * @property {(running: boolean) => string} phase — Phase; `running`: no está en pausa
  * @property {(running: boolean) => boolean} active — hay algo que simular
  * @property {(axis: number[], angle: number) => void} rotate — gira lo que se ve
- * @property {(budget: Budget, running: boolean, repulsion: string) => void} advance
+ * @property {(budget: Budget, running: boolean, rope: Rope) => void} advance
  */
 
 /**
@@ -44,6 +44,13 @@ export const Phase = Object.freeze({
  * @property {number} maxSteps
  * @property {number} deadline — cuándo dejar de simular, según `now`
  * @property {() => number} now
+ */
+
+/**
+ * Cómo se comporta la cuerda al relajarse.
+ * @typedef {Object} Rope
+ * @property {string} repulsion — Repulsion
+ * @property {number} diameter — en lados
  */
 
 /** El nudo en reposo, su relajación y los tirones. */
@@ -105,10 +112,11 @@ export class Relaxation {
     /**
      * @param {Budget} budget
      * @param {boolean} running — en pausa solo se mueve por los tirones
-     * @param {string} repulsion — Repulsion
+     * @param {Rope} rope
      */
-    advance({maxSteps, deadline, now}, running, repulsion) {
+    advance({maxSteps, deadline, now}, running, {repulsion, diameter}) {
         const relaxer = this._relaxer;
+        relaxer.diameter = diameter;
         relaxer.repulsion = running ? repulsion : null;
         for (let k = 0; k < maxSteps && this.active(running); k++) {
             relaxer.step();
