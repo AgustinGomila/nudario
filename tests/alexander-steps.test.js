@@ -4,7 +4,7 @@ import {CATALOG, buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {alexanderSteps} from '../src/core/topology/alexander-steps.js';
 import {viewBasis} from '../src/core/topology/crossings.js';
-import {diagramOutline} from '../src/render/diagram-outline.js';
+import {contourOf, diagramOutline} from '../src/render/diagram-outline.js';
 
 const DIRECTIONS = [undefined, [1, 0, 0], [0, 1, 0], [0, 0, 1]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -90,5 +90,32 @@ test('el contorno del diagrama sigue cada arco de punta a punta', () => {
         for (let k = 1; k < line.length; k++) {
             assert.ok(Math.hypot(line[k][0] - line[k - 1][0], line[k][1] - line[k - 1][1]) < 0.6);
         }
+    }
+});
+
+test('el contorno de un arco lo rodea a la misma distancia', () => {
+    const line = Array.from({length: 40}, (_, k) => [10 * Math.cos(k / 20), 10 * Math.sin(k / 20)]);
+    const contour = contourOf(line, 1);
+    for (const [x, y] of contour) {
+        const nearest = Math.min(...line.map((point) => Math.hypot(point[0] - x, point[1] - y)));
+        assert.ok(Math.abs(nearest - 1) < 0.01, `a ${nearest}`);
+    }
+    // Sin saltos, tampoco al cerrarse ni en las puntas
+    contour.forEach((point, k) => {
+        const previous = contour.at(k - 1);
+        assert.ok(Math.hypot(point[0] - previous[0], point[1] - previous[1]) < 0.7, `salto en ${k}`);
+    });
+    const beyond = Math.max(...contour.map(([x, y]) => x * Math.sin(-39 / 20) + y * Math.cos(39 / 20)));
+    assert.ok(beyond > 0.9, 'pasa por afuera de la punta');
+});
+
+test('el contorno de una horquilla no se enreda por adentro', () => {
+    // Una U más angosta que el contorno
+    const bend = Array.from({length: 21}, (_, k) => Math.PI * k / 20)
+        .map((angle) => [0.5 * Math.cos(angle), 0.5 * Math.sin(angle)]);
+    const side = Array.from({length: 20}, (_, k) => 0.2 * k - 4);
+    const line = [...side.map((y) => [0.5, y]), ...bend, ...side.toReversed().map((y) => [-0.5, y])];
+    for (const [x, y] of contourOf(line, 1)) {
+        assert.ok(line.every((point) => Math.hypot(point[0] - x, point[1] - y) > 0.97), `muy cerca: ${x}, ${y}`);
     }
 });

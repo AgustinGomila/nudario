@@ -31,6 +31,13 @@ export default async (p) => {
         salida.coloreo[opcion.value] = textos;
     }
 
+    // El arco elegido se señala con un contorno, y no con un recuadro que tape a los demás
+    const contornos = () => arcos().map((arco) => arco.querySelector('.contour').checkVisibility());
+    p.exigir(contornos().every((visible) => !visible), 'sin elegir, no hay contorno');
+    arcos()[1].focus();
+    p.exigir(contornos().join() === arcos().map((_, k) => k === 1).join(), 'solo el del arco elegido');
+    p.exigir(marco.contentWindow.getComputedStyle(arcos()[1]).outlineStyle === 'none', 'sin recuadro');
+
     for (const ancho of ['390px', '100%']) {
         marco.style.width = ancho;
         const {scrollWidth, clientWidth} = doc.documentElement;

@@ -1,7 +1,7 @@
 /** DiagramSvg — Un diagrama con sus arcos numerados y sus cruces con letra, para explicarlo. */
 
 import {ArcRole} from '../core/topology/alexander-steps.js';
-import {diagramOutline} from '../render/diagram-outline.js';
+import {contourOf, diagramOutline} from '../render/diagram-outline.js';
 import {colorClass, CssClass, roleClass} from './page.js';
 import {STRINGS} from './strings.js';
 
@@ -16,6 +16,8 @@ const BARB_ANGLE = 0.5;
 const CROSSING_SIZE = 1.6, NUMBER_SIZE = Object.freeze({short: 1.4, long: 1.15});
 /** Corte de los arcos, en anchos de línea. */
 const GAP_LINES = 2;
+/** Del arco a su contorno, en anchos de línea: pasa justo por afuera del círculo del número. */
+const CONTOUR_LINES = 2.1;
 /** Teclas que hacen lo mismo que un clic. */
 export const PRESS_KEYS = Object.freeze(['Enter', ' ']);
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -77,7 +79,7 @@ export class DiagramSvg {
             const own = line.map(flip), group = this._create('g', {class: CssClass.ARC});
             group.append(this._create('path', {d: path(own)}), this._create('path', {d: arrow(own, BARB * size)}),
                 ...this._label(own[own.length >> 1], String(k + 1), LABEL * size));
-            if (this._onArc) this._makePressable(group, k, own);
+            if (this._onArc) this._makePressable(group, k, own, CONTOUR_LINES * LINE * size);
             return group;
         });
         this._crossings = outline.crossings.map(({at, beside}, k) => {
@@ -123,9 +125,11 @@ export class DiagramSvg {
      * @param {SVGGElement} group
      * @param {number} arc
      * @param {number[][]} points — xy de cada punto
+     * @param {number} distance — hasta el contorno que lo señala cuando tiene el foco
      */
-    _makePressable(group, arc, points) {
-        group.prepend(this._create('path', {class: CssClass.HIT, d: path(points)}));
+    _makePressable(group, arc, points, distance) {
+        group.prepend(this._create('path', {class: CssClass.HIT, d: path(points)}),
+            this._create('path', {class: CssClass.CONTOUR, d: `${path(contourOf(points, distance))}Z`}));
         group.setAttribute('role', 'button');
         group.setAttribute('tabindex', '0');
         group.addEventListener('click', () => this._onArc(arc));
