@@ -39,6 +39,7 @@ npm test           # pruebas, con el corredor de Node (22 o posterior)
   está.
 - Una enciclopedia con los nudos primos de hasta ocho cruces y los enlaces de hasta siete, clasificados por cruces,
   determinante, género y otros invariantes. Cada uno se abre en 3D.
+- Dibujar un nudo a mano: la página dice cuál es, lo muestra en 3D y se puede compartir con su dirección.
 - Recorridos de pocos pasos para empezar, como «¿Por qué el trébol no se desata?».
 - Una página de teoría, con diagramas para colorear a mano y tablas calculadas en el momento.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.

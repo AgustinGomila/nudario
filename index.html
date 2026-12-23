@@ -109,6 +109,9 @@
     <section aria-labelledby="topic-knots-tab" id="topic-knots" role="tabpanel">
         <h2>Nudos y enlaces</h2>
         <p class="hint">Elegí uno para verlo en 3D y tirar de la cuerda.</p>
+        <div class="actions">
+            <button id="drawing-open" type="button">Dibujar un nudo</button>
+        </div>
         <div class="catalog" id="catalog"></div>
         <h3>Recorridos</h3>
         <div class="tours" id="tours"></div>
@@ -333,6 +336,23 @@
         <button aria-label="Cerrar" id="overlay-close" type="button">×</button>
     </header>
     <div id="overlay-body"></div>
+</dialog>
+
+<dialog aria-labelledby="drawing-title" class="explainer is-narrow" id="drawing">
+    <header>
+        <h2 id="drawing-title">Dibujar un nudo</h2>
+        <button aria-label="Cerrar" id="drawing-close" type="button">×</button>
+    </header>
+    <div class="board">
+        <svg aria-label="Cuadro para dibujar" id="drawing-board" role="group"></svg>
+    </div>
+    <p aria-live="polite" id="drawing-status"></p>
+    <p class="hint">Tocá un cruce para cambiar qué hebra pasa por arriba.</p>
+    <div class="actions">
+        <button id="drawing-undo" type="button">Deshacer</button>
+        <button id="drawing-clear" type="button">Borrar</button>
+        <button class="primary" id="drawing-show" type="button">Ver en 3D</button>
+    </div>
 </dialog>
 
 <dialog aria-labelledby="alexander-title" class="explainer" id="alexander">

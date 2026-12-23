@@ -75,10 +75,11 @@ export class ControlPanel {
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
      * @param {() => void} options.onRecenter
+     * @param {() => void} options.onDraw — abrir la ventana para dibujar
      * @param {() => void} options.onExplain — abrir el polinomio paso a paso
      * @param {(choice: string) => void} options.onTheme — ThemeChoice
      */
-    constructor(document, {session, view, theme, onSelect, onRecenter, onExplain, onTheme}) {
+    constructor(document, {session, view, theme, onSelect, onRecenter, onDraw, onExplain, onTheme}) {
         this._document = document;
         this._session = session;
         this._view = view;
@@ -89,6 +90,7 @@ export class ControlPanel {
         this._buildCatalog();
         this.showTheme(theme);
         this._bindControls(onRecenter);
+        this._element(ElementId.DRAWING_OPEN).addEventListener('click', onDraw);
         this._element(ElementId.ALEXANDER_OPEN).addEventListener('click', onExplain);
         this._bindChoice(OptionGroup.THEME, themeChoice(document), onTheme);
         document.addEventListener('keydown', (e) => this._onKey(e));

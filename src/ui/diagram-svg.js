@@ -5,7 +5,7 @@ import {diagramOutline} from '../render/diagram-outline.js';
 import {colorClass, CssClass, roleClass} from './page.js';
 import {STRINGS} from './strings.js';
 
-const NAMESPACE = 'http://www.w3.org/2000/svg';
+export const NAMESPACE = 'http://www.w3.org/2000/svg';
 /** Medidas respecto del ancho del diagrama. */
 const LINE = 0.016, LABEL = 0.027, BESIDE = 0.055, MARGIN = 0.07, BARB = 0.036;
 /** Lugar de la flecha sobre su arco; el número va en la mitad. */
@@ -17,7 +17,7 @@ const CROSSING_SIZE = 1.6, NUMBER_SIZE = Object.freeze({short: 1.4, long: 1.15})
 /** Corte de los arcos, en anchos de línea. */
 const GAP_LINES = 2;
 /** Teclas que hacen lo mismo que un clic. */
-const PRESS_KEYS = Object.freeze(['Enter', ' ']);
+export const PRESS_KEYS = Object.freeze(['Enter', ' ']);
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 /**

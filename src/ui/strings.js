@@ -1,5 +1,7 @@
 /** strings.js — Textos que arma el código. Los fijos están en cada página. */
 
+import {MAX_CROSSINGS} from '../core/knots/drawing.js';
+import {COMPLETE_CROSSINGS} from '../core/knots/identify.js';
 import {COLORS} from '../core/topology/coloring.js';
 
 /** El menos tipográfico: del ancho del +. */
@@ -24,6 +26,23 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
  * @param {number} count
  */
 const coloringsText = (count) => (count > COLORS ? `Sí, de ${count - COLORS} maneras` : 'No');
+
+/**
+ * Qué es una pieza de un dibujo.
+ * @param {import('../core/knots/identify.js').Identity} piece
+ */
+function pieceText({components, entries, unlinked, certain}) {
+    if (unlinked) return 'Sus polinomios son los de cuerdas sueltas: es probable que se puedan separar.';
+    if (entries.length === 0) {
+        return components > 1 ? 'Es un enlace que no está en la enciclopedia.'
+            : `No es ningún nudo de hasta ${COMPLETE_CROSSINGS} cruces: necesita más.`;
+    }
+    if (entries[0].crossings === 0) return certain ? 'No está anudado: es un círculo.' : 'Parece un círculo sin anudar.';
+    const names = entries.map((entry) => `${knotText(entry).name} (${entry.symbol})`).join(' + ');
+    const sum = entries.length > 1 ? ', atados uno a continuación del otro' : '';
+    if (certain) return `Es este: ${names}${sum}.`;
+    return `Tiene los mismos polinomios que ${names}${sum}. Lo más probable es que sea ese, pero no es una prueba.`;
+}
 
 export const STRINGS = Object.freeze({
     startError: 'No se pudo iniciar: hace falta un navegador con WebGL2.',
@@ -111,6 +130,17 @@ export const STRINGS = Object.freeze({
     layers: Object.freeze({
         'color-along': 'Color a lo largo', 'auto-rotate': 'Girando', 'color-arcs': 'Tres colores', signs: 'Signos',
         moves: 'Movimientos', seifert: 'Superficie', four: 'Giro en 4D', untangle: 'Desatar en 4D',
+    }),
+    /** La ventana para dibujar, y lo que se sabe de un dibujo. */
+    drawing: Object.freeze({
+        name: 'Tu dibujo',
+        empty: 'Dibujá la cuerda de un solo trazo: al soltar, se cierra sola. Cada trazo nuevo es otra cuerda.',
+        rejected: `Ese trazo no se pudo agregar: suma más de ${MAX_CROSSINGS} cruces, o roza otra hebra sin cruzarla. Probá de nuevo.`,
+        tooClose: 'Hay hebras demasiado juntas para armarlo en 3D. Probá con un dibujo más abierto.',
+        flip: (name) => `Cruce ${name}: cambiar cuál pasa por arriba`,
+        /** @param {import('../core/knots/identify.js').Identity[]} pieces */
+        identity: (pieces) => (pieces.length === 1 ? pieceText(pieces[0])
+            : `Son ${pieces.length} piezas sueltas. ${pieces.map((piece, k) => `${k + 1}: ${pieceText(piece)}`).join(' ')}`),
     }),
     /** Por TourId (ui/tours.js): un texto por paso. */
     tours: Object.freeze({
@@ -256,10 +286,11 @@ export const STRINGS = Object.freeze({
 });
 
 /**
- * Nombre y nota de un nudo del catálogo o de la enciclopedia.
- * @param {import('../core/knots/catalog.js').CatalogEntry|import('../core/knots/encyclopedia.js').EncyclopediaEntry} entry
+ * Nombre y nota de un nudo.
+ * @param {NonNullable<ReturnType<typeof import('../core/knots/entries.js').findEntry>>} entry
  * @returns {{name: string, note: string}}
  */
 export function knotText(entry) {
+    if (entry.identity) return {name: STRINGS.drawing.name, note: STRINGS.drawing.identity(entry.identity)};
     return STRINGS.knots[entry.id] ?? STRINGS.knots[entry.known] ?? STRINGS.unnamed(entry);
 }

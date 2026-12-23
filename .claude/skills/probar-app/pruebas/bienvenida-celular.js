@@ -1,4 +1,4 @@
-/** La bienvenida y los recorridos en un celular: el cartel y la hoja se turnan. */
+/** La bienvenida, los recorridos y el dibujo en un celular chico: el cartel y la hoja se turnan. */
 export const ventana = [360, 640];
 export const conBienvenida = true;
 
@@ -30,6 +30,12 @@ export default async (p) => {
         }
         p.exigir(visible('panel'), 'al terminar vuelven las opciones');
     }
+    // La ventana para dibujar
+    p.$('drawing-open').click();
+    const ventana = p.$('drawing'), cuadro = p.$('drawing-board').getBoundingClientRect();
+    p.exigir(Math.abs(cuadro.width - cuadro.height) < 1 && cuadro.width > 280, `cuadro de ${cuadro.width} × ${cuadro.height}`);
+    p.exigir(ventana.scrollHeight <= ventana.clientHeight && ventana.scrollWidth <= ventana.clientWidth, 'entra entera');
+    p.$('drawing-close').click();
     document.querySelectorAll('#tours button')[0].click();
     p.cuadros(60);
 };

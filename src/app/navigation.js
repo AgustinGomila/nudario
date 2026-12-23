@@ -5,7 +5,7 @@
  */
 
 import {CATALOG} from '../core/knots/catalog.js';
-import {findEntry} from '../core/knots/encyclopedia.js';
+import {findEntry} from '../core/knots/entries.js';
 import {OverlayPage} from '../ui/page.js';
 
 /**

@@ -1,0 +1,63 @@
+/** entries.js — Busca un nudo por su id, sea del catálogo, de la enciclopedia o dibujado a mano. */
+
+import {alexanderOf} from '../topology/alexander.js';
+import {findCrossings} from '../topology/crossings.js';
+import {jonesPolynomial} from '../topology/jones.js';
+import {buildKnot, CATALOG} from './catalog.js';
+import {drawingId, liftDrawing, readDrawing, topologyOf} from './drawing.js';
+import {BASE_VERTICES, ENCYCLOPEDIA, VERTICES_PER_CROSSING} from './encyclopedia.js';
+import {identify} from './identify.js';
+
+/**
+ * @typedef {Object} DrawnEntry
+ * @property {string} id
+ * @property {string} symbol — el del nudo que es, si es seguro; si no, vacío
+ * @property {import('./drawing.js').Drawing} drawing
+ * @property {import('./identify.js').Identity[]} identity — qué es cada pieza
+ * @property {number} vertices — resolución
+ * @property {() => import('../geometry/curves.js').Point[][]} curves
+ */
+
+/** Con hebras muy juntas hacen falta más vértices: se prueba con estos múltiplos. */
+const RESOLUTIONS = Object.freeze([1, 1.5, 2.2]);
+const FRONT = Object.freeze([0, 0, 1]);
+
+/**
+ * @param {string} id
+ * @returns {import('./catalog.js').CatalogEntry|import('./encyclopedia.js').EncyclopediaEntry|DrawnEntry|null}
+ */
+export function findEntry(id) {
+    const known = CATALOG.find((entry) => entry.id === id) ?? ENCYCLOPEDIA.find((entry) => entry.id === id);
+    if (known) return known;
+    const drawing = readDrawing(id);
+    return drawing && drawnEntry(drawing);
+}
+
+/**
+ * Un dibujo como nudo para la app.
+ * @param {import('./drawing.js').Drawing} drawing
+ * @returns {DrawnEntry|null} null si las hebras están tan juntas que la cuerda no sale igual al dibujo
+ */
+export function drawnEntry(drawing) {
+    const crossings = topologyOf(drawing), knot = {components: drawing.curves};
+    const alexander = alexanderOf(knot, crossings).join(), jones = jonesPolynomial(knot, crossings);
+    for (const resolution of RESOLUTIONS) {
+        const vertices = Math.round(resolution * (BASE_VERTICES + VERTICES_PER_CROSSING * crossings.length));
+        const entry = {id: drawingId(drawing), symbol: '', drawing, vertices, curves: () => liftDrawing(drawing, vertices)};
+        const built = buildKnot(entry), seen = findCrossings(built, FRONT);
+        // Al repartir los vértices las curvas se corren un poco: tiene que seguir siendo el mismo
+        if (seen.length === crossings.length && alexanderOf(built, seen).join() === alexander
+            && sameJones(jonesPolynomial(built, seen), jones)) {
+            const identity = identify(drawing.curves.length, crossings), [{certain, entries}] = identity;
+            const symbol = identity.length === 1 && certain ? entries.map((known) => known.symbol).join(' + ') : '';
+            return Object.freeze({...entry, symbol, identity});
+        }
+    }
+    return null;
+}
+
+/**
+ * @param {import('../topology/jones.js').Jones} a
+ * @param {import('../topology/jones.js').Jones} b
+ */
+const sameJones = (a, b) => a.lowest === b.lowest && a.coefficients.join() === b.coefficients.join();

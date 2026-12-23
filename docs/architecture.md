@@ -200,9 +200,24 @@ las tablas de Rolfsen. Todo lo demás sale de ahí.
 - `invariantsOf()` calcula los invariantes. El de Jones separa a todos los de la lista entre sí, y así
   `tests/encyclopedia.test.js` comprueba que no haya repetidos; los determinantes confirman la numeración.
 - La página relaja uno por cuadro antes de dibujarlo, con la misma relajación que la app.
-- `findEntry` busca en el catálogo y en la enciclopedia.
+- `findEntry` (`core/knots/entries.js`) busca en el catálogo, en la enciclopedia y entre los dibujos.
 
 Para agregar uno alcanza con su notación en `TABLE`, si su cantidad de cruces y de cuerdas ya tiene lugar.
+
+## Dibujar e identificar
+
+`core/knots/drawing.js` convierte un trazo en una curva cerrada, busca los cruces y los alterna. El dibujo entero va en su id
+(`dibujo-<puntos>-<cruces>`), y por eso en la dirección: no se guarda nada. `entries.js` lo pasa a 3D subiendo y bajando la
+cuerda en cada cruce, y comprueba que el resultado tenga los mismos polinomios que el dibujo.
+
+`identify.js` compara los de Alexander y de Jones con los de la enciclopedia. Cada grupo de cuerdas que no se cruza con el
+resto se identifica aparte.
+
+- Hasta ocho cruces, la respuesta es segura para un nudo: las pruebas comprueban que ni los primos ni sus sumas repiten
+  polinomios. Con más cruces, o en un enlace, la página dice que coinciden y que no es una prueba.
+- Que sea un círculo es seguro hasta 22 cruces, por el resultado de Tuzun y Sikora; se aceptan 20.
+- Al agregar una cuerda, los cruces que ya estaban no cambian.
+- El de Jones se calcula agregando un cruce por vez y juntando los estados iguales, no recorriendo los 2ⁿ.
 
 ## Tema
 

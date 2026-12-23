@@ -5,7 +5,7 @@ import {test} from 'node:test';
 import {Repulsion} from '../src/core/dynamics/relaxer.js';
 import {ArcRole} from '../src/core/topology/alexander-steps.js';
 import {CATALOG} from '../src/core/knots/catalog.js';
-import {findEntry} from '../src/core/knots/encyclopedia.js';
+import {findEntry} from '../src/core/knots/entries.js';
 import {COLORS} from '../src/core/topology/coloring.js';
 import {MoveType} from '../src/core/topology/reidemeister.js';
 import {AXES} from '../src/render/projection-room.js';

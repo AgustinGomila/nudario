@@ -22,7 +22,16 @@ const PRIME = 67108859;
  *   positivo; [] es el polinomio 0 (enlaces separables, entre otros)
  */
 export function alexanderPolynomial(knot) {
-    const {relations, arcCount} = arcRelations(knot, simplestView(knot).crossings);
+    return alexanderOf(knot, simplestView(knot).crossings);
+}
+
+/**
+ * Ídem, de una vista ya elegida.
+ * @param {{components: Object[]}} knot — un Knot, o solo sus cuerdas: la forma no hace falta
+ * @param {import('./crossings.js').Crossing[]} crossings
+ */
+export function alexanderOf(knot, crossings) {
+    const {relations, arcCount} = arcRelations(knot, crossings);
     return normalize(foxDeterminant(relations, arcCount));
 }
 

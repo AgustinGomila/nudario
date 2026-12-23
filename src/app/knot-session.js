@@ -6,7 +6,7 @@
  */
 
 import {buildKnot} from '../core/knots/catalog.js';
-import {findEntry} from '../core/knots/encyclopedia.js';
+import {findEntry} from '../core/knots/entries.js';
 import {Relaxer, Repulsion} from '../core/dynamics/relaxer.js';
 import {Stage, Untangler} from '../core/dynamics/untangler.js';
 import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.js';
@@ -115,8 +115,8 @@ export class KnotSession {
     }
 
     /**
-     * Carga un nudo del catálogo o de la enciclopedia, desde su forma inicial.
-     * @param {string} id
+     * Carga un nudo, desde su forma inicial.
+     * @param {string} id — de findEntry()
      */
     load(id) {
         const entry = findEntry(id);

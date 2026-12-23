@@ -38,6 +38,14 @@ export const ElementId = Object.freeze({
     OVERLAY_APART: 'overlay-apart',
     OVERLAY_CLOSE: 'overlay-close',
     CATALOG: 'catalog',
+    DRAWING_OPEN: 'drawing-open',
+    DRAWING: 'drawing',
+    DRAWING_CLOSE: 'drawing-close',
+    DRAWING_BOARD: 'drawing-board',
+    DRAWING_STATUS: 'drawing-status',
+    DRAWING_UNDO: 'drawing-undo',
+    DRAWING_CLEAR: 'drawing-clear',
+    DRAWING_SHOW: 'drawing-show',
     RELAX_TOGGLE: 'relax-toggle',
     RESTART: 'restart',
     UNTANGLE: 'untangle',
@@ -127,7 +135,7 @@ export const CssClass = Object.freeze({
     CARD: 'card', CARDS: 'cards', CHIP: 'chip', COLLAPSED: 'is-collapsed', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
     MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',
     CURRENT: 'is-current', FOCUSED: 'is-focused', STRUCK: 'is-struck', BROKEN: 'is-broken',
-    DIAGRAM: 'diagram', PAINTABLE: 'paintable', HIT: 'hit', WRONG: 'is-wrong',
+    STRAND: 'strand', SWITCH: 'switch', PREVIEW: 'preview', DIAGRAM: 'diagram', PAINTABLE: 'paintable', HIT: 'hit', WRONG: 'is-wrong',
 });
 
 /**

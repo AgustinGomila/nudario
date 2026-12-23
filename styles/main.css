@@ -478,6 +478,10 @@ h1, h2, p, dl, dd, fieldset, figure {
     margin-top: 16px;
 }
 
+.panel .hint + .actions {
+    margin-top: 12px;
+}
+
 .catalog {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -758,6 +762,55 @@ dl + .actions {
 
 .explainer::backdrop {
     background: rgb(0 0 0 / 45%);
+}
+
+.explainer.is-narrow {
+    width: min(640px, 100vw - 32px);
+    height: min(800px, 100dvh - 32px);
+}
+
+/* El cuadrado más grande que entre */
+.board {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    container-type: size;
+}
+
+#drawing-board {
+    width: min(100cqw, 100cqh);
+    height: min(100cqw, 100cqh);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    touch-action: none;
+    cursor: crosshair;
+}
+
+#drawing-board :is(.strand, .preview) {
+    fill: none;
+    stroke-width: 11;
+    stroke-linejoin: round;
+}
+
+#drawing-board .preview {
+    stroke: var(--muted);
+}
+
+#drawing-board .switch {
+    fill: transparent;
+    cursor: pointer;
+}
+
+#drawing-board .switch:is(:hover, :focus-visible) {
+    stroke: var(--accent);
+    stroke-width: 3;
+}
+
+/* Fijo, para que el cuadro no cambie de tamaño con el texto */
+#drawing-status {
+    min-height: 3lh;
 }
 
 .explainer header {

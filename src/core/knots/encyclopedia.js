@@ -25,7 +25,7 @@ import {conway} from './tangles.js';
  */
 
 /** Vértices de base, y por cada cruce. */
-const BASE_VERTICES = 80, VERTICES_PER_CROSSING = 14;
+export const BASE_VERTICES = 80, VERTICES_PER_CROSSING = 14;
 /** Hebras de las trenzas de BRAIDS. */
 const BRAID_STRANDS = 3;
 
@@ -59,15 +59,6 @@ export const ENCYCLOPEDIA = Object.freeze([
         Object.entries(byCrossings).flatMap(([crossings, notations]) => notations.map((notation, k) => (
             createEntry(Number(crossings), Number(components), k + 1, notation, () => curvesOf(notation))))))),
 ].sort((a, b) => a.crossings - b.crossings || a.components - b.components || a.order - b.order));
-
-/**
- * Busca en el catálogo y en la enciclopedia.
- * @param {string} id
- * @returns {import('./catalog.js').CatalogEntry|EncyclopediaEntry|null}
- */
-export function findEntry(id) {
-    return CATALOG.find((entry) => entry.id === id) ?? ENCYCLOPEDIA.find((entry) => entry.id === id) ?? null;
-}
 
 /** @param {string} notation — de Conway */
 function curvesOf(notation) {
