@@ -8,7 +8,7 @@ import {drawThumbnail} from '../render/thumbnail.js';
 import {CssClass, EncyclopediaId, findElement, optionsOf, OptionGroup} from './page.js';
 import {jonesText, polynomialText} from './polynomial-text.js';
 import {STRINGS} from './strings.js';
-import {readTheme} from './theme.js';
+import {readTheme, watchTheme} from './theme.js';
 
 const TEXT = STRINGS.encyclopedia;
 /** Píxeles de lado de cada dibujo: el doble de lo que mide en la página. */
@@ -69,10 +69,12 @@ export class EncyclopediaPage {
         this._grouping.addEventListener('change', () => this._show());
         for (const option of this._kinds) option.addEventListener('change', () => this._show());
         findElement(this._document, EncyclopediaId.DETAIL_CLOSE).addEventListener('click', () => this._dialog.close());
+        // Dentro de la app, esta página sigue abierta detrás del nudo elegido
+        findElement(this._document, EncyclopediaId.DETAIL_OPEN).addEventListener('click', () => this._dialog.close());
         this._dialog.addEventListener('close', () => {
             this._open = null;
         });
-        matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this._repaint());
+        watchTheme(this._document, () => this._repaint());
         this._show();
         this._drawNext(this._items.values());
     }

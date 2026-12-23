@@ -18,6 +18,10 @@ export const ElementId = Object.freeze({
     STEPS: 'steps',
     ERROR: 'error',
     TOPICS: 'topics',
+    OVERLAY: 'overlay',
+    OVERLAY_BODY: 'overlay-body',
+    OVERLAY_APART: 'overlay-apart',
+    OVERLAY_CLOSE: 'overlay-close',
     CATALOG: 'catalog',
     RELAX_TOGGLE: 'relax-toggle',
     RESTART: 'restart',
@@ -56,6 +60,9 @@ export const ElementId = Object.freeze({
     ALEXANDER_PREVIOUS: 'alexander-previous',
     ALEXANDER_NEXT: 'alexander-next',
 });
+
+/** @enum {string} — páginas que se abren sobre el simulador: el nombre del archivo, y de la dirección */
+export const OverlayPage = Object.freeze({ENCYCLOPEDIA: 'enciclopedia', THEORY: 'teoria'});
 
 /** @enum {string} — id de los elementos de teoria.html que el código busca */
 export const TheoryId = Object.freeze({

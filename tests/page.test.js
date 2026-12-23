@@ -5,12 +5,13 @@ import {test} from 'node:test';
 import {Repulsion} from '../src/core/dynamics/relaxer.js';
 import {ArcRole} from '../src/core/topology/alexander-steps.js';
 import {CATALOG} from '../src/core/knots/catalog.js';
+import {findEntry} from '../src/core/knots/encyclopedia.js';
 import {COLORS} from '../src/core/topology/coloring.js';
 import {MoveType} from '../src/core/topology/reidemeister.js';
 import {AXES} from '../src/render/projection-room.js';
 import {Stage} from '../src/ui/alexander-dialog.js';
 import {Grouping, Kind} from '../src/ui/encyclopedia-page.js';
-import {colorClass, CssClass, ElementId, EncyclopediaId, MOVE_COUNTERS, OptionGroup, roleClass, TheoryId} from '../src/ui/page.js';
+import {colorClass, CssClass, ElementId, EncyclopediaId, MOVE_COUNTERS, OptionGroup, OverlayPage, roleClass, TheoryId} from '../src/ui/page.js';
 import {STRINGS} from '../src/ui/strings.js';
 import {ColorProperty, STORAGE_KEY, ThemeChoice} from '../src/ui/theme.js';
 
@@ -71,6 +72,15 @@ test('los enlaces de la página de teoría llevan a una sección que existe', ()
     const targets = [...theory.matchAll(/href="#([^"]*)"/g)].map(([, id]) => id);
     const sections = [...theory.matchAll(/<section id="([^"]*)"/g)].map(([, id]) => id);
     assert.deepEqual(targets, sections);
+});
+
+test('las páginas que se abren sobre el simulador existen, tienen nombre y son del sitio', () => {
+    for (const page of Object.values(OverlayPage)) {
+        assert.ok(read(`${page}.html`).includes('class="standalone"'), page);
+        assert.ok(STRINGS.overlay[page], page);
+        assert.ok(html.split(`href="${page}.html"`).length > 2, `${page}: en la barra y en la ventana`);
+        assert.equal(findEntry(page), null, `${page}: no puede llamarse como un nudo`);
+    }
 });
 
 test('cada clase y cada color están en los estilos', () => {

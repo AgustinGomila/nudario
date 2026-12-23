@@ -37,6 +37,20 @@ export function chooseTheme(document, choice) {
 }
 
 /**
+ * Avisa cuando cambia el tema: el del sistema, o el elegido en otra pestaña o en la app que contiene a esta página.
+ * @param {Document} document
+ * @param {() => void} onChange
+ */
+export function watchTheme(document, onChange) {
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onChange);
+    document.defaultView.addEventListener('storage', ({key, newValue}) => {
+        if (key !== STORAGE_KEY) return;
+        document.documentElement.dataset.theme = newValue ?? ThemeChoice.AUTO;
+        onChange();
+    });
+}
+
+/**
  * Colores del tema en uso, RGB 0..1; `strandsCss`, como texto CSS.
  * @param {Document} document
  * @returns {{background: number[], strands: number[][], strandsCss: string[], arcs: number[][], signs: number[][],

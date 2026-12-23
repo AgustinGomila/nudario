@@ -162,6 +162,16 @@ no prende ni apaga nada. Los botones de la simulación están debajo del nudo, p
 Lo que depende de otra opción va en un `.dependent` dentro de su `.option`: el CSS lo muestra recién cuando está marcada.
 Para agregar un tema alcanza con su botón y su `section` en `index.html`; `tests/page.test.js` comprueba que coincidan.
 
+## Páginas sobre el simulador
+
+La enciclopedia y la teoría son páginas completas, que se pueden abrir solas. Desde la app, `PageOverlay` las muestra en un
+marco dentro de una ventana, y sigue los enlaces entre ellas sin salir. Mientras tanto no se simula ni se dibuja, así que
+el nudo queda como estaba. `Navigation` mantiene la dirección: `#nudo-8-5`, `#enciclopedia`, `#teoria/colores`.
+
+- Abrir la ventana suma un paso al historial, y «Atrás» la cierra. Moverse adentro no suma otros.
+- Volver a la dirección del nudo que ya está no lo carga de nuevo: perdería su forma.
+- El tema elegido llega a las páginas abiertas con el evento `storage` (`watchTheme`).
+
 ## Página de teoría
 
 `teoria.html` lleva el texto y las fórmulas (en MathML); `src/theory.js` arma con `TheoryPage` lo que se puede calcular:
@@ -177,7 +187,7 @@ las tablas de Rolfsen. Todo lo demás sale de ahí.
 - `invariantsOf()` calcula los invariantes. El de Jones separa a todos los de la lista entre sí, y así
   `tests/encyclopedia.test.js` comprueba que no haya repetidos; los determinantes confirman la numeración.
 - La página relaja uno por cuadro antes de dibujarlo, con la misma relajación que la app.
-- `index.html#nudo-8-5` abre en la app el que se elija. `findEntry` busca en el catálogo y en la enciclopedia.
+- `findEntry` busca en el catálogo y en la enciclopedia.
 
 Para agregar uno alcanza con su notación en `TABLE`, si su cantidad de cruces y de cuerdas ya tiene lugar.
 

@@ -13,6 +13,8 @@
             document.documentElement.dataset.theme = localStorage.getItem('nudario-theme') ?? 'auto';
         } catch {
         }
+        // Dentro de la app no hace falta el enlace para volver (ver src/ui/page-overlay.js)
+        if (parent !== window) document.documentElement.dataset.embedded = '';
     </script>
     <link href="styles/main.css" rel="stylesheet">
     <link href="styles/theory.css" rel="stylesheet">
@@ -20,7 +22,7 @@
 </head>
 <body class="theory">
 <header>
-    <p><a href="index.html">← Volver a Nudario</a></p>
+    <p class="standalone"><a href="index.html">← Volver a Nudario</a></p>
     <h1>La teoría detrás de los nudos</h1>
     <p>Qué es un nudo para la matemática, cómo se demuestra que dos son distintos y qué hace la app para mostrarlo. Los
         diagramas y las tablas de esta página se calculan en el momento, con el mismo código que la app.</p>

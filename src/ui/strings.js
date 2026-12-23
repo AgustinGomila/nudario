@@ -107,6 +107,8 @@ export const STRINGS = Object.freeze({
         limits: 'Si dos nudos tienen polinomios distintos, son distintos. Al revés no vale: hay nudos distintos con el '
             + 'mismo polinomio.',
     }),
+    /** Por OverlayPage: el nombre de la página, para quien no la ve. */
+    overlay: Object.freeze({enciclopedia: 'Enciclopedia de nudos y enlaces', teoria: 'La teoría detrás de los nudos'}),
     /** La página de teoría. */
     theory: Object.freeze({
         error: 'No se pudieron calcular los diagramas y las tablas. El texto está completo.',

@@ -29,7 +29,8 @@
         <button aria-controls="topic-data" aria-selected="false" id="topic-data-tab" role="tab" type="button">Datos</button>
     </nav>
     <div class="topbar-end">
-        <a href="teoria.html" target="_blank">Teoría</a>
+        <a href="enciclopedia.html">Enciclopedia</a>
+        <a href="teoria.html">Teoría</a>
         <button popovertarget="help" type="button">Ayuda</button>
         <button popovertarget="theme-choice" type="button">Tema</button>
     </div>
@@ -255,6 +256,18 @@
         </div>
     </section>
 </aside>
+
+<dialog aria-label="Enciclopedia y teoría" class="overlay" id="overlay">
+    <header>
+        <nav aria-label="Páginas">
+            <a href="enciclopedia.html">Enciclopedia</a>
+            <a href="teoria.html">Teoría</a>
+        </nav>
+        <a href="enciclopedia.html" id="overlay-apart" target="_blank">Abrir aparte</a>
+        <button aria-label="Cerrar" id="overlay-close" type="button">×</button>
+    </header>
+    <div id="overlay-body"></div>
+</dialog>
 
 <dialog aria-labelledby="alexander-title" class="explainer" id="alexander">
     <header>

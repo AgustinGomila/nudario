@@ -1,0 +1,133 @@
+/**
+ * PageOverlay — La enciclopedia y la teoría en una ventana sobre el simulador.
+ *
+ * Cada una es una página completa, que también se puede abrir sola: acá va en un marco. Se cargan al pedirlas por primera
+ * vez y quedan, así que al volver están donde se las dejó.
+ */
+
+import {ElementId, findElement, OverlayPage} from './page.js';
+import {STRINGS} from './strings.js';
+
+/** Las direcciones de la app: a dónde llevan los enlaces que vuelven a ella. */
+const APP_FILES = Object.freeze(['', 'index.html']);
+const EXTENSION = '.html';
+
+/**
+ * Lo que se pide desde la ventana, o con un enlace a una de sus páginas.
+ * @typedef {Object} OverlayActions
+ * @property {(page: string, section: string) => void} onOpen — OverlayPage, e id de una sección o vacío
+ * @property {(id: string) => void} onKnot — ver este nudo en la app; vacío, el que estaba
+ * @property {() => void} onClose
+ */
+
+export class PageOverlay {
+    /**
+     * @param {Document} document
+     * @param {OverlayActions} actions
+     */
+    constructor(document, actions) {
+        this._document = document;
+        this._actions = actions;
+        this._dialog = findElement(document, ElementId.OVERLAY);
+        this._body = findElement(document, ElementId.OVERLAY_BODY);
+        this._apart = findElement(document, ElementId.OVERLAY_APART);
+        /** @type {Map<string, HTMLIFrameElement>} por OverlayPage */
+        this._frames = new Map();
+        document.addEventListener('click', (e) => this._followLink(e));
+        findElement(document, ElementId.OVERLAY_CLOSE).addEventListener('click', actions.onClose);
+        // Escape, y un clic en lo que queda a la vista del simulador
+        this._dialog.addEventListener('cancel', (e) => {
+            e.preventDefault();
+            actions.onClose();
+        });
+        this._dialog.addEventListener('click', (e) => {
+            if (e.target === this._dialog) actions.onClose();
+        });
+    }
+
+    get isOpen() {
+        return this._dialog.open;
+    }
+
+    /**
+     * @param {string} page — OverlayPage
+     * @param {string} [section] — id de la sección a la que ir; vacío, queda donde estaba
+     */
+    show(page, section = '') {
+        const frame = this._frames.get(page) ?? this._createFrame(page, section);
+        for (const [name, other] of this._frames) other.hidden = name !== page;
+        for (const link of this._dialog.querySelectorAll('nav a')) {
+            link.ariaCurrent = targetOf(link)?.page === page ? 'page' : null;
+        }
+        this._apart.href = page + EXTENSION;
+        if (!this.isOpen) this._dialog.showModal();
+        if (section) scrollTo(frame, section);
+        // Para desplazarla con el teclado sin tener que tocarla antes
+        frame.focus();
+    }
+
+    hide() {
+        this._dialog.close();
+    }
+
+    /**
+     * @param {string} page — OverlayPage
+     * @param {string} section
+     */
+    _createFrame(page, section) {
+        const frame = this._document.createElement('iframe');
+        frame.title = STRINGS.overlay[page];
+        frame.src = page + EXTENSION;
+        frame.addEventListener('load', () => {
+            const inner = frame.contentDocument;
+            inner.addEventListener('click', (e) => this._followLink(e));
+            inner.addEventListener('keydown', (e) => {
+                // Con una ficha abierta, Escape cierra la ficha
+                if (e.key === 'Escape' && !inner.querySelector('dialog[open], :popover-open')) this._actions.onClose();
+            });
+            if (section) scrollTo(frame, section);
+        });
+        this._frames.set(page, frame);
+        this._body.append(frame);
+        return frame;
+    }
+
+    /**
+     * Los enlaces entre la app y sus páginas no cambian de página: abren la ventana, la mueven o la cierran.
+     * @param {MouseEvent} e
+     */
+    _followLink(e) {
+        // Con una tecla se pide otra pestaña, y eso lo hace el navegador
+        if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        const link = e.target.closest?.('a[href]');
+        if (!link || link.target) return;
+        const target = targetOf(link);
+        if (!target) return;
+        e.preventDefault();
+        if (target.page) this._actions.onOpen(target.page, target.section);
+        else this._actions.onKnot(target.section);
+    }
+}
+
+/**
+ * A qué lleva un enlace, si es de este sitio.
+ * @param {HTMLAnchorElement} link
+ * @returns {{page: string|null, section: string}|null} `page` null: la app
+ */
+function targetOf(link) {
+    const {origin, pathname, hash} = new URL(link.href);
+    if (origin !== link.ownerDocument.defaultView.location.origin) return null;
+    const file = pathname.slice(pathname.lastIndexOf('/') + 1), section = hash.slice(1);
+    if (APP_FILES.includes(file)) return {page: null, section};
+    const page = Object.values(OverlayPage).find((name) => name + EXTENSION === file);
+    return page ? {page, section} : null;
+}
+
+/**
+ * Va a una sección sin sumar un paso al historial.
+ * @param {HTMLIFrameElement} frame
+ * @param {string} section — su id
+ */
+function scrollTo(frame, section) {
+    frame.contentDocument?.getElementById(section)?.scrollIntoView();
+}

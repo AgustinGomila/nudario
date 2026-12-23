@@ -12,7 +12,7 @@ import {createDiagram, DiagramSvg, outlineGap} from './diagram-svg.js';
 import {findElement, TheoryId} from './page.js';
 import {polynomialText} from './polynomial-text.js';
 import {STRINGS} from './strings.js';
-import {readTheme} from './theme.js';
+import {readTheme, watchTheme} from './theme.js';
 
 /** Desde dónde se muestra el mismo nudo: elegidas para que los cruces no se encimen. */
 const VIEWS = Object.freeze([[0.02, -0.06, 1], [0.19, -0.63, 0.75], [0.96, -0.19, 0.2]]);
@@ -34,7 +34,7 @@ export class TheoryPage {
         this._showLinking();
         this._showCatalog();
         this._paintThumbnails();
-        matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this._paintThumbnails());
+        watchTheme(this._document, () => this._paintThumbnails());
     }
 
     _showViews() {

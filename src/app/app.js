@@ -3,14 +3,13 @@
  */
 
 import {axisVector} from '../core/geometry/vectors.js';
-import {CATALOG} from '../core/knots/catalog.js';
-import {findEntry} from '../core/knots/encyclopedia.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
 import {AXES, ProjectionRoom} from '../render/projection-room.js';
 import {AlexanderDialog} from '../ui/alexander-dialog.js';
 import {ControlPanel} from '../ui/control-panel.js';
 import {FloatingLabels} from '../ui/floating-labels.js';
+import {PageOverlay} from '../ui/page-overlay.js';
 import {CssClass, ElementId, findElement} from '../ui/page.js';
 import {knotText, STRINGS} from '../ui/strings.js';
 import {chooseTheme, readTheme} from '../ui/theme.js';
@@ -19,6 +18,7 @@ import {FourSurface} from './four-surface.js';
 import {KnotSession, Phase} from './knot-session.js';
 import {MoveHistory} from './move-history.js';
 import {KnotSurface} from './knot-surface.js';
+import {Navigation} from './navigation.js';
 import {PointerControls} from './pointer-controls.js';
 
 /** Tiempo por cuadro para simular: deja lugar para dibujar a 60 fps. */
@@ -61,8 +61,16 @@ export class App {
             },
         });
         matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this._refreshTheme(document));
-        this._location = document.defaultView.location;
-        document.defaultView.addEventListener('hashchange', () => this._loadFromAddress());
+        this.overlay = new PageOverlay(document, {
+            onOpen: (page, section) => this.navigation.open(page, section),
+            onKnot: (id) => this.navigation.showKnot(id || this.session.entry.id),
+            onClose: () => this.navigation.close(),
+        });
+        this.navigation = new Navigation(document.defaultView, {
+            currentId: () => this.session.entry?.id ?? null, load: (id) => this.load(id),
+            show: (page, section) => this.overlay.show(page, section), hide: () => this.overlay.hide(),
+            isOpen: () => this.overlay.isOpen,
+        });
         this._drawnKnot = null;
         this._lastFrame = 0;
         this._heldUntil = -Infinity;
@@ -72,13 +80,8 @@ export class App {
     }
 
     start() {
-        this._loadFromAddress();
+        this.navigation.follow();
         requestAnimationFrame(this._frame);
-    }
-
-    /** El nudo que pide la dirección (index.html#nudo-8-5), o el primero del catálogo. */
-    _loadFromAddress() {
-        this.load((findEntry(this._location.hash.slice(1)) ?? CATALOG[0]).id);
     }
 
     /**
@@ -95,6 +98,7 @@ export class App {
         this._fitView(true);
         this._lastMeasure = -Infinity;
         this.panel.showEntry(this.session.entry);
+        this.navigation.update();
     }
 
     /**
@@ -114,6 +118,11 @@ export class App {
         const seconds = Math.min(time - this._lastFrame, MAX_FRAME_MS) / 1000;
         this._lastFrame = time;
         const {session, camera, view} = this;
+        // Con la ventana abierta queda todo quieto, como estaba. Antes hay que haberlo dibujado una vez
+        if (this.overlay.isOpen && this._drawnKnot === session.knot) {
+            requestAnimationFrame(this._frame);
+            return;
+        }
 
         // Con la cuerda en la mano no se frena: tiene que seguir al puntero
         const held = view.walls && view.moves && view.holdMoves && session.grabbedVertex === null && time < this._heldUntil;
