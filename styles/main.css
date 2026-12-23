@@ -242,8 +242,10 @@ h1, h2, p, dl, dd, fieldset, figure {
     pointer-events: none;
 }
 
-.wall-labels span {
+.wall-labels > span {
     position: absolute;
+    left: var(--x);
+    top: var(--y);
     transform: translate(-50%, -50%);
     color: var(--muted);
     font-size: 13px;
@@ -1213,7 +1215,7 @@ dl + .actions {
 
     .guide {
         margin: 0 8px 8px;
-        padding: 12px 14px;
+        padding: 8px 14px;
     }
 
     #tour-text {
@@ -1242,14 +1244,57 @@ dl + .actions {
         background: var(--muted);
     }
 
+    /* El nombre y las etiquetas, en su propia franja: no hay lugar para ponerlos sobre el nudo */
+    .stage {
+        grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .stage canvas, .wall-labels, .keys-hint {
+        grid-area: 2 / 1;
+    }
+
     .caption {
-        top: 14px;
-        left: 16px;
-        right: 16px;
+        position: static;
+        grid-area: 1 / 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 8px;
+        min-width: 0;
+        max-width: none;
+        padding: 5px 16px 0;
     }
 
     .caption h2 {
-        font-size: 24px;
+        font-size: 20px;
+    }
+
+    /* En varios renglones, y corridos para que el borde no los corte. Para no tapar el nudo, los de arriba crecen
+       hacia arriba, y los de abajo, hacia abajo */
+    .wall-labels > span {
+        --half-width: 66px;
+        --height: 48px;
+        left: clamp(var(--half-width), var(--x), 100% - var(--half-width));
+        top: clamp(var(--height), var(--y), 100% - var(--height));
+        transform: translate(-50%, calc(var(--y) - 100%));
+        width: max-content;
+        max-width: calc(2 * var(--half-width));
+        font-size: 12px;
+        line-height: 1.3;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .wall-labels > span > span {
+        display: inline-block;
+    }
+
+    .wall-labels .move {
+        left: var(--x);
+        top: var(--y);
+        transform: translate(-50%, -50%);
+        padding: 0 5px;
+        font-size: 11px;
     }
 
     #knot-note {
@@ -1257,6 +1302,7 @@ dl + .actions {
     }
 
     .stage footer {
+        flex-wrap: nowrap;
         padding: 0 8px 8px 16px;
     }
 
@@ -1270,8 +1316,25 @@ dl + .actions {
         font-size: 14px;
     }
 
+    /* En un solo renglón, que se desliza */
     #layers {
-        margin-top: 6px;
+        flex: 1 0 100%;
+        flex-wrap: nowrap;
+        min-width: 0;
+        margin: 2px -16px 0;
+        padding: 2px 16px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        pointer-events: auto;
+    }
+
+    #layers:not(:has(.chip:not([hidden]))) {
+        display: none;
+    }
+
+    .chip {
+        flex: none;
+        padding-block: 4px;
     }
 
     .popup {

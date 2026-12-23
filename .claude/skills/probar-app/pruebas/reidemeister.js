@@ -2,7 +2,7 @@
 export default async (p) => {
     p.cargar('tangledCircle');
     p.cambiar('moves', true);
-    const carteles = () => [...document.querySelectorAll('#move-labels span')].filter((s) => !s.hidden)
+    const carteles = () => [...document.querySelectorAll('#move-labels > span')].filter((s) => !s.hidden)
         .map((s) => s.textContent);
     const cuentas = () => [1, 2, 3].map((tipo) => Number(p.$(`moves-${tipo}`).textContent));
     const vistos = [];

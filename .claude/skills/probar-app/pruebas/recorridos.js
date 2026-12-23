@@ -4,7 +4,7 @@ export const conBienvenida = true;
 export default async (p) => {
     const visible = (id) => p.$(id).checkVisibility();
     const texto = (id) => p.$(id).textContent, {session, view} = p.app;
-    const paredes = () => [...document.querySelectorAll('#wall-labels span')].filter((s) => !s.hidden)
+    const paredes = () => [...document.querySelectorAll('#wall-labels > span')].filter((s) => !s.hidden)
         .map((s) => s.textContent);
     const paso = (id) => {
         p.$(id).click();

@@ -181,7 +181,8 @@ coincidan.
 
 Cada opción se explica en una frase; el resto va en su «Saber más», que lleva a la sección de la teoría. `ActiveLayers`
 pone una etiqueta sobre el dibujo por cada cosa prendida, y tocarla la apaga. En el celular los temas van abajo, y el
-panel es una hoja que se esconde con su manija o tocando el tema abierto.
+panel es una hoja que se esconde con su manija o tocando el tema abierto. El nombre y las etiquetas tienen ahí su propia
+franja, arriba del dibujo, y las etiquetas van en un solo renglón que se desliza.
 
 ## Bienvenida y recorridos
 

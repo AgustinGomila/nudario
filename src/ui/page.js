@@ -6,6 +6,9 @@
 
 import {MoveType} from '../core/topology/reidemeister.js';
 
+/** @enum {string} — dónde va un cartel sobre el dibujo: el CSS decide si lo corre para que no se corte */
+export const PlaceProperty = Object.freeze({X: '--x', Y: '--y'});
+
 /** @enum {string} — id de los elementos de index.html que el código busca */
 export const ElementId = Object.freeze({
     STAGE: 'stage',

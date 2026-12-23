@@ -1,5 +1,10 @@
 /** FloatingLabels — Carteles sobre el dibujo, en el lugar de la pantalla que se les diga. */
 
+import {PlaceProperty} from './page.js';
+
+/** El espacio que sigue al punto que separa dos frases. */
+const PHRASE_BREAK = /(?<=·) /;
+
 /**
  * @typedef {Object} LabelPlace
  * @property {number} x — −1..1
@@ -28,11 +33,24 @@ export class FloatingLabels {
             label.hidden = i >= items.length;
             if (label.hidden) return;
             const {x, y, opacity} = items[i], text = this._textOf(items[i]);
-            if (label.textContent !== text) label.textContent = text;
-            label.style.left = `${50 * (x + 1)}%`;
-            label.style.top = `${50 * (1 - y)}%`;
+            if (label.textContent !== text) this._write(label, text);
+            label.style.setProperty(PlaceProperty.X, `${50 * (x + 1)}%`);
+            label.style.setProperty(PlaceProperty.Y, `${50 * (1 - y)}%`);
             label.style.opacity = opacity.toFixed(2);
         });
+    }
+
+    /**
+     * Pone cada frase en su elemento: si el cartel no entra en un renglón, se parte entre frases.
+     * @param {HTMLElement} label
+     * @param {string} text
+     */
+    _write(label, text) {
+        label.replaceChildren(...text.split(PHRASE_BREAK).flatMap((phrase, i) => {
+            const element = label.ownerDocument.createElement('span');
+            element.textContent = phrase;
+            return i === 0 ? [element] : [' ', element];
+        }));
     }
 
     _addLabel() {

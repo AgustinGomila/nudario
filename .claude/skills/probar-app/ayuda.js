@@ -101,7 +101,7 @@ class Prueba {
             nudo: this.$('knot-name').textContent, fase: this.$('phase').textContent, pasos: app.session.steps,
             datos: Object.fromEntries([...panel.querySelectorAll('dt')]
                 .map((dt) => [dt.textContent, dt.nextElementSibling.textContent])),
-            paredes: [...document.querySelectorAll('#wall-labels span')].filter((s) => !s.hidden)
+            paredes: [...document.querySelectorAll('#wall-labels > span')].filter((s) => !s.hidden)
                 .map((s) => s.textContent),
             cuerda: huella(app.session.knot.positions), dibujo,
         };

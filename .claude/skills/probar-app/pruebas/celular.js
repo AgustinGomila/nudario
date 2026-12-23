@@ -15,6 +15,21 @@ export default async (p) => {
     p.exigir(botones.top >= lienzo.bottom && botones.bottom <= innerHeight, 'los botones se ven y no tapan el dibujo');
     p.exigir(barra.getBoundingClientRect().bottom <= innerHeight && raiz.scrollHeight <= innerHeight,
         'los temas, abajo y a la vista');
+    // Con todo prendido, nada tapa el nudo ni se corta
+    p.cargar('whitehead');
+    for (const id of ['auto-rotate', 'color-arcs', 'signs', 'moves', 'seifert']) p.cambiar(id, true);
+    p.cuadros(40);
+    const dibujo = p.app.renderer.canvas.getBoundingClientRect(), etiquetas = p.$('layers');
+    p.exigir(document.querySelector('.caption').getBoundingClientRect().bottom <= dibujo.top + 1,
+        'el nombre y las etiquetas no tapan el dibujo');
+    p.exigir(etiquetas.scrollWidth > etiquetas.clientWidth && etiquetas.clientHeight < 45, 'etiquetas en un renglón');
+    p.exigir(raiz.scrollWidth <= innerWidth && dibujo.height > 220, `el nudo tiene lugar: ${dibujo.height} px`);
+    for (const cartel of document.querySelectorAll('#wall-labels > span:not([hidden])')) {
+        const {left, right, top, bottom} = cartel.getBoundingClientRect();
+        p.exigir(left >= -1 && right <= innerWidth + 1 && top >= dibujo.top - 1 && bottom <= dibujo.bottom + 1,
+            `el cartel «${cartel.textContent}» entra entero`);
+    }
+    for (const id of ['auto-rotate', 'signs', 'moves', 'seifert']) p.cambiar(id, false);
     // La hoja se esconde y le deja el lugar al nudo
     const panel = p.$('panel'), alto = p.app.renderer.canvas.clientHeight;
     const crece = () => p.app.renderer.canvas.clientHeight > alto + 100;
