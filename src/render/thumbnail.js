@@ -12,16 +12,26 @@ const Composite = Object.freeze({ERASE: 'destination-out', PAINT: 'source-over'}
 const OPAQUE = '#000';
 
 /**
+ * Círculos sobre el dibujo. Las medidas, respecto del lado del lienzo.
+ * @typedef {Object} Marks
+ * @property {number[][]} points — xy de cada centro, en lados
+ * @property {string} color — CSS
+ * @property {number} radius
+ * @property {number} line — grosor
+ */
+
+/**
  * @param {HTMLCanvasElement} canvas — cuadrado
  * @param {import('../core/knots/knot.js').Knot} knot
  * @param {string[]} colors — CSS, uno por componente
- * @param {number} [line] — grosor, respecto del lado del lienzo
+ * @param {Object} [options]
+ * @param {number} [options.line] — grosor, respecto del lado del lienzo
+ * @param {number} [options.extent] — hasta dónde llega el lienzo desde el centro, en lados; si falta, lo del nudo
+ * @param {Marks|null} [options.marks]
  */
-export function drawThumbnail(canvas, knot, colors, line = LINE) {
+export function drawThumbnail(canvas, knot, colors, {line = LINE, extent = flatExtent(knot), marks = null} = {}) {
     const ctx = canvas.getContext('2d'), size = canvas.width;
     const {positions: p, vertexCount, next, previous, componentOf} = knot;
-    let extent = 0;
-    for (let i = 0; i < vertexCount; i++) extent = Math.max(extent, Math.abs(p[3 * i]), Math.abs(p[3 * i + 1]));
     const scale = size * (0.5 - MARGIN) / extent;
     const x = (i) => size / 2 + scale * p[3 * i], y = (i) => size / 2 - scale * p[3 * i + 1];
     const height = (i) => p[3 * i + 2] + p[3 * next[i] + 2];
@@ -39,6 +49,20 @@ export function drawThumbnail(canvas, knot, colors, line = LINE) {
         const run = [previous[i], i, next[i], next[next[i]]];
         stroke(ctx, size * line, colors[componentOf[i] % colors.length], run.map((k) => [x(k), y(k)]));
     }
+    for (const [px, py] of marks?.points ?? []) {
+        ctx.lineWidth = size * marks.line;
+        ctx.strokeStyle = marks.color;
+        ctx.beginPath();
+        ctx.arc(size / 2 + scale * px, size / 2 - scale * py, size * marks.radius, 0, 2 * Math.PI);
+        ctx.stroke();
+    }
+}
+
+/** Lo que se aleja del centro, a lo ancho o a lo alto. @param {import('../core/knots/knot.js').Knot} knot */
+function flatExtent({positions: p, vertexCount}) {
+    let extent = 0;
+    for (let i = 0; i < vertexCount; i++) extent = Math.max(extent, Math.abs(p[3 * i]), Math.abs(p[3 * i + 1]));
+    return extent;
 }
 
 /**

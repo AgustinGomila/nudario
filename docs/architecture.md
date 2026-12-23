@@ -218,6 +218,10 @@ los diagramas y las tablas salen del catálogo, así que no pueden contradecir a
 `ColoringBench` controla la regla de los tres colores en cada cruce, sobre el mismo `DiagramSvg` del polinomio paso a
 paso.
 
+`ChiralityBench` muestra un trébol y su reflejo en un espejo puesto entre los dos. Así, al girarlo media vuelta sobre un
+eje paralelo al espejo, la silueta es exactamente la del otro y solo cambia qué hebra pasa por arriba: se detiene ahí y
+marca los cruces. Gira uno por vez, porque con los dos a media vuelta dejarían de coincidir.
+
 ## Enciclopedia
 
 `core/knots/encyclopedia.js` no guarda datos calculados: solo la notación de Conway de cada nudo o enlace, en el orden

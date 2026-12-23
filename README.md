@@ -60,7 +60,8 @@ completa y funciona sin conexión.
 - Dibujar un nudo a mano: la página dice cuál es, lo muestra en 3D y se puede compartir con su dirección.
 - Exportar el nudo como se ve, a STL para imprimirlo en 3D o a OBJ para otro programa, con sus medidas en milímetros.
 - Recorridos de pocos pasos para empezar, como «¿Por qué el trébol no se desata?».
-- Una página de teoría, con diagramas para colorear a mano y tablas calculadas en el momento.
+- Una página de teoría, con diagramas para colorear a mano, un trébol y su imagen en el espejo para girarlos y
+  compararlos, y tablas calculadas en el momento.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
 
 En español e inglés: la primera vez sigue al navegador, y se cambia en la barra de arriba. Tema claro y oscuro: sigue al

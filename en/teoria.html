@@ -37,6 +37,7 @@
             <li><a href="#enlace">Signs and linking number</a></li>
             <li><a href="#alexander">The Alexander polynomial</a></li>
             <li><a href="#jones">The Jones polynomial</a></li>
+            <li><a href="#quiralidad">Chirality</a></li>
             <li><a href="#seifert">Seifert surfaces</a></li>
             <li><a href="#cuatro">The fourth dimension</a></li>
             <li><a href="#relajacion">Relaxing without cutting</a></li>
@@ -192,6 +193,24 @@
             Adam Sikora checked by computer that there are none with up to 24 crossings.</p>
     </section>
 
+    <section id="quiralidad">
+        <h2>Chirality</h2>
+        <p>A right-hand glove does not become a left-hand one no matter how it is turned: they are the same in every
+            way, except that one is the mirror image of the other. Anything with this property is called chiral, from
+            the Greek word for hand. The trefoil is like that: there is a right-handed one and a left-handed one.</p>
+        <p>Try rotating either of them to make it look like the one next to it:</p>
+        <div class="mirror" id="theory-chirality"></div>
+        <p aria-live="polite" class="mirror-result" id="theory-chirality-result"></p>
+        <p>Rotating it is not enough as a proof, because the rope can also be deformed. Max Dehn proved in 1914 that
+            this does not lead from one to the other either. Today it can be seen with the Jones polynomial: in the
+            table above, that of the trefoil and that of its image are different.</p>
+        <p>Not every knot is chiral. The figure eight can be turned into its image by moving the rope, without cutting
+            it. Of the 35 prime knots with three to eight crossings, only seven are like that: 4₁, 6₃, 8₃, 8₉, 8₁₂, 8₁₇
+            and 8₁₈.</p>
+        <p>The Jones polynomial is not always enough: the knot 9₄₂ is chiral, and its polynomial is the same as that of
+            its image.</p>
+    </section>
+
     <section id="seifert">
         <h2>Seifert surfaces</h2>
         <p>A soap film on a closed wire is a surface that has the wire as its edge. Every knot is the edge of a
@@ -278,9 +297,8 @@
             because genera add up. The Alexander and Jones polynomials of a sum are the product of those of its
             parts.</p>
         <h3>Mirror images</h3>
-        <p>A knot and its mirror image have the same crossings, with over and under swapped. The figure eight can be
-            turned into its own by moving the rope, and the trefoil cannot: there is a right-handed one and a
-            left-handed one. Tables list one of the two.</p>
+        <p>A knot and its mirror image have the same crossings, with over and under swapped. Even when they are
+            different, like the two trefoils, tables list only one.</p>
         <h3>Alternating knots</h3>
         <p>A diagram is alternating if, following the rope, it passes over once and then under once. If, in addition, it
             has no crossings that can be removed by flipping one part, it cannot be drawn with fewer. This had been

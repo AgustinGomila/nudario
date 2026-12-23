@@ -117,6 +117,8 @@ export const TheoryId = Object.freeze({
     COLORING_SOLVE: 'theory-coloring-solve',
     LINKING: 'theory-linking',
     JONES: 'theory-jones',
+    CHIRALITY: 'theory-chirality',
+    CHIRALITY_RESULT: 'theory-chirality-result',
     CATALOG: 'theory-catalog',
 });
 

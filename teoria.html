@@ -45,6 +45,7 @@
             <li><a href="#enlace">Signos y número de enlace</a></li>
             <li><a href="#alexander">El polinomio de Alexander</a></li>
             <li><a href="#jones">El polinomio de Jones</a></li>
+            <li><a href="#quiralidad">Quiralidad</a></li>
             <li><a href="#seifert">Superficies de Seifert</a></li>
             <li><a href="#cuatro">La cuarta dimensión</a></li>
             <li><a href="#relajacion">Relajar sin cortar</a></li>
@@ -197,6 +198,22 @@
             Sikora controlaron con computadora que no hay ninguno de hasta 24 cruces.</p>
     </section>
 
+    <section id="quiralidad">
+        <h2>Quiralidad</h2>
+        <p>Un guante derecho no se convierte en uno izquierdo por más que se lo gire: son iguales en todo, salvo en que
+            uno es la imagen del otro en un espejo. Lo que tiene esa propiedad se llama quiral, por la palabra griega
+            para mano. El trébol es así: hay uno derecho y uno izquierdo.</p>
+        <p>Probá girar cualquiera de los dos para que quede como el de al lado:</p>
+        <div class="mirror" id="theory-chirality"></div>
+        <p aria-live="polite" class="mirror-result" id="theory-chirality-result"></p>
+        <p>Girarlo no alcanza como demostración, porque la cuerda también se puede deformar. Max Dehn probó en 1914 que
+            tampoco así se llega de uno al otro. Hoy se ve con el polinomio de Jones: en la tabla de arriba, el del
+            trébol y el de su imagen son distintos.</p>
+        <p>No todos los nudos son quirales. El ocho se puede llevar a su imagen moviendo la cuerda, sin cortarla. De los
+            35 nudos primos de entre tres y ocho cruces, solo siete son así: 4₁, 6₃, 8₃, 8₉, 8₁₂, 8₁₇ y 8₁₈.</p>
+        <p>El de Jones no siempre alcanza: el nudo 9₄₂ es quiral, y su polinomio es igual al de su imagen.</p>
+    </section>
+
     <section id="seifert">
         <h2>Superficies de Seifert</h2>
         <p>Una película de jabón sobre un alambre cerrado es una superficie que lo tiene como borde. Todo nudo es el
@@ -282,9 +299,8 @@
             deshacerlo, porque los géneros se suman. Los polinomios de Alexander y de Jones de una suma son el producto
             de los de sus partes.</p>
         <h3>Espejos</h3>
-        <p>Un nudo y su imagen en el espejo tienen los mismos cruces, con arriba y abajo cambiados. El ocho se puede
-            llevar a la suya moviendo la cuerda, y el trébol no: hay uno derecho y otro izquierdo. Las tablas traen uno
-            de los dos.</p>
+        <p>Un nudo y su imagen en el espejo tienen los mismos cruces, con arriba y abajo cambiados. Aunque sean
+            distintos, como los dos tréboles, las tablas traen solo uno.</p>
         <h3>Alternantes</h3>
         <p>Un diagrama es alternante si, al recorrer la cuerda, se pasa una vez por arriba y una por abajo. Si además no
             tiene cruces que se puedan sacar dando vuelta una parte, ya no se puede dibujar con menos. Eso se sospechaba

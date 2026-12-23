@@ -190,6 +190,17 @@ export const ENGLISH = Object.freeze({
         view: (crossings) => plural(crossings, 'crossing', 'crossings'),
         linkingColumns: Object.freeze(['Link', 'Crossings between ropes', 'Linking number']),
         jonesColumns: Object.freeze(['Knot', 'Jones polynomial', 'That of its mirror image']),
+        chirality: Object.freeze({
+            name: (sum) => `${sum > 0 ? 'Right-handed trefoil: three +' : 'Left-handed trefoil: three −'} crossings`,
+            turn: 'Rotate',
+            turnOne: (name) => `Rotate. ${name}`,
+            stages: Object.freeze({
+                rest: 'Each one is the image of the other in a mirror placed between them.',
+                turning: 'Rotating…',
+                half: 'Half a turn: now both outlines are the same, but at each crossing the other strand is on top.',
+                done: 'It is back in place, and at no point was it the same as the one next to it.',
+            }),
+        }),
         catalogColumns: Object.freeze(
             ['Knot', 'Symbol', 'Polynomial', 'Determinant', 'Three-colorable', 'Minimum genus']),
         arc: (number, color) => `Arc ${number}, ${color === null ? 'unpainted' : `color ${color + 1}`}`,

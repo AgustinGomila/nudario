@@ -181,6 +181,62 @@
     font-weight: 800;
 }
 
+/* Un nudo y su imagen. La línea entre los dos es el espejo */
+.mirror {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 18px;
+}
+
+.mirror figure {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 0 12px;
+}
+
+.mirror figure + figure {
+    border-left: 2px dashed var(--line);
+}
+
+.mirror canvas {
+    width: 100%;
+    max-width: 240px;
+}
+
+.mirror figcaption {
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+.mirror button {
+    align-self: end;
+    padding: 8px 24px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.mirror button:hover {
+    border-color: var(--accent);
+}
+
+.mirror button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* Con el lugar del texto más largo, para que la página no salte al girar */
+.theory .mirror-result {
+    min-height: 3.2em;
+    text-align: center;
+}
+
 /* ─── Tablas ─────────────────────────────────────────────────────────── */
 
 .data {
@@ -242,5 +298,13 @@
 
     .workbench svg {
         height: 280px;
+    }
+
+    .mirror figure {
+        padding: 0 8px;
+    }
+
+    .theory .mirror-result {
+        min-height: 4.8em;
     }
 }

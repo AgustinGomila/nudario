@@ -81,6 +81,7 @@ const FILES = [
     'src/theory.js',
     'src/ui/active-layers.js',
     'src/ui/alexander-dialog.js',
+    'src/ui/chirality-bench.js',
     'src/ui/coloring-bench.js',
     'src/ui/control-panel.js',
     'src/ui/diagram-svg.js',

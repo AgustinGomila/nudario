@@ -60,7 +60,8 @@ screen and works offline.
 - Exporting the knot as it looks, to STL for 3D printing or to OBJ for another program, with its measurements in
   millimeters.
 - Short tours to get started, such as “Why can’t the trefoil be untied?”.
-- A theory page, with diagrams to color by hand and tables calculated on the spot.
+- A theory page, with diagrams to color by hand, a trefoil and its mirror image to rotate and compare, and tables
+  calculated on the spot.
 - Alexander polynomial and determinant, calculated from the current position of the rope.
 
 In Spanish and English: the first time it follows the browser, and it can be changed in the top bar. Light and dark

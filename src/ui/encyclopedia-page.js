@@ -129,9 +129,10 @@ export class EncyclopediaPage {
     /** @param {Item} item */
     _paint(item) {
         if (!item.ready) return;
-        drawThumbnail(item.canvas, item.knot, this._strands, LINE);
+        drawThumbnail(item.canvas, item.knot, this._strands, {line: LINE});
         if (item === this._open) {
-            drawThumbnail(findElement(this._document, EncyclopediaId.DETAIL_DRAWING), item.knot, this._strands, LINE);
+            const canvas = findElement(this._document, EncyclopediaId.DETAIL_DRAWING);
+            drawThumbnail(canvas, item.knot, this._strands, {line: LINE});
         }
     }
 

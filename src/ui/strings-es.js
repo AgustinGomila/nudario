@@ -216,6 +216,20 @@ export const SPANISH = Object.freeze({
         view: (crossings) => plural(crossings, 'cruce', 'cruces'),
         linkingColumns: Object.freeze(['Enlace', 'Cruces entre cuerdas', 'Número de enlace']),
         jonesColumns: Object.freeze(['Nudo', 'Polinomio de Jones', 'El de su imagen en el espejo']),
+        chirality: Object.freeze({
+            /** `sum`: la de los signos de sus cruces. */
+            name: (sum) => (sum > 0 ? 'Trébol derecho: tres cruces +' : 'Trébol izquierdo: tres cruces −'),
+            turn: 'Girar',
+            turnOne: (name) => `Girar. ${name}`,
+            /** Por TurnStage. */
+            stages: Object.freeze({
+                rest: 'Cada uno es la imagen del otro en un espejo puesto entre los dos.',
+                turning: 'Girando…',
+                half: 'Media vuelta: ahora las dos siluetas son iguales, pero en cada cruce pasa por arriba la otra '
+                    + 'hebra.',
+                done: 'Volvió a su lugar, y en ningún momento fue igual al de al lado.',
+            }),
+        }),
         catalogColumns: Object.freeze(
             ['Nudo', 'Símbolo', 'Polinomio', 'Determinante', 'Se colorea con tres', 'Género mínimo']),
         /** Un arco del diagrama para colorear; `color`, 0..2, o null sin pintar. */
