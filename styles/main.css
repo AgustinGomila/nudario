@@ -769,6 +769,19 @@ dl + .actions {
     height: min(800px, 100dvh - 32px);
 }
 
+.explainer.is-short {
+    height: fit-content;
+    max-height: calc(100dvh - 32px);
+}
+
+.explainer .field {
+    margin-top: 0;
+}
+
+#export-info {
+    min-height: 3lh;
+}
+
 /* El cuadrado más grande que entre */
 .board {
     flex: 1;

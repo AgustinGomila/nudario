@@ -219,6 +219,12 @@ resto se identifica aparte.
 - Al agregar una cuerda, los cruces que ya estaban no cambian.
 - El de Jones se calcula agregando un cruce por vez y juntando los estados iguales, no recorriendo los 2ⁿ.
 
+## Exportar
+
+`render/solid.js` arma la cuerda como sólido, con la misma malla del dibujo pero sin la costura de cada cuerda, en milímetros.
+`solid-files.js` lo escribe: STL binario, con la z para arriba como las impresoras, y OBJ, con la y para arriba. Se exporta lo
+que se ve, también en 4D. Si dos hebras se superponen, el archivo tiene las dos enteras: las une el programa que lo abre.
+
 ## Tema
 
 `styles/main.css` define cada color una vez, con `light-dark()`. `readTheme` los resuelve para WebGL y las miniaturas,

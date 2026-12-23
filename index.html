@@ -152,6 +152,11 @@
                 </fieldset>
             </div>
         </div>
+        <div class="option">
+            <div class="actions">
+                <button id="export-open" type="button">Exportar o imprimir en 3D</button>
+            </div>
+        </div>
     </section>
 
     <section aria-labelledby="topic-diagrams-tab" hidden id="topic-diagrams" role="tabpanel">
@@ -352,6 +357,22 @@
         <button id="drawing-undo" type="button">Deshacer</button>
         <button id="drawing-clear" type="button">Borrar</button>
         <button class="primary" id="drawing-show" type="button">Ver en 3D</button>
+    </div>
+</dialog>
+
+<dialog aria-labelledby="export-title" class="explainer is-narrow is-short" id="export">
+    <header>
+        <h2 id="export-title">Exportar el nudo</h2>
+        <button aria-label="Cerrar" id="export-close" type="button">×</button>
+    </header>
+    <p>Como se ve ahora, con el grosor elegido en Forma.</p>
+    <label class="field"><span>Tamaño</span><input id="export-size" max="200" min="30" step="5" type="range"></label>
+    <p aria-live="polite" id="export-info"></p>
+    <p class="hint">STL es el formato de las impresoras 3D. OBJ es para seguir en un programa como Blender: ahí cada cuerda es un
+        objeto aparte.</p>
+    <div class="actions">
+        <button id="export-obj" type="button">Bajar OBJ</button>
+        <button class="primary" id="export-stl" type="button">Bajar STL</button>
     </div>
 </dialog>
 

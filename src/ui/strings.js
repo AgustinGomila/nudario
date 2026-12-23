@@ -27,6 +27,12 @@ const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
  */
 const coloringsText = (count) => (count > COLORS ? `Sí, de ${count - COLORS} maneras` : 'No');
 
+/** Milímetros entre hebras: con menos, una impresora común las puede unir (es el ancho habitual de su boquilla). */
+const PRINTABLE_GAP = 0.4;
+
+/** @param {number} n */
+const millimeters = (n) => `${n.toLocaleString('es', {maximumFractionDigits: 1})} mm`;
+
 /**
  * Qué es una pieza de un dibujo.
  * @param {import('../core/knots/identify.js').Identity} piece
@@ -141,6 +147,16 @@ export const STRINGS = Object.freeze({
         /** @param {import('../core/knots/identify.js').Identity[]} pieces */
         identity: (pieces) => (pieces.length === 1 ? pieceText(pieces[0])
             : `Son ${pieces.length} piezas sueltas. ${pieces.map((piece, k) => `${k + 1}: ${pieceText(piece)}`).join(' ')}`),
+    }),
+    /** La ventana para exportar. Todo en milímetros; `gap`: entre hebras. */
+    export: Object.freeze({
+        sizes: ({size, thickness, gap}) => [
+            `El lado más largo mide ${size} mm, y la cuerda, ${millimeters(thickness)} de grosor.`,
+            gap === Infinity ? '' : gap < 0 ? 'Hay hebras que se superponen: impresas salen pegadas.'
+                : gap < PRINTABLE_GAP ? 'Hay hebras que casi se tocan: impresas pueden quedar pegadas.'
+                    : `Entre hebras quedan al menos ${millimeters(gap)}.`,
+            ...(gap < PRINTABLE_GAP ? ['Para separarlas, bajá el grosor o usá la repulsión cercana.'] : []),
+        ].filter(Boolean).join(' '),
     }),
     /** Por TourId (ui/tours.js): un texto por paso. */
     tours: Object.freeze({

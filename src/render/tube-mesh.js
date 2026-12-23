@@ -11,8 +11,8 @@ import {axisVector} from '../core/geometry/vectors.js';
 import {floatsOf} from './vertex-layout.js';
 
 /** Puntos por lado y vértices por anillo. */
-const SUBDIVISIONS = 3;
-const SIDES = 16;
+export const SUBDIVISIONS = 3;
+export const SIDES = 16;
 
 /** Cada vértice: posición; normal; avance 0..1 sobre la curva, componente y altura en w. En floats por atributo. */
 export const VERTEX_LAYOUT = Object.freeze([3, 3, 3]);
