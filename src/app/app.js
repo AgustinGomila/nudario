@@ -22,6 +22,7 @@ import {DEFAULT_VIEW} from '../ui/view-options.js';
 import {Welcome} from '../ui/welcome.js';
 import {FourSurface} from './four-surface.js';
 import {Phase} from './knot-modes.js';
+import {KeyboardControls} from './keyboard-controls.js';
 import {KnotSession} from './knot-session.js';
 import {MoveHistory} from './move-history.js';
 import {KnotSurface} from './knot-surface.js';
@@ -54,6 +55,9 @@ export class App {
             ({type, change}) => STRINGS.move(type, change), CssClass.MOVE);
         this.theme = readTheme(document);
         this.renderer = new KnotRenderer(findElement(document, ElementId.STAGE));
+        // Antes que el puntero: al apoyarlo, primero se suelta lo que tenga el teclado
+        this.keyboard = new KeyboardControls(this.renderer.canvas, this.camera, this.session);
+        this._keysHint = findElement(document, ElementId.KEYS_HINT);
         this.pointer = new PointerControls(this.renderer.canvas, this.camera, this.session);
         this.view = {...DEFAULT_VIEW};
         this.alexander = new AlexanderDialog(document);
@@ -111,6 +115,7 @@ export class App {
     load(id) {
         this.session.load(id);
         this.pointer.reset();
+        this.keyboard.forget();
         this.moves.clear();
         this._heldUntil = -Infinity;
         this.camera.aspect = this.renderer.resize();
@@ -174,10 +179,12 @@ export class App {
         this.panel.showFour(session.four !== null, session.fourAngle);
         this.panel.showUntangling(session.untangler !== null);
         this.panel.showLayers();
+        this._showKeys();
         if (session.knot !== this._drawnKnot) {
             this._drawnKnot = session.knot;
             this.renderer.setKnot(session.knot);
             this.pointer.forgetHover();
+            this.keyboard.forget();
         }
 
         camera.aspect = this.renderer.resize();
@@ -254,8 +261,14 @@ export class App {
         this.panel.showMoves(moves.counts);
     }
 
+    /** Qué hacen las teclas. Se escribe solo si cambia: los lectores de pantalla lo leen cada vez. */
+    _showKeys() {
+        const text = STRINGS.keys[this.keyboard.mode] ?? '';
+        if (this._keysHint.textContent !== text) this._keysHint.textContent = text;
+    }
+
     _highlight() {
-        const vertex = this.session.grabbedVertex ?? this.pointer.hoveredVertex;
+        const vertex = this.session.grabbedVertex ?? this.pointer.hoveredVertex ?? this.keyboard.vertex;
         if (vertex === null) return null;
         const p = this.session.knot.positions;
         return {point: [p[3 * vertex], p[3 * vertex + 1], p[3 * vertex + 2]], radius: HIGHLIGHT_RADIUS};

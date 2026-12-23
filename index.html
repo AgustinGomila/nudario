@@ -53,6 +53,19 @@
         <div><dt>Reiniciar</dt><dd><kbd>R</kbd></dd></div>
         <div><dt>Recentrar</dt><dd><kbd>C</kbd></dd></div>
     </dl>
+    <section class="keys-help">
+        <h2>Con el teclado, sobre el nudo</h2>
+        <dl>
+            <div><dt>Llegar al nudo</dt><dd><kbd>Tab</kbd></dd></div>
+            <div><dt>Girar la vista</dt><dd>flechas</dd></div>
+            <div><dt>Girar el nudo</dt><dd><kbd>Alt</kbd> y flechas</dd></div>
+            <div><dt>Recorrer la cuerda</dt><dd><kbd>Mayús</kbd>, <kbd>←</kbd> y <kbd>→</kbd></dd></div>
+            <div><dt>Pasar a otra cuerda</dt><dd><kbd>Mayús</kbd>, <kbd>↑</kbd> y <kbd>↓</kbd></dd></div>
+            <div><dt>Tomarla o soltarla</dt><dd><kbd>Enter</kbd></dd></div>
+            <div><dt>Tirar de ella</dt><dd>flechas</dd></div>
+            <div><dt>Acercar o alejar</dt><dd><kbd>+</kbd> y <kbd>−</kbd></dd></div>
+        </dl>
+    </section>
 </div>
 
 <div aria-label="Tema" class="popup" id="theme-choice" popover>
@@ -65,7 +78,8 @@
 </div>
 
 <main class="stage">
-    <canvas aria-label="Nudo en 3D" id="stage"></canvas>
+    <canvas aria-label="Nudo en 3D" id="stage" role="application" tabindex="0"></canvas>
+    <p aria-live="polite" class="keys-hint" id="keys-hint"></p>
     <div class="wall-labels" id="wall-labels"></div>
     <div aria-hidden="true" class="wall-labels" id="move-labels"></div>
     <header class="caption">
@@ -369,10 +383,13 @@
         <button aria-label="Cerrar" id="drawing-close" type="button">×</button>
     </header>
     <div class="board">
-        <svg aria-label="Cuadro para dibujar" id="drawing-board" role="group"></svg>
+        <svg aria-describedby="drawing-keys" aria-label="Cuadro para dibujar" id="drawing-board" role="group"
+             tabindex="0"></svg>
     </div>
     <p aria-live="polite" id="drawing-status"></p>
     <p class="hint">Tocá un cruce para cambiar qué hebra pasa por arriba.</p>
+    <p class="hint" id="drawing-keys">Flechas: mover la cruz. Enter: marcar un punto. Retroceso: borrar el último. Tab:
+        ir a los cruces.</p>
     <div class="actions">
         <button id="drawing-undo" type="button">Deshacer</button>
         <button id="drawing-clear" type="button">Borrar</button>

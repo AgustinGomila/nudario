@@ -99,7 +99,7 @@ class Prueba {
             'la página no se desplaza');
         return {
             nudo: this.$('knot-name').textContent, fase: this.$('phase').textContent, pasos: app.session.steps,
-            datos: Object.fromEntries([...document.querySelectorAll('dt')]
+            datos: Object.fromEntries([...panel.querySelectorAll('dt')]
                 .map((dt) => [dt.textContent, dt.nextElementSibling.textContent])),
             paredes: [...document.querySelectorAll('#wall-labels span')].filter((s) => !s.hidden)
                 .map((s) => s.textContent),

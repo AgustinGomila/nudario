@@ -11,6 +11,7 @@ export const ElementId = Object.freeze({
     STAGE: 'stage',
     WALL_LABELS: 'wall-labels',
     MOVE_LABELS: 'move-labels',
+    KEYS_HINT: 'keys-hint',
     KNOT_SYMBOL: 'knot-symbol',
     KNOT_NAME: 'knot-name',
     KNOT_NOTE: 'knot-note',
@@ -143,8 +144,8 @@ export const CssClass = Object.freeze({
     CARD: 'card', CARDS: 'cards', CHIP: 'chip', COLLAPSED: 'is-collapsed', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
     MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',
     CURRENT: 'is-current', FOCUSED: 'is-focused', STRUCK: 'is-struck', BROKEN: 'is-broken',
-    STRAND: 'strand', SWITCH: 'switch', PREVIEW: 'preview', DIAGRAM: 'diagram', PAINTABLE: 'paintable', HIT: 'hit',
-    WRONG: 'is-wrong',
+    STRAND: 'strand', SWITCH: 'switch', PREVIEW: 'preview', PEN: 'pen', DIAGRAM: 'diagram', PAINTABLE: 'paintable',
+    HIT: 'hit', WRONG: 'is-wrong',
 });
 
 /**

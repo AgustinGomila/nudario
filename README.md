@@ -24,6 +24,8 @@ Hace falta un navegador con WebGL2 de 2024 en adelante: Chrome o Edge 123, Firef
 | Reiniciar el nudo  | <kbd>R</kbd>               |
 | Recentrar          | <kbd>C</kbd>               |
 
+También se puede tirar de la cuerda, girar y dibujar solo con el teclado: las teclas están en «Ayuda».
+
 ## Qué trae
 
 - Once nudos y enlaces, todos generados por fórmulas o trenzas: del trébol a los anillos borromeos, más un círculo

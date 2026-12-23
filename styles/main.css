@@ -172,6 +172,34 @@ h1, h2, p, dl, dd, fieldset, figure {
     touch-action: none;
 }
 
+.stage canvas:focus-visible, #drawing-board:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
+}
+
+.keys-help {
+    margin-top: 16px;
+}
+
+/* Vacía no se ve, pero sigue ahí: si no, los lectores de pantalla no avisan cuando cambia */
+.keys-hint {
+    grid-area: 1 / 1;
+    place-self: end center;
+    z-index: 1;
+    margin: 0 16px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 14px;
+    text-align: center;
+    pointer-events: none;
+}
+
+.keys-hint:empty {
+    padding: 0;
+}
+
 .caption {
     position: absolute;
     top: 24px;
@@ -811,6 +839,20 @@ dl + .actions {
     stroke: var(--muted);
 }
 
+#drawing-board .pen {
+    stroke: var(--ink);
+    stroke-width: 4;
+}
+
+/* Una de las dos indicaciones, según con qué se dibuje */
+#drawing-keys, .board:has(:focus-visible) ~ .hint:not(#drawing-keys) {
+    display: none;
+}
+
+.board:has(:focus-visible) ~ #drawing-keys {
+    display: block;
+}
+
 #drawing-board .switch {
     fill: transparent;
     cursor: pointer;
@@ -1238,6 +1280,10 @@ dl + .actions {
 
     .catalog {
         grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    }
+
+    .keys-help {
+        display: none;
     }
 
     .overlay {

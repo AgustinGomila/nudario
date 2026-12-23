@@ -59,6 +59,13 @@ export const STRINGS = Object.freeze({
         relaxing: 'Relajando', settled: 'Acomodado', paused: 'En pausa', held: 'Frenado en un movimiento',
         four: 'Girando en 4D, sin relajarse', untangling: 'Desatándose en 4D', untangled: 'Desatado en 4D',
     }),
+    /** Por KeyMode (app/keyboard-controls.js): lo que se puede hacer con el teclado sobre el nudo. */
+    keys: Object.freeze({
+        choose: 'Flechas: girar la vista · Con Alt: girar el nudo · Con Mayúsculas: recorrer la cuerda · Enter: '
+            + 'tomarla',
+        pull: 'Flechas: tirar de la cuerda · Enter: soltarla',
+        four: 'Flechas: girar la vista · Con Alt: girar el nudo · En 4D no se puede tirar de la cuerda',
+    }),
     steps: (n) => `${n.toLocaleString('es')} pasos`,
     /**
      * Etiqueta de una pared. `uncolored`: se pidió colorearla y no se puede. `signSum`: suma de los signos,
@@ -137,6 +144,10 @@ export const STRINGS = Object.freeze({
         empty: 'Dibujá la cuerda de un solo trazo: al soltar, se cierra sola. Cada trazo nuevo es otra cuerda.',
         rejected: (most) => `Ese trazo no se pudo agregar: suma más de ${most} cruces, o roza otra hebra sin cruzarla. `
             + 'Probá de nuevo.',
+        tooShort: 'Es muy corto para una cuerda. Probá con uno más grande.',
+        /** Con el teclado; `closable`: ya alcanzan para una cuerda. */
+        marking: (count, closable) => `${plural(count, 'punto marcado', 'puntos marcados')}. `
+            + (closable ? 'Enter otra vez en el mismo lugar cierra la cuerda.' : 'Todavía son pocos para cerrarla.'),
         tooClose: 'Hay hebras demasiado juntas para armarlo en 3D. Probá con un dibujo más abierto.',
         flip: (name) => `Cruce ${name}: cambiar cuál pasa por arriba`,
     }),

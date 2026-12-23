@@ -206,7 +206,7 @@ export function pointAt(curve, at) {
 // ─── Piezas ───────────────────────────────────────────────────────────────
 
 /** Curva de Catmull–Rom que pasa por los puntos. @param {PlanePoint[]} points @returns {PlanePoint[]} */
-function smoothCurve(points) {
+export function smoothCurve(points) {
     const n = points.length;
     return points.flatMap((p1, i) => {
         const p0 = points[(i + n - 1) % n], p2 = points[(i + 1) % n], p3 = points[(i + 2) % n];

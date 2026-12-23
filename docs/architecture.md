@@ -161,6 +161,15 @@ proyección, sin w, donde los tramos sí se atraviesan.
 Girar la vista mueve la cámara: las paredes solo cambian de lado. Girar el nudo (`KnotSession.rotate`) mueve sus
 vértices, y con ellos los diagramas. Es un movimiento rígido: no lo deforma ni interrumpe la relajación.
 
+## Con el teclado
+
+Todo lo que se hace con el puntero se puede hacer con el teclado, con el dibujo o el cuadro enfocados.
+
+- `KeyboardControls` da a `KnotSession` lo mismo que `PointerControls`: un vértice y un destino en la pantalla, a la
+  profundidad de donde se tomó la cuerda. Al perder el foco o usar el mouse, la suelta.
+- `KeyboardPen` marca puntos en el cuadro y arma con ellos un trazo, que sigue el mismo camino que uno a mano alzada.
+- Las indicaciones aparecen solo si se está usando el teclado.
+
 ## Temas y opciones
 
 La barra superior tiene un botón por tema, y el panel muestra solo las opciones del elegido (`TopicTabs`). Cambiar de
@@ -256,5 +265,4 @@ Las pruebas recorren el catálogo: comprueban el polinomio, la relajación, los 
   200 vértices del catálogo (0,2 ms por paso en una computadora de escritorio). Un dibujo de muchos cruces tiene entre
   300 y 450, y si las hebras están muy juntas, casi 800: se relaja igual, pero con menos pasos por cuadro. Cuerdas más
   largas pedirían una grilla espacial o un worker.
-- La cuerda solo se puede tomar con el mouse o el dedo, y también dibujar: falta una manera de hacerlo con el teclado.
 - Con repulsión lejana algunos nudos siguen moviéndose muy despacio sin llegar a acomodarse.

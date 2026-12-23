@@ -1,5 +1,6 @@
 /**
  * DrawingDialog — La ventana para dibujar un nudo: trazos a mano alzada, y un toque en cada cruce para cambiarlo.
+ * Con el teclado, se marcan los puntos por donde pasa la cuerda (KeyboardPen).
  *
  * Dice en el momento qué nudo es. El dibujo queda al cerrarla, para seguir con él.
  */
@@ -10,6 +11,7 @@ import {
 } from '../core/knots/drawing.js';
 import {drawnEntry} from '../core/knots/entries.js';
 import {crossingName, NAMESPACE, PRESS_KEYS} from './diagram-svg.js';
+import {KeyboardPen, MIN_POINTS} from './keyboard-pen.js';
 import {identityText} from './knot-text.js';
 import {CssClass, ElementId, findElement} from './page.js';
 import {STRINGS} from './strings.js';
@@ -51,6 +53,12 @@ export class DrawingDialog {
         /** El trazo en curso. @type {import('../core/knots/drawing.js').PlanePoint[]|null} */
         this._stroke = null;
         this._preview = this._create('path', CssClass.PREVIEW);
+        this._pen = new KeyboardPen(this._board, {
+            onChange: (count) => {
+                this._status.textContent = count ? TEXT.marking(count, count >= MIN_POINTS) : this._describe();
+            },
+            onStroke: (stroke) => this._add(stroke),
+        });
 
         this._board.addEventListener('pointerdown', (e) => this._down(e));
         this._board.addEventListener('pointermove', (e) => this._move(e));
@@ -115,7 +123,10 @@ export class DrawingDialog {
     /** @param {import('../core/knots/drawing.js').PlanePoint[]} stroke */
     _add(stroke) {
         const curve = closeStroke(stroke);
-        if (!curve) return;
+        if (!curve) {
+            this._status.textContent = TEXT.tooShort;
+            return;
+        }
         const drawing = createDrawing([...this._drawing?.curves ?? [], curve], this._drawing);
         if (drawing) this._set(drawing);
         else this._status.textContent = TEXT.rejected(MAX_CROSSINGS);
@@ -151,9 +162,15 @@ export class DrawingDialog {
         this._entry = drawing && drawnEntry(drawing);
         this._undo.disabled = this._clear.disabled = !drawing;
         this._show.disabled = !this._entry;
-        this._status.textContent = !drawing ? TEXT.empty : this._entry ? identityText(this._entry.identity)
-            : TEXT.tooClose;
+        this._status.textContent = this._describe();
+        this._pen.clear();
         this._draw();
+    }
+
+    /** Qué es el dibujo. */
+    _describe() {
+        if (!this._drawing) return TEXT.empty;
+        return this._entry ? identityText(this._entry.identity) : TEXT.tooClose;
     }
 
     _draw() {
@@ -179,7 +196,7 @@ export class DrawingDialog {
             });
             return circle;
         });
-        this._board.replaceChildren(...arcs, ...this._switches);
+        this._board.replaceChildren(...arcs, ...this._switches, this._pen.element);
         this._switches[focused]?.focus();
     }
 
