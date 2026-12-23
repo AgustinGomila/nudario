@@ -31,6 +31,14 @@ Hace falta un navegador con WebGL2 de 2024 en adelante: Chrome o Edge 123, Firef
 
 También se puede tirar de la cuerda, girar y dibujar solo con el teclado: las teclas están en «Ayuda».
 
+## En el celular
+
+Se puede instalar desde [la página](https://agustingomila.github.io/nudario/): queda con su ícono, se abre a pantalla
+completa y funciona sin conexión.
+
+- **Android**, con Chrome: «Ayuda» → «Instalar», o el menú del navegador → «Agregar a la pantalla principal».
+- **iPhone y iPad**: Compartir → «Agregar a inicio».
+
 ## Qué trae
 
 - Once nudos y enlaces, todos generados por fórmulas o trenzas: del trébol a los anillos borromeos, más un círculo
@@ -72,6 +80,8 @@ src/
   ui/          Barra de temas, panel, ventanas, recorridos, páginas de teoría y enciclopedia, textos por idioma y tema
   app/         Sesión, puntero, dirección de la página y bucle de cuadros
 en/            Las tres páginas en inglés; las de español están en la raíz
+iconos/        Los íconos de la app instalada
+sw.js          La copia para abrirla sin conexión
 tests/         Pruebas de cada capa y de la arquitectura
 tools/         Servidor de desarrollo y lector de JSDoc para las pruebas
 ```

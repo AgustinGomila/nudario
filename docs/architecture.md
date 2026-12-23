@@ -276,6 +276,21 @@ Un cambio en una página o en un texto se hace en los dos idiomas. `tests/langua
 estructura, no que digan lo mismo. Para sumar otro idioma hacen falta su carpeta, sus textos y su valor en `Language`, y
 que las páginas en español sepan cuándo pasar a él.
 
+## Instalar y usar sin conexión
+
+La página se instala como app desde el navegador: hay un `manifest.webmanifest` por idioma, y `ui/install.js` lo ofrece
+en la ayuda. En iPhone no puede haber un botón, así que ahí se explica cómo.
+
+- Los dos manifiestos empiezan en la página en español, que pasa sola al idioma elegido: así son la misma app.
+- `sw.js` pide todo a la red y usa la copia guardada solo si falla. Servir primero la copia abriría más rápido, pero sin
+  compilación habría que cambiar un número de versión en cada commit, y olvidarlo dejaría a todos en la versión vieja.
+- La copia se renueva entera cada vez que se abre la app, o no se renueva: los módulos de dos versiones no se mezclan.
+- Se registra solo con https. Al desarrollar, lo que se ve es siempre lo del disco.
+- Los PNG de `iconos/` salen de `icono.svg`. `512-recortable` y `apple-180` llevan el fondo de `--stage` y margen,
+  porque el celular les recorta los bordes: el dibujo ocupa el 62 % y el 76 %.
+
+Al sumar o quitar un archivo de la app hay que actualizar `FILES` en `sw.js`: lo comprueba `tests/offline.test.js`.
+
 ## Agregar un nudo
 
 1. Una entrada en `core/knots/catalog.js`, con su polinomio publicado.

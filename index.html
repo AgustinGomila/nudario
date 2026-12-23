@@ -7,6 +7,10 @@
     <meta content="Nudos matemáticos en 3D: miralos relajarse, tirá de la cuerda y comprobá que son siempre el mismo."
           name="description">
     <link href="icono.svg" rel="icon" type="image/svg+xml">
+    <link href="iconos/apple-180.png" rel="apple-touch-icon">
+    <link href="manifest.webmanifest" rel="manifest">
+    <meta content="#f7f5f0" media="(prefers-color-scheme: light)" name="theme-color">
+    <meta content="#1b1f25" media="(prefers-color-scheme: dark)" name="theme-color">
     <script>
         // Antes de dibujar la página, para que no parpadee en el otro tema (ver src/ui/theme.js)
         try {
@@ -62,6 +66,14 @@
         <div><dt>Reiniciar</dt><dd><kbd>R</kbd></dd></div>
         <div><dt>Recentrar</dt><dd><kbd>C</kbd></dd></div>
     </dl>
+    <section class="install" hidden id="install">
+        <h2>Instalar Nudario</h2>
+        <p class="hint">Queda con su ícono, y funciona sin conexión.</p>
+        <div class="actions">
+            <button class="primary" hidden id="install-button" type="button">Instalar</button>
+        </div>
+        <p hidden id="install-ios">Tocá Compartir en el navegador y elegí «Agregar a inicio».</p>
+    </section>
     <section class="keys-help">
         <h2>Con el teclado, sobre el nudo</h2>
         <dl>

@@ -16,4 +16,6 @@ Leer `docs/architecture.md` antes de cambiar la relajación o las capas.
 - Commits con prefijo `Perf:`, `Fix:`, `Feat:`, `Docs:`, `Cleanup:` o `Chore:`, sin `Co-Authored-By`.
 - Todo cambio en `core/dynamics` tiene que mantener el nudo intacto: `tests/relaxer.test.js`.
 - Los colores se definen en `styles/main.css` y el dibujo 3D los lee de ahí (`ui/theme.js`).
+- Al sumar o quitar un archivo de `src`, `styles` o una página, actualizar `FILES` en `sw.js`:
+  `tests/offline.test.js`.
 - Datos y código propios: no copiar archivos de KnotPlot ni tablas de nudos sin revisar su licencia.

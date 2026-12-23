@@ -12,12 +12,15 @@ export const ThemeChoice = Object.freeze({AUTO: 'auto', LIGHT: 'light', DARK: 'd
 /** Propiedades de styles/main.css con los colores que usa el dibujo; las listas, en el orden de sus índices. */
 export const ColorProperty = Object.freeze({
     BACKGROUND: '--stage', WALL: '--wall', GRID: '--wall-grid', ARROW: '--arrow',
+    PANEL: '--panel',
     STRANDS: Object.freeze(['--strand-1', '--strand-2', '--strand-3']),
     ARCS: Object.freeze(['--arc-1', '--arc-2', '--arc-3']),
     SIGNS: Object.freeze(['--sign-plus', '--sign-minus']),
     SEIFERT: Object.freeze(['--seifert-front', '--seifert-back']),
     HEIGHTS: Object.freeze(['--height-below', '--height-zero', '--height-above']),
 });
+/** El color de la barra del celular, arriba de la página. */
+const BAR_COLOR = 'meta[name="theme-color"]';
 /** Valor máximo de cada componente en CSS. */
 const MAX_CHANNEL = 255;
 
@@ -51,10 +54,10 @@ export function watchTheme(document, onChange) {
 }
 
 /**
- * Colores del tema en uso, RGB 0..1; `strandsCss`, como texto CSS.
+ * Colores del tema en uso, RGB 0..1; `strandsCss` y `panelCss`, como texto CSS.
  * @param {Document} document
  * @returns {{background: number[], strands: number[][], strandsCss: string[], arcs: number[][], signs: number[][],
- *   seifert: number[][], heights: number[][], arrow: number[], wall: number[], grid: number[]}}
+ *   seifert: number[][], heights: number[][], arrow: number[], wall: number[], grid: number[], panelCss: string}}
  */
 export function readTheme(document) {
     // light-dark() se resuelve recién al usarse en una propiedad: hace falta un elemento
@@ -73,9 +76,19 @@ export function readTheme(document) {
         arcs: ColorProperty.ARCS.map(rgb),
         signs: ColorProperty.SIGNS.map(rgb), arrow: rgb(ColorProperty.ARROW),
         seifert: ColorProperty.SEIFERT.map(rgb), heights: ColorProperty.HEIGHTS.map(rgb),
+        panelCss: css(ColorProperty.PANEL),
     };
     probe.remove();
     return theme;
+}
+
+/**
+ * Pinta la barra del celular como la de la app. La página trae los colores del sistema; acá, los del tema elegido.
+ * @param {Document} document
+ * @param {string} color — CSS
+ */
+export function paintBar(document, color) {
+    for (const meta of document.querySelectorAll(BAR_COLOR)) meta.content = color;
 }
 
 /**

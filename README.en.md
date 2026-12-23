@@ -31,6 +31,14 @@ It needs a browser with WebGL2 from 2024 onwards: Chrome or Edge 123, Firefox 12
 
 You can also pull the rope, rotate and draw using only the keyboard: the keys are listed under “Help”.
 
+## On your phone
+
+It can be installed from [the page](https://agustingomila.github.io/nudario/en/): it gets its own icon, opens full
+screen and works offline.
+
+- **Android**, with Chrome: “Help” → “Install”, or the browser menu → “Add to Home screen”.
+- **iPhone and iPad**: Share → “Add to Home Screen”.
+
 ## What it includes
 
 - Eleven knots and links, all generated from formulas or braids: from the trefoil to the Borromean rings, plus a
@@ -72,6 +80,8 @@ src/
   ui/          Topic bar, panel, windows, tours, theory and encyclopedia pages, texts by language and theme
   app/         Session, pointer, page address and frame loop
 en/            The three pages in English; the Spanish ones are in the root
+iconos/        The icons of the installed app
+sw.js          The copy that opens it offline
 tests/         Tests for each layer and for the architecture
 tools/         Development server and JSDoc reader for the tests
 ```

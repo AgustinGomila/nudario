@@ -15,7 +15,7 @@ import {knotText} from '../ui/knot-text.js';
 import {PageOverlay} from '../ui/page-overlay.js';
 import {CssClass, ElementId, findElement} from '../ui/page.js';
 import {STRINGS} from '../ui/strings.js';
-import {chooseTheme, readTheme, watchTheme} from '../ui/theme.js';
+import {chooseTheme, paintBar, readTheme, watchTheme} from '../ui/theme.js';
 import {TourGuide} from '../ui/tour-guide.js';
 import {TourId} from '../ui/tours.js';
 import {DEFAULT_VIEW} from '../ui/view-options.js';
@@ -54,6 +54,7 @@ export class App {
         this.moveLabels = new FloatingLabels(findElement(document, ElementId.MOVE_LABELS),
             ({type, change}) => STRINGS.move(type, change), CssClass.MOVE);
         this.theme = readTheme(document);
+        paintBar(document, this.theme.panelCss);
         this.renderer = new KnotRenderer(findElement(document, ElementId.STAGE));
         // Antes que el puntero: al apoyarlo, primero se suelta lo que tenga el teclado
         this.keyboard = new KeyboardControls(this.renderer.canvas, this.camera, this.session);
@@ -147,6 +148,7 @@ export class App {
      */
     _refreshTheme(document) {
         this.theme = readTheme(document);
+        paintBar(document, this.theme.panelCss);
         this.panel.showTheme(this.theme);
     }
 

@@ -176,6 +176,20 @@ h1, h2, p, dl, dd, fieldset, figure {
     display: none;
 }
 
+.install {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.install[hidden] {
+    display: none;
+}
+
+.install h2 {
+    margin-bottom: 0;
+}
+
 .popup .segmented {
     margin-top: 0;
 }

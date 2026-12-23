@@ -7,6 +7,10 @@
     <meta content="Mathematical knots in 3D: watch them relax, pull the rope and check that it never changes."
           name="description">
     <link href="../icono.svg" rel="icon" type="image/svg+xml">
+    <link href="../iconos/apple-180.png" rel="apple-touch-icon">
+    <link href="manifest.webmanifest" rel="manifest">
+    <meta content="#f7f5f0" media="(prefers-color-scheme: light)" name="theme-color">
+    <meta content="#1b1f25" media="(prefers-color-scheme: dark)" name="theme-color">
     <script>
         // Antes de dibujar la página, para que no parpadee en el otro tema (ver src/ui/theme.js)
         try {
@@ -55,6 +59,14 @@
         <div><dt>Restart</dt><dd><kbd>R</kbd></dd></div>
         <div><dt>Recenter</dt><dd><kbd>C</kbd></dd></div>
     </dl>
+    <section class="install" hidden id="install">
+        <h2>Install Nudario</h2>
+        <p class="hint">It gets its own icon, and works offline.</p>
+        <div class="actions">
+            <button class="primary" hidden id="install-button" type="button">Install</button>
+        </div>
+        <p hidden id="install-ios">Tap Share in the browser and choose “Add to Home Screen”.</p>
+    </section>
     <section class="keys-help">
         <h2>With the keyboard, on the knot</h2>
         <dl>
