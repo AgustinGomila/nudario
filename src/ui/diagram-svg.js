@@ -2,7 +2,8 @@
 
 import {ArcRole} from '../core/topology/alexander-steps.js';
 import {diagramOutline} from '../render/diagram-outline.js';
-import {CssClass, roleClass} from './page.js';
+import {colorClass, CssClass, roleClass} from './page.js';
+import {STRINGS} from './strings.js';
 
 const NAMESPACE = 'http://www.w3.org/2000/svg';
 /** Medidas respecto del ancho del diagrama. */
@@ -15,6 +16,29 @@ const BARB_ANGLE = 0.5;
 const CROSSING_SIZE = 1.6, NUMBER_SIZE = Object.freeze({short: 1.4, long: 1.15});
 /** Corte de los arcos, en anchos de línea. */
 const GAP_LINES = 2;
+/** Teclas que hacen lo mismo que un clic. */
+const PRESS_KEYS = Object.freeze(['Enter', ' ']);
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+/**
+ * Nombre de un cruce: A, B… Z, A1, B1…
+ * @param {number} k — su índice
+ */
+export const crossingName = (k) => LETTERS[k % LETTERS.length] + (k < LETTERS.length ? '' : Math.floor(k / LETTERS.length));
+
+/**
+ * Un SVG vacío para un diagrama.
+ * @param {Document} document
+ * @param {string} label — qué muestra, para quien no lo ve
+ * @returns {SVGSVGElement}
+ */
+export function createDiagram(document, label) {
+    const svg = document.createElementNS(NAMESPACE, 'svg');
+    svg.setAttribute('class', CssClass.DIAGRAM);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', label);
+    return svg;
+}
 
 /**
  * Corte de los arcos para este dibujo, en unidades del nudo.
@@ -23,9 +47,13 @@ const GAP_LINES = 2;
 export const outlineGap = (knot) => 2 * knot.radius() * LINE * GAP_LINES;
 
 export class DiagramSvg {
-    /** @param {SVGSVGElement} svg */
-    constructor(svg) {
+    /**
+     * @param {SVGSVGElement} svg
+     * @param {((arc: number) => void)|null} [onArc] — al tocar un arco; sin ella, no se pueden tocar
+     */
+    constructor(svg, onArc = null) {
         this._svg = svg;
+        this._onArc = onArc;
         this._arcs = [];
         this._crossings = [];
     }
@@ -33,9 +61,8 @@ export class DiagramSvg {
     /**
      * @param {import('../core/knots/knot.js').Knot} knot
      * @param {import('../core/topology/alexander-steps.js').AlexanderSteps} steps
-     * @param {(crossing: number) => string} crossingName
      */
-    draw(knot, steps, crossingName) {
+    draw(knot, steps) {
         const outline = diagramOutline(knot, steps), size = 2 * knot.radius();
         // En SVG la y va hacia abajo
         const flip = ([x, y]) => [x, -y];
@@ -49,6 +76,7 @@ export class DiagramSvg {
             const own = line.map(flip), group = this._create('g', {class: CssClass.ARC});
             group.append(this._create('path', {d: path(own)}), this._create('path', {d: arrow(own, BARB * size)}),
                 ...this._label(own[own.length >> 1], String(k + 1), LABEL * size));
+            if (this._onArc) this._makePressable(group, k, own);
             return group;
         });
         this._crossings = outline.crossings.map(({at, beside}, k) => {
@@ -73,6 +101,38 @@ export class DiagramSvg {
             arc.setAttribute('class', role ? `${CssClass.ARC} ${roleClass(role)}` : CssClass.ARC);
         });
         this._crossings.forEach((text, k) => text.classList.toggle(CssClass.CURRENT, k === crossing));
+    }
+
+    /**
+     * Pinta los arcos y marca los cruces que no cumplen la regla.
+     * @param {(number|null)[]} colors — por arco; null: sin pintar
+     * @param {boolean[]} wrong — por cruce
+     */
+    paint(colors, wrong) {
+        this._arcs.forEach((arc, k) => {
+            arc.setAttribute('class', colors[k] === null ? CssClass.ARC : `${CssClass.ARC} ${colorClass(colors[k])}`);
+            arc.setAttribute('aria-label', STRINGS.theory.arc(k + 1, colors[k]));
+        });
+        this._crossings.forEach((text, k) => text.classList.toggle(CssClass.WRONG, wrong[k]));
+    }
+
+    /**
+     * Hace que un arco responda al mouse y al teclado.
+     * @param {SVGGElement} group
+     * @param {number} arc
+     * @param {number[][]} points — xy de cada punto
+     */
+    _makePressable(group, arc, points) {
+        group.prepend(this._create('path', {class: CssClass.HIT, d: path(points)}));
+        group.setAttribute('role', 'button');
+        group.setAttribute('tabindex', '0');
+        group.addEventListener('click', () => this._onArc(arc));
+        group.addEventListener('keydown', (event) => {
+            if (!PRESS_KEYS.includes(event.key)) return;
+            // La barra espaciadora desplaza la página
+            event.preventDefault();
+            this._onArc(arc);
+        });
     }
 
     /**

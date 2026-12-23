@@ -9,26 +9,18 @@ import {axisVector} from '../core/geometry/vectors.js';
 import {knotDeterminant} from '../core/topology/alexander.js';
 import {alexanderSteps, ArcRole} from '../core/topology/alexander-steps.js';
 import {AXES} from '../render/projection-room.js';
-import {DiagramSvg, outlineGap} from './diagram-svg.js';
+import {crossingName, DiagramSvg, outlineGap} from './diagram-svg.js';
 import {CssClass, ElementId, findElement, optionsOf, OptionGroup, roleClass} from './page.js';
 import {polynomialText} from './polynomial-text.js';
 import {STRINGS} from './strings.js';
 
 const TEXT = STRINGS.alexander;
 const ROLES = Object.freeze(Object.values(ArcRole));
-/** Para nombrar los cruces. */
-const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 /** @enum {string} — value de las opciones de index.html */
 export const Stage = Object.freeze({
     ARCS: 'arcs', CROSSINGS: 'crossings', MATRIX: 'matrix', DETERMINANT: 'determinant', CHECK: 'check',
 });
-
-/**
- * A, B… Z, A1, B1…
- * @param {number} k — número del cruce, desde 0
- */
-const crossingName = (k) => LETTERS[k % LETTERS.length] + (k < LETTERS.length ? '' : Math.floor(k / LETTERS.length));
 
 export class AlexanderDialog {
     /** @param {Document} document */
@@ -69,7 +61,7 @@ export class AlexanderDialog {
             ...[Stage.MATRIX, Stage.DETERMINANT, Stage.CHECK].map((stage) => ({stage, crossing: null})),
         ];
         findElement(this._document, ElementId.ALEXANDER_NAME).textContent = name;
-        this._diagram.draw(this._knot, this._steps, crossingName);
+        this._diagram.draw(this._knot, this._steps);
         this._go(0);
         this._dialog.showModal();
     }

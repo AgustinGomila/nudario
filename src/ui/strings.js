@@ -1,4 +1,4 @@
-/** strings.js — Textos que arma el código. Los fijos están en index.html. */
+/** strings.js — Textos que arma el código. Los fijos están en index.html y teoria.html. */
 
 import {COLORS} from '../core/topology/coloring.js';
 
@@ -92,6 +92,30 @@ export const STRINGS = Object.freeze({
             + `tres colores. Por eso un nudo se colorea justo cuando ese número es múltiplo de 3: este ${value % COLORS ? 'no' : 'sí'}.`,
         limits: 'Si dos nudos tienen polinomios distintos, son distintos. Al revés no vale: hay nudos distintos con el '
             + 'mismo polinomio.',
+    }),
+    /** La página de teoría. */
+    theory: Object.freeze({
+        error: 'No se pudieron calcular los diagramas y las tablas. El texto está completo.',
+        view: (crossings) => `${crossings} cruces`,
+        linkingColumns: Object.freeze(['Enlace', 'Cruces entre cuerdas', 'Número de enlace']),
+        catalogColumns: Object.freeze(['Nudo', 'Símbolo', 'Polinomio', 'Determinante', 'Se colorea con tres', 'Género mínimo']),
+        /** Un arco del diagrama para colorear; `color`, 0..2, o null sin pintar. */
+        arc: (number, color) => `Arco ${number}, ${color === null ? 'sin pintar' : `color ${color + 1}`}`,
+        /**
+         * Cómo va el coloreo. `missing`: arcos sin pintar; `wrong`: cruces que no cumplen la regla; `single`: todos del
+         * mismo color; `solvable`: existe alguno con más de uno.
+         */
+        coloring: ({missing, wrong, single, solvable}) => {
+            const left = missing === 1 ? 'Falta pintar un arco.' : `Falta pintar ${missing} arcos.`;
+            if (wrong) {
+                const where = wrong === 1 ? 'el cruce marcado' : `los ${wrong} cruces marcados`;
+                const rest = missing ? left : solvable ? 'Probá otra combinación.' : 'En este nudo, con más de un color no se puede.';
+                return `No se cumple en ${where}: hay dos colores justos. ${rest}`;
+            }
+            if (missing) return left;
+            return single ? 'Se cumple, pero con un solo color siempre se puede. Probá usar más.'
+                : '¡Se cumple, y con más de un color! Entonces no se puede deshacer.';
+        },
     }),
     pause: 'Pausar',
     relax: 'Relajar',

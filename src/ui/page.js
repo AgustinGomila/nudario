@@ -1,12 +1,12 @@
 /**
- * page.js — Los nombres que el código comparte con index.html y styles/main.css.
+ * page.js — Los nombres que el código comparte con las páginas y los estilos.
  *
  * Están juntos para que cambiar uno sea cambiarlo acá: `tests/page.test.js` comprueba que existan del otro lado.
  */
 
 import {MoveType} from '../core/topology/reidemeister.js';
 
-/** @enum {string} — id de los elementos que el código busca */
+/** @enum {string} — id de los elementos de index.html que el código busca */
 export const ElementId = Object.freeze({
     STAGE: 'stage',
     WALL_LABELS: 'wall-labels',
@@ -56,6 +56,18 @@ export const ElementId = Object.freeze({
     ALEXANDER_NEXT: 'alexander-next',
 });
 
+/** @enum {string} — id de los elementos de teoria.html que el código busca */
+export const TheoryId = Object.freeze({
+    ERROR: 'theory-error',
+    VIEWS: 'theory-views',
+    COLORING: 'theory-coloring',
+    COLORING_RESULT: 'theory-coloring-result',
+    COLORING_CLEAR: 'theory-coloring-clear',
+    COLORING_SOLVE: 'theory-coloring-solve',
+    LINKING: 'theory-linking',
+    CATALOG: 'theory-catalog',
+});
+
 /** Por MoveType: el id de su contador. */
 export const MOVE_COUNTERS = Object.freeze({
     [MoveType.LOOP]: 'moves-1', [MoveType.PAIR]: 'moves-2', [MoveType.TRIANGLE]: 'moves-3',
@@ -64,6 +76,7 @@ export const MOVE_COUNTERS = Object.freeze({
 /** @enum {string} — name de cada grupo de opciones, de las que se elige una */
 export const OptionGroup = Object.freeze({
     REPULSION: 'repulsion', ROTATION_AXIS: 'rotation-axis', THEME: 'theme', ALEXANDER_STAGE: 'alexander-stage',
+    THEORY_KNOT: 'theory-knot',
 });
 
 /** @enum {string} — clases que pone el código */
@@ -71,6 +84,7 @@ export const CssClass = Object.freeze({
     CARD: 'card', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
     MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',
     CURRENT: 'is-current', FOCUSED: 'is-focused', STRUCK: 'is-struck', BROKEN: 'is-broken',
+    DIAGRAM: 'diagram', PAINTABLE: 'paintable', HIT: 'hit', WRONG: 'is-wrong',
 });
 
 /**
@@ -78,6 +92,12 @@ export const CssClass = Object.freeze({
  * @param {string} role — ArcRole
  */
 export const roleClass = (role) => `is-${role}`;
+
+/**
+ * Clase de un arco pintado.
+ * @param {number} color — 0..2, como en coloring.js
+ */
+export const colorClass = (color) => `is-color-${color + 1}`;
 
 /**
  * Las opciones de un grupo.
@@ -92,7 +112,7 @@ export function optionsOf(parent, group) {
 /**
  * Busca un elemento que tiene que estar en la página.
  * @param {Document} document
- * @param {string} id — ElementId
+ * @param {string} id — ElementId o TheoryId
  * @returns {HTMLElement}
  */
 export function findElement(document, id) {

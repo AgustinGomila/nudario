@@ -357,6 +357,11 @@ dd {
     clip-path: inset(50%);
 }
 
+.panel a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+}
+
 #seifert-shape {
     margin: 4px 0 12px;
 }
@@ -501,14 +506,14 @@ dl + .actions {
     stroke-width: calc(var(--line) / 4);
 }
 
-.explainer svg text {
+.diagram text {
     fill: var(--ink);
     font-family: system-ui, sans-serif;
     text-anchor: middle;
     dominant-baseline: central;
 }
 
-.explainer svg .crossing {
+.diagram .crossing {
     font-weight: 600;
 }
 

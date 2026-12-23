@@ -1,0 +1,229 @@
+/* La página de teoría. Los colores y los controles vienen de main.css */
+
+.theory {
+    display: block;
+    height: auto;
+    padding: 32px 20px 72px;
+    background: var(--panel);
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.theory > :is(header, main) {
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.theory h1 {
+    margin-top: 20px;
+    font: 40px/1.15 var(--serif);
+    text-wrap: balance;
+}
+
+.theory section {
+    margin-top: 52px;
+    scroll-margin-top: 20px;
+}
+
+.theory h2 {
+    font: 28px/1.2 var(--serif);
+}
+
+.theory h3 {
+    margin: 24px 0 0;
+    font-size: 18px;
+}
+
+.theory :is(p, ul, ol, .definitions, .workbench, .figures, .scroll) {
+    margin-top: 14px;
+}
+
+.theory a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+}
+
+.theory a:focus-visible, .paintable .arc:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.theory nav ol {
+    columns: 2;
+    column-gap: 32px;
+    padding-left: 24px;
+}
+
+.theory ul {
+    padding-left: 22px;
+}
+
+.theory li + li {
+    margin-top: 6px;
+}
+
+.theory nav li + li {
+    margin-top: 2px;
+}
+
+.theory math[display="block"] {
+    margin: 18px 0 4px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    font-size: 20px;
+}
+
+.theory .error {
+    position: static;
+}
+
+.definitions dd {
+    text-align: left;
+}
+
+.definitions dt {
+    font-weight: 600;
+}
+
+/* ─── Figuras ────────────────────────────────────────────────────────── */
+
+.figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.figures svg {
+    width: 100%;
+    height: 190px;
+}
+
+/* Tan chicas, los números y las letras tapan la cuerda */
+.figures :is(text, circle) {
+    display: none;
+}
+
+.figures figcaption {
+    color: var(--muted);
+    font-size: 14px;
+    text-align: center;
+}
+
+.workbench {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.workbench .segmented {
+    margin-top: 0;
+    font-size: 15px;
+}
+
+.workbench svg {
+    display: block;
+    width: 100%;
+    height: 340px;
+    margin-top: 14px;
+}
+
+.workbench p {
+    min-height: 3.2em;
+    text-align: center;
+}
+
+.workbench .actions {
+    font-size: 15px;
+}
+
+.paintable .arc {
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.paintable .is-color-1 {
+    color: var(--arc-1);
+}
+
+.paintable .is-color-2 {
+    color: var(--arc-2);
+}
+
+.paintable .is-color-3 {
+    color: var(--arc-3);
+}
+
+/* Más ancho que la línea, para acertarle, sin llegar a tapar la hebra que cruza */
+.paintable .arc .hit {
+    stroke: transparent;
+    stroke-width: calc(3 * var(--line));
+}
+
+.paintable .crossing.is-wrong {
+    fill: var(--error);
+    font-weight: 800;
+}
+
+/* ─── Tablas ─────────────────────────────────────────────────────────── */
+
+.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.data :is(td, th) {
+    padding: 6px 5px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.data thead th {
+    color: var(--muted);
+    font-weight: 500;
+    vertical-align: bottom;
+    white-space: normal;
+}
+
+.data tbody tr {
+    border-top: 1px solid var(--line);
+}
+
+.data tbody th {
+    font-weight: 500;
+}
+
+.data canvas {
+    width: 36px;
+    height: 36px;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+@media (max-width: 800px) {
+    .theory {
+        padding-top: 20px;
+        font-size: 16px;
+    }
+
+    .theory h1 {
+        font-size: 32px;
+    }
+
+    .theory math[display="block"] {
+        font-size: 17px;
+    }
+
+    .theory nav ol {
+        columns: 1;
+    }
+
+    .figures {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .workbench svg {
+        height: 280px;
+    }
+}

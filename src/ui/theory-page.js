@@ -1,0 +1,119 @@
+/** TheoryPage — Las figuras y tablas de teoria.html, calculadas con el mismo código que la app. */
+
+import {buildKnot, CATALOG, catalogEntry} from '../core/knots/catalog.js';
+import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.js';
+import {alexanderSteps} from '../core/topology/alexander-steps.js';
+import {threeColorings} from '../core/topology/coloring.js';
+import {linkingNumbers, signedCrossings, simplestView} from '../core/topology/crossings.js';
+import {genusBound} from '../core/topology/seifert-surface.js';
+import {drawThumbnail} from '../render/thumbnail.js';
+import {ColoringBench} from './coloring-bench.js';
+import {createDiagram, DiagramSvg, outlineGap} from './diagram-svg.js';
+import {findElement, TheoryId} from './page.js';
+import {polynomialText} from './polynomial-text.js';
+import {STRINGS} from './strings.js';
+import {readTheme} from './theme.js';
+
+/** Desde dónde se muestra el mismo nudo: elegidas para que los cruces no se encimen. */
+const VIEWS = Object.freeze([[0.02, -0.06, 1], [0.19, -0.63, 0.75], [0.96, -0.19, 0.2]]);
+const VIEWED_KNOT = 'trefoil';
+/** Píxeles de lado de cada miniatura: el doble de lo que mide en la página. */
+const THUMBNAIL_SIZE = 72;
+
+export class TheoryPage {
+    /** @param {Document} document */
+    constructor(document) {
+        this._document = document;
+        /** Miniaturas de la tabla, para rehacerlas al cambiar el tema. */
+        this._thumbnails = [];
+    }
+
+    start() {
+        this._showViews();
+        this._coloring = new ColoringBench(this._document);
+        this._showLinking();
+        this._showCatalog();
+        this._paintThumbnails();
+        matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this._paintThumbnails());
+    }
+
+    _showViews() {
+        const knot = buildKnot(catalogEntry(VIEWED_KNOT)), gap = outlineGap(knot);
+        findElement(this._document, TheoryId.VIEWS).append(...VIEWS.map((direction) => {
+            const steps = alexanderSteps(knot, gap, direction), text = STRINGS.theory.view(steps.crossings.length);
+            const figure = this._document.createElement('figure'), caption = this._document.createElement('figcaption');
+            const svg = createDiagram(this._document, text);
+            new DiagramSvg(svg).draw(knot, steps);
+            caption.textContent = text;
+            figure.append(svg, caption);
+            return figure;
+        }));
+    }
+
+    _showLinking() {
+        const rows = CATALOG.map((entry) => ({entry, knot: buildKnot(entry)}))
+            .filter(({knot}) => knot.components.length > 1)
+            .map(({entry, knot}) => {
+                const {crossings} = simplestView(knot), count = knot.components.length;
+                const between = signedCrossings(crossings, count).crossings.length;
+                return [this._name(entry, knot), String(between), STRINGS.linking(linkingNumbers(crossings, count))];
+            });
+        this._fill(TheoryId.LINKING, STRINGS.theory.linkingColumns, rows);
+    }
+
+    _showCatalog() {
+        this._fill(TheoryId.CATALOG, STRINGS.theory.catalogColumns, CATALOG.map((entry) => {
+            const knot = buildKnot(entry), polynomial = alexanderPolynomial(knot);
+            const colorings = threeColorings(knot, simplestView(knot).crossings).length;
+            return [
+                this._name(entry, knot), entry.symbol, polynomialText(polynomial), String(knotDeterminant(polynomial)),
+                STRINGS.colorings(colorings), String(genusBound(polynomial, knot.components.length)),
+            ];
+        }));
+    }
+
+    /**
+     * El nombre de un nudo con su miniatura.
+     * @param {import('../core/knots/catalog.js').CatalogEntry} entry
+     * @param {import('../core/knots/knot.js').Knot} knot
+     * @returns {Node[]}
+     */
+    _name(entry, knot) {
+        const canvas = this._document.createElement('canvas');
+        canvas.width = canvas.height = THUMBNAIL_SIZE;
+        this._thumbnails.push({canvas, knot});
+        return [canvas, this._document.createTextNode(STRINGS.knots[entry.id].name)];
+    }
+
+    _paintThumbnails() {
+        const {strandsCss} = readTheme(this._document);
+        for (const {canvas, knot} of this._thumbnails) drawThumbnail(canvas, knot, strandsCss);
+    }
+
+    /**
+     * Arma una tabla; la primera celda de cada fila es su título.
+     * @param {string} id — TheoryId
+     * @param {readonly string[]} columns
+     * @param {(string|Node[])[][]} rows
+     */
+    _fill(id, columns, rows) {
+        const table = findElement(this._document, id), head = table.createTHead().insertRow(), body = table.createTBody();
+        for (const column of columns) head.append(this._header(column, 'col'));
+        for (const [title, ...cells] of rows) {
+            const row = body.insertRow();
+            row.append(this._header(title, 'row'));
+            for (const cell of cells) row.insertCell().append(cell);
+        }
+    }
+
+    /**
+     * @param {string|Node[]} content
+     * @param {'col'|'row'} scope — de qué es título
+     */
+    _header(content, scope) {
+        const cell = this._document.createElement('th');
+        cell.scope = scope;
+        cell.append(...[content].flat());
+        return cell;
+    }
+}

@@ -13,7 +13,7 @@
 | `app`    | Unir todo y decidir cuándo simular              | `App`, `KnotSession`, `PointerControls`                     |
 
 `KnotSession` concentra las reglas de uso (relajar, acomodado, pausa, arrastre) sin DOM ni WebGL, para poder probarlas
-en Node. `ui/page.js` reúne los nombres que el código comparte con la página y los estilos.
+en Node. `ui/page.js` reúne los nombres que el código comparte con las páginas y los estilos.
 
 ## El nudo
 
@@ -153,6 +153,12 @@ sin w, donde los tramos sí se atraviesan.
 
 Girar la vista mueve la cámara: las paredes solo cambian de lado. Girar el nudo (`KnotSession.rotate`) mueve sus
 vértices, y con ellos los diagramas. Es un movimiento rígido: no lo deforma ni interrumpe la relajación.
+
+## Página de teoría
+
+`teoria.html` lleva el texto y las fórmulas (en MathML); `src/theory.js` arma con `TheoryPage` lo que se puede calcular:
+los diagramas y las tablas salen del catálogo, así que no pueden contradecir a la app. No usa la capa `app` ni WebGL.
+`ColoringBench` controla la regla de los tres colores en cada cruce, sobre el mismo `DiagramSvg` del polinomio paso a paso.
 
 ## Tema
 
