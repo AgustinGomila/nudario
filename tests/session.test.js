@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {KnotSession, Phase} from '../src/app/knot-session.js';
+import {Phase} from '../src/app/knot-modes.js';
+import {KnotSession} from '../src/app/knot-session.js';
 import {CATALOG} from '../src/core/knots/catalog.js';
 import {polynomialText} from '../src/ui/polynomial-text.js';
 import {STRINGS} from '../src/ui/strings.js';

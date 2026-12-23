@@ -15,8 +15,10 @@
 Cada ventana tiene su clase en `ui`: `AlexanderDialog`, `DrawingDialog` y `ExportDialog`. Las páginas `teoria.html` y
 `enciclopedia.html` arrancan con `src/theory.js` y `src/encyclopedia.js`, y no usan la capa `app`.
 
-`KnotSession` concentra las reglas de uso (relajar, acomodado, pausa, arrastre) sin DOM ni WebGL, para poder probarlas
-en Node. `ui/page.js` reúne los nombres que el código comparte con las páginas y los estilos.
+`KnotSession` concentra las reglas de uso sin DOM ni WebGL, para poder probarlas en Node. Lo que el nudo está haciendo
+es un modo, uno por vez (`app/knot-modes.js`): `Relaxation`, `FourTurning` o `Untangling`. Para sumar otro alcanza con
+una clase de la misma forma (`KnotMode`). `ui/page.js` reúne los nombres que el código comparte con las páginas y los
+estilos.
 
 ## El nudo
 

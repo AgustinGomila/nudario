@@ -1,0 +1,44 @@
+/** knot-text.js — Qué se dice de un nudo: su nombre, y lo que se sabe de uno dibujado. Las frases están en STRINGS. */
+
+import {COMPLETE_CROSSINGS} from '../core/knots/identify.js';
+import {STRINGS} from './strings.js';
+
+const TEXT = STRINGS.identity;
+
+/**
+ * Nombre y nota de un nudo.
+ * @param {NonNullable<ReturnType<typeof import('../core/knots/entries.js').findEntry>>} entry
+ * @returns {{name: string, note: string}}
+ */
+export function knotText(entry) {
+    if (entry.identity) return {name: STRINGS.drawing.name, note: identityText(entry.identity)};
+    return STRINGS.knots[entry.id] ?? STRINGS.knots[entry.known] ?? STRINGS.unnamed(entry);
+}
+
+/**
+ * Qué es un dibujo, pieza por pieza.
+ * @param {import('../core/knots/identify.js').Identity[]} pieces
+ */
+export function identityText(pieces) {
+    return pieces.length === 1 ? pieceText(pieces[0]) : TEXT.pieces(pieces.map(pieceText));
+}
+
+/** @param {import('../core/knots/identify.js').Identity} piece */
+function pieceText({components, entries, unlinked, certain}) {
+    const isLink = components > 1;
+    if (unlinked) return TEXT.unlinked;
+    if (entries.length === 0) return isLink ? TEXT.unknownLink : TEXT.unknownKnot(COMPLETE_CROSSINGS);
+    if (entries[0].crossings === 0) return certain ? TEXT.circle : TEXT.likelyCircle;
+    const names = TEXT.names(entries.map(nameWithSymbol));
+    if (certain) return TEXT.certain(names);
+    return isLink ? TEXT.likelyLink(names) : TEXT.likelyKnot(names);
+}
+
+/**
+ * «Trébol (3₁)». Los que no tienen nombre propio ya se llaman por su símbolo: «Nudo 8₅».
+ * @param {import('../core/knots/encyclopedia.js').EncyclopediaEntry} entry
+ */
+function nameWithSymbol(entry) {
+    const {name} = knotText(entry);
+    return name.includes(entry.symbol) ? name : `${name} (${entry.symbol})`;
+}

@@ -1,0 +1,208 @@
+/**
+ * knot-modes.js — Lo que puede estar haciendo el nudo: relajarse, girar en 4D o desatarse en 4D. Sin DOM ni WebGL.
+ *
+ * Los tres tienen la misma forma (ver KnotMode), y KnotSession usa uno por vez. Relaxation es el de siempre: los otros
+ * dos parten de su nudo y trabajan sobre una copia, así que al salir vuelve como estaba.
+ */
+
+import {Relaxer} from '../core/dynamics/relaxer.js';
+import {Stage, Untangler} from '../core/dynamics/untangler.js';
+import {FourTurn} from '../core/geometry/four-turn.js';
+import {fromFrame, toFrame} from '../core/geometry/rotation.js';
+
+/** Movimiento por paso (en lados) por debajo del cual el nudo se da por acomodado. */
+const SETTLED_MOVEMENT = 2e-4;
+
+/** En 4D hay tramos que se estiran: cada lado se parte en tantos. */
+const FOUR_DETAIL = 2;
+
+/** Desatar da un paso de cada tantos de la relajación: es rápido, y hay que alcanzar a verlo. */
+const UNTANGLE_SLOWNESS = 3;
+
+/**
+ * HELD: frenado en un movimiento de Reidemeister, lo decide la app. FOUR: girando en cuatro dimensiones.
+ * UNTANGLING y UNTANGLED: desatándose en ellas, y ya desatado.
+ * @enum {string}
+ */
+export const Phase = Object.freeze({
+    RELAXING: 'relaxing', SETTLED: 'settled', PAUSED: 'paused', HELD: 'held', FOUR: 'four',
+    UNTANGLING: 'untangling', UNTANGLED: 'untangled',
+});
+
+/**
+ * @typedef {Object} KnotMode
+ * @property {import('../core/knots/knot.js').Knot} knot — el que se ve
+ * @property {(running: boolean) => string} phase — Phase; `running`: no está en pausa
+ * @property {(running: boolean) => boolean} active — hay algo que simular
+ * @property {(axis: number[], angle: number) => void} rotate — gira lo que se ve
+ * @property {(budget: Budget, running: boolean, repulsion: string) => void} advance
+ */
+
+/**
+ * Hasta cuándo simular en un cuadro.
+ * @typedef {Object} Budget
+ * @property {number} maxSteps
+ * @property {number} deadline — cuándo dejar de simular, según `now`
+ * @property {() => number} now
+ */
+
+/** El nudo en reposo, su relajación y los tirones. */
+export class Relaxation {
+    /** @param {import('../core/knots/knot.js').Knot} knot — se modifica en el lugar */
+    constructor(knot) {
+        this.knot = knot;
+        this.steps = 0;
+        this._relaxer = new Relaxer(knot);
+        this._settled = false;
+    }
+
+    get grabbedVertex() {
+        return this._relaxer.pull?.vertex ?? null;
+    }
+
+    /** @param {boolean} running */
+    phase(running) {
+        if (!running) return Phase.PAUSED;
+        return this._settled ? Phase.SETTLED : Phase.RELAXING;
+    }
+
+    /** @param {boolean} running */
+    active(running) {
+        return this._relaxer.pull !== null || (running && !this._settled);
+    }
+
+    /**
+     * @param {number} vertex
+     * @param {number[]} target — xyz
+     */
+    grab(vertex, target) {
+        this._relaxer.pull = {vertex, target};
+        this.wake();
+    }
+
+    release() {
+        this._relaxer.pull = null;
+        // También en pausa: los giros son alrededor del origen
+        this.knot.center();
+        this.wake();
+    }
+
+    /** Algo cambió: aunque estuviera acomodado, hay que volver a relajarlo. */
+    wake() {
+        this._settled = false;
+        this._relaxer.rest();
+    }
+
+    /**
+     * Rígido: si estaba acomodado, sigue acomodado.
+     * @param {number[]} axis — unitario
+     * @param {number} angle — radianes
+     */
+    rotate(axis, angle) {
+        this._relaxer.rotate(axis, angle);
+    }
+
+    /**
+     * @param {Budget} budget
+     * @param {boolean} running — en pausa solo se mueve por los tirones
+     * @param {string} repulsion — Repulsion
+     */
+    advance({maxSteps, deadline, now}, running, repulsion) {
+        const relaxer = this._relaxer;
+        relaxer.repulsion = running ? repulsion : null;
+        for (let k = 0; k < maxSteps && this.active(running); k++) {
+            relaxer.step();
+            this.steps++;
+            if (relaxer.pull === null && relaxer.lastMovement < SETTLED_MOVEMENT) this._settled = true;
+            if (now() >= deadline) break;
+        }
+        // Mientras se arrastra, recentrar movería la cuerda bajo el puntero
+        if (relaxer.pull === null) this.knot.center();
+    }
+}
+
+/** El nudo quieto, girando en cuatro dimensiones: se ve su proyección, con más vértices. */
+export class FourTurning {
+    /**
+     * @param {import('../core/knots/knot.js').Knot} resting — no se modifica
+     * @param {Float64Array} frame — los ejes del nudo: el giro es en ellos
+     */
+    constructor(resting, frame) {
+        this.knot = resting.refined(FOUR_DETAIL);
+        this.turn = new FourTurn(toFrame(this.knot.positions, frame), this.knot.next);
+        this._frame = frame;
+        this._angle = 0;
+        this._show();
+    }
+
+    /** Radianes, de 0 a 2π. */
+    get angle() {
+        return this._angle;
+    }
+
+    /** @param {number} angle */
+    set angle(angle) {
+        this._angle = angle;
+        this.turn.turn(angle);
+        this._show();
+    }
+
+    phase() {
+        return Phase.FOUR;
+    }
+
+    active() {
+        return false;
+    }
+
+    /** Los ejes del nudo ya giraron: alcanza con volver a proyectarlo en ellos. */
+    rotate() {
+        this._show();
+    }
+
+    advance() {
+    }
+
+    _show() {
+        fromFrame(this.turn.positions, this._frame, this.knot.positions);
+    }
+}
+
+/** Una copia del nudo, desatándose en cuatro dimensiones. */
+export class Untangling {
+    /** @param {import('../core/knots/knot.js').Knot} resting — no se modifica */
+    constructor(resting) {
+        this.knot = resting.clone();
+        this.untangler = new Untangler(this.knot);
+    }
+
+    /** @param {boolean} running */
+    phase(running) {
+        if (this.untangler.stage === Stage.DONE) return Phase.UNTANGLED;
+        return running ? Phase.UNTANGLING : Phase.PAUSED;
+    }
+
+    /** @param {boolean} running */
+    active(running) {
+        return running && this.untangler.stage !== Stage.DONE;
+    }
+
+    /**
+     * @param {number[]} axis — unitario
+     * @param {number} angle — radianes
+     */
+    rotate(axis, angle) {
+        this.untangler.rotate(axis, angle);
+    }
+
+    /**
+     * @param {Budget} budget
+     * @param {boolean} running
+     */
+    advance({maxSteps, deadline, now}, running) {
+        for (let k = 0; k < maxSteps / UNTANGLE_SLOWNESS && this.active(running); k++) {
+            this.untangler.step();
+            if (now() >= deadline) break;
+        }
+    }
+}

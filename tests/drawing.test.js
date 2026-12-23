@@ -10,7 +10,7 @@ import {ENCYCLOPEDIA} from '../src/core/knots/encyclopedia.js';
 import {drawnEntry, findEntry} from '../src/core/knots/entries.js';
 import {COMPLETE_CROSSINGS, identify, table} from '../src/core/knots/identify.js';
 import {findCrossings, FRONT, linkingNumbers} from '../src/core/topology/crossings.js';
-import {knotText, STRINGS} from '../src/ui/strings.js';
+import {identityText, knotText} from '../src/ui/knot-text.js';
 
 
 /** Trazo de una curva de período 2π, con radio 1, en el cuadro. */
@@ -139,10 +139,11 @@ test('lo que se dice de cada dibujo', () => {
     assert.match(say(flipCrossing(rings, 0)), /cuerdas sueltas/);
     assert.match(say(draw(stroke(circle, 200, 500, 100), stroke(trefoil, 650, 500, 250))),
         /^Son 2 piezas sueltas\. 1: No está.* 2: Es este/);
-    const {identity} = STRINGS.drawing, unknown = {entries: [], unlinked: false, certain: false};
-    assert.match(identity([{...unknown, components: 1}]), /más/);
-    assert.match(identity([{...unknown, components: 2}]), /no está en la enciclopedia/);
-    assert.match(identity([{...unknown, components: 1, entries: [ENCYCLOPEDIA[1], ENCYCLOPEDIA[1]], certain: true}]),
+    const unknown = {entries: [], unlinked: false, certain: false};
+    assert.match(identityText([{...unknown, components: 1}]), /más/);
+    assert.match(identityText([{...unknown, components: 2}]), /no está en la enciclopedia/);
+    assert.match(identityText([{...unknown, components: 1, entries: [ENCYCLOPEDIA[1], ENCYCLOPEDIA[1]],
+        certain: true}]),
         /a continuación/);
 });
 

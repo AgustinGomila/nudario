@@ -15,7 +15,7 @@ import {invariantsOf} from '../src/core/topology/invariants.js';
 import {jonesPolynomial} from '../src/core/topology/jones.js';
 import {DRAWN_STEPS} from '../src/ui/encyclopedia-page.js';
 import {jonesText} from '../src/ui/polynomial-text.js';
-import {knotText} from '../src/ui/strings.js';
+import {knotText} from '../src/ui/knot-text.js';
 
 /** Determinantes publicados, en el orden de las tablas. */
 const DETERMINANTS = {

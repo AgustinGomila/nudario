@@ -9,9 +9,10 @@ import {buildKnot, CATALOG, catalogEntry} from '../core/knots/catalog.js';
 import {MoveType} from '../core/topology/reidemeister.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {ActiveLayers, LAYERS} from './active-layers.js';
-import {polynomialText} from './polynomial-text.js';
+import {knotText} from './knot-text.js';
 import {CssClass, ElementId, findElement, MOVE_COUNTERS, optionsOf, OptionGroup} from './page.js';
-import {knotText, STRINGS} from './strings.js';
+import {polynomialText} from './polynomial-text.js';
+import {STRINGS} from './strings.js';
 import {themeChoice} from './theme.js';
 import {TopicTabs} from './topic-tabs.js';
 

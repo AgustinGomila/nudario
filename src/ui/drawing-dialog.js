@@ -6,10 +6,11 @@
 
 import {planeDistance} from '../core/geometry/vectors.js';
 import {
-    BOARD, closeStroke, createDrawing, flipCrossing, pointAt, visitsOf,
+    BOARD, closeStroke, createDrawing, flipCrossing, MAX_CROSSINGS, pointAt, visitsOf,
 } from '../core/knots/drawing.js';
 import {drawnEntry} from '../core/knots/entries.js';
 import {crossingName, NAMESPACE, PRESS_KEYS} from './diagram-svg.js';
+import {identityText} from './knot-text.js';
 import {CssClass, ElementId, findElement} from './page.js';
 import {STRINGS} from './strings.js';
 import {ColorProperty} from './theme.js';
@@ -117,7 +118,7 @@ export class DrawingDialog {
         if (!curve) return;
         const drawing = createDrawing([...this._drawing?.curves ?? [], curve], this._drawing);
         if (drawing) this._set(drawing);
-        else this._status.textContent = TEXT.rejected;
+        else this._status.textContent = TEXT.rejected(MAX_CROSSINGS);
     }
 
     /** Cambia el cruce más cercano, si se tocó alguno. @param {import('../core/knots/drawing.js').PlanePoint} point */
@@ -150,7 +151,7 @@ export class DrawingDialog {
         this._entry = drawing && drawnEntry(drawing);
         this._undo.disabled = this._clear.disabled = !drawing;
         this._show.disabled = !this._entry;
-        this._status.textContent = !drawing ? TEXT.empty : this._entry ? TEXT.identity(this._entry.identity)
+        this._status.textContent = !drawing ? TEXT.empty : this._entry ? identityText(this._entry.identity)
             : TEXT.tooClose;
         this._draw();
     }

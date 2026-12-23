@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {FourSurface} from '../src/app/four-surface.js';
-import {KnotSession, Phase} from '../src/app/knot-session.js';
+import {Phase} from '../src/app/knot-modes.js';
+import {KnotSession} from '../src/app/knot-session.js';
 import {FourTurn} from '../src/core/geometry/four-turn.js';
 import {ropeCenter} from '../src/core/geometry/curves.js';
 import {CATALOG} from '../src/core/knots/catalog.js';
