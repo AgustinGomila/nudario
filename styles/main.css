@@ -270,6 +270,96 @@ h1, h2, p, dl, dd, fieldset, figure {
     display: none;
 }
 
+/* Bienvenida y recorridos: en su propia franja, para que no tapen el nudo */
+.guide {
+    max-height: 45dvh;
+    margin: 0 14px 10px 28px;
+    padding: 14px 18px;
+    overflow: auto;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    background: var(--panel);
+}
+
+.guide header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.guide h2 {
+    margin-right: auto;
+    font: 20px/1.2 var(--serif);
+}
+
+.guide header button {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#tour-count {
+    color: var(--muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* Fijo, para que el dibujo no cambie de tamaño entre un paso y otro */
+#tour-text {
+    min-height: 3lh;
+    margin-top: 6px;
+}
+
+.guide ol {
+    margin: 8px 0 0;
+    padding-left: 20px;
+}
+
+.guide .actions {
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.guide .actions button {
+    flex: none;
+}
+
+.guide a {
+    margin-right: auto;
+    color: var(--accent);
+    text-underline-offset: 3px;
+}
+
+.panel h3 {
+    margin: 20px 0 0;
+    font: 18px/1.2 var(--serif);
+}
+
+.tours {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.tours button {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tours button:hover {
+    border-color: var(--accent);
+}
+
 /* Lo que hace falta con cualquier tema abierto */
 .toolbar {
     display: flex;
@@ -891,6 +981,20 @@ dl + .actions {
 
     .panel.is-collapsed {
         display: none;
+    }
+
+    /* Con la hoja abierta no hay lugar para los dos: vuelve al esconderla */
+    body:has(.panel:not(.is-collapsed)) .guide {
+        display: none;
+    }
+
+    .guide {
+        margin: 0 8px 8px;
+        padding: 12px 14px;
+    }
+
+    #tour-text {
+        min-height: 5lh;
     }
 
     .grip {

@@ -12,9 +12,10 @@ import {AXES} from '../src/render/projection-room.js';
 import {LAYERS} from '../src/ui/active-layers.js';
 import {Stage} from '../src/ui/alexander-dialog.js';
 import {Grouping, Kind} from '../src/ui/encyclopedia-page.js';
-import {colorClass, CssClass, ElementId, EncyclopediaId, MOVE_COUNTERS, OptionGroup, OverlayPage, roleClass, TheoryId} from '../src/ui/page.js';
+import {colorClass, CssClass, ElementId, EncyclopediaId, MOVE_COUNTERS, OptionGroup, OverlayPage, roleClass, TheoryId, Topic} from '../src/ui/page.js';
 import {STRINGS} from '../src/ui/strings.js';
 import {ColorProperty, STORAGE_KEY, ThemeChoice} from '../src/ui/theme.js';
+import {TourId, TOURS} from '../src/ui/tours.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const html = read('index.html'), theory = read('teoria.html'), encyclopedia = read('enciclopedia.html');
@@ -37,6 +38,7 @@ test('cada tema de la barra tiene su panel, y uno solo está a la vista', () => 
     assert.deepEqual(tabs.map(([, panel, selected, id]) => [id, selected === 'true', panel]),
         panels.map(([, tab, hidden, id]) => [tab, !hidden, id]));
     assert.equal(tabs.filter(([, , selected]) => selected === 'true').length, 1);
+    assert.deepEqual(tabs.map(([, panel]) => panel), Object.values(Topic));
 });
 
 test('cada «Saber más» lleva a una sección de la teoría', () => {
@@ -47,6 +49,20 @@ test('cada «Saber más» lleva a una sección de la teoría', () => {
 
 test('lo que se puede apagar desde el dibujo tiene su etiqueta', () => {
     assert.deepEqual(Object.keys(STRINGS.layers).sort(), [...LAYERS].sort());
+});
+
+test('cada paso de un recorrido tiene su texto, y pide cosas que existen', () => {
+    assert.deepEqual(Object.keys(TOURS), Object.values(TourId));
+    assert.deepEqual(Object.keys(STRINGS.tours), Object.values(TourId));
+    for (const [id, {section, steps}] of Object.entries(TOURS)) {
+        assert.equal(STRINGS.tours[id].steps.length, steps.length, id);
+        assert.ok(theory.includes(`<section id="${section}">`), section);
+        for (const {knot, topic, layers, repulsion} of steps) {
+            assert.ok(CATALOG.some((entry) => entry.id === knot), knot);
+            assert.ok(Object.values(Topic).includes(topic) && Object.values(Repulsion).includes(repulsion), id);
+            for (const layer of layers) assert.ok(LAYERS.includes(layer), layer);
+        }
+    }
 });
 
 test('las opciones de la página son los valores del código', () => {

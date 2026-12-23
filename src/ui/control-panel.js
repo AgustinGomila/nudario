@@ -8,7 +8,7 @@ import {DEGREE} from '../core/geometry/rotation.js';
 import {buildKnot, CATALOG, catalogEntry} from '../core/knots/catalog.js';
 import {MoveType} from '../core/topology/reidemeister.js';
 import {drawThumbnail} from '../render/thumbnail.js';
-import {ActiveLayers} from './active-layers.js';
+import {ActiveLayers, LAYERS} from './active-layers.js';
 import {polynomialText} from './polynomial-text.js';
 import {CssClass, ElementId, findElement, MOVE_COUNTERS, optionsOf, OptionGroup} from './page.js';
 import {knotText, STRINGS} from './strings.js';
@@ -84,7 +84,7 @@ export class ControlPanel {
         this._view = view;
         this._onSelect = onSelect;
         this._cards = new Map();
-        new TopicTabs(this._element(ElementId.TOPICS), this._element(ElementId.PANEL), this._element(ElementId.PANEL_HIDE));
+        this._tabs = new TopicTabs(this._element(ElementId.TOPICS), this._element(ElementId.PANEL), this._element(ElementId.PANEL_HIDE));
         this._layers = new ActiveLayers(document);
         this._buildCatalog();
         this.showTheme(theme);
@@ -138,6 +138,29 @@ export class ControlPanel {
     /** @param {Object<number, number>} counts — movimientos de Reidemeister, por MoveType */
     showMoves(counts) {
         for (const type of Object.values(MoveType)) this._text(MOVE_COUNTERS[type], String(counts[type]));
+    }
+
+    /** Apaga todo lo que marca o cambia el nudo. @param {readonly string[]} [except] — casillas que quedan como están */
+    clearLayers(except = []) {
+        for (const id of LAYERS) if (!except.includes(id)) this._check(id, false);
+    }
+
+    /**
+     * Deja las opciones como las pide un paso de un recorrido.
+     * @param {import('./tours.js').TourStep} step
+     */
+    arrange({layers, topic, repulsion, relaxing}) {
+        for (const id of [ElementId.WALLS, ElementId.FOUR_PLAY, ...layers]) this._check(id, true);
+        const session = this._session;
+        if (session.repulsion !== repulsion) session.repulsion = repulsion;
+        for (const option of optionsOf(this._document, OptionGroup.REPULSION)) option.checked = option.value === repulsion;
+        if (session.relaxing !== relaxing) session.relaxing = relaxing;
+        this._tabs.show(topic);
+    }
+
+    /** En el celular, esconde o muestra la hoja con las opciones. @param {boolean} on */
+    collapse(on) {
+        this._tabs.collapse(on);
     }
 
     /** Etiquetas de lo que está prendido. */
@@ -267,6 +290,18 @@ export class ControlPanel {
         const input = this._element(id);
         input.checked = value;
         input.addEventListener('change', () => apply(input.checked));
+    }
+
+    /**
+     * Cambia una casilla como si se la tocara; también si está apagada, que se actualiza recién en el próximo cuadro.
+     * @param {string} id
+     * @param {boolean} on
+     */
+    _check(id, on) {
+        const input = this._element(id);
+        if (input.checked === on) return;
+        input.checked = on;
+        input.dispatchEvent(new Event('change'));
     }
 
     /**

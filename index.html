@@ -68,6 +68,31 @@
         <p id="knot-note"></p>
         <div aria-label="Lo que está prendido" id="layers" role="group"></div>
     </header>
+    <section aria-label="Bienvenida" class="guide" hidden id="welcome">
+        <h2>Nudos para mirar, mover y entender</h2>
+        <ol>
+            <li><strong>Tirá de la cuerda</strong> arrastrándola: el nudo se mueve, pero nunca se corta.</li>
+            <li><strong>Girá la vista</strong> arrastrando el fondo.</li>
+            <li><strong>Elegí un tema</strong> en la barra, para cambiar de nudo o ver algo más.</li>
+        </ol>
+        <div class="actions">
+            <button id="welcome-tour" type="button">Hacer un recorrido</button>
+            <button class="primary" id="welcome-close" type="button">Empezar</button>
+        </div>
+    </section>
+    <section aria-labelledby="tour-title" class="guide" hidden id="tour">
+        <header>
+            <h2 id="tour-title"></h2>
+            <span id="tour-count"></span>
+            <button aria-label="Cerrar el recorrido" id="tour-close" type="button">×</button>
+        </header>
+        <p aria-live="polite" id="tour-text"></p>
+        <div class="actions">
+            <a href="teoria.html" id="tour-more">Saber más en la teoría</a>
+            <button id="tour-previous" type="button">Anterior</button>
+            <button class="primary" id="tour-next" type="button">Siguiente</button>
+        </div>
+    </section>
     <footer>
         <p class="status"><span id="phase"></span> · <span id="steps"></span></p>
         <div aria-label="Simulación" class="toolbar" role="toolbar">
@@ -85,6 +110,9 @@
         <h2>Nudos y enlaces</h2>
         <p class="hint">Elegí uno para verlo en 3D y tirar de la cuerda.</p>
         <div class="catalog" id="catalog"></div>
+        <h3>Recorridos</h3>
+        <div class="tours" id="tours"></div>
+        <h3>Más nudos</h3>
         <p class="more"><a href="enciclopedia.html">Ver la enciclopedia</a></p>
         <p class="hint">Todos los nudos de hasta ocho cruces y los enlaces de hasta siete.</p>
     </section>

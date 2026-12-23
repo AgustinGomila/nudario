@@ -112,6 +112,57 @@ export const STRINGS = Object.freeze({
         'color-along': 'Color a lo largo', 'auto-rotate': 'Girando', 'color-arcs': 'Tres colores', signs: 'Signos',
         moves: 'Movimientos', seifert: 'Superficie', four: 'Giro en 4D', untangle: 'Desatar en 4D',
     }),
+    /** Por TourId (ui/tours.js): un texto por paso. */
+    tours: Object.freeze({
+        trefoil: {
+            title: '¿Por qué el trébol no se desata?',
+            steps: [
+                'Tirá de la cuerda todo lo que quieras: cambia de forma, pero no se suelta. ¿Será que falta paciencia? '
+                + 'Probar no alcanza: hace falta una demostración.',
+                'En cada pared está su diagrama. Por más que muevas la cuerda, solo puede cambiar de tres maneras: R1, R2 y '
+                + 'R3. Tirá de ella y vas a ver dónde ocurren.',
+                'Ahora, tres colores: en cada cruce, los tres arcos son todos iguales o todos distintos. El trébol se puede '
+                + 'pintar usando los tres, y ninguno de esos movimientos cambia eso.',
+                'Este es un círculo enredado. Un círculo sin cruces tiene un solo color, y por más que se lo enrede sigue '
+                + 'igual: no se colorea. El trébol sí. Entonces nunca puede volverse un círculo.',
+            ],
+        },
+        circle: {
+            title: '¿Es un nudo o parece?',
+            steps: [
+                'Tiene muchos cruces y parece bien anudado. A simple vista no se sabe. Una pista está en los datos: su '
+                + 'polinomio de Alexander es 1, igual que el de un círculo.',
+                'Con la repulsión lejana, cada parte de la cuerda se aleja de las demás. En unos segundos se abre sola: era '
+                + 'un círculo enredado.',
+                'Este es el ocho. Su polinomio no es 1, y eso alcanza para saber que no se deshace. Al revés no vale: hay '
+                + 'nudos de verdad que también dan 1.',
+            ],
+        },
+        rings: {
+            title: '¿Qué mantiene unidos a los anillos?',
+            steps: [
+                'Dos anillos enganchados. Los signos de los cruces entre uno y otro suman lo mismo en las tres paredes, y no '
+                + 'da cero: por eso no se pueden separar.',
+                'En el enlace de Whitehead la suma da cero, y sin embargo tampoco se sueltan. Que dé cero no prueba nada: '
+                + 'hay que mirar otro invariante.',
+                'En los anillos borromeos, ningún par está enganchado. Si se saca uno cualquiera, los otros dos quedan '
+                + 'sueltos. Los tres juntos no se separan.',
+            ],
+        },
+        four: {
+            title: '¿Y con una dimensión más?',
+            steps: [
+                'En tres dimensiones el trébol no se deshace sin cortarlo: para eso, dos tramos tendrían que atravesarse.',
+                'Este es el mismo trébol girando en cuatro dimensiones. Parece que se atraviesa, pero lo que se ve es su '
+                + 'proyección: en 4D no se toca nunca.',
+                'Con ese lugar de más, dos tramos se esquivan pasando a distinta altura en la cuarta dimensión, que muestra '
+                + 'el color. Así todo nudo se desata.',
+            ],
+        },
+    }),
+    tourStep: (step, total) => `${step} de ${total}`,
+    tourNext: 'Siguiente',
+    tourEnd: 'Terminar',
     turnOff: (name) => `Apagar: ${name}`,
     /** Por OverlayPage: el nombre de la página, para quien no la ve. */
     overlay: Object.freeze({enciclopedia: 'Enciclopedia de nudos y enlaces', teoria: 'La teoría detrás de los nudos'}),

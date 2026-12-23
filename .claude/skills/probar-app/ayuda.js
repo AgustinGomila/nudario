@@ -131,7 +131,8 @@ async function comprimir(datos) {
 export async function correr(modulo) {
     await hasta(() => window.nudario?.session.knot);
     const p = new Prueba(window.nudario);
-    const {default: prueba} = await import(modulo);
+    const {default: prueba, conBienvenida} = await import(modulo);
+    if (!conBienvenida) document.getElementById('welcome-close')?.click();
     const salida = await prueba(p) ?? {};
     const dibujos = {};
     for (const [clave, promesa] of Object.entries(p.dibujos)) dibujos[clave] = await promesa;

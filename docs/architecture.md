@@ -166,6 +166,15 @@ Cada opción se explica en una frase; el resto va en su «Saber más», que llev
 una etiqueta sobre el dibujo por cada cosa prendida, y tocarla la apaga. En el celular los temas van abajo, y el panel es
 una hoja que se esconde con su manija o tocando el tema abierto.
 
+## Bienvenida y recorridos
+
+La primera vez, `Welcome` muestra tres indicaciones debajo del dibujo. `ui/tours.js` dice, para cada paso de un recorrido, el
+nudo y las opciones que hacen falta; los textos están en `STRINGS.tours`. `TourGuide` lleva la cuenta y `App` acomoda todo.
+
+- Lo que un paso no nombra vuelve a su valor inicial, así que no importa qué estaba prendido.
+- Si el nudo es el mismo, el paso siguiente conserva su forma. Elegir otro termina el recorrido.
+- `recorridos.js`, en la skill, comprueba que en cada paso se vea lo que dice su texto.
+
 ## Páginas sobre el simulador
 
 La enciclopedia y la teoría son páginas completas, que se pueden abrir solas. Desde la app, `PageOverlay` las muestra en un

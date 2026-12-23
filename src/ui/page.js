@@ -21,6 +21,18 @@ export const ElementId = Object.freeze({
     PANEL: 'panel',
     PANEL_HIDE: 'panel-hide',
     LAYERS: 'layers',
+    WELCOME: 'welcome',
+    WELCOME_TOUR: 'welcome-tour',
+    WELCOME_CLOSE: 'welcome-close',
+    TOURS: 'tours',
+    TOUR: 'tour',
+    TOUR_TITLE: 'tour-title',
+    TOUR_COUNT: 'tour-count',
+    TOUR_TEXT: 'tour-text',
+    TOUR_MORE: 'tour-more',
+    TOUR_PREVIOUS: 'tour-previous',
+    TOUR_NEXT: 'tour-next',
+    TOUR_CLOSE: 'tour-close',
     OVERLAY: 'overlay',
     OVERLAY_BODY: 'overlay-body',
     OVERLAY_APART: 'overlay-apart',
@@ -62,6 +74,12 @@ export const ElementId = Object.freeze({
     ALEXANDER_BODY: 'alexander-body',
     ALEXANDER_PREVIOUS: 'alexander-previous',
     ALEXANDER_NEXT: 'alexander-next',
+});
+
+/** @enum {string} — id de la sección del panel de cada tema, en el orden de la barra */
+export const Topic = Object.freeze({
+    KNOTS: 'topic-knots', SHAPE: 'topic-shape', DIAGRAMS: 'topic-diagrams', SURFACE: 'topic-surface', FOUR: 'topic-four',
+    DATA: 'topic-data',
 });
 
 /** @enum {string} — páginas que se abren sobre el simulador: el nombre del archivo, y de la dirección */

@@ -13,7 +13,10 @@ import {PageOverlay} from '../ui/page-overlay.js';
 import {CssClass, ElementId, findElement} from '../ui/page.js';
 import {knotText, STRINGS} from '../ui/strings.js';
 import {chooseTheme, readTheme} from '../ui/theme.js';
+import {TourGuide} from '../ui/tour-guide.js';
+import {TourId} from '../ui/tours.js';
 import {DEFAULT_VIEW} from '../ui/view-options.js';
+import {Welcome} from '../ui/welcome.js';
 import {FourSurface} from './four-surface.js';
 import {KnotSession, Phase} from './knot-session.js';
 import {MoveHistory} from './move-history.js';
@@ -71,6 +74,13 @@ export class App {
             show: (page, section) => this.overlay.show(page, section), hide: () => this.overlay.hide(),
             isOpen: () => this.overlay.isOpen,
         });
+        this.tour = new TourGuide(document, {
+            onStep: (step, fresh) => this._showStep(step, fresh),
+            onEnd: () => this.panel.collapse(false),
+        });
+        this.welcome = new Welcome(document, {
+            onTour: () => this.tour.start(TourId.TREFOIL), onClose: () => this.panel.collapse(false),
+        });
         this._drawnKnot = null;
         this._lastFrame = 0;
         this._heldUntil = -Infinity;
@@ -81,6 +91,8 @@ export class App {
 
     start() {
         this.navigation.follow();
+        // En el celular, el cartel ocupa el lugar de la hoja
+        if (this.welcome.greet()) this.panel.collapse(true);
         requestAnimationFrame(this._frame);
     }
 
@@ -99,6 +111,21 @@ export class App {
         this._lastMeasure = -Infinity;
         this.panel.showEntry(this.session.entry);
         this.navigation.update();
+        this.tour.knotChanged(id);
+    }
+
+    /**
+     * Un paso de un recorrido. Si sigue con el mismo nudo, conserva su forma.
+     * @param {import('../ui/tours.js').TourStep} step
+     * @param {boolean} fresh — cargarlo aunque sea el mismo
+     */
+    _showStep(step, fresh) {
+        const loads = fresh || this.session.entry.id !== step.knot;
+        this.welcome.close();
+        this.panel.clearLayers(loads ? [] : step.layers);
+        if (loads) this.load(step.knot);
+        this.panel.arrange(step);
+        this.panel.collapse(true);
     }
 
     /**

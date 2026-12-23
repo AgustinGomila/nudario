@@ -17,17 +17,22 @@ export class TopicTabs {
      */
     constructor(bar, panel, hide) {
         this._panel = panel;
-        hide.addEventListener('click', () => this._collapse(true));
+        hide.addEventListener('click', () => this.collapse(true));
         /** @type {HTMLButtonElement[]} */
         this._tabs = [...bar.querySelectorAll('[role="tab"]')];
         for (const tab of this._tabs) {
             tab.addEventListener('click', () => {
-                this._collapse(tab.ariaSelected === 'true' && !this._panel.classList.contains(CssClass.COLLAPSED));
+                this.collapse(tab.ariaSelected === 'true' && !this._panel.classList.contains(CssClass.COLLAPSED));
                 this._select(tab);
             });
         }
         bar.addEventListener('keydown', (e) => this._onKey(e));
         this._select(this._tabs.find((tab) => tab.ariaSelected === 'true') ?? this._tabs[0]);
+    }
+
+    /** @param {string} topic — Topic */
+    show(topic) {
+        this._select(this._tabs.find((tab) => tab.getAttribute('aria-controls') === topic));
     }
 
     /** @param {HTMLButtonElement} chosen */
@@ -46,7 +51,7 @@ export class TopicTabs {
     }
 
     /** Solo se nota en el celular: con lugar de sobra, el panel está siempre. @param {boolean} on */
-    _collapse(on) {
+    collapse(on) {
         this._panel.classList.toggle(CssClass.COLLAPSED, on);
     }
 
@@ -56,7 +61,7 @@ export class TopicTabs {
         if (current < 0 || !step) return;
         e.preventDefault();
         const next = this._tabs.at((current + step) % this._tabs.length);
-        this._collapse(false);
+        this.collapse(false);
         this._select(next);
         next.focus();
     }
