@@ -9,8 +9,8 @@ import {ROPE_RADIUS} from './contacts.js';
 
 /** @enum {string} */
 export const PracticalKnot = Object.freeze({
-    REEF: 'llano', GRANNY: 'abuela', CLOVE: 'ballestrinque', TURNS: 'vueltas', NOOSE: 'corredizo', OVERHAND: 'simple',
-    BOWLINE: 'as-de-guia', EIGHT: 'ocho', PRUSIK: 'prusik',
+    REEF: 'llano', GRANNY: 'abuela', THIEF: 'ladron', SHEET: 'escota', CLOVE: 'ballestrinque', TURNS: 'vueltas',
+    NOOSE: 'corredizo', OVERHAND: 'simple', BOWLINE: 'as-de-guia', EIGHT: 'ocho', PRUSIK: 'prusik',
 });
 
 const D = 2 * ROPE_RADIUS;
@@ -43,6 +43,7 @@ const PRUSIK_BARS = Object.freeze([[1, 35], [-1, 172]].map(([side, angle]) => Ob
  * @property {number[][][]} strands — los vértices de cada cuerda, a distancia 1
  * @property {(number[]|null)[]} loads — por punta, hacia dónde tira la carga; null si no lleva
  * @property {(number[]|null)[]} tails — ídem, hacia dónde tira la mano que sostiene la cola
+ * @property {number} [anchor] — la punta que está fija a algo y devuelve la fuerza de las demás, si no se compensan
  * @property {number} post — radio del poste; 0: no hay
  * @property {readonly import('./contacts.js').Crossbar[]} [bars] — las trabas que lo atraviesan, si lleva
  * @property {boolean} twists — si hace falta la torsión: ver docs/architecture.md
@@ -52,6 +53,8 @@ const PRUSIK_BARS = Object.freeze([[1, 35], [-1, 172]].map(([side, angle]) => Ob
 const BUILDERS = Object.freeze({
     [PracticalKnot.REEF]: () => bend(false),
     [PracticalKnot.GRANNY]: () => bend(true),
+    [PracticalKnot.THIEF]: thief,
+    [PracticalKnot.SHEET]: sheetBend,
     [PracticalKnot.CLOVE]: cloveHitch,
     [PracticalKnot.TURNS]: () => turns(2 * TURN),
     [PracticalKnot.NOOSE]: noose,
@@ -209,6 +212,17 @@ function figureEight() {
     return {strands: [strand], loads: [[-1, 0, 0], [1, 0, 0]], tails: [null, null], post: 0, twists: false};
 }
 
+/** Las dos partes del as de guía que se enlazan: la vuelta de la cuerda firme, y el seno que hace la punta. */
+const BOWLINE_TURN = Object.freeze([
+    [-48, 0, 0], [-36, 0, 0], [-30, 0, -0.4], [-26, -1, -0.8], [-23, -4, -0.4], [-22.5, -7, 0], [-25, -10.5, 0],
+    [-29, -9.5, 0], [-31, -6, 0], [-30, -2.5, 1.4], [-28.5, 0, 2.2], [-26, 3, 1.6], [-20, 5.5, 0],
+]);
+const BOWLINE_BIGHT = Object.freeze([
+    [-17, -8.5, -1.6], [-22.5, -7.9, -2.5], [-26.5, -7.7, 0], [-31, -7.6, 2.5], [-36, -7, 1.5], [-39.5, -3.5, -1.5],
+    [-40, 0, -2.4], [-39.5, 3, -1.5], [-37.5, 4.6, 0], [-35.5, 3, 1.5], [-35, 0, 2.4], [-34.5, -3, 2.6],
+    [-31, -4.8, 2.5], [-26.5, -5, 0], [-22.5, -5, -2.5], [-18, -4.4, -2.2], [-13, -3, -2.4], [-9, -2.6, -2.4],
+]);
+
 /**
  * As de guía: la cuerda firme hace una vuelta que se cruza por encima de sí misma. La punta entra por ahí desde abajo,
  * pasa por detrás de la firme y vuelve a salir por donde entró: queda adentro del lazo.
@@ -222,13 +236,7 @@ function bowline() {
     });
     return {
         strands: [resampleOpen([
-            [-60, 0, 0], [-48, 0, 0], [-36, 0, 0], [-30, 0, -0.4], [-26, -1, -0.8], [-23, -4, -0.4], [-22.5, -7, 0],
-            [-25, -10.5, 0], [-29, -9.5, 0], [-31, -6, 0], [-30, -2.5, 1.4], [-28.5, 0, 2.2], [-26, 3, 1.6],
-            [-20, 5.5, 0], [-8, wide - 0.5, 0], ...around, [-8, -wide - 0.5, 0], [-17, -8.5, -1.6],
-            [-22.5, -7.9, -2.5], [-26.5, -7.7, 0], [-31, -7.6, 2.5], [-36, -7, 1.5], [-39.5, -3.5, -1.5],
-            [-40, 0, -2.4], [-39.5, 3, -1.5], [-37.5, 4.6, 0], [-35.5, 3, 1.5], [-35, 0, 2.4], [-34.5, -3, 2.6],
-            [-31, -4.8, 2.5], [-26.5, -5, 0], [-22.5, -5, -2.5], [-18, -4.4, -2.2], [-13, -3, -2.4],
-            [-9, -2.6, -2.4]])],
+            [-60, 0, 0], ...BOWLINE_TURN, [-8, wide - 0.5, 0], ...around, [-8, -wide - 0.5, 0], ...BOWLINE_BIGHT])],
         loads: [[-1, 0, 0], null], tails: [null, [1, 0, 0]], post: POST_RADIUS, twists: false,
     };
 }
@@ -290,5 +298,33 @@ function bend(same) {
     return {
         strands, loads: [[-1, 0, 0], null, [1, 0, 0], null], tails: [null, [-1, 0, 0], null, [1, 0, 0]],
         post: 0, twists: true,
+    };
+}
+
+/**
+ * El nudo ladrón: el mismo dibujo que el llano, pero a la segunda cuerda se la carga por la otra punta. Las dos colas
+ * quedan en diagonal, y no del mismo lado.
+ * @returns {PracticalSetup}
+ */
+function thief() {
+    const reef = bend(false), [first, second] = reef.strands, extra = BEND_FIRM - TAIL;
+    // La punta que ahora se carga necesita el largo de las cargadas; la que pasa a ser cola lo pierde
+    const longer = [...straight(second.at(-1), [1, 0, 0], extra).reverse(), ...second.toReversed()];
+    return {...reef, strands: [first, resampleOpen(longer).slice(0, -extra)]};
+}
+
+/**
+ * Vuelta de escota: el as de guía, cortado por el lazo. Una cuerda se dobla en un seno; la otra entra por él, lo rodea
+ * y se cruza consigo misma.
+ * @returns {PracticalSetup}
+ */
+function sheetBend() {
+    const right = [1, 0, 0], left = [-1, 0, 0], shift = 30;
+    const centered = (points) => points.map(([x, y, z]) => [x + shift, y, z]);
+    const bight = centered(BOWLINE_BIGHT), around = centered(BOWLINE_TURN);
+    return {
+        strands: [withEnds(bight, right, right, FIRM), withEnds(around, left, right, FIRM)],
+        loads: [right, null, left, null], tails: [null, right, null, right], anchor: 2, post: 0,
+        twists: true,
     };
 }

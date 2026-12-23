@@ -13,12 +13,14 @@ import {Rope} from './rope.js';
 const END = Infinity;
 /**
  * Dónde se detiene la punta en cada paso: a cuántos lados del comienzo del camino. En el primero todavía no hizo nada.
- * Cada paso tiene su texto en STRINGS.practical.knots.
- * @type {Readonly<Record<string, readonly number[]>>}
+ * Si las dos cuerdas no van a la par, hay un lugar para cada una. Cada paso tiene su texto en STRINGS.practical.knots.
+ * @type {Readonly<Record<string, readonly (number|readonly number[])[]>>}
  */
 export const STOPS = Object.freeze({
     [PracticalKnot.REEF]: Object.freeze([20, 42, 66, END]),
     [PracticalKnot.GRANNY]: Object.freeze([20, 42, 66, END]),
+    [PracticalKnot.THIEF]: Object.freeze([[20, 20], [END, 20], [END, 42], [END, END]]),
+    [PracticalKnot.SHEET]: Object.freeze([[12, 16], [END, 16], [END, 31], [END, 60], [END, END]]),
     [PracticalKnot.CLOVE]: Object.freeze([14, 44, 62, 84, END]),
     [PracticalKnot.TURNS]: Object.freeze([14, 46, 78, END]),
     [PracticalKnot.NOOSE]: Object.freeze([40, 97, 118, 143, END]),
@@ -50,7 +52,9 @@ export class Tying {
         // Nadie tira: sirve para que la segunda cuerda se vea de otro color
         this.rope.tension.set(this.rope.tension.map((_, edge) => this.rope.strandOf[edge] * SECOND_TENSION));
         this._paths = strands;
-        this._stops = STOPS[knot].map((stop) => Math.min(stop, strands[0].length - 1));
+        /** Por paso y por cuerda. */
+        this._stops = STOPS[knot].map((stop) => (
+            strands.map(({length}, k) => Math.min(Array.isArray(stop) ? stop[k] : stop, length - 1))));
         /** El paso que se muestra, o hacia el que va la punta. */
         this.step = 0;
         this._place(this._stops[0]);
@@ -66,7 +70,7 @@ export class Tying {
 
     /** Si la punta todavía no llegó. */
     get isMoving() {
-        return this._tip !== this._stops[this.step];
+        return this._tips.some((tip, k) => tip !== this._stops[this.step][k]);
     }
 
     /** @param {number} step — desde 0; también puede ser uno anterior */
@@ -81,20 +85,22 @@ export class Tying {
 
     /** @param {number} seconds */
     advance(seconds) {
-        const left = this._stops[this.step] - this._tip, far = Math.abs(left);
-        const stride = seconds * Math.max(SLOWEST, Math.min(FASTEST, EASING * far));
-        this._place(stride < far ? this._tip + Math.sign(left) * stride : this._stops[this.step]);
+        this._place(this._stops[this.step].map((stop, k) => {
+            const left = stop - this._tips[k], far = Math.abs(left);
+            const stride = seconds * Math.max(SLOWEST, Math.min(FASTEST, EASING * far));
+            return stride < far ? this._tips[k] + Math.sign(left) * stride : stop;
+        }));
     }
 
     /**
      * Ubica la cuerda. Lo que todavía no entró al camino espera en línea recta, antes del comienzo.
-     * @param {number} tip — por dónde va la punta de cada cuerda
+     * @param {number[]} tips — por dónde va la punta de cada cuerda
      */
-    _place(tip) {
+    _place(tips) {
         const {positions, ends} = this.rope;
-        this._tip = tip;
+        this._tips = tips;
         this._paths.forEach((path, k) => {
-            const behind = path.length - 1 - tip;
+            const behind = path.length - 1 - tips[k];
             path.forEach((_, i) => {
                 const at = i - behind, from = Math.max(0, Math.min(path.length - 2, Math.floor(at))), t = at - from;
                 for (let c = 0; c < 3; c++) {

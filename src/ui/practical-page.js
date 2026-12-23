@@ -37,7 +37,9 @@ const AT_POST = Object.freeze({yaw: 66 * DEGREE, pitch: 20 * DEGREE, radius: 13,
  * @type {Readonly<Record<string, {yaw: number, pitch: number, radius: number, center: number[]}>>}
  */
 export const VIEWS = Object.freeze({
-    [PracticalKnot.REEF]: FROM_ABOVE, [PracticalKnot.GRANNY]: FROM_ABOVE, [PracticalKnot.OVERHAND]: FROM_ABOVE,
+    [PracticalKnot.REEF]: FROM_ABOVE, [PracticalKnot.GRANNY]: FROM_ABOVE, [PracticalKnot.THIEF]: FROM_ABOVE,
+    [PracticalKnot.OVERHAND]: FROM_ABOVE,
+    [PracticalKnot.SHEET]: Object.freeze({...FROM_ABOVE, radius: 14, center: [0, -2, 0]}),
     [PracticalKnot.EIGHT]: Object.freeze({...FROM_ABOVE, radius: 16}),
     [PracticalKnot.CLOVE]: AT_POST, [PracticalKnot.TURNS]: AT_POST,
     [PracticalKnot.NOOSE]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 21, center: [-14, 2, 0]}),
@@ -46,8 +48,8 @@ export const VIEWS = Object.freeze({
 });
 
 /**
- * El nudo cerrado que queda al unir las puntas: su id en la app. En los que rodean un poste no hay uno solo: depende de
- * por dónde se las una.
+ * El nudo cerrado que queda al unir las puntas: su id en la app. En los demás no hay uno solo: depende de por dónde se
+ * las una.
  */
 export const CLOSED = Object.freeze({
     [PracticalKnot.REEF]: 'suma-3-1-3-1e', [PracticalKnot.GRANNY]: 'suma-3-1-3-1', [PracticalKnot.OVERHAND]: 'trefoil',

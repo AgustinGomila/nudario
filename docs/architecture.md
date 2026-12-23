@@ -252,8 +252,11 @@ que pase; acá la gracia es que pueda soltarse, y eso depende de fuerzas, veloci
 - La torsión se usa solo en las uniones. En el ballestrinque sube la fricción necesaria de 0,23 a entre 0,28 y 0,49, y
   lo aleja de la fórmula de Bayman (0,17 para ese poste).
 - La resistencia a rodar (`ROLLING`) es una suposición, sin fuente. Entre 0,05 y 0,2 el llano siempre le gana al de la
-  abuela, pero el nudo del ladrón cambia de lugar: por eso no está en la página.
-- El Prusik se traba y corre sin ninguna regla aparte: sin carga, una mano (`Rope.push`) lo empuja con la misma fuerza
+  abuela. El ladrón necesita siempre más fricción que el llano, pero cuánta más depende mucho de ese valor: la página
+  dice que aguanta menos, y no cuánto.
+- En la vuelta de escota las dos colas salen para el mismo lado: la mano tira de más, y arrastraría todo. La parte firme
+  de la segunda cuerda está fija a algo (`PracticalSetup.anchor`), y devuelve la fuerza de las otras tres puntas.
+- El Prusik se agarra y corre sin ninguna regla aparte: sin carga, una mano (`Rope.push`) lo empuja con la misma fuerza
   con que sostiene las colas. La cuerda gruesa es el poste, más fino. Se lo empuja solo hacia arriba: hacia abajo
   también corre, pero al cargarlo de nuevo resbala mucho, y con poca fricción se sale.
 - El poste no tiene puntas para la simulación. En el Prusik lo cierran dos trabas (`Crossbar`), con choque y fricción

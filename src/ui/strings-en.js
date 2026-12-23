@@ -239,12 +239,12 @@ export const ENGLISH = Object.freeze({
         knots: Object.freeze({
             llano: {
                 name: 'Reef knot',
-                note: 'Two half knots, the second tied the other way round. Both ends of each rope come out '
-                    + 'together, on the same side.',
+                note: 'Two half knots, the second tied the other way round. It is meant to bind something with '
+                    + 'both ends of one rope. To join two ropes there are safer knots, such as the sheet bend.',
                 steps: Object.freeze([
-                    'The two ropes, facing each other. They are tied together with both ends at once.',
-                    'The first half knot: each end makes a turn around the other rope.',
-                    'The ends come back and make the second half knot, the other way round.',
+                    'The two ropes, facing each other. They are tied together with both working ends at once.',
+                    'The first half knot: each working end makes a turn around the other rope.',
+                    'The working ends come back and make the second half knot, the other way round.',
                     'Each end comes out next to the standing part of its own rope. That is how to recognize a'
                         + ' reef knot.',
                 ]),
@@ -260,16 +260,40 @@ export const ENGLISH = Object.freeze({
                     'It looks like a reef knot, but the turns do not oppose each other.',
                 ]),
             },
+            ladron: {
+                name: 'Thief knot',
+                note: 'It looks like a reef knot, but the two tails come out diagonally, not on the same '
+                    + 'side. It needs more friction than the reef knot to hold.',
+                steps: Object.freeze([
+                    'The two ropes, facing each other.',
+                    'One of them bends back: that curve is called a bight.',
+                    'The other one goes into the bight, and around both of its legs.',
+                    'It passes through the bight again. Its end comes out diagonally from the other one: in'
+                        + ' the reef knot, both come out on the same side.',
+                ]),
+            },
+            escota: {
+                name: 'Sheet bend',
+                note: 'It joins two ropes, even of different thickness. It is made like the bowline, but '
+                    + 'with two ropes. Slack, with no load, it tends to work loose.',
+                steps: Object.freeze([
+                    'The two ropes, facing each other.',
+                    'The first one bends back: that curve is called a bight.',
+                    'The second one goes into the bight.',
+                    'It goes around both legs of the bight.',
+                    'It crosses its own standing part, and is pressed against the bight.',
+                ]),
+            },
             ballestrinque: {
                 name: 'Clove hitch',
                 note: 'Two turns around the post that cross on top. The diagonal presses both parts of the '
                     + 'rope.',
                 steps: Object.freeze([
-                    'The end reaches the post.',
+                    'The working end reaches the post.',
                     'One turn around the post.',
-                    'The end crosses over the first turn.',
+                    'The working end crosses over the first turn.',
                     'Another turn, the same way, higher up.',
-                    'The end goes under its own crossing, and comes out next to the beginning.',
+                    'The working end goes under its own crossing, and comes out next to the beginning.',
                 ]),
             },
             vueltas: {
@@ -277,18 +301,18 @@ export const ENGLISH = Object.freeze({
                 note: 'Not a knot: the rope just goes around the post. Compare it with the clove hitch, which '
                     + 'also makes two turns.',
                 steps: Object.freeze([
-                    'The end reaches the post.',
+                    'The working end reaches the post.',
                     'One turn.',
                     'Another turn, next to the first.',
                     'The end comes out. Nothing presses on it: someone has to hold it.',
                 ]),
             },
             corredizo: {
-                name: 'Running loop',
-                note: 'The end is tied with an overhand knot around the rope itself, which passes inside. When the '
-                    + 'tail is let go, the loop runs until it closes on the post.',
+                name: 'Noose',
+                note: 'The working end is tied with an overhand knot around the rope itself, which passes '
+                    + 'inside. When the tail is let go, the loop runs until it closes on the post.',
                 steps: Object.freeze([
-                    'The end reaches the post.',
+                    'The working end reaches the post.',
                     'It goes around the post and back toward the standing part.',
                     'It runs next to the standing part, and starts to go around both.',
                     'It finishes the turn around both.',
@@ -301,19 +325,19 @@ export const ENGLISH = Object.freeze({
                     + 'tightens when both ends are pulled.',
                 steps: Object.freeze([
                     'A rope, with nothing on it.',
-                    'The end crosses over the rope, which leaves a loop.',
+                    'The working end crosses over the rope, which leaves a loop.',
                     'It goes around the back, and shows up through the loop.',
                     'It leaves the loop over the top. Pulling on both ends tightens it.',
                 ]),
             },
             'as-de-guia': {
                 name: 'Bowline',
-                note: 'A loop that does not slip. The standing part makes a turn, and the end goes in through it, '
-                    + 'passes behind the standing part and goes back out the way it came.',
+                note: 'A loop that does not slip. The standing part makes a turn, and the working end goes in through '
+                    + 'it, passes behind the standing part and goes back out the way it came.',
                 steps: Object.freeze([
                     'The standing part comes from the load.',
                     'Before reaching the post, it makes a small loop that crosses over itself.',
-                    'The end goes around the post.',
+                    'The working end goes around the post.',
                     'It enters the small loop from below.',
                     'It goes behind the standing part.',
                     'It goes back down through the same small loop. The end stays inside the big one.',
@@ -324,7 +348,7 @@ export const ENGLISH = Object.freeze({
                 note: 'A stopper with half a turn more than the overhand knot, and bigger.',
                 steps: Object.freeze([
                     'A rope, with nothing on it.',
-                    'The end crosses over the rope, which leaves a loop.',
+                    'The working end crosses over the rope, which leaves a loop.',
                     'It keeps going, around the outside of the loop.',
                     'It enters the loop from above.',
                     'It leaves under the loop, and crosses over its own turn.',
@@ -332,10 +356,10 @@ export const ENGLISH = Object.freeze({
             },
             prusik: {
                 name: 'Prusik',
-                note: 'A cord wrapped around a thicker rope. Loaded, it jams; unloaded, the hand slides it. Here the '
+                note: 'A cord wrapped around a thicker rope. Loaded, it grips; unloaded, the hand slides it. Here the '
                     + 'thick rope is rigid, with a crossbar at each end.',
                 steps: Object.freeze([
-                    'The end of the cord reaches the thick rope.',
+                    'The working end of the cord reaches the thick rope.',
                     'Two wraps going up.',
                     'It comes down over the wraps: this stretch is the bridge.',
                     'Two more wraps, from the bottom toward the middle.',

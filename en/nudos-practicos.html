@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1" name="viewport">
     <title>Practical knots · Nudario</title>
-    <meta content="Why some knots jam and others slip: load them, let go of the tail and see what happens."
+    <meta content="Why some knots hold and others slip: load them, let go of the tail and see what happens."
           name="description">
     <link href="../icono.svg" rel="icon" type="image/svg+xml">
     <link href="../iconos/apple-180.png" rel="apple-touch-icon">
@@ -30,7 +30,7 @@
     <h1>Practical knots</h1>
     <p>The knots of mathematics are closed, and their rope has no friction. The ones people tie to hold something
         have ends, and friction is what keeps them tied. Here you can tie one step by step, load it, let go of
-        the tail and see if it jams or slips.</p>
+        the tail and see if it holds or slips.</p>
     <p class="warning">This is a simplified model, to understand and compare. It cannot tell whether a knot will
         hold a real load.</p>
 </header>
@@ -44,6 +44,10 @@
                           value="llano"><span>Reef knot</span></label>
             <label><input autocomplete="off" name="practical-knot" type="radio"
                           value="abuela"><span>Granny knot</span></label>
+            <label><input autocomplete="off" name="practical-knot" type="radio"
+                          value="ladron"><span>Thief knot</span></label>
+            <label><input autocomplete="off" name="practical-knot" type="radio"
+                          value="escota"><span>Sheet bend</span></label>
         </fieldset>
         <fieldset class="segmented">
             <legend>Fasten to a post</legend>
@@ -52,7 +56,7 @@
             <label><input autocomplete="off" name="practical-knot" type="radio"
                           value="vueltas"><span>Two turns</span></label>
             <label><input autocomplete="off" name="practical-knot" type="radio"
-                          value="corredizo"><span>Running loop</span></label>
+                          value="corredizo"><span>Noose</span></label>
             <label><input autocomplete="off" name="practical-knot" type="radio"
                           value="as-de-guia"><span>Bowline</span></label>
         </fieldset>
@@ -115,7 +119,7 @@
         zoom.</p>
 
     <section>
-        <h2>Why they jam</h2>
+        <h2>Why they hold</h2>
         <p><strong>Wrapping multiplies.</strong> Each turn around a post multiplies the load that the same hand can
             hold. With a friction <i>μ</i> and an angle <i>θ</i>, in radians, the ratio reaches
             <i>e</i><sup><i>μθ</i></sup>. But someone has to hold the tail: with nothing pressing on it, the rope ends
@@ -127,19 +131,25 @@
             the direction of the second half knot changes. When pulled, the strands twist one another. In the reef
             knot the turns oppose each other and lock; in the granny they go the same way, and the rope rolls until it
             comes out.</p>
-        <p><strong>Jamming only under load.</strong> In the Prusik, the load presses the wraps against the thick
+        <p><strong>Where the tails are.</strong> The thief knot is a reef knot with its tails on a diagonal, and it
+            holds less. Sailors are said to have closed their bags with it: the thief would tie the bag again with a
+            reef knot, and be found out. It is a legend.</p>
+        <p><strong>A bend for two ropes.</strong> Manuals advise against the reef knot to join two ropes, even if it
+            holds here: it can change shape and come undone suddenly. The sheet bend is made for that: the load
+            presses one rope against the bight of the other.</p>
+        <p><strong>Gripping only under load.</strong> In the Prusik, the load presses the wraps against the thick
             rope. Without it they loosen, and the hand can slide the knot. That is why it is used to climb a rope: one
-            is moved while the other holds. A very slippery rope never jams, and more load does not help: the knot goes
+            is moved while the other holds. A very slippery rope never grips, and more load does not help: the knot goes
             down to the crossbar, and that is what holds it.</p>
     </section>
     <section>
         <h2>What it computes, and what it does not</h2>
         <p>The rope is a chain of pieces with weight, which barely stretches, resists bending and rubs where it
             touches. Whether a knot holds is not written anywhere: it comes out of those forces.</p>
-        <p>The friction at which each one starts to hold is approximate. In the two bends, the rope also twists
-            and rolls. How much it resists rolling is an assumption, because we found no measured value. With the ones
-            we tried, the reef knot always held with less friction than the granny. In the other knots twisting is not
-            computed. In the Prusik, moreover, the thick rope neither bends nor flattens.</p>
+        <p>The friction at which each one starts to hold is approximate. In the knots that join two ropes, the rope
+            also twists and rolls. How much it resists rolling is an assumption, because we found no measured value.
+            With the ones we tried, the reef knot always held with less friction than the granny. In the other knots
+            twisting is not computed. In the Prusik, moreover, the thick rope neither bends nor flattens.</p>
         <h3>Sources</h3>
         <ul>
             <li><a href="https://math.mit.edu/~dunkel/Papers/2020PaEtAl_Science.pdf">V. Patil et al., “Topological
@@ -149,8 +159,13 @@
             <li><a href="https://www.lightandmatter.com/article/knots.html">B. Crowell, <cite>The physics of
                 knots</cite></a>: turns around a post, and the clove hitch.
             </li>
+            <li><a href="https://en.wikipedia.org/wiki/Reef_knot">“Reef knot”</a>, <a
+                href="https://en.wikipedia.org/wiki/Thief_knot">“Thief knot”</a> and <a
+                href="https://en.wikipedia.org/wiki/Sheet_bend">“Sheet bend”, <cite>Wikipedia</cite></a>: what each
+                one is for, and the legend of the thief.
+            </li>
             <li><a href="https://en.wikipedia.org/wiki/Prusik_knot">“Prusik knot”, <cite>Wikipedia</cite></a>: how
-                it is tied, and why it jams under load and slides without it.
+                it is tied, and why it grips under load and slides without it.
             </li>
         </ul>
     </section>

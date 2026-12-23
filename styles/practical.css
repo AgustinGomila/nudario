@@ -50,8 +50,9 @@
     margin-top: 10px;
 }
 
+/* Sin estirarse: el que queda solo en una fila ocuparía todo el ancho */
 .knot-choice .segmented {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
 }
 
 .knot-choice legend {
@@ -73,6 +74,7 @@
 /* No entran en una fila: van sueltas, y pueden seguir en la de abajo */
 @media (max-width: 480px) {
     .knot-choice .segmented {
+        flex-grow: 1;
         gap: 6px;
     }
 

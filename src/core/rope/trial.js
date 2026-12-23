@@ -53,7 +53,7 @@ export class Trial {
      * @param {{friction: number, load: number}} options
      */
     constructor(knot, {friction, load}) {
-        const {strands, loads, tails, post, bars, twists} = buildPractical(knot);
+        const {strands, loads, tails, anchor, post, bars, twists} = buildPractical(knot);
         this.knot = knot;
         this.post = post;
         this.rope = new Rope(strands, {post, bars, friction, twists});
@@ -62,6 +62,7 @@ export class Trial {
         this.held = true;
         this._loads = loads;
         this._tails = tails;
+        this._anchor = anchor;
         this._pulls = loads.map(() => 0);
         this._reach = Math.max(...strands.map(({length}) => length)) + CLEAR;
         this._speed = 0;
@@ -155,11 +156,15 @@ export class Trial {
     /** Lleva la fuerza de cada punta hacia la que corresponde. */
     _pull() {
         this._pulls.forEach((pull, k) => {
+            if (k === this._anchor) return;
             const target = this._targetPull(k), way = this._loads[k] ?? this._tails[k];
             const next = pull + Math.max(-PULL_RATE, Math.min(PULL_RATE, target - pull));
             this._pulls[k] = next;
             this.rope.pulls[k] = next > 0 ? way.map((v) => v * next) : null;
         });
+        if (this._anchor === undefined) return;
+        const others = this.rope.pulls.filter((pull, k) => pull && k !== this._anchor);
+        this.rope.pulls[this._anchor] = [0, 1, 2].map((c) => -others.reduce((sum, pull) => sum + pull[c], 0));
     }
 
     /** @param {number} end */

@@ -11,7 +11,8 @@ const STRIDE = 0.4;
 /** Cruces de la cuerda, vista desde arriba, al terminar cada paso. */
 const CROSSINGS = {
     [PracticalKnot.REEF]: [0, 3, 6, 6], [PracticalKnot.GRANNY]: [0, 3, 6, 6], [PracticalKnot.OVERHAND]: [0, 1, 2, 3],
-    [PracticalKnot.EIGHT]: [0, 1, 1, 2, 4], [PracticalKnot.BOWLINE]: [0, 1, 1, 3, 4, 7],
+    [PracticalKnot.THIEF]: [0, 0, 3, 6], [PracticalKnot.SHEET]: [0, 0, 2, 6, 7], [PracticalKnot.EIGHT]: [0, 1, 1, 2, 4],
+    [PracticalKnot.BOWLINE]: [0, 1, 1, 3, 4, 7],
 };
 /** Vueltas al poste al terminar cada paso. */
 const TURNS = {[PracticalKnot.CLOVE]: [0, 1, 1.5, 2, 2.5], [PracticalKnot.TURNS]: [0, 1, 2, 2.4]};
@@ -95,8 +96,13 @@ test('cada paso tiene su texto, y avanza', () => {
         for (const {practical} of Object.values(TRANSLATIONS)) {
             assert.equal(practical.knots[knot].steps.length, stops.length, knot);
         }
-        assert.ok(stops.every((stop, k) => k === 0 || stop > stops[k - 1]), knot);
-        assert.ok(stops.at(-2) < buildPractical(knot).strands[0].length - 1, knot);
+        // Ninguna cuerda retrocede, y en cada paso avanza alguna
+        const {strands} = buildPractical(knot), ends = strands.map(({length}) => length - 1);
+        const places = stops.map((stop) => ends.map((end, k) => Math.min(end, Array.isArray(stop) ? stop[k] : stop)));
+        places.slice(1).forEach((place, step) => {
+            assert.ok(place.every((stop, k) => stop >= places[step][k]), knot);
+            assert.ok(place.some((stop, k) => stop > places[step][k]), knot);
+        });
     }
 });
 

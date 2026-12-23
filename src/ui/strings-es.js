@@ -275,8 +275,9 @@ export const SPANISH = Object.freeze({
         knots: Object.freeze({
             llano: {
                 name: 'Nudo llano',
-                note: 'Dos medios nudos, el segundo al revés que el primero. Las dos puntas de cada cuerda '
-                    + 'salen juntas, del mismo lado.',
+                note: 'Dos medios nudos, el segundo al revés que el primero. Se usa para ceñir algo con las dos '
+                    + 'puntas de una cuerda. Para unir dos cuerdas hay nudos más seguros, como la vuelta de '
+                    + 'escota.',
                 steps: Object.freeze([
                     'Las dos cuerdas, enfrentadas. Se atan entre sí con las dos puntas a la vez.',
                     'El primer medio nudo: cada punta da una vuelta alrededor de la otra cuerda.',
@@ -293,6 +294,30 @@ export const SPANISH = Object.freeze({
                     'El primer medio nudo: igual que en el llano.',
                     'El segundo medio nudo va para el mismo lado que el primero. Es la única diferencia.',
                     'Parece un llano, pero las vueltas no se oponen.',
+                ]),
+            },
+            ladron: {
+                name: 'Nudo ladrón',
+                note: 'Parece un llano, pero las dos colas quedan en diagonal, y no del mismo lado. '
+                    + 'Necesita más fricción que el llano para aguantar.',
+                steps: Object.freeze([
+                    'Las dos cuerdas, enfrentadas.',
+                    'Una se dobla y vuelve: esa curva se llama seno.',
+                    'La otra entra en el seno, y rodea sus dos ramas.',
+                    'Vuelve a pasar por el seno. Su punta sale en diagonal con la otra: en el llano, las '
+                        + 'dos salen del mismo lado.',
+                ]),
+            },
+            escota: {
+                name: 'Vuelta de escota',
+                note: 'Une dos cuerdas, también de distinto grosor. Está hecha igual que el as de guía, '
+                    + 'pero con dos cuerdas. Floja, sin carga, tiende a aflojarse.',
+                steps: Object.freeze([
+                    'Las dos cuerdas, enfrentadas.',
+                    'La primera se dobla y vuelve: esa curva se llama seno.',
+                    'La segunda entra en el seno.',
+                    'Rodea las dos ramas del seno.',
+                    'Se cruza con su propia parte firme, y queda apretada contra el seno.',
                 ]),
             },
             ballestrinque: {
@@ -367,7 +392,7 @@ export const SPANISH = Object.freeze({
             },
             prusik: {
                 name: 'Prusik',
-                note: 'Un cordín que rodea una cuerda más gruesa. Con carga se traba; sin carga, la mano lo corre. '
+                note: 'Un cordín que rodea una cuerda más gruesa. Con carga se agarra; sin carga, la mano lo corre. '
                     + 'Acá la cuerda gruesa es rígida, y la atraviesan dos trabas, una en cada extremo.',
                 steps: Object.freeze([
                     'La punta del cordín llega a la cuerda gruesa.',

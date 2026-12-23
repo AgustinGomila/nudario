@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1" name="viewport">
     <title>Nudos prácticos · Nudario</title>
-    <meta content="Por qué unos nudos se traban y otros se corren: cargalos, soltá la cola y mirá qué pasa."
+    <meta content="Por qué unos nudos aguantan y otros se corren: cargalos, soltá la cola y mirá qué pasa."
           name="description">
     <link href="icono.svg" rel="icon" type="image/svg+xml">
     <link href="iconos/apple-180.png" rel="apple-touch-icon">
@@ -38,7 +38,7 @@
     <h1>Nudos prácticos</h1>
     <p>Los nudos de la matemática están cerrados, y la cuerda no roza. Los que se atan para sujetar algo tienen
         puntas, y lo que los mantiene es la fricción. Acá se puede atar uno paso a paso, cargarlo, soltar
-        la cola y ver si se traba o se corre.</p>
+        la cola y ver si aguanta o se corre.</p>
     <p class="warning">Es un modelo simplificado, para entender y comparar. No sirve para decidir si un nudo
         aguanta una carga de verdad.</p>
 </header>
@@ -52,6 +52,10 @@
                           value="llano"><span>Llano</span></label>
             <label><input autocomplete="off" name="practical-knot" type="radio"
                           value="abuela"><span>De la abuela</span></label>
+            <label><input autocomplete="off" name="practical-knot" type="radio"
+                          value="ladron"><span>Ladrón</span></label>
+            <label><input autocomplete="off" name="practical-knot" type="radio"
+                          value="escota"><span>Vuelta de escota</span></label>
         </fieldset>
         <fieldset class="segmented">
             <legend>Sujetar a un poste</legend>
@@ -122,7 +126,7 @@
     <p class="hint">Arrastrar el dibujo, o las flechas, gira la vista. Dos dedos, o Ctrl y la rueda, acercan.</p>
 
     <section>
-        <h2>Por qué se traban</h2>
+        <h2>Por qué aguantan</h2>
         <p><strong>Rodear multiplica.</strong> Cada vuelta alrededor de un poste multiplica la carga que se sostiene con
             la misma mano. Con una fricción <i>μ</i> y un ángulo <i>θ</i>, en radianes, la relación llega a
             <i>e</i><sup><i>μθ</i></sup>. Pero alguien tiene que sostener la cola: sin nada que la apriete, la cuerda
@@ -130,12 +134,18 @@
         <p><strong>Apretar la propia cola.</strong> En el ballestrinque, la cuerda cruza por encima de sí misma, y
             la carga aprieta la cola contra el poste. La carga misma hace de mano. Si la fricción alcanza, no hace
             falta nadie; si no alcanza, se corre.</p>
-        <p><strong>Rodar o trabarse.</strong> El llano y el de la abuela se atan casi igual: solo cambia para qué
+        <p><strong>Rodar o frenarse.</strong> El llano y el de la abuela se atan casi igual: solo cambia para qué
             lado va el segundo medio nudo. Al tirar, las hebras se tuercen unas a otras. En el llano los giros se
-            oponen y se traban; en el de la abuela van para el mismo lado, y la cuerda rueda hasta salirse.</p>
-        <p><strong>Trabarse solo con carga.</strong> En el Prusik, la carga aprieta las vueltas contra la cuerda
+            oponen y se frenan; en el de la abuela van para el mismo lado, y la cuerda rueda hasta salirse.</p>
+        <p><strong>El lugar de las colas.</strong> El ladrón es un llano con las colas en diagonal, y aguanta menos. Se
+            cuenta que los marineros cerraban así su bolsa: el ladrón la volvía a atar con un llano, y se delataba. Es
+            una leyenda.</p>
+        <p><strong>Una unión para dos cuerdas.</strong> Los manuales desaconsejan el llano para unir dos cuerdas,
+            aunque acá aguante: puede deformarse y soltarse de golpe. La vuelta de escota está pensada para eso: la
+            carga aprieta una cuerda contra el seno de la otra.</p>
+        <p><strong>Agarrarse solo con carga.</strong> En el Prusik, la carga aprieta las vueltas contra la cuerda
             gruesa. Al quitarla se aflojan, y se lo puede correr con la mano. Por eso sirve para subir por una
-            cuerda: se corre uno mientras el otro sostiene. Con una cuerda muy resbalosa no se traba, y más carga no lo
+            cuerda: se corre uno mientras el otro sostiene. Con una cuerda muy resbalosa no se agarra, y más carga no lo
             ayuda: baja hasta la traba, y es ella la que lo sostiene.</p>
     </section>
     <section>
@@ -150,13 +160,18 @@
         <ul>
             <li><a href="https://math.mit.edu/~dunkel/Papers/2020PaEtAl_Science.pdf">V. Patil y otros,
                 «Topological mechanics of knots and tangles», <cite>Science</cite>, 2020</a>: qué uniones resisten
-                más, y por qué los giros opuestos se traban.
+                más, y por qué los giros opuestos se frenan.
             </li>
             <li><a href="https://www.lightandmatter.com/article/knots.html">B. Crowell, <cite>The physics of
                 knots</cite></a>: las vueltas a un poste y el ballestrinque.
             </li>
+            <li><a href="https://en.wikipedia.org/wiki/Reef_knot">«Reef knot»</a>, <a
+                href="https://en.wikipedia.org/wiki/Thief_knot">«Thief knot»</a> y <a
+                href="https://en.wikipedia.org/wiki/Sheet_bend">«Sheet bend», <cite>Wikipedia</cite> (en
+                inglés)</a>: para qué sirve cada uno, y la leyenda del ladrón.
+            </li>
             <li><a href="https://en.wikipedia.org/wiki/Prusik_knot">«Prusik knot», <cite>Wikipedia</cite> (en
-                inglés)</a>: cómo se ata, y por qué se traba con carga y corre sin ella.
+                inglés)</a>: cómo se ata, y por qué se agarra con carga y corre sin ella.
             </li>
         </ul>
     </section>
