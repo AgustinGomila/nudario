@@ -52,6 +52,9 @@ export default async (p) => {
     siguiente();
     siguiente();
     p.exigir(!visible('tour'), 'se termina');
+    p.exigir(view.seifert && view.autoRotate && !view.walls && !view.colorArcs && !view.moves && !session.relaxing
+        && !session.four && session.entry.id === 'tangledCircle', 'las opciones vuelven a como estaban');
+    p.exigir(p.$('seifert').checked && p.$('auto-rotate').checked && !p.$('walls').checked, 'y los controles lo dicen');
 
     // El círculo: en pausa sigue enredado, y con repulsión lejana se abre
     recorrido(1);
@@ -63,6 +66,12 @@ export default async (p) => {
     p.exigir(session.repulsion === 'near' && document.querySelector('input[value="near"]').checked,
         'vuelve la repulsión cercana');
     p.exigir(texto('measure-polynomial') !== '1', 'el del ocho no');
+
+    // Lo que se cambia a mano en el medio queda, y empezar otro no pierde lo de antes del primero
+    p.cambiar('seifert', true);
+    p.cambiar('seifert', false);
+    p.cambiar('radius', 0.6);
+    document.querySelector('input[name="repulsion"][value="far"]').click();
 
     // Los anillos
     recorrido(2);
@@ -89,4 +98,15 @@ export default async (p) => {
     p.exigir(visible('tour'), 'reiniciar sigue en el recorrido');
     document.querySelectorAll('#catalog button')[4].click();
     p.exigir(!visible('tour'), 'elegir otro nudo lo termina');
+    p.exigir(!view.seifert && view.radius === 0.6 && session.repulsion === 'far' && view.autoRotate && !view.walls,
+        'queda lo elegido a mano, y vuelve lo demás');
+
+    // Terminarlo mientras se desata: vuelve a ser el nudo
+    recorrido(3);
+    siguiente();
+    siguiente();
+    p.exigir(session.untangler, 'se está desatando');
+    p.$('tour-close').click();
+    p.cuadros(2);
+    p.exigir(!session.untangler && !session.four && !p.$('untangle').checked, 'al cerrarlo se apaga');
 };

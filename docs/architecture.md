@@ -222,6 +222,9 @@ recorrido, el nudo y las opciones que hacen falta; los textos están en `STRINGS
 `App` acomoda todo.
 
 - Lo que un paso no nombra vuelve a su valor inicial, así que no importa qué estaba prendido.
+- Al terminar, `ControlPanel.restore` vuelve a como estaba lo que cambió el recorrido: casillas, repulsión y pausa. Lo
+  que se tocó a mano mientras tanto queda como se lo dejó, igual que en lo guardado. El nudo es el del último paso, y el
+  giro en 4D y desatar se apagan.
 - Si el nudo es el mismo, el paso siguiente conserva su forma. Elegir otro termina el recorrido.
 - `recorridos.js`, en la skill, comprueba que en cada paso se vea lo que dice su texto.
 

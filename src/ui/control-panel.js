@@ -40,6 +40,8 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.COLOR_ALONG, 'colorAlong'],
     [ElementId.AUTO_ROTATE, 'autoRotate'],
 ]);
+/** Son del nudo que se está viendo: al terminar un recorrido se apagan, aunque antes estuvieran prendidas en otro. */
+const KNOT_CHECKS = Object.freeze([ElementId.FOUR, ElementId.UNTANGLE]);
 /** Los que solo sirven en 4D. */
 const FOUR_CONTROLS = Object.freeze([ElementId.FOUR_PLAY, ElementId.FOUR_ANGLE, ElementId.FOUR_SPEED]);
 
@@ -95,6 +97,12 @@ export class ControlPanel {
         this._cards = new Map();
         /** Las casillas las está cambiando la app, y no quien la usa: no se guardan. */
         this._arranging = false;
+        /**
+         * Lo que cambió el recorrido, con lo que hay que hacer para que vuelva a como estaba. Por control: su id, o el
+         * grupo de opciones.
+         * @type {Map<string, () => void>}
+         */
+        this._undo = new Map();
         /** @type {Measures['arcs']|undefined} — la que está dibujada; undefined: todavía nada */
         this._arcs = undefined;
         this._tabs = new TopicTabs(this._element(ElementId.TOPICS), this._element(ElementId.PANEL),
@@ -185,13 +193,42 @@ export class ControlPanel {
      */
     arrange({layers, topic, repulsion, relaxing}) {
         for (const id of [ElementId.WALLS, ElementId.FOUR_PLAY, ...layers]) this._check(id, true);
-        const session = this._session;
-        if (session.repulsion !== repulsion) session.repulsion = repulsion;
+        const {repulsion: chosen, relaxing: wasRelaxing} = this._session;
+        if (chosen !== repulsion) this._undoLater(OptionGroup.REPULSION, () => this._setRepulsion(chosen));
+        this._setRepulsion(repulsion);
+        if (wasRelaxing !== relaxing) {
+            this._undoLater(ElementId.RELAX_TOGGLE, () => {
+                this._session.relaxing = wasRelaxing;
+            });
+            this._session.relaxing = relaxing;
+        }
+        this._tabs.show(topic);
+    }
+
+    /** Al terminar un recorrido, vuelve a como estaba lo que él cambió. Lo que se tocó a mano queda como se lo dejó. */
+    restore() {
+        const undo = [...this._undo.values()];
+        this._undo.clear();
+        for (const back of undo) back();
+        // Volver atrás no es otro cambio del recorrido
+        this._undo.clear();
+    }
+
+    /**
+     * Anota cómo deshacer un cambio del recorrido. Vale el primero: los demás pasos parten de algo ya cambiado.
+     * @param {string} control
+     * @param {() => void} back
+     */
+    _undoLater(control, back) {
+        if (!this._undo.has(control)) this._undo.set(control, back);
+    }
+
+    /** @param {string} repulsion — Repulsion */
+    _setRepulsion(repulsion) {
+        if (this._session.repulsion !== repulsion) this._session.repulsion = repulsion;
         for (const option of optionsOf(this._document, OptionGroup.REPULSION)) {
             option.checked = option.value === repulsion;
         }
-        if (session.relaxing !== relaxing) session.relaxing = relaxing;
-        this._tabs.show(topic);
     }
 
     /** En el celular, esconde o muestra la hoja con las opciones. @param {boolean} on */
@@ -268,6 +305,7 @@ export class ControlPanel {
         });
         this._bindChoice(OptionGroup.REPULSION, session.repulsion, (v) => {
             session.repulsion = v;
+            this._undo.delete(OptionGroup.REPULSION);
             this._remember('repulsion', v);
         });
         this._onRecenter = onRecenter;
@@ -338,7 +376,11 @@ export class ControlPanel {
     _bindCheck(id, value, apply) {
         const input = this._element(id);
         input.checked = value;
-        input.addEventListener('change', () => apply(input.checked));
+        input.addEventListener('change', () => {
+            // Elegida a mano, ya no vuelve al terminar el recorrido
+            if (!this._arranging) this._undo.delete(id);
+            apply(input.checked);
+        });
     }
 
     /**
@@ -350,6 +392,8 @@ export class ControlPanel {
     _check(id, on) {
         const input = this._element(id);
         if (input.checked === on) return;
+        const before = !on && !KNOT_CHECKS.includes(id);
+        this._undoLater(id, () => this._check(id, before));
         input.checked = on;
         this._arranging = true;
         input.dispatchEvent(new Event('change'));
@@ -373,6 +417,7 @@ export class ControlPanel {
 
     _toggleRelaxing() {
         if (this._session.four) return;
+        this._undo.delete(ElementId.RELAX_TOGGLE);
         this._session.relaxing = !this._session.relaxing;
     }
 

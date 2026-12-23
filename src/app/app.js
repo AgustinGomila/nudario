@@ -94,7 +94,10 @@ export class App {
         });
         this.tour = new TourGuide(document, {
             onStep: (step, fresh) => this._showStep(step, fresh),
-            onEnd: () => this.panel.collapse(false),
+            onEnd: () => {
+                this.panel.restore();
+                this.panel.collapse(false);
+            },
         });
         this.welcome = new Welcome(document, {
             onTour: () => this.tour.start(TourId.TREFOIL), onClose: () => this.panel.collapse(false),

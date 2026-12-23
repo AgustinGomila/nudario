@@ -60,7 +60,7 @@ export class TourGuide {
         this._next.focus();
     }
 
-    /** Deja todo como está en el último paso visto: se puede seguir probando. */
+    /** Queda el nudo del último paso visto; las opciones las devuelve la app a como estaban. */
     end() {
         if (!this._tour) return;
         this._tour = null;
