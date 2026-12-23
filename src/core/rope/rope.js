@@ -9,7 +9,7 @@
  */
 
 import {cross, dot, unit} from '../geometry/vectors.js';
-import {Contacts, SPIN_INERTIA} from './contacts.js';
+import {Contacts, ROPE_RADIUS, SPIN_INERTIA} from './contacts.js';
 
 /** Lo que avanza el tiempo en cada paso. */
 export const TIME_STEP = 0.012;
@@ -22,6 +22,8 @@ const DRAG = 0.03;
 const MAX_SPEED = 6;
 /** Una recta menos alineada que esto con el eje z sirve para buscarle una perpendicular. */
 const ALIGNED = 0.9;
+/** Hasta dónde llega la mano que empuja, desde el poste. */
+const PUSH_REACH = 2 * ROPE_RADIUS;
 
 export class Rope {
     /**
@@ -44,6 +46,9 @@ export class Rope {
         this.ends = [...this.isLast].flatMap((last, i) => (last ? [i] : i === 0 || this.isLast[i - 1] ? [i] : []));
         /** Por punta: la fuerza con que se tira de ella, xyz; null: está suelta. */
         this.pulls = this.ends.map(() => null);
+        /** Fuerza de la mano que empuja lo que rodea el poste, a lo largo de él; se reparte entre los vértices. */
+        this.push = 0;
+        this._post = post;
         /** Por lado. */
         this.tension = new Float64Array(this.count);
         this.spins = new Float64Array(this.count);
@@ -79,6 +84,12 @@ export class Rope {
         return [this.positions[a], this.positions[a + 1], this.positions[a + 2]];
     }
 
+    /** A qué altura del poste está lo que lo rodea, en promedio. */
+    get heightAtPost() {
+        const near = this._atPost();
+        return near.reduce((sum, i) => sum + this.positions[3 * i + 2], 0) / Math.max(1, near.length);
+    }
+
     step() {
         const {count, positions: p, velocities: v, forces: f, spins: w} = this;
         f.fill(0);
@@ -89,6 +100,7 @@ export class Rope {
         this.pulls.forEach((pull, k) => {
             if (pull) for (let c = 0; c < 3; c++) f[3 * this.ends[k] + c] += pull[c];
         });
+        if (this.push) this._pushAlong();
         const keep = 1 - DRAG * TIME_STEP;
         for (let a = 0; a < 3 * count; a++) v[a] = keep * v[a] + TIME_STEP * f[a];
         if (this.twists) {
@@ -109,6 +121,21 @@ export class Rope {
         this.pulls.forEach((pull, k) => {
             if (pull) this.spins[k % 2 ? this.ends[k] - 1 : this.ends[k]] = 0;
         });
+    }
+
+    /** Vértices que están contra el poste. */
+    _atPost() {
+        const {count, positions: p} = this, near = [];
+        for (let i = 0; i < count; i++) {
+            if (Math.hypot(p[3 * i], p[3 * i + 1]) < this._post + PUSH_REACH) near.push(i);
+        }
+        return near;
+    }
+
+    /** Empuja lo que está contra el poste, como una mano que lo desliza. */
+    _pushAlong() {
+        const near = this._atPost();
+        for (const i of near) this.forces[3 * i + 2] += this.push / near.length;
     }
 
     _stretch() {

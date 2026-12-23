@@ -66,8 +66,8 @@ completa y funciona sin conexión.
 - Exportar el nudo como se ve, a STL para imprimirlo en 3D o a OBJ para otro programa, con sus medidas en milímetros.
 - Recorridos de pocos pasos para empezar, como «¿Por qué el trébol no se desata?».
 - Nudos prácticos, con puntas y fricción: el llano, el de la abuela, el ballestrinque, dos vueltas a un poste, el lazo
-  corredizo y el nudo simple. Se los carga, se suelta la cola y se ve cuál se traba y cuál se corre. Es un modelo para
-  entenderlos y compararlos, no para confiarle una carga.
+  corredizo, el as de guía, el nudo simple, el ocho y el Prusik. Se los carga, se suelta la cola y se ve cuál se traba
+  y cuál se corre. Es un modelo para entenderlos y compararlos, no para confiarle una carga.
 - Una página de teoría, con diagramas para colorear a mano, un trébol y su imagen en el espejo para girarlos y
   compararlos, el par de Perko para ver que son el mismo nudo, una grilla de nudos célticos y tablas calculadas en el
   momento.

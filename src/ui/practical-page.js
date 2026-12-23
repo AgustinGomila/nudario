@@ -34,13 +34,20 @@ const AT_POST = Object.freeze({yaw: 66 * DEGREE, pitch: 20 * DEGREE, radius: 13,
  */
 export const VIEWS = Object.freeze({
     [PracticalKnot.REEF]: FROM_ABOVE, [PracticalKnot.GRANNY]: FROM_ABOVE, [PracticalKnot.OVERHAND]: FROM_ABOVE,
+    [PracticalKnot.EIGHT]: Object.freeze({...FROM_ABOVE, radius: 16}),
     [PracticalKnot.CLOVE]: AT_POST, [PracticalKnot.TURNS]: AT_POST,
     [PracticalKnot.NOOSE]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 21, center: [-14, 2, 0]}),
+    [PracticalKnot.BOWLINE]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 25, center: [-20, 0, 0]}),
+    [PracticalKnot.PRUSIK]: Object.freeze({yaw: 50 * DEGREE, pitch: 12 * DEGREE, radius: 26, center: [0, -2, 1]}),
 });
 
-/** El nudo cerrado que queda al unir las puntas: su id en la app. En los que rodean un poste no hay uno. */
+/**
+ * El nudo cerrado que queda al unir las puntas: su id en la app. En los que rodean un poste no hay uno solo: depende de
+ * por dónde se las una.
+ */
 export const CLOSED = Object.freeze({
     [PracticalKnot.REEF]: 'suma-3-1-3-1e', [PracticalKnot.GRANNY]: 'suma-3-1-3-1', [PracticalKnot.OVERHAND]: 'trefoil',
+    [PracticalKnot.EIGHT]: 'figureEight',
 });
 
 export class PracticalPage {
@@ -147,17 +154,26 @@ export class PracticalPage {
 
     /** Escribe solo si algo cambió: el estado se lee en voz alta. */
     _showState() {
-        const {trial} = this, {outcome, load, held, isStopper} = trial, texts = STRINGS.practical;
-        const shown = [outcome, load, held].join();
+        const {trial} = this, {outcome, load, held, isStopper, isGrip, isAtTop} = trial, texts = STRINGS.practical;
+        const shown = [outcome, load, held, isAtTop].join();
         if (shown === this._shown) return;
         this._shown = shown;
         this._outcome.textContent = texts.outcomes[outcome];
         this._outcome.dataset.outcome = outcome;
-        this._detail.textContent = outcome === Outcome.HELD && !isStopper ? texts.pulling(load / Math.min(HAND, load))
-            : texts.details[isStopper && outcome === Outcome.HELD ? 'tight' : outcome];
-        const labels = isStopper ? texts.stopper : trial.rope.marks.length > 1 ? texts.tails : texts.tail;
+        this._detail.textContent = this._detailOf(this.trial);
+        const labels = isStopper ? texts.stopper : isGrip ? texts.grip
+            : trial.rope.marks.length > 1 ? texts.tails : texts.tail;
         this._tail.textContent = labels[held ? 'release' : 'hold'];
-        this._tail.disabled = outcome === Outcome.LOOSE;
+        this._tail.disabled = outcome === Outcome.LOOSE || isAtTop;
+    }
+
+    /** Qué hacer ahora, o qué significa lo que se ve. @param {Trial} trial */
+    _detailOf({outcome, load, held, isStopper, isGrip, isAtTop}) {
+        const {details, grip, pulling} = STRINGS.practical;
+        if (isAtTop && outcome === Outcome.HOLDS) return grip.details.top;
+        if (isGrip) return grip.details[outcome === Outcome.REST && !held ? 'pushed' : outcome];
+        if (outcome !== Outcome.HELD) return details[outcome];
+        return isStopper ? details.tight : pulling(load / Math.min(HAND, load));
     }
 
     /** Arrastrar gira, la rueda o dos dedos acercan, y las flechas también giran. */

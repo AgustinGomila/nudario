@@ -253,6 +253,12 @@ que pase; acá la gracia es que pueda soltarse, y eso depende de fuerzas, veloci
   lo aleja de la fórmula de Bayman (0,17 para ese poste).
 - La resistencia a rodar (`ROLLING`) es una suposición, sin fuente. Entre 0,05 y 0,2 el llano siempre le gana al de la
   abuela, pero el nudo del ladrón cambia de lugar: por eso no está en la página.
+- El Prusik se traba y corre sin ninguna regla aparte: sin carga, una mano (`Rope.push`) lo empuja con la misma fuerza
+  con que sostiene las colas. La cuerda gruesa es el poste, más fino. Se lo empuja solo hacia arriba: hacia abajo
+  también corre, pero al cargarlo de nuevo resbala mucho, y con poca fricción se sale.
+- El as de guía no enlaza a un nudo cerrado, porque depende de por dónde se unan las puntas: 6₃ u 8₂₀ (Wikipedia dice
+  6₂, que acá sale con la cola afuera del lazo). Con la vuelta al revés salen otros, y no es un as de guía:
+  `tests/practical.test.js` lo controla.
 - La página compara nudos y no da valores de resistencia: los umbrales son aproximados. Lo que dice de cada uno, con la
   cuerda del comienzo, lo comprueba `tests/practical.test.js`.
 

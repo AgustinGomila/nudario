@@ -274,11 +274,25 @@ export const SPANISH = Object.freeze({
                 note: 'El más básico, y un tope para que la cuerda no se escape de un agujero. Se aprieta '
                     + 'tirando de las dos puntas.',
             },
+            'as-de-guia': {
+                name: 'As de guía',
+                note: 'Un lazo que no se corre. La cuerda firme hace una vuelta, y la punta entra por ahí, pasa por '
+                    + 'detrás de la firme y vuelve a salir por donde entró.',
+            },
+            ocho: {
+                name: 'Nudo en ocho',
+                note: 'Un tope con media vuelta más que el nudo simple, y más grande.',
+            },
+            prusik: {
+                name: 'Prusik',
+                note: 'Un cordín que rodea una cuerda más gruesa. Con carga se traba; sin carga, la mano lo corre. '
+                    + 'Acá la cuerda gruesa es rígida.',
+            },
         }),
         /** Por Outcome (core/rope/trial.js). */
         outcomes: Object.freeze({
             rest: 'Sin carga', slips: 'Se corre…', held: 'Quieto', holds: 'Aguanta', loose: 'Se soltó',
-            tied: 'Sigue atado', opens: 'Se abre',
+            tied: 'Sigue atado', opens: 'Se abre', slides: 'Corre',
         }),
         /** Ídem, qué hacer o qué significa. `tight`: el tope, mientras se tira de él. */
         details: Object.freeze({
@@ -298,6 +312,19 @@ export const SPANISH = Object.freeze({
         tail: Object.freeze({release: 'Soltar la cola', hold: 'Sostener la cola'}),
         tails: Object.freeze({release: 'Soltar las colas', hold: 'Sostener las colas'}),
         stopper: Object.freeze({release: 'Soltar las puntas', hold: 'Tirar de las puntas'}),
+        /** El Prusik. `pushed`: sin carga, antes de que se mueva. `top`: ya no se lo puede subir más. */
+        grip: Object.freeze({
+            release: 'Quitar la carga y empujar', hold: 'Volver a cargar',
+            details: Object.freeze({
+                rest: 'Subí la carga para tirar del cordín.',
+                pushed: 'La mano empuja el nudo a lo largo de la cuerda gruesa.',
+                slips: 'La fricción no alcanza a frenar el cordín.',
+                holds: 'La carga aprieta las vueltas. Quitala para ver si se lo puede mover.',
+                top: 'Aguanta igual que antes. No lo subimos más porque se terminaría la cuerda.',
+                slides: 'Sin carga, las vueltas se aflojan y la mano lo mueve. Volvé a cargarlo.',
+                loose: 'Se salió por la punta. Probá con más fricción.',
+            }),
+        }),
     }),
     /** La página de teoría. */
     theory: Object.freeze({

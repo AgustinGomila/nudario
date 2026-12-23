@@ -10,10 +10,13 @@ import {ROPE_RADIUS} from './contacts.js';
 /** @enum {string} */
 export const PracticalKnot = Object.freeze({
     REEF: 'llano', GRANNY: 'abuela', CLOVE: 'ballestrinque', TURNS: 'vueltas', NOOSE: 'corredizo', OVERHAND: 'simple',
+    BOWLINE: 'as-de-guia', EIGHT: 'ocho', PRUSIK: 'prusik',
 });
 
 const D = 2 * ROPE_RADIUS;
 export const POST_RADIUS = 4;
+/** Desde el medio hasta cada extremo del poste, o de la cuerda en que se ata el Prusik. */
+export const POST_HALF_HEIGHT = 26;
 /** Radio al que va el centro de la cuerda, con algo de lugar. */
 const AROUND_POST = POST_RADIUS + ROPE_RADIUS + 0.1;
 /** Largo de la parte cargada y de la cola. */
@@ -21,6 +24,8 @@ const FIRM = 14, TAIL = 14, BEND_FIRM = 22;
 /** Puntos por tramo al suavizar la curva, y largo de los pedazos en que se parte una recta. */
 const SAMPLES = 40, STRAIGHT_PIECE = 3;
 const TURN = 2 * Math.PI;
+/** La cuerda en que se ata el Prusik, y las vueltas para cada lado. */
+const PRUSIK_ROPE = 1.7, PRUSIK_WRAPS = 2;
 
 /**
  * Un nudo listo para probar.
@@ -40,6 +45,9 @@ const BUILDERS = Object.freeze({
     [PracticalKnot.TURNS]: () => turns(2 * TURN),
     [PracticalKnot.NOOSE]: noose,
     [PracticalKnot.OVERHAND]: overhand,
+    [PracticalKnot.BOWLINE]: bowline,
+    [PracticalKnot.EIGHT]: figureEight,
+    [PracticalKnot.PRUSIK]: prusik,
 });
 
 /** @param {string} id — PracticalKnot @returns {PracticalSetup} */
@@ -176,6 +184,71 @@ function overhand() {
     const [x, y, z] = points.at(-1), end = [[x + 6, y + 6, 0.6 * z], [x + 13, y + 7, 0], [x + 20, y + 7, 0]];
     const strand = resampleOpen([...end.map(([a, b, c]) => [-a, b, -c]).reverse(), ...points, ...end]);
     return {strands: [strand], loads: [[-1, 0, 0], [1, 0, 0]], tails: [null, null], post: 0, twists: false};
+}
+
+/** El ocho en medio de una cuerda: el nudo cerrado, abierto por su punto más alejado. @returns {PracticalSetup} */
+function figureEight() {
+    const size = 4.2, height = 3.4, gap = 0.2, count = 60;
+    const points = Array.from({length: count + 1}, (_, k) => {
+        const t = gap + (TURN - 2 * gap) * k / count, radius = size * (2 + Math.cos(2 * t));
+        return [radius * Math.sin(3 * t), -radius * Math.cos(3 * t), height * Math.sin(4 * t)];
+    });
+    const [x, y] = points[0], end = [[x + 1, y - 3.5, 0], [x + 7, y - 6, 0], [x + 14, y - 6, 0], [x + 22, y - 6, 0]];
+    const strand = resampleOpen([...end.map(([a, b, c]) => [-a, b, c]).reverse(), ...points.reverse(), ...end]);
+    return {strands: [strand], loads: [[-1, 0, 0], [1, 0, 0]], tails: [null, null], post: 0, twists: false};
+}
+
+/**
+ * As de guía: la cuerda firme hace una vuelta que se cruza por encima de sí misma. La punta entra por ahí desde abajo,
+ * pasa por detrás de la firme y vuelve a salir por donde entró: queda adentro del lazo.
+ * @returns {PracticalSetup}
+ */
+function bowline() {
+    const wide = 1.5 * AROUND_POST;
+    const around = Array.from({length: 13}, (_, k) => {
+        const angle = Math.PI / 2 - Math.PI * k / 12;
+        return [wide * Math.cos(angle), wide * Math.sin(angle), 0];
+    });
+    return {
+        strands: [resampleOpen([
+            [-60, 0, 0], [-48, 0, 0], [-36, 0, 0], [-30, 0, -0.4], [-26, -1, -0.8], [-23, -4, -0.4], [-22.5, -7, 0],
+            [-25, -10.5, 0], [-29, -9.5, 0], [-31, -6, 0], [-30, -2.5, 1.4], [-28.5, 0, 2.2], [-26, 3, 1.6],
+            [-20, 5.5, 0], [-8, wide - 0.5, 0], ...around, [-8, -wide - 0.5, 0], [-17, -8.5, -1.6],
+            [-22.5, -7.9, -2.5], [-26.5, -7.7, 0], [-31, -7.6, 2.5], [-36, -7, 1.5], [-39.5, -3.5, -1.5],
+            [-40, 0, -2.4], [-39.5, 3, -1.5], [-37.5, 4.6, 0], [-35.5, 3, 1.5], [-35, 0, 2.4], [-34.5, -3, 2.6],
+            [-31, -4.8, 2.5], [-26.5, -5, 0], [-22.5, -5, -2.5], [-18, -4.4, -2.2], [-13, -3, -2.4],
+            [-9, -2.6, -2.4]])],
+        loads: [[-1, 0, 0], null], tails: [null, [1, 0, 0]], post: POST_RADIUS, twists: false,
+    };
+}
+
+/**
+ * Prusik: un cordín que da vueltas a una cuerda más gruesa, la mitad para cada lado, y sale por el medio, debajo del
+ * tramo que las une. Se lo ata con un anillo; acá está cortado, y se tira de las dos puntas a la vez.
+ * @returns {PracticalSetup}
+ */
+function prusik() {
+    const radius = PRUSIK_ROPE + ROPE_RADIUS + 0.1, wraps = PRUSIK_WRAPS, pitch = 1.12 * D, count = 16 * wraps;
+    const at = (r, angle, z) => [r * Math.sin(angle), -r * Math.cos(angle), z], out = radius + 1.15 * D;
+    // Desde la salida, en el medio, hasta la vuelta de más arriba
+    const half = Array.from({length: count + 1}, (_, k) => {
+        const turn = k / count;
+        return at(radius, 0.5 + (TURN * wraps - 1) * turn, pitch * (0.55 + (wraps - 0.1) * turn));
+    });
+    const top = half.at(-1)[2], flip = ([x, y, z]) => [x, y, -z];
+    // Las dos pasan por debajo del puente, y recién después bajan, una al lado de la otra
+    const exit = [
+        at(radius, 0, 0.55 * pitch), at(radius + 0.6, -0.55, 0.55 * pitch), at(radius + 3, -0.75, 0.5 * pitch),
+    ];
+    const down = (r, z) => [at(r, -0.7, z - 4), at(r, -0.65, z - 12), at(r, -0.65, z - 20), at(r, -0.65, z - 28)];
+    const bridge = [at(radius + 0.7, -0.15, top + 0.3), at(out, 0.1, top - 1.2), at(out, 0.15, top / 2)];
+    return {
+        strands: [resampleOpen([
+            ...down(radius + 7, 0).toReversed(), ...exit.toReversed(), ...half, ...bridge, at(out, 0.15, 0),
+            ...bridge.toReversed().map(flip), ...half.toReversed().map(flip), ...exit.map(flip),
+            ...down(radius + 4.6, -2)])],
+        loads: [[0, 0, -1], [0, 0, -1]], tails: [null, null], post: PRUSIK_ROPE, twists: false,
+    };
 }
 
 /**

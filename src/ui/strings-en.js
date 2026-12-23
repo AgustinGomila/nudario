@@ -241,10 +241,24 @@ export const ENGLISH = Object.freeze({
                 note: 'The most basic one, and a stopper that keeps the rope from slipping out of a hole. It '
                     + 'tightens when both ends are pulled.',
             },
+            'as-de-guia': {
+                name: 'Bowline',
+                note: 'A loop that does not slip. The standing part makes a turn, and the end goes in through it, '
+                    + 'passes behind the standing part and goes back out the way it came.',
+            },
+            ocho: {
+                name: 'Figure-eight knot',
+                note: 'A stopper with half a turn more than the overhand knot, and bigger.',
+            },
+            prusik: {
+                name: 'Prusik',
+                note: 'A cord wrapped around a thicker rope. Loaded, it jams; unloaded, the hand slides it. Here the '
+                    + 'thick rope is rigid.',
+            },
         }),
         outcomes: Object.freeze({
             rest: 'No load', slips: 'Slipping…', held: 'Still', holds: 'It holds', loose: 'It came undone',
-            tied: 'Still tied', opens: 'Opening',
+            tied: 'Still tied', opens: 'Opening', slides: 'It slides',
         }),
         details: Object.freeze({
             rest: 'Raise the load to pull on the rope.',
@@ -260,6 +274,18 @@ export const ENGLISH = Object.freeze({
         tail: Object.freeze({release: 'Let go of the tail', hold: 'Hold the tail'}),
         tails: Object.freeze({release: 'Let go of the tails', hold: 'Hold the tails'}),
         stopper: Object.freeze({release: 'Let go of the ends', hold: 'Pull the ends'}),
+        grip: Object.freeze({
+            release: 'Remove the load and push', hold: 'Load it again',
+            details: Object.freeze({
+                rest: 'Raise the load to pull on the cord.',
+                pushed: 'The hand pushes the knot along the thick rope.',
+                slips: 'Friction is not enough to stop the cord.',
+                holds: 'The load tightens the wraps. Remove it to see if the knot can be moved.',
+                top: 'It holds just as before. We do not push it higher because the rope would run out.',
+                slides: 'Without a load, the wraps loosen and the hand moves it. Load it again.',
+                loose: 'It came off the end. Try more friction.',
+            }),
+        }),
     }),
     theory: Object.freeze({
         error: 'The diagrams and tables could not be calculated. The text is complete.',

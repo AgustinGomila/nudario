@@ -66,8 +66,8 @@ screen and works offline.
   millimeters.
 - Short tours to get started, such as “Why can’t the trefoil be untied?”.
 - Practical knots, with ends and friction: the reef knot, the granny, the clove hitch, two turns around a post, the
-  running loop and the overhand knot. Load one, let go of the tail and see which ones jam and which ones slip. It is a
-  model to understand and compare them, not to trust with a load.
+  running loop, the bowline, the overhand knot, the figure eight and the Prusik. Load one, let go of the tail and see
+  which ones jam and which ones slip. It is a model to understand and compare them, not to trust with a load.
 - A theory page, with diagrams to color by hand, a trefoil and its mirror image to rotate and compare, the Perko pair to
   see that they are the same knot, a grid for Celtic knots, and tables calculated on the spot.
 - Alexander polynomial and determinant, calculated from the current position of the rope.

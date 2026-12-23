@@ -31,6 +31,18 @@ export default async (p) => {
             $('closed').hidden, $('stripe').hidden];
         entra(nudo);
     }
+    elegir('prusik');
+    await hasta('holds', 'prusik, con carga');
+    $('tail').click();
+    await hasta('slides', 'prusik, sin carga');
+    salida.prusik = [$('tail').textContent, $('detail').textContent];
+    $('tail').click();
+    await hasta('holds', 'prusik, cargado de nuevo');
+    entra('prusik');
+    elegir('ballestrinque');
+    await hasta('held', 'ballestrinque, de nuevo');
+    $('tail').click();
+    await hasta('holds', 'ballestrinque, suelto de nuevo');
     // Con la misma cuerda, pero resbalosa, el que aguantaba se suelta
     mover('friction', 0);
     await hasta('loose', 'el ballestrinque, sin fricción');
@@ -39,7 +51,7 @@ export default async (p) => {
     $('restart').click();
     await hasta('rest', 'sin carga');
     marco.style.width = '360px';
-    for (const nudo of ['simple', 'llano']) {
+    for (const nudo of ['ocho', 'as-de-guia', 'simple', 'llano']) {
         elegir(nudo);
         entra(`${nudo}, en el celular`);
     }

@@ -15,7 +15,7 @@ import {CLOSED} from '../src/ui/practical-page.js';
 /** Los valores con que se abre la página. */
 const START = Object.freeze({friction: 0.38, load: 20});
 const GROUP = 70;
-const {REEF, GRANNY, CLOVE, TURNS, NOOSE, OVERHAND} = PracticalKnot;
+const {REEF, GRANNY, CLOVE, TURNS, NOOSE, OVERHAND, BOWLINE, EIGHT} = PracticalKnot;
 
 /** Avanza de a cuadros, como la página. */
 function advance(trial, frames) {
@@ -30,6 +30,12 @@ function release(knot, options) {
     trial.held = false;
     advance(trial, 480);
     return {trial, before, outcome: trial.outcome};
+}
+
+/** Lo que distingue a un nudo cerrado: los coeficientes de su polinomio de Jones, y desde qué potencia. */
+function jones(knot) {
+    const {coefficients, lowest} = jonesPolynomial(knot, simplestView(knot).crossings);
+    return [coefficients.join(), lowest].join(' desde ');
 }
 
 test('rodear un poste multiplica la carga por e^μθ', () => {
@@ -55,12 +61,12 @@ test('rodear un poste multiplica la carga por e^μθ', () => {
 
 for (const [knot, expected] of [
     [REEF, Outcome.HOLDS], [GRANNY, Outcome.LOOSE], [CLOVE, Outcome.HOLDS], [TURNS, Outcome.LOOSE],
-    [NOOSE, Outcome.HOLDS], [OVERHAND, Outcome.TIED],
+    [NOOSE, Outcome.HOLDS], [OVERHAND, Outcome.TIED], [BOWLINE, Outcome.HOLDS], [EIGHT, Outcome.TIED],
 ]) {
     test(`con la cuerda del comienzo, ${knot}: ${expected}`, () => {
         const {trial, before, outcome} = release(knot);
         assert.equal(outcome, expected);
-        if (knot !== OVERHAND) assert.equal(before, Outcome.HELD);
+        if (!trial.isStopper) assert.equal(before, Outcome.HELD);
         assert.ok(trial.rope.positions.every(Number.isFinite));
         assert.ok(trial.rope.deepest < 0.05, `hebras metidas: ${trial.rope.deepest}`);
     });
@@ -77,7 +83,7 @@ test('el lazo corredizo corre al soltar la cola, y se cierra sobre el poste', ()
 
 test('con una cuerda resbalosa se sueltan todos los demás', () => {
     for (const knot of [REEF, CLOVE, TURNS]) assert.equal(release(knot, {friction: 0.1}).outcome, Outcome.LOOSE, knot);
-    assert.equal(release(OVERHAND, {friction: 0.06}).outcome, Outcome.OPENS);
+    for (const knot of [OVERHAND, EIGHT]) assert.equal(release(knot, {friction: 0.06}).outcome, Outcome.OPENS, knot);
 });
 
 test('sin carga no pasa nada, y la mano nunca tira más que la carga', () => {
@@ -89,11 +95,13 @@ test('sin carga no pasa nada, y la mano nunca tira más que la carga', () => {
     assert.ok(Math.hypot(...trial.rope.pulls[1]) <= 2 && HAND > 2);
 });
 
+test('el lazo del as de guía no corre', () => {
+    const {rope} = release(BOWLINE).trial, held = new Trial(BOWLINE, START);
+    advance(held, 150);
+    assert.ok(Math.abs(held.rope.tip(0)[0] - rope.tip(0)[0]) < 3);
+});
+
 test('al unir las puntas quedan los nudos cerrados que dice la página', () => {
-    const jones = (knot) => {
-        const {coefficients, lowest} = jonesPolynomial(knot, simplestView(knot).crossings);
-        return [coefficients.join(), lowest].join(' desde ');
-    };
     for (const [id, closed] of Object.entries(CLOSED)) {
         const {strands: [a, b]} = buildPractical(id), side = 60;
         // En las uniones, la punta cargada de una con la cargada de la otra, y la cola con la cola
@@ -101,6 +109,15 @@ test('al unir las puntas quedan los nudos cerrados que dice la página', () => {
             [-side, -side, 0]] : [...a, [side, side, 0], [-side, side, 0]];
         const knot = Knot.fromCurves([points], 500), expected = buildKnot(findEntry(closed));
         assert.ok([expected, expected.mirrored()].map(jones).includes(jones(knot)), id);
+    }
+});
+
+test('el as de guía está bien atado: unido por arriba o por abajo, da 6₃ u 8₂₀', () => {
+    const {strands: [strand]} = buildPractical(BOWLINE), [x, y] = strand.at(-1), far = strand[0][0] - 15;
+    for (const [z, closed] of [[40, 'nudo-6-3'], [-40, 'nudo-8-20']]) {
+        const knot = Knot.fromCurves([[...strand, [x, y, z], [far, 0, z]]], 600);
+        const expected = buildKnot(findEntry(closed));
+        assert.ok([expected, expected.mirrored()].map(jones).includes(jones(knot)), closed);
     }
 });
 

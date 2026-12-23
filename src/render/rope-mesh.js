@@ -7,11 +7,12 @@
 
 import {cross, dot, unit} from '../core/geometry/vectors.js';
 import {ROPE_RADIUS} from '../core/rope/contacts.js';
+import {POST_HALF_HEIGHT} from '../core/rope/practical-knots.js';
 import {floatsOf} from './vertex-layout.js';
 
 /** Puntos por lado, vértices por anillo, y anillos de cada punta redondeada. */
 const SUBDIVISIONS = 3, SIDES = 16, CAP_RINGS = 4;
-const POST_SIDES = 48, POST_HALF_HEIGHT = 26;
+const POST_SIDES = 48;
 
 /** Cada vértice: posición; normal; tensión 0..1, hacia la línea pintada −1..1, y si es del poste. */
 export const ROPE_LAYOUT = Object.freeze([3, 3, 3]);
