@@ -1,7 +1,8 @@
 /** diagram-strokes.js — Los arcos de un diagrama como segmentos para dibujar. Sin WebGL. */
 
-import {smoothPoint} from '../core/geometry/curves.js';
-import {floatsOf} from './gl-program.js';
+import {smoothPoint, wrap} from '../core/geometry/curves.js';
+import {planeAxes} from '../core/geometry/vectors.js';
+import {floatsOf} from './vertex-layout.js';
 
 /** Segmentos por lado. */
 const SUBDIVISIONS = 3;
@@ -20,13 +21,13 @@ const ROUNDING = 1e-6;
  * @returns {Float32Array}
  */
 export function diagramStrokes(knot, arcs, axis, coloring = null) {
-    const u = (axis + 1) % 3, v = (axis + 2) % 3;
+    const [u, v] = planeAxes(axis);
     const strokes = [], point = [0, 0, 0];
     arcs.forEach(({component, from, to}, k) => {
         const color = coloring ? coloring[k] : component;
         const {start, count} = knot.components[component];
         const place = (at) => {
-            const wrapped = ((at % count) + count) % count, vertex = Math.floor(wrapped);
+            const wrapped = wrap(at, count), vertex = Math.floor(wrapped);
             smoothPoint(knot, start + vertex, wrapped - vertex, point);
             return [point[u], point[v]];
         };
@@ -35,7 +36,7 @@ export function diagramStrokes(knot, arcs, axis, coloring = null) {
             // Se detiene en los múltiplos de 1 / SUBDIVISIONS: los puntos no se deslizan al moverse el corte
             const end = Math.min(to, (Math.floor(at * SUBDIVISIONS + ROUNDING) + 1) / SUBDIVISIONS);
             const current = place(end);
-            strokes.push(...previous, ...current, (((at + end) / 2 / count) % 1 + 1) % 1, color);
+            strokes.push(...previous, ...current, wrap((at + end) / 2 / count, 1), color);
             previous = current;
             at = end;
         }

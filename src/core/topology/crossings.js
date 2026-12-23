@@ -2,7 +2,7 @@
  * crossings.js — Cruces de un nudo visto desde una dirección.
  */
 
-import {axisVector} from '../geometry/rotation.js';
+import {axisVector, cross, unit} from '../geometry/vectors.js';
 
 /**
  * @typedef {Object} Crossing
@@ -24,13 +24,10 @@ const DIRECTIONS = [
  * @param {number[]} direction — hacia el observador; no hace falta que sea unitaria
  */
 export function viewBasis(direction) {
-    const norm = Math.hypot(...direction);
-    const z = direction.map((v) => v / norm);
+    const z = unit(direction);
     // El eje menos alineado con z, para que el producto no se anule
     const axis = z.map(Math.abs).indexOf(Math.min(...z.map(Math.abs)));
-    const x = cross(axisVector(axis), z);
-    const length = Math.hypot(...x);
-    const right = x.map((v) => v / length);
+    const right = unit(cross(axisVector(axis), z));
     return {right, up: cross(z, right), toward: z};
 }
 
@@ -129,13 +126,4 @@ function project({positions: p, vertexCount: n}, {right, up, toward}) {
     const along = (axis) => Float64Array.from({length: n}, (_, i) =>
         p[3 * i] * axis[0] + p[3 * i + 1] * axis[1] + p[3 * i + 2] * axis[2]);
     return {x: along(right), y: along(up), z: along(toward)};
-}
-
-/**
- * Producto vectorial.
- * @param {number[]} a
- * @param {number[]} b
- */
-function cross(a, b) {
-    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }

@@ -5,6 +5,7 @@
  */
 
 import {smoothPoint} from '../core/geometry/curves.js';
+import {planeAxes} from '../core/geometry/vectors.js';
 
 /** Medidas de una flecha, en radios del trazo: entra en el ancho de la cuerda, sin taparla. */
 const ARROW_LENGTH = 15;
@@ -92,7 +93,7 @@ export function signStrokes(knot, crossings, axis, lineRadius, radius) {
  * @param {number} axis — el de la pared: 0, 1 o 2
  */
 function place(knot, position, axis) {
-    const u = (axis + 1) % 3, v = (axis + 2) % 3, vertex = Math.floor(position);
+    const [u, v] = planeAxes(axis), vertex = Math.floor(position);
     const point = [0, 0, 0], tangent = [0, 0, 0];
     smoothPoint(knot, vertex, position - vertex, point, 0, tangent);
     const size = Math.hypot(tangent[u], tangent[v]) || 1;

@@ -2,7 +2,7 @@
  * App — Une la sesión, el dibujo y la interfaz, y lleva el bucle de cuadros.
  */
 
-import {axisVector} from '../core/geometry/rotation.js';
+import {axisVector} from '../core/geometry/vectors.js';
 import {CATALOG} from '../core/knots/catalog.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';

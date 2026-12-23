@@ -5,6 +5,7 @@
  * salten recuerda el de cada vértice y elige el coloreo que más se parece al anterior.
  */
 
+import {wrap} from '../core/geometry/curves.js';
 import {threeColorings, usesOneColor} from '../core/topology/coloring.js';
 
 const UNPAINTED = -1;
@@ -52,7 +53,7 @@ export class ArcPainter {
 function arcVertices(knot, {component, from, to}) {
     const {start, count} = knot.components[component], vertices = [];
     for (let at = Math.ceil(from); at <= to && vertices.length < count; at++) {
-        vertices.push(start + ((at % count) + count) % count);
+        vertices.push(start + wrap(at, count));
     }
     return vertices;
 }

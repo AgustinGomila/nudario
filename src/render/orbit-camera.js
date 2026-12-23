@@ -6,6 +6,7 @@
  */
 
 import {DEGREE} from '../core/geometry/rotation.js';
+import {dot} from '../core/geometry/vectors.js';
 import {multiply, perspective, view} from './matrix.js';
 
 const FOV = 35 * DEGREE;
@@ -85,10 +86,9 @@ export class OrbitCamera {
      */
     project(point) {
         const {right, up, back} = this.basis;
-        const along = (axis) => point[0] * axis[0] + point[1] * axis[1] + point[2] * axis[2];
-        const depth = this.distance - along(back);
+        const depth = this.distance - dot(point, back);
         const scale = 1 / (depth * Math.tan(FOV / 2));
-        return {x: along(right) * scale / this.aspect, y: along(up) * scale, depth};
+        return {x: dot(point, right) * scale / this.aspect, y: dot(point, up) * scale, depth};
     }
 
     /**

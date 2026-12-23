@@ -4,6 +4,7 @@
  * Va antes que el nudo y sin profundidad: las paredes siempre están detrás de todo.
  */
 
+import {axisVector, planeAxes} from '../core/geometry/vectors.js';
 import {ARROW_WIDTH, arrowStrokes, signStrokes} from './diagram-marks.js';
 import {diagramStrokes, STROKE_FLOATS, STROKE_LAYOUT} from './diagram-strokes.js';
 import {createProgram, describeAttributes} from './gl-program.js';
@@ -104,10 +105,8 @@ export class RoomRenderer {
      */
     _useOnWall({program, uniforms}, room, {axis, side, fade}, viewProjection, color, style) {
         const gl = this._gl;
-        const frame = new Float32Array(9);
-        frame[(axis + 1) % 3] = 1;
-        frame[3 + (axis + 2) % 3] = 1;
-        frame[6 + axis] = side;
+        const [u, v] = planeAxes(axis);
+        const frame = Float32Array.from([axisVector(u), axisVector(v), axisVector(axis, side)].flat());
         gl.useProgram(program);
         gl.uniformMatrix4fv(uniforms.uViewProjection, false, viewProjection);
         gl.uniformMatrix3fv(uniforms.uFrame, false, frame);

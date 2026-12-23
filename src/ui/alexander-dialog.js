@@ -5,7 +5,7 @@
  * desde otros lados. La de los cruces tiene un paso por cada uno.
  */
 
-import {axisVector} from '../core/geometry/rotation.js';
+import {axisVector} from '../core/geometry/vectors.js';
 import {knotDeterminant} from '../core/topology/alexander.js';
 import {alexanderSteps, ArcRole} from '../core/topology/alexander-steps.js';
 import {AXES} from '../render/projection-room.js';

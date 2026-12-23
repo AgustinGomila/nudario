@@ -11,6 +11,7 @@
  * intermedio, y así hasta separarlos.
  */
 
+import {shortWay} from '../geometry/curves.js';
 import {findCrossings} from './crossings.js';
 
 /** Cuánto puede correrse un cruce sobre la cuerda, en lados, para seguir siendo el mismo. */
@@ -177,6 +178,5 @@ function swappedPairs(knot, pairs) {
  * @param {number} to — ídem
  */
 function slide(knot, component, from, to) {
-    const {count} = knot.components[component], d = to - from;
-    return d - count * Math.round(d / count);
+    return shortWay(to - from, knot.components[component].count);
 }

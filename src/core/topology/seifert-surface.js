@@ -9,8 +9,9 @@
  * zona donde el ángulo sólido, que es armónico, sería constante.
  */
 
-import {smoothPoint} from '../geometry/curves.js';
+import {shortWay, smoothPoint, wrap} from '../geometry/curves.js';
 import {SolidAngle} from '../geometry/solid-angle.js';
+import {unit} from '../geometry/vectors.js';
 
 /**
  * El ángulo sólido elegido. Con 2π, el más plano, los nudos simétricos (el ocho, los borromeos) dan superficies con
@@ -481,15 +482,6 @@ function largestMove(p, q) {
 }
 
 /**
- * El mismo vector con largo 1.
- * @param {ArrayLike<number>} vector — xyz
- */
-function unit([x, y, z]) {
-    const length = Math.hypot(x, y, z) || 1;
-    return [x / length, y / length, z / length];
-}
-
-/**
  * Lados de la malla, de a dos vértices, y cuántos triángulos usan cada uno.
  * @param {Uint32Array} triangles
  */
@@ -527,11 +519,8 @@ function spreadBorder({ropeStart, ropeAt}, {ends, uses}, {components, componentO
         neighbors.forEach((near, k) => {
             const {start, count} = components[componentOf[Math.floor(before[k])]];
             let move = 0;
-            for (const other of near) {
-                const d = before[other] - before[k];
-                move += d - count * Math.round(d / count);
-            }
-            const at = (before[k] - start + move / (2 * near.length || 1) + count) % count;
+            for (const other of near) move += shortWay(before[other] - before[k], count);
+            const at = wrap(before[k] - start + move / (2 * near.length || 1), count);
             ropeAt[k] = start + at;
         });
     }

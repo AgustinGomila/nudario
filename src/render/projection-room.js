@@ -7,7 +7,7 @@
  */
 
 import {smoothPoint} from '../core/geometry/curves.js';
-import {axisVector} from '../core/geometry/rotation.js';
+import {axisVector} from '../core/geometry/vectors.js';
 import {signedCrossings} from '../core/topology/crossings.js';
 import {buildDiagram} from '../core/topology/diagram.js';
 import {ReidemeisterTracker} from '../core/topology/reidemeister.js';

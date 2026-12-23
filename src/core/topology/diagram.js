@@ -5,6 +5,8 @@
  * con los que se calcula el polinomio de Alexander.
  */
 
+import {wrap} from '../geometry/curves.js';
+import {dot} from '../geometry/vectors.js';
 import {findCrossings, viewBasis} from './crossings.js';
 
 /** Tope del corte sobre la curva, en múltiplos de `gap`: con hebras casi paralelas no tendría fin. */
@@ -136,17 +138,8 @@ function clearanceTest(knot, {over, under, underComponent}, {right, up}, gap) {
     const length = Math.hypot(bx - ax, by - ay) || 1;
     const nx = (ay - by) / length, ny = (bx - ax) / length;
     return (offset) => {
-        const at = (((under - start + offset) % count) + count) % count, vertex = Math.floor(at);
+        const at = wrap(under - start + offset, count), vertex = Math.floor(at);
         const [x, y] = plane(start + vertex, at - vertex);
         return Math.abs((x - ax) * nx + (y - ay) * ny) >= gap;
     };
-}
-
-/**
- * Producto escalar.
- * @param {number[]} a
- * @param {number[]} b
- */
-function dot(a, b) {
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }

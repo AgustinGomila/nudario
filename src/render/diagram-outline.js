@@ -1,6 +1,7 @@
 /** diagram-outline.js — Un diagrama visto desde cualquier dirección, como puntos en el plano. Sin DOM. */
 
-import {smoothPoint} from '../core/geometry/curves.js';
+import {smoothPoint, wrap} from '../core/geometry/curves.js';
+import {dot, unit} from '../core/geometry/vectors.js';
 import {viewBasis} from '../core/topology/crossings.js';
 
 /** Puntos por lado. */
@@ -16,7 +17,7 @@ const SUBDIVISIONS = 3;
  */
 export function diagramOutline(knot, {direction, crossings, arcs}) {
     const {right, up} = viewBasis(direction), point = [0, 0, 0], tangent = [0, 0, 0];
-    const flat = (v) => [right, up].map((axis) => v[0] * axis[0] + v[1] * axis[1] + v[2] * axis[2]);
+    const flat = (v) => [right, up].map((axis) => dot(v, axis));
     const evaluate = (position) => smoothPoint(knot, Math.floor(position), position % 1, point, 0, tangent);
 
     const lines = arcs.map(({component, from, to}) => {
@@ -24,7 +25,7 @@ export function diagramOutline(knot, {direction, crossings, arcs}) {
         const pieces = Math.max(1, Math.ceil((to - from) * SUBDIVISIONS));
         return Array.from({length: pieces + 1}, (_, k) => {
             const at = from + (to - from) * k / pieces;
-            evaluate(start + ((at % count) + count) % count);
+            evaluate(start + wrap(at, count));
             return flat(point);
         });
     });
@@ -37,13 +38,4 @@ export function diagramOutline(knot, {direction, crossings, arcs}) {
         return {at, beside: unit([top[0] - bottom[0], top[1] - bottom[1]])};
     });
     return {arcs: lines, crossings: marks};
-}
-
-/**
- * El mismo vector con largo 1.
- * @param {number[]} vector — xy
- */
-function unit([x, y]) {
-    const size = Math.hypot(x, y) || 1;
-    return [x / size, y / size];
 }

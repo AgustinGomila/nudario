@@ -1,5 +1,7 @@
 /** gl-program.js — Compila un programa WebGL2, ubica sus uniforms y describe sus atributos. */
 
+import {floatsOf} from './vertex-layout.js';
+
 /**
  * @param {WebGL2RenderingContext} gl
  * @param {string} vertexSource
@@ -49,9 +51,3 @@ export function describeAttributes(gl, sizes, instanced = false) {
         offset += size * Float32Array.BYTES_PER_ELEMENT;
     });
 }
-
-/**
- * Floats que ocupa cada vértice.
- * @param {readonly number[]} sizes — floats de cada atributo
- */
-export const floatsOf = (sizes) => sizes.reduce((sum, size) => sum + size, 0);

@@ -96,3 +96,17 @@ export function ropeCenter(p, next) {
     }
     return sum.map((v) => v / total);
 }
+
+/**
+ * Lleva una posición sobre una curva cerrada a 0..count.
+ * @param {number} at — puede pasarse, para cualquier lado
+ * @param {number} count — largo de la vuelta
+ */
+export const wrap = (at, count) => ((at % count) + count) % count;
+
+/**
+ * El mismo avance sobre una curva cerrada, por el camino corto.
+ * @param {number} advance — con signo
+ * @param {number} count — largo de la vuelta
+ */
+export const shortWay = (advance, count) => advance - count * Math.round(advance / count);

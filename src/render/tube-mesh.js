@@ -7,8 +7,8 @@
  */
 
 import {smoothPoint} from '../core/geometry/curves.js';
-import {axisVector} from '../core/geometry/rotation.js';
-import {floatsOf} from './gl-program.js';
+import {axisVector} from '../core/geometry/vectors.js';
+import {floatsOf} from './vertex-layout.js';
 
 /** Puntos por lado y vértices por anillo. */
 const SUBDIVISIONS = 3;
