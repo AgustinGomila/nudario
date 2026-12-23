@@ -9,7 +9,7 @@
 |----------|-------------------------------------------------|-------------------------------------------------------------|
 | `core`   | Qué es un nudo, cómo se mueve, cómo se reconoce | `Knot`, `Relaxer`, `Untangler`, `alexanderPolynomial`       |
 | `render` | Dibujar un nudo que recibe                      | `KnotRenderer`, `TubeMesh`, `ProjectionRoom`, `OrbitCamera` |
-| `ui`     | Panel, carteles y textos                        | `ControlPanel`, `FloatingLabels`, `STRINGS`                 |
+| `ui`     | Barra de temas, panel, carteles y textos        | `TopicTabs`, `ControlPanel`, `FloatingLabels`, `STRINGS`    |
 | `app`    | Unir todo y decidir cuándo simular              | `App`, `KnotSession`, `PointerControls`                     |
 
 `KnotSession` concentra las reglas de uso (relajar, acomodado, pausa, arrastre) sin DOM ni WebGL, para poder probarlas
@@ -154,6 +154,14 @@ sin w, donde los tramos sí se atraviesan.
 Girar la vista mueve la cámara: las paredes solo cambian de lado. Girar el nudo (`KnotSession.rotate`) mueve sus
 vértices, y con ellos los diagramas. Es un movimiento rígido: no lo deforma ni interrumpe la relajación.
 
+## Temas y opciones
+
+La barra superior tiene un botón por tema, y el panel muestra solo las opciones del elegido (`TopicTabs`). Cambiar de tema
+no prende ni apaga nada. Los botones de la simulación están debajo del nudo, porque sirven con cualquiera.
+
+Lo que depende de otra opción va en un `.dependent` dentro de su `.option`: el CSS lo muestra recién cuando está marcada.
+Para agregar un tema alcanza con su botón y su `section` en `index.html`; `tests/page.test.js` comprueba que coincidan.
+
 ## Página de teoría
 
 `teoria.html` lleva el texto y las fórmulas (en MathML); `src/theory.js` arma con `TheoryPage` lo que se puede calcular:
@@ -176,7 +184,7 @@ Para agregar uno alcanza con su notación en `TABLE`, si su cantidad de cruces y
 ## Tema
 
 `styles/main.css` define cada color una vez, con `light-dark()`. `readTheme` los resuelve para WebGL y las miniaturas,
-y se vuelve a leer cuando cambia el tema del panel o el del sistema.
+y se vuelve a leer cuando cambia el tema elegido o el del sistema.
 
 ## Agregar un nudo
 

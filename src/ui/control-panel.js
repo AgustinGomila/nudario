@@ -1,5 +1,5 @@
 /**
- * ControlPanel — El panel lateral: catálogo, controles y datos.
+ * ControlPanel — Los controles de la página: la barra superior, el panel de cada tema y los botones debajo del nudo.
  *
  * Lee y escribe `session` y `view`, y avisa con callbacks lo que excede al panel.
  */
@@ -12,6 +12,7 @@ import {polynomialText} from './polynomial-text.js';
 import {CssClass, ElementId, findElement, MOVE_COUNTERS, optionsOf, OptionGroup} from './page.js';
 import {knotText, STRINGS} from './strings.js';
 import {themeChoice} from './theme.js';
+import {TopicTabs} from './topic-tabs.js';
 
 const THUMBNAIL_SIZE = 128;
 
@@ -82,6 +83,7 @@ export class ControlPanel {
         this._view = view;
         this._onSelect = onSelect;
         this._cards = new Map();
+        new TopicTabs(this._element(ElementId.TOPICS));
         this._buildCatalog();
         this.showTheme(theme);
         this._bindControls(onRecenter);

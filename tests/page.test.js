@@ -28,6 +28,15 @@ test('cada id está una sola vez en la página', () => {
     }
 });
 
+test('cada tema de la barra tiene su panel, y uno solo está a la vista', () => {
+    const tabs = [...html.matchAll(/<button aria-controls="([^"]*)" aria-selected="([^"]*)" id="([^"]*)" role="tab"/g)];
+    const panels = [...html.matchAll(/<section aria-labelledby="([^"]*)"( hidden)? id="([^"]*)" role="tabpanel">/g)];
+    assert.ok(tabs.length > 1);
+    assert.deepEqual(tabs.map(([, panel, selected, id]) => [id, selected === 'true', panel]),
+        panels.map(([, tab, hidden, id]) => [tab, !hidden, id]));
+    assert.equal(tabs.filter(([, , selected]) => selected === 'true').length, 1);
+});
+
 test('las opciones de la página son los valores del código', () => {
     const values = {
         [OptionGroup.REPULSION]: Object.values(Repulsion), [OptionGroup.ROTATION_AXIS]: AXES,

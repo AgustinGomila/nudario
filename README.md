@@ -42,7 +42,7 @@ npm test           # pruebas, con el corredor de Node (22 o posterior)
 - Una página de teoría, con diagramas para colorear a mano y tablas calculadas en el momento.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
 
-Tema claro y oscuro: sigue al sistema, o se elige en el panel.
+Tema claro y oscuro: sigue al sistema, o se elige en la barra de arriba.
 
 ## Estructura
 
@@ -55,7 +55,7 @@ src/
                  superficie de Seifert
     dynamics/  Relajación que conserva el nudo, y desatado en 4D
   render/      Cámara, tubo, paredes con diagramas, WebGL2, miniaturas
-  ui/          Panel, carteles, textos y tema
+  ui/          Barra de temas, panel, carteles, textos y tema
   app/         Sesión, puntero y bucle de cuadros
 tests/         Pruebas de cada capa y de la arquitectura
 tools/         Servidor de desarrollo y lector de JSDoc para las pruebas

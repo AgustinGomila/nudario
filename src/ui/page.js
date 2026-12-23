@@ -17,6 +17,7 @@ export const ElementId = Object.freeze({
     PHASE: 'phase',
     STEPS: 'steps',
     ERROR: 'error',
+    TOPICS: 'topics',
     CATALOG: 'catalog',
     RELAX_TOGGLE: 'relax-toggle',
     RESTART: 'restart',

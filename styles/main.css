@@ -27,6 +27,8 @@
     --height-zero: light-dark(#a9a59b, #b9bcc2);
     --height-above: light-dark(#d2432f, #ff6a4d);
     --error: light-dark(#b3261e, #f28b82);
+    /* alto de la barra superior en el celular: abajo queda pegado el nudo */
+    --topbar: 88px;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     color-scheme: light dark;
 }
@@ -47,7 +49,7 @@ body {
     margin: 0;
     height: 100dvh;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 320px;
     background: var(--stage);
     color: var(--ink);
     font: 15px/1.45 system-ui, sans-serif;
@@ -58,16 +60,114 @@ h1, h2, p, dl, dd, fieldset, figure {
     padding: 0;
 }
 
+/* ─── Barra superior ─────────────────────────────────────────────────── */
+
+.topbar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px 28px;
+    padding: 0 20px 0 28px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+}
+
+.topbar h1 {
+    font: 24px/1.1 var(--serif);
+}
+
+.topbar :is(button, a) {
+    padding: 15px 12px 13px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.topbar :is(button, a):hover {
+    color: var(--ink);
+}
+
+.topbar :is(button, a):focus-visible {
+    outline-offset: -3px;
+}
+
+.topbar nav {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.topbar [aria-selected] {
+    border-bottom: 2px solid transparent;
+}
+
+.topbar [aria-selected="true"] {
+    border-color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.topbar-end {
+    display: flex;
+    margin-left: auto;
+}
+
+.popup {
+    position: fixed;
+    inset: 58px 16px auto auto;
+    width: min(330px, 100vw - 32px);
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: 0 8px 28px rgb(0 0 0 / 18%);
+    color: var(--ink);
+}
+
+.popup h2 {
+    margin-bottom: 10px;
+    font: 20px/1.2 var(--serif);
+}
+
+.popup dl {
+    display: block;
+}
+
+.popup dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+}
+
+.popup .segmented {
+    margin-top: 0;
+}
+
 /* ─── Escena ─────────────────────────────────────────────────────────── */
 
+/* El dibujo, y debajo una franja con el estado y los botones, para que no tapen nada */
 .stage {
     position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
     min-height: 0;
     overflow: hidden;
 }
 
+/* Los carteles se ubican en el lienzo: tienen que cubrir lo mismo */
+.stage canvas, .wall-labels {
+    grid-area: 1 / 1;
+}
+
 .stage canvas {
     display: block;
+    min-height: 0;
     width: 100%;
     height: 100%;
     touch-action: none;
@@ -95,18 +195,22 @@ h1, h2, p, dl, dd, fieldset, figure {
     color: var(--muted);
 }
 
+.stage footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding: 0 14px 14px 28px;
+}
+
 .status {
-    position: absolute;
-    left: 28px;
-    bottom: 20px;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
-    pointer-events: none;
 }
 
 .wall-labels {
-    position: absolute;
-    inset: 0;
+    position: relative;
     overflow: hidden;
     pointer-events: none;
 }
@@ -135,6 +239,42 @@ h1, h2, p, dl, dd, fieldset, figure {
     color: var(--error);
 }
 
+/* Lo que hace falta con cualquier tema abierto */
+.toolbar {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+}
+
+.toolbar button {
+    min-width: 84px;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.toolbar button:hover {
+    background: var(--stage);
+}
+
+.toolbar .primary, .toolbar .primary:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.toolbar button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
 /* ─── Panel ──────────────────────────────────────────────────────────── */
 
 /* Con posición propia: si no, lo oculto con posición absoluta estira la página */
@@ -146,18 +286,54 @@ h1, h2, p, dl, dd, fieldset, figure {
     border-left: 1px solid var(--line);
 }
 
-.panel h1 {
-    font: 26px/1.1 var(--serif);
-}
-
-.panel section {
-    margin-top: 22px;
-}
-
 .panel h2 {
-    margin-bottom: 10px;
-    font-size: 14px;
-    font-weight: 600;
+    font: 24px/1.2 var(--serif);
+}
+
+.panel .catalog {
+    margin-top: 14px;
+}
+
+.option {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.option .check {
+    margin-bottom: 4px;
+}
+
+.dependent .field + :is(.check, .segmented) {
+    margin-top: 12px;
+}
+
+/* Lo que solo sirve con la opción prendida */
+.dependent {
+    margin: 10px 0 12px;
+}
+
+.option:not(:has(> .check input:checked)) > .dependent {
+    display: none;
+}
+
+.more a {
+    display: block;
+    margin-top: 14px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    text-align: center;
+    text-decoration: none;
+}
+
+.more a:hover {
+    border-color: var(--accent);
+}
+
+.panel dl {
+    margin-top: 16px;
 }
 
 .catalog {
@@ -339,7 +515,7 @@ dd {
     font-weight: 600;
 }
 
-:is(button, input):focus-visible, .segmented input:focus-visible + span {
+:is(button, input, a):focus-visible, .segmented input:focus-visible + span {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
@@ -623,12 +799,38 @@ dl + .actions {
 
     body {
         height: auto;
-        grid-template-columns: minmax(0, 1fr);
+        min-height: 100dvh;
+        grid-template: auto auto 1fr / minmax(0, 1fr);
+    }
+
+    .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        flex-wrap: wrap;
+        gap: 0;
+        height: var(--topbar);
+        padding: 0 6px 0 16px;
+    }
+
+    .topbar :is(button, a) {
+        padding: 11px 10px 9px;
+    }
+
+    .topbar nav {
+        order: 1;
+        width: 100%;
+        margin-left: -8px;
+    }
+
+    .topbar nav button {
+        padding-inline: 8px;
+        font-size: 14px;
     }
 
     .stage {
         position: sticky;
-        top: 0;
+        top: var(--topbar);
         z-index: 1;
         height: 56dvh;
         background: var(--stage);
@@ -654,9 +856,21 @@ dl + .actions {
         display: none;
     }
 
+    .stage footer {
+        padding: 0 8px 8px 16px;
+    }
+
     .status {
-        left: 16px;
-        bottom: 12px;
+        font-size: 13px;
+    }
+
+    .toolbar button {
+        min-width: 0;
+        padding: 7px 10px;
+    }
+
+    .popup {
+        top: 48px;
     }
 
     .catalog {

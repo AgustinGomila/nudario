@@ -18,6 +18,45 @@
     <script src="src/main.js" type="module"></script>
 </head>
 <body>
+<header class="topbar">
+    <h1>Nudario</h1>
+    <nav aria-label="Temas" id="topics" role="tablist">
+        <button aria-controls="topic-knots" aria-selected="true" id="topic-knots-tab" role="tab" type="button">Nudos</button>
+        <button aria-controls="topic-shape" aria-selected="false" id="topic-shape-tab" role="tab" type="button">Forma</button>
+        <button aria-controls="topic-diagrams" aria-selected="false" id="topic-diagrams-tab" role="tab" type="button">Diagramas</button>
+        <button aria-controls="topic-surface" aria-selected="false" id="topic-surface-tab" role="tab" type="button">Superficie</button>
+        <button aria-controls="topic-four" aria-selected="false" id="topic-four-tab" role="tab" type="button">4D</button>
+        <button aria-controls="topic-data" aria-selected="false" id="topic-data-tab" role="tab" type="button">Datos</button>
+    </nav>
+    <div class="topbar-end">
+        <a href="teoria.html" target="_blank">Teoría</a>
+        <button popovertarget="help" type="button">Ayuda</button>
+        <button popovertarget="theme-choice" type="button">Tema</button>
+    </div>
+</header>
+
+<div aria-label="Ayuda" class="popup" id="help" popover>
+    <h2>Cómo se usa</h2>
+    <dl>
+        <div><dt>Tirar de la cuerda</dt><dd>arrastrarla</dd></div>
+        <div><dt>Girar la vista</dt><dd>arrastrar el fondo</dd></div>
+        <div><dt>Girar el nudo</dt><dd><kbd>Alt</kbd> y arrastrar</dd></div>
+        <div><dt>Acercar</dt><dd>la rueda, o dos dedos</dd></div>
+        <div><dt>Pausar o relajar</dt><dd><kbd>Espacio</kbd></dd></div>
+        <div><dt>Reiniciar</dt><dd><kbd>R</kbd></dd></div>
+        <div><dt>Recentrar</dt><dd><kbd>C</kbd></dd></div>
+    </dl>
+</div>
+
+<div aria-label="Tema" class="popup" id="theme-choice" popover>
+    <fieldset class="segmented">
+        <legend>Tema</legend>
+        <label><input name="theme" type="radio" value="auto"><span>Sistema</span></label>
+        <label><input name="theme" type="radio" value="light"><span>Claro</span></label>
+        <label><input name="theme" type="radio" value="dark"><span>Oscuro</span></label>
+    </fieldset>
+</div>
+
 <main class="stage">
     <canvas aria-label="Nudo en 3D" id="stage"></canvas>
     <div class="wall-labels" id="wall-labels"></div>
@@ -27,142 +66,176 @@
         <h2 id="knot-name"></h2>
         <p id="knot-note"></p>
     </header>
-    <p class="status"><span id="phase"></span> · <span id="steps"></span></p>
+    <footer>
+        <p class="status"><span id="phase"></span> · <span id="steps"></span></p>
+        <div aria-label="Simulación" class="toolbar" role="toolbar">
+            <button class="primary" id="relax-toggle" title="Espacio" type="button">Pausar</button>
+            <button id="restart" title="R" type="button">Reiniciar</button>
+            <button id="recenter" title="C" type="button">Recentrar</button>
+        </div>
+    </footer>
     <p class="error" hidden id="error" role="alert"></p>
 </main>
 
-<aside class="panel">
-    <h1>Nudario</h1>
-
-    <section aria-labelledby="catalog-title">
-        <h2 id="catalog-title">Nudos y enlaces</h2>
+<aside aria-label="Opciones" class="panel">
+    <section aria-labelledby="topic-knots-tab" id="topic-knots" role="tabpanel">
+        <h2>Nudos y enlaces</h2>
+        <p class="hint">Elegí uno para verlo en 3D y tirar de la cuerda.</p>
         <div class="catalog" id="catalog"></div>
-        <p class="hint"><a href="enciclopedia.html">Enciclopedia</a>: todos los nudos de hasta ocho cruces y los enlaces de
-            hasta siete.</p>
+        <p class="more"><a href="enciclopedia.html">Ver la enciclopedia</a></p>
+        <p class="hint">Todos los nudos de hasta ocho cruces y los enlaces de hasta siete.</p>
     </section>
 
-    <section aria-labelledby="rope-title">
-        <h2 id="rope-title">Cuerda</h2>
-        <div class="actions">
-            <button class="primary" id="relax-toggle" type="button">Pausar</button>
-            <button id="restart" type="button">Reiniciar</button>
-        </div>
+    <section aria-labelledby="topic-shape-tab" hidden id="topic-shape" role="tabpanel">
+        <h2>Forma</h2>
+        <p class="hint">Cómo se acomoda la cuerda y cómo se la ve.</p>
         <fieldset class="segmented">
             <legend>Repulsión</legend>
             <label><input name="repulsion" type="radio" value="near"><span>Cercana</span></label>
             <label><input name="repulsion" type="radio" value="far"><span>Lejana</span></label>
         </fieldset>
         <p class="hint">La cercana acomoda el nudo. La lejana lo abre más y ayuda a desenredar.</p>
-        <label class="check"><input id="untangle" type="checkbox"><span>Desatar en 4D</span></label>
-        <p class="hint">En cuatro dimensiones no hay nudos: dos tramos que acá chocarían pasan uno al lado del otro si están a
-            distinta altura en w. Acá parece que se atraviesan, pero no se tocan nunca. Al apagarlo vuelve el nudo de
-            antes.</p>
-        <p class="height-scale" hidden id="height-scale"><span>w &lt; 0</span><span>w = 0</span><span>w &gt; 0</span></p>
         <label class="field"><span>Velocidad</span><input id="speed" max="30" min="1" step="1" type="range"></label>
         <label class="field"><span>Grosor</span><input id="radius" max="0.8" min="0.1" step="0.02" type="range"></label>
+        <div class="option">
+            <label class="check"><input id="color-along" type="checkbox"><span>Color a lo largo de la cuerda</span></label>
+        </div>
+        <div class="option">
+            <label class="check"><input id="auto-rotate" type="checkbox"><span>Girar el nudo solo</span></label>
+            <div class="dependent">
+                <label class="field"><span>Velocidad</span><input aria-label="Velocidad del giro del nudo" id="rotation-speed"
+                                                                  max="4" min="0.05" step="0.05" type="range"></label>
+                <fieldset class="segmented is-inline">
+                    <legend class="visually-hidden">Eje de giro</legend>
+                    <label><input name="rotation-axis" type="radio" value="x"><span>Eje x</span></label>
+                    <label><input name="rotation-axis" type="radio" value="y"><span>Eje y</span></label>
+                    <label><input name="rotation-axis" type="radio" value="z"><span>Eje z</span></label>
+                </fieldset>
+            </div>
+        </div>
     </section>
 
-    <section aria-labelledby="view-title">
-        <h2 id="view-title">Vista</h2>
-        <label class="check"><input id="walls" type="checkbox"><span>Diagramas en las paredes</span></label>
-        <p class="hint">Cada pared muestra el nudo aplastado sobre un eje. La cantidad de cruces depende de dónde se
-            mire; el polinomio, no.</p>
-        <label class="check"><input id="color-arcs"
-                                    type="checkbox"><span>Colorear los arcos con tres colores</span></label>
-        <p class="hint">En cada cruce se tocan tres arcos: tienen que ser todos iguales o todos distintos. Si se puede
-            usando más de un color, se puede desde cualquier lado, y entonces el nudo no se deshace.</p>
-        <label class="check"><input id="signs" type="checkbox"><span>Signos de los cruces</span></label>
-        <p class="hint">Siguiendo las flechas, un cruce es + si la hebra de abajo pasa de la derecha a la izquierda de
-            la de arriba, y − si pasa al revés. En un nudo la suma depende de dónde se mire. En un enlace se marcan los
-            cruces entre cuerdas distintas, y ahí la suma nunca cambia: es el doble del número de enlace.</p>
-        <label class="check"><input id="moves" type="checkbox"><span>Movimientos de Reidemeister</span></label>
-        <p class="hint">Por más que se mueva la cuerda, un diagrama solo puede cambiar de tres maneras: un rulo aparece o
-            se deshace (R1), una hebra pasa sobre otra (R2) o pasa sobre un cruce (R3). Se marcan donde ocurren, y acá se
-            cuentan los de las tres paredes.</p>
-        <div class="moves">
-            <figure>
-                <svg aria-hidden="true" viewBox="0 0 108 56">
-                    <path class="halo" d="M10 50C10 34 40 30 40 17C40 6 22 6 22 17"/>
-                    <path d="M10 50C10 34 40 30 40 17C40 6 22 6 22 17"/>
-                    <path class="halo" d="M22 17C22 30 44 34 44 50"/>
-                    <path d="M22 17C22 30 44 34 44 50"/>
-                    <path class="separator" d="M54 8V48"/>
-                    <path class="halo" d="M72 50C72 10 92 10 92 50"/>
-                    <path d="M72 50C72 10 92 10 92 50"/>
-                </svg>
-                <figcaption>R1: <output id="moves-1">0</output></figcaption>
-            </figure>
-            <figure>
-                <svg aria-hidden="true" viewBox="0 0 108 56">
-                    <path class="halo" d="M12 6C48 18 48 38 12 50"/>
-                    <path d="M12 6C48 18 48 38 12 50"/>
-                    <path class="halo" d="M40 6C4 18 4 38 40 50"/>
-                    <path d="M40 6C4 18 4 38 40 50"/>
-                    <path class="separator" d="M54 8V48"/>
-                    <path class="halo" d="M66 6C80 18 80 38 66 50"/>
-                    <path d="M66 6C80 18 80 38 66 50"/>
-                    <path class="halo" d="M96 6C82 18 82 38 96 50"/>
-                    <path d="M96 6C82 18 82 38 96 50"/>
-                </svg>
-                <figcaption>R2: <output id="moves-2">0</output></figcaption>
-            </figure>
-            <figure>
-                <svg aria-hidden="true" viewBox="0 0 108 56">
-                    <path class="halo" d="M8 6L44 50"/>
-                    <path d="M8 6L44 50"/>
-                    <path class="halo" d="M44 6L8 50"/>
-                    <path d="M44 6L8 50"/>
-                    <path class="halo" d="M4 16H48"/>
-                    <path d="M4 16H48"/>
-                    <path class="separator" d="M54 8V48"/>
-                    <path class="halo" d="M64 6L100 50"/>
-                    <path d="M64 6L100 50"/>
-                    <path class="halo" d="M100 6L64 50"/>
-                    <path d="M100 6L64 50"/>
-                    <path class="halo" d="M60 40H104"/>
-                    <path d="M60 40H104"/>
-                </svg>
-                <figcaption>R3: <output id="moves-3">0</output></figcaption>
-            </figure>
+    <section aria-labelledby="topic-diagrams-tab" hidden id="topic-diagrams" role="tabpanel">
+        <h2>Diagramas</h2>
+        <p class="hint">El nudo aplastado sobre cada pared, con sus cruces.</p>
+        <div class="option">
+            <label class="check"><input id="walls" type="checkbox"><span>Mostrar en las paredes</span></label>
+            <p class="hint">La cantidad de cruces depende de dónde se mire; el polinomio, no.</p>
+            <div class="dependent">
+                <div class="option">
+                    <label class="check"><input id="color-arcs" type="checkbox"><span>Tres colores</span></label>
+                    <p class="hint">En cada cruce se tocan tres arcos: tienen que ser todos iguales o todos distintos. Si se puede
+                        usando más de un color, se puede desde cualquier lado, y entonces el nudo no se deshace.</p>
+                </div>
+                <div class="option">
+                    <label class="check"><input id="signs" type="checkbox"><span>Signos de los cruces</span></label>
+                    <p class="hint">Siguiendo las flechas, un cruce es + si la hebra de abajo pasa de la derecha a la izquierda de
+                        la de arriba, y − si pasa al revés. En un nudo la suma depende de dónde se mire. En un enlace se marcan los
+                        cruces entre cuerdas distintas, y ahí la suma nunca cambia: es el doble del número de enlace.</p>
+                </div>
+                <div class="option">
+                    <label class="check"><input id="moves" type="checkbox"><span>Movimientos de Reidemeister</span></label>
+                    <p class="hint">Por más que se mueva la cuerda, un diagrama solo puede cambiar de tres maneras: un rulo aparece o
+                        se deshace (R1), una hebra pasa sobre otra (R2) o pasa sobre un cruce (R3). Se marcan donde ocurren, y acá se
+                        cuentan los de las tres paredes.</p>
+                    <div class="dependent">
+                        <div class="moves">
+                            <figure>
+                                <svg aria-hidden="true" viewBox="0 0 108 56">
+                                    <path class="halo" d="M10 50C10 34 40 30 40 17C40 6 22 6 22 17"/>
+                                    <path d="M10 50C10 34 40 30 40 17C40 6 22 6 22 17"/>
+                                    <path class="halo" d="M22 17C22 30 44 34 44 50"/>
+                                    <path d="M22 17C22 30 44 34 44 50"/>
+                                    <path class="separator" d="M54 8V48"/>
+                                    <path class="halo" d="M72 50C72 10 92 10 92 50"/>
+                                    <path d="M72 50C72 10 92 10 92 50"/>
+                                </svg>
+                                <figcaption>R1: <output id="moves-1">0</output></figcaption>
+                            </figure>
+                            <figure>
+                                <svg aria-hidden="true" viewBox="0 0 108 56">
+                                    <path class="halo" d="M12 6C48 18 48 38 12 50"/>
+                                    <path d="M12 6C48 18 48 38 12 50"/>
+                                    <path class="halo" d="M40 6C4 18 4 38 40 50"/>
+                                    <path d="M40 6C4 18 4 38 40 50"/>
+                                    <path class="separator" d="M54 8V48"/>
+                                    <path class="halo" d="M66 6C80 18 80 38 66 50"/>
+                                    <path d="M66 6C80 18 80 38 66 50"/>
+                                    <path class="halo" d="M96 6C82 18 82 38 96 50"/>
+                                    <path d="M96 6C82 18 82 38 96 50"/>
+                                </svg>
+                                <figcaption>R2: <output id="moves-2">0</output></figcaption>
+                            </figure>
+                            <figure>
+                                <svg aria-hidden="true" viewBox="0 0 108 56">
+                                    <path class="halo" d="M8 6L44 50"/>
+                                    <path d="M8 6L44 50"/>
+                                    <path class="halo" d="M44 6L8 50"/>
+                                    <path d="M44 6L8 50"/>
+                                    <path class="halo" d="M4 16H48"/>
+                                    <path d="M4 16H48"/>
+                                    <path class="separator" d="M54 8V48"/>
+                                    <path class="halo" d="M64 6L100 50"/>
+                                    <path d="M64 6L100 50"/>
+                                    <path class="halo" d="M100 6L64 50"/>
+                                    <path d="M100 6L64 50"/>
+                                    <path class="halo" d="M60 40H104"/>
+                                    <path d="M60 40H104"/>
+                                </svg>
+                                <figcaption>R3: <output id="moves-3">0</output></figcaption>
+                            </figure>
+                        </div>
+                        <label class="check"><input id="hold-moves" type="checkbox"><span>Frenar en cada uno</span></label>
+                    </div>
+                </div>
+            </div>
         </div>
-        <label class="check"><input id="hold-moves" type="checkbox"><span>Frenar en cada movimiento</span></label>
-        <label class="check"><input id="seifert" type="checkbox"><span>Superficie de Seifert</span></label>
-        <p class="hint">Una superficie de dos caras, una de cada color, que tiene a la cuerda como único borde. Todo nudo
-            tiene muchas. El género cuenta sus agujeros, y solo el círculo sin nudo tiene una de género 0: un disco.</p>
-        <label class="field"><span>Opacidad</span><input id="seifert-opacity" max="1" min="0.1" step="0.05"
-                                                         type="range"></label>
-        <p class="hint" hidden id="seifert-shape"></p>
-        <label class="check"><input id="four" type="checkbox"><span>Giro en 4D</span></label>
-        <p class="hint">El nudo se apoya en una esfera de cuatro dimensiones, que gira en dos planos a la vez: una vuelta en
-            xw y dos en yw. Se ve su proyección en 3D. Ahí dos tramos pueden atravesarse, pero en 4D están separados y no
-            se tocan nunca: el nudo no cambia.</p>
-        <label class="field"><span>Ángulo</span><input id="four-angle" max="360" min="0" step="1" type="range"></label>
-        <label class="check"><input id="four-play" type="checkbox"><span>Avanzar solo</span></label>
-        <label class="field"><span>Velocidad</span><input aria-label="Velocidad del giro en 4D" id="four-speed" max="4"
-                                                          min="0.1" step="0.1" type="range"></label>
-        <label class="check"><input id="auto-rotate" type="checkbox"><span>Girar el nudo solo</span></label>
-        <label class="field"><span>Velocidad</span><input aria-label="Velocidad del giro del nudo" id="rotation-speed" max="4"
-                                                          min="0.05" step="0.05" type="range"></label>
-        <fieldset class="segmented is-inline">
-            <legend class="visually-hidden">Eje de giro</legend>
-            <label><input name="rotation-axis" type="radio" value="x"><span>Eje x</span></label>
-            <label><input name="rotation-axis" type="radio" value="y"><span>Eje y</span></label>
-            <label><input name="rotation-axis" type="radio" value="z"><span>Eje z</span></label>
-        </fieldset>
-        <label class="check"><input id="color-along" type="checkbox"><span>Color a lo largo de la cuerda</span></label>
-        <div class="actions">
-            <button id="recenter" type="button">Recentrar</button>
-        </div>
-        <fieldset class="segmented">
-            <legend>Tema</legend>
-            <label><input name="theme" type="radio" value="auto"><span>Sistema</span></label>
-            <label><input name="theme" type="radio" value="light"><span>Claro</span></label>
-            <label><input name="theme" type="radio" value="dark"><span>Oscuro</span></label>
-        </fieldset>
     </section>
 
-    <section aria-labelledby="measures-title">
-        <h2 id="measures-title">Datos</h2>
+    <section aria-labelledby="topic-surface-tab" hidden id="topic-surface" role="tabpanel">
+        <h2>Superficie de Seifert</h2>
+        <p class="hint">Una superficie que tiene a la cuerda como único borde.</p>
+        <div class="option">
+            <label class="check"><input id="seifert" type="checkbox"><span>Mostrar la superficie</span></label>
+            <div class="dependent">
+                <p class="hint" hidden id="seifert-shape"></p>
+                <label class="field"><span>Opacidad</span><input id="seifert-opacity" max="1" min="0.1" step="0.05"
+                                                                 type="range"></label>
+            </div>
+            <p class="hint">Tiene dos caras, una de cada color. Todo nudo es el borde de muchas. El género cuenta sus
+                agujeros, y solo el círculo sin nudo tiene una de género 0: un disco.</p>
+        </div>
+    </section>
+
+    <section aria-labelledby="topic-four-tab" hidden id="topic-four" role="tabpanel">
+        <h2>Cuatro dimensiones</h2>
+        <p class="hint">Con una dimensión más hay lugar para que las hebras se esquiven.</p>
+        <div class="option">
+            <label class="check"><input id="four" type="checkbox"><span>Girar en 4D</span></label>
+            <div class="dependent">
+                <label class="field"><span>Ángulo</span><input id="four-angle" max="360" min="0" step="1" type="range"></label>
+                <label class="field"><span>Velocidad</span><input aria-label="Velocidad del giro en 4D" id="four-speed" max="4"
+                                                                  min="0.1" step="0.1" type="range"></label>
+                <label class="check"><input id="four-play" type="checkbox"><span>Avanzar solo</span></label>
+            </div>
+            <p class="hint">El nudo se apoya en una esfera de cuatro dimensiones, que gira en dos planos a la vez: una vuelta en
+                xw y dos en yw. Se ve su proyección en 3D. Ahí dos tramos pueden atravesarse, pero en 4D están separados y no
+                se tocan nunca: el nudo no cambia.</p>
+        </div>
+        <div class="option">
+            <label class="check"><input id="untangle" type="checkbox"><span>Desatar en 4D</span></label>
+            <div class="dependent">
+                <p class="height-scale" hidden id="height-scale"><span>w &lt; 0</span><span>w = 0</span><span>w &gt; 0</span></p>
+            </div>
+            <p class="hint">En cuatro dimensiones no hay nudos: dos tramos que acá chocarían pasan uno al lado del otro si están a
+                distinta altura en w. Acá parece que se atraviesan, pero no se tocan nunca. Al apagarlo vuelve el nudo de
+                antes.</p>
+        </div>
+    </section>
+
+    <section aria-labelledby="topic-data-tab" hidden id="topic-data" role="tabpanel">
+        <h2>Datos</h2>
+        <p class="hint">Se calculan con la cuerda tal como está. No cambian aunque se mueva.</p>
         <dl>
             <dt>Componentes</dt>
             <dd id="measure-components"></dd>
@@ -180,14 +253,6 @@
         <div class="actions">
             <button id="alexander-open" type="button">Ver el polinomio paso a paso</button>
         </div>
-    </section>
-
-    <section aria-labelledby="help-title">
-        <h2 id="help-title">Cómo se usa</h2>
-        <p class="hint">Arrastrá la cuerda para tirar de ella y el fondo para girar. La rueda, o dos dedos, acercan.</p>
-        <p class="hint"><kbd>Alt</kbd> y arrastrar gira el nudo en su lugar, y los diagramas cambian con él.</p>
-        <p class="hint"><kbd>Espacio</kbd> pausa · <kbd>R</kbd> reinicia · <kbd>C</kbd> recentra</p>
-        <p class="hint"><a href="teoria.html" target="_blank">La teoría detrás de los nudos</a> (se abre aparte)</p>
     </section>
 </aside>
 
