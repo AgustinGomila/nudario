@@ -22,6 +22,9 @@ const DIRECTIONS = [
     [0.613, 0.571, 0.547], [-0.587, 0.631, 0.507], [0.523, -0.617, 0.589], [0.557, 0.601, -0.573],
 ];
 
+/** Holgura de las cajas, para que el redondeo no descarte un cruce justo en el borde. */
+const SLACK = 1e-9;
+
 /**
  * Dos vectores unitarios que con `direction` forman una base ortonormal derecha.
  * @param {number[]} direction — hacia el observador; no hace falta que sea unitaria
@@ -37,38 +40,45 @@ export function viewBasis(direction) {
 /**
  * @param {import('../knots/knot.js').Knot} knot
  * @param {number[]} direction — hacia el observador
- * @returns {Crossing[]}
+ * @param {Int32Array} [pairs] — los únicos lados que mirar, de nearbySides(); si falta, todos
+ * @returns {Crossing[]} en el orden de los lados
  */
-export function findCrossings(knot, direction) {
-    const {vertexCount: n, next, componentOf} = knot;
-    const {x, y, z} = project(knot, viewBasis(direction));
-    const crossings = [];
-    for (let i = 0; i < n; i++) {
-        const i2 = next[i];
-        const ux = x[i2] - x[i], uy = y[i2] - y[i];
-        const minX = Math.min(x[i], x[i2]), maxX = Math.max(x[i], x[i2]);
-        for (let j = i + 1; j < n; j++) {
-            const j2 = next[j];
-            if (j === i2 || j2 === i) continue;
-            if (Math.max(x[j], x[j2]) < minX || Math.min(x[j], x[j2]) > maxX) continue;
-            const vx = x[j2] - x[j], vy = y[j2] - y[j];
-            const det = ux * vy - uy * vx;
-            if (det === 0) continue;
-            const wx = x[j] - x[i], wy = y[j] - y[i];
-            const s = (wx * vy - wy * vx) / det, t = (wx * uy - wy * ux) / det;
-            if (s < 0 || s >= 1 || t < 0 || t >= 1) continue;
-            const iOver = z[i] + s * (z[i2] - z[i]) > z[j] + t * (z[j2] - z[j]);
-            crossings.push({
-                over: iOver ? i + s : j + t,
-                under: iOver ? j + t : i + s,
-                overComponent: componentOf[iOver ? i : j],
-                underComponent: componentOf[iOver ? j : i],
-                // det es la componente hacia el observador de (lado i) × (lado j)
-                sign: (det > 0) === iOver ? 1 : -1,
-            });
-        }
+export function findCrossings(knot, direction, pairs) {
+    const {next, componentOf} = knot, view = project(knot, viewBasis(direction)), {x, y, z} = view;
+    const crossings = [], nearby = pairs ?? touchingBoxes(knot, [view]);
+    for (let k = 0; k < nearby.length; k += 2) {
+        const i = nearby[k], j = nearby[k + 1], i2 = next[i], j2 = next[j];
+        const ux = x[i2] - x[i], uy = y[i2] - y[i], vx = x[j2] - x[j], vy = y[j2] - y[j];
+        const det = ux * vy - uy * vx;
+        if (det === 0) continue;
+        const wx = x[j] - x[i], wy = y[j] - y[i];
+        const s = (wx * vy - wy * vx) / det, t = (wx * uy - wy * ux) / det;
+        if (s < 0 || s >= 1 || t < 0 || t >= 1) continue;
+        const iOver = z[i] + s * (z[i2] - z[i]) > z[j] + t * (z[j2] - z[j]);
+        crossings.push({
+            over: iOver ? i + s : j + t,
+            under: iOver ? j + t : i + s,
+            overComponent: componentOf[iOver ? i : j],
+            underComponent: componentOf[iOver ? j : i],
+            // det es la componente hacia el observador de (lado i) × (lado j)
+            sign: (det > 0) === iOver ? 1 : -1,
+        });
     }
     return crossings;
+}
+
+/**
+ * Los lados que pueden cruzarse mientras cada vértice va en línea recta de un lugar a otro: son pocos, y mirar solo
+ * esos da los mismos cruces en cualquier momento del camino.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {Float64Array} from — xyz de cada vértice al comienzo
+ * @param {Float64Array} to — ídem, al final
+ * @param {number[]} direction — hacia el observador
+ * @returns {Int32Array} de a dos, para findCrossings()
+ */
+export function nearbySides(knot, from, to, direction) {
+    const basis = viewBasis(direction);
+    return touchingBoxes(knot, [from, to].map((positions) => project({...knot, positions}, basis)));
 }
 
 /**
@@ -126,7 +136,47 @@ export function signedCrossings(crossings, componentCount) {
  * @param {ReturnType<typeof viewBasis>} basis
  */
 function project({positions: p, vertexCount: n}, {right, up, toward}) {
-    const along = (axis) => Float64Array.from({length: n}, (_, i) =>
-        p[3 * i] * axis[0] + p[3 * i + 1] * axis[1] + p[3 * i + 2] * axis[2]);
+    const along = ([ax, ay, az]) => {
+        const values = new Float64Array(n);
+        for (let i = 0; i < n; i++) values[i] = p[3 * i] * ax + p[3 * i + 1] * ay + p[3 * i + 2] * az;
+        return values;
+    };
     return {x: along(right), y: along(up), z: along(toward)};
+}
+
+/**
+ * Pares de lados, no vecinos, cuyas cajas en el plano se tocan. Recorre los lados de izquierda a derecha: cada uno se
+ * compara solo con los que empiezan antes de que termine.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {{x: Float64Array, y: Float64Array}[]} views — de project(): la caja de un lado abarca su lugar en todas
+ * @returns {Int32Array} de a dos, i < j, en orden
+ */
+function touchingBoxes({vertexCount: n, next}, views) {
+    const [left, bottom] = [0, 1].map(() => new Float64Array(n).fill(Infinity));
+    const [right, top] = [0, 1].map(() => new Float64Array(n).fill(-Infinity));
+    for (const {x, y} of views) {
+        for (let i = 0; i < n; i++) {
+            const j = next[i];
+            left[i] = Math.min(left[i], x[i], x[j]);
+            right[i] = Math.max(right[i], x[i], x[j]);
+            bottom[i] = Math.min(bottom[i], y[i], y[j]);
+            top[i] = Math.max(top[i], y[i], y[j]);
+        }
+    }
+    const order = Uint32Array.from(left, (_, i) => i).sort((a, b) => left[a] - left[b]);
+    const found = [];
+    for (let a = 0; a < n; a++) {
+        const i = order[a], end = right[i] + SLACK, low = bottom[i] - SLACK, high = top[i] + SLACK;
+        for (let b = a + 1; b < n && left[order[b]] <= end; b++) {
+            const j = order[b];
+            if (bottom[j] > high || top[j] < low || j === next[i] || i === next[j]) continue;
+            found.push(i < j ? i * n + j : j * n + i);
+        }
+    }
+    const pairs = new Int32Array(2 * found.length);
+    Float64Array.from(found).sort().forEach((pair, k) => {
+        pairs[2 * k] = Math.floor(pair / n);
+        pairs[2 * k + 1] = pair % n;
+    });
+    return pairs;
 }

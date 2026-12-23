@@ -89,6 +89,10 @@ tres cruces que cambiaron de orden de a pares, un 3. Si la diferencia no es exac
 posiciones y prueba con cada mitad. Lo que no se puede separar queda sin tipo y no se muestra: con el catálogo, uno en
 mil.
 
+En 4D pasa seguido, porque dos hebras que se atraviesan no son un movimiento, y ahí se llega a partir el cuadro 14
+veces. Por eso los lados que pueden cruzarse en el camino se buscan una sola vez (`nearbySides`), y en cada mitad se
+miran solo esos.
+
 La prueba es que las cuentas cierren: los movimientos tienen que explicar todo cambio en la cantidad de cruces, y solo
 el 1 puede cambiar la suma de los signos. Se sigue siempre el mismo lado de cada eje, así que dar vuelta la vista no
 cuenta.

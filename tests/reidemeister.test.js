@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {KnotSession} from '../src/app/knot-session.js';
-import {CATALOG} from '../src/core/knots/catalog.js';
+import {buildKnot, CATALOG} from '../src/core/knots/catalog.js';
 import {Knot} from '../src/core/knots/knot.js';
-import {findCrossings} from '../src/core/topology/crossings.js';
+import {findCrossings, nearbySides} from '../src/core/topology/crossings.js';
 import {ReidemeisterTracker} from '../src/core/topology/reidemeister.js';
 
 const VIEW = [0, 0, 1];
@@ -71,3 +71,28 @@ test('en todo el catálogo, los movimientos explican cada cambio de los diagrama
     assert.ok(total[1] > 20 && total[2] > 20 && total[3] > 20, JSON.stringify(total));
     assert.ok(total.null < 0.01 * known, JSON.stringify(total));
 });
+
+test('mirar solo los lados cercanos da los mismos cruces en todo el camino', () => {
+    for (const entry of CATALOG) {
+        const knot = buildKnot(entry), from = knot.positions.slice();
+        const to = from.map((v, i) => v * (1 + 0.1 * Math.sin(i)) + 0.5 * Math.cos(1.7 * i));
+        for (const view of AXES) {
+            const pairs = nearbySides(knot, from, to, view);
+            assert.ok(pairs.length < knot.vertexCount ** 2 / 4, `${entry.id}: son pocos`);
+            for (const s of [0, 0.3, 0.5, 1]) {
+                knot.positions.set(from.map((v, i) => v + s * (to[i] - v)));
+                assert.deepEqual(findCrossings(knot, view, pairs), findCrossings(knot, view), `${entry.id} en ${s}`);
+                assert.deepEqual(findCrossings(knot, view, everyPair(knot)), findCrossings(knot, view), entry.id);
+            }
+        }
+    }
+});
+
+/** Todos los pares de lados no vecinos, sin descartar ninguno. */
+function everyPair({vertexCount, next}) {
+    const pairs = [];
+    for (let i = 0; i < vertexCount; i++) {
+        for (let j = i + 1; j < vertexCount; j++) if (j !== next[i] && i !== next[j]) pairs.push(i, j);
+    }
+    return pairs;
+}

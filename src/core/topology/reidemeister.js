@@ -12,7 +12,7 @@
  */
 
 import {shortWay} from '../geometry/curves.js';
-import {findCrossings} from './crossings.js';
+import {findCrossings, nearbySides} from './crossings.js';
 
 /** Cuánto puede correrse un cruce sobre la cuerda, en lados, para seguir siendo el mismo. */
 const MAX_SLIDE = 0.75;
@@ -71,19 +71,23 @@ export class ReidemeisterTracker {
      * @param {Float64Array} to — posiciones en el segundo
      * @param {import('./crossings.js').Crossing[]} after — cruces en ese otro
      * @param {number} depth — cuántas veces más se puede partir
+     * @param {Int32Array} [pairs] — los lados que pueden cruzarse entre los dos momentos; si falta, se los busca
      */
-    _resolve(from, before, to, after, depth) {
+    _resolve(from, before, to, after, depth, pairs) {
         const moves = singleMove(this._knot, before, after);
         if (moves) return moves;
         if (depth === 0) {
             const at = (after[0] ?? before[0]).over;
             return [{type: null, change: after.length - before.length, sign: 0, at}];
         }
-        const middle = from.map((v, i) => (v + to[i]) / 2);
+        // Sirven para todas las mitades: buscarlos cuesta mucho más que mirarlos
+        const nearby = pairs ?? nearbySides(this._knot, from, to, this._direction);
+        const middle = new Float64Array(from.length);
+        for (let i = 0; i < middle.length; i++) middle[i] = (from[i] + to[i]) / 2;
         // Comparte los vecinos y las componentes: solo cambian las posiciones
-        const crossings = findCrossings({...this._knot, positions: middle}, this._direction);
-        return [...this._resolve(from, before, middle, crossings, depth - 1),
-            ...this._resolve(middle, crossings, to, after, depth - 1)];
+        const crossings = findCrossings({...this._knot, positions: middle}, this._direction, nearby);
+        return [...this._resolve(from, before, middle, crossings, depth - 1, nearby),
+            ...this._resolve(middle, crossings, to, after, depth - 1, nearby)];
     }
 }
 
