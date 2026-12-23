@@ -107,6 +107,12 @@ export const STRINGS = Object.freeze({
         limits: 'Si dos nudos tienen polinomios distintos, son distintos. Al revés no vale: hay nudos distintos con el '
             + 'mismo polinomio.',
     }),
+    /** Por id de la casilla: su etiqueta sobre el dibujo (ui/active-layers.js). */
+    layers: Object.freeze({
+        'color-along': 'Color a lo largo', 'auto-rotate': 'Girando', 'color-arcs': 'Tres colores', signs: 'Signos',
+        moves: 'Movimientos', seifert: 'Superficie', four: 'Giro en 4D', untangle: 'Desatar en 4D',
+    }),
+    turnOff: (name) => `Apagar: ${name}`,
     /** Por OverlayPage: el nombre de la página, para quien no la ve. */
     overlay: Object.freeze({enciclopedia: 'Enciclopedia de nudos y enlaces', teoria: 'La teoría detrás de los nudos'}),
     /** La página de teoría. */

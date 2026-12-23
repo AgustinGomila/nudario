@@ -9,6 +9,7 @@ import {findEntry} from '../src/core/knots/encyclopedia.js';
 import {COLORS} from '../src/core/topology/coloring.js';
 import {MoveType} from '../src/core/topology/reidemeister.js';
 import {AXES} from '../src/render/projection-room.js';
+import {LAYERS} from '../src/ui/active-layers.js';
 import {Stage} from '../src/ui/alexander-dialog.js';
 import {Grouping, Kind} from '../src/ui/encyclopedia-page.js';
 import {colorClass, CssClass, ElementId, EncyclopediaId, MOVE_COUNTERS, OptionGroup, OverlayPage, roleClass, TheoryId} from '../src/ui/page.js';
@@ -36,6 +37,16 @@ test('cada tema de la barra tiene su panel, y uno solo está a la vista', () => 
     assert.deepEqual(tabs.map(([, panel, selected, id]) => [id, selected === 'true', panel]),
         panels.map(([, tab, hidden, id]) => [tab, !hidden, id]));
     assert.equal(tabs.filter(([, , selected]) => selected === 'true').length, 1);
+});
+
+test('cada «Saber más» lleva a una sección de la teoría', () => {
+    const targets = [...html.matchAll(/href="teoria\.html#([^"]*)"/g)].map(([, id]) => id);
+    assert.equal(targets.length, html.split('class="more-info"').length - 1);
+    for (const id of targets) assert.ok(theory.includes(`<section id="${id}">`), id);
+});
+
+test('lo que se puede apagar desde el dibujo tiene su etiqueta', () => {
+    assert.deepEqual(Object.keys(STRINGS.layers).sort(), [...LAYERS].sort());
 });
 
 test('las opciones de la página son los valores del código', () => {

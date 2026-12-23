@@ -66,6 +66,7 @@
         <p class="caption-symbol" id="knot-symbol"></p>
         <h2 id="knot-name"></h2>
         <p id="knot-note"></p>
+        <div aria-label="Lo que está prendido" id="layers" role="group"></div>
     </header>
     <footer>
         <p class="status"><span id="phase"></span> · <span id="steps"></span></p>
@@ -78,7 +79,8 @@
     <p class="error" hidden id="error" role="alert"></p>
 </main>
 
-<aside aria-label="Opciones" class="panel">
+<aside aria-label="Opciones" class="panel" id="panel">
+    <button aria-label="Esconder las opciones" class="grip" id="panel-hide" type="button"></button>
     <section aria-labelledby="topic-knots-tab" id="topic-knots" role="tabpanel">
         <h2>Nudos y enlaces</h2>
         <p class="hint">Elegí uno para verlo en 3D y tirar de la cuerda.</p>
@@ -95,7 +97,12 @@
             <label><input name="repulsion" type="radio" value="near"><span>Cercana</span></label>
             <label><input name="repulsion" type="radio" value="far"><span>Lejana</span></label>
         </fieldset>
-        <p class="hint">La cercana acomoda el nudo. La lejana lo abre más y ayuda a desenredar.</p>
+        <p class="hint">La cercana acomoda el nudo. La lejana lo abre y ayuda a desenredar.</p>
+        <details class="more-info">
+            <summary>Saber más</summary>
+            <p>Las partes de la cuerda se empujan entre sí. En ningún paso avanzan tanto como
+                para atravesarse: por eso el nudo es siempre el mismo. <a href="teoria.html#relajacion">En la teoría</a></p>
+        </details>
         <label class="field"><span>Velocidad</span><input id="speed" max="30" min="1" step="1" type="range"></label>
         <label class="field"><span>Grosor</span><input id="radius" max="0.8" min="0.1" step="0.02" type="range"></label>
         <div class="option">
@@ -121,24 +128,40 @@
         <p class="hint">El nudo aplastado sobre cada pared, con sus cruces.</p>
         <div class="option">
             <label class="check"><input id="walls" type="checkbox"><span>Mostrar en las paredes</span></label>
-            <p class="hint">La cantidad de cruces depende de dónde se mire; el polinomio, no.</p>
+            <p class="hint">Cuántos cruces se ven depende de desde dónde se mire.</p>
+            <details class="more-info">
+                <summary>Saber más</summary>
+                <p>Cada pared muestra el nudo aplastado sobre un eje, con la hebra de abajo cortada
+                    en cada cruce. Cambia el dibujo, pero no el nudo ni su polinomio. <a href="teoria.html#diagramas">En la teoría</a></p>
+            </details>
             <div class="dependent">
                 <div class="option">
                     <label class="check"><input id="color-arcs" type="checkbox"><span>Tres colores</span></label>
-                    <p class="hint">En cada cruce se tocan tres arcos: tienen que ser todos iguales o todos distintos. Si se puede
-                        usando más de un color, se puede desde cualquier lado, y entonces el nudo no se deshace.</p>
+                    <p class="hint">Si se puede usando más de uno, el nudo no se deshace.</p>
+                    <details class="more-info">
+                        <summary>Saber más</summary>
+                        <p>En cada cruce se tocan tres arcos: tienen que ser todos iguales o todos
+                            distintos. Si se puede desde un lado, se puede desde cualquiera. <a href="teoria.html#colores">En la teoría</a></p>
+                    </details>
                 </div>
                 <div class="option">
                     <label class="check"><input id="signs" type="checkbox"><span>Signos de los cruces</span></label>
-                    <p class="hint">Siguiendo las flechas, un cruce es + si la hebra de abajo pasa de la derecha a la izquierda de
-                        la de arriba, y − si pasa al revés. En un nudo la suma depende de dónde se mire. En un enlace se marcan los
-                        cruces entre cuerdas distintas, y ahí la suma nunca cambia: es el doble del número de enlace.</p>
+                    <p class="hint">Cada cruce es + o −, según hacia dónde pasa la hebra de abajo.</p>
+                    <details class="more-info">
+                        <summary>Saber más</summary>
+                        <p>Siguiendo las flechas, es + si la de abajo pasa de la derecha a la izquierda de
+                            la de arriba. En un nudo la suma depende de dónde se mire. En un enlace se marcan los
+                            cruces entre cuerdas distintas, y la suma nunca cambia: es el doble del número de enlace. <a href="teoria.html#enlace">En la teoría</a></p>
+                    </details>
                 </div>
                 <div class="option">
                     <label class="check"><input id="moves" type="checkbox"><span>Movimientos de Reidemeister</span></label>
-                    <p class="hint">Por más que se mueva la cuerda, un diagrama solo puede cambiar de tres maneras: un rulo aparece o
-                        se deshace (R1), una hebra pasa sobre otra (R2) o pasa sobre un cruce (R3). Se marcan donde ocurren, y acá se
-                        cuentan los de las tres paredes.</p>
+                    <p class="hint">Las tres únicas maneras en que puede cambiar un diagrama.</p>
+                    <details class="more-info">
+                        <summary>Saber más</summary>
+                        <p>Un rulo aparece o se deshace (R1), una hebra pasa sobre otra (R2) o pasa sobre
+                            un cruce (R3). Se marcan donde ocurren, y se cuentan los de las tres paredes. <a href="teoria.html#diagramas">En la teoría</a></p>
+                    </details>
                     <div class="dependent">
                         <div class="moves">
                             <figure>
@@ -203,8 +226,12 @@
                 <label class="field"><span>Opacidad</span><input id="seifert-opacity" max="1" min="0.1" step="0.05"
                                                                  type="range"></label>
             </div>
-            <p class="hint">Tiene dos caras, una de cada color. Todo nudo es el borde de muchas. El género cuenta sus
-                agujeros, y solo el círculo sin nudo tiene una de género 0: un disco.</p>
+            <p class="hint">Tiene dos caras, una de cada color.</p>
+            <details class="more-info">
+                <summary>Saber más</summary>
+                <p>Todo nudo es el borde de muchas. El género cuenta sus agujeros, y solo el círculo
+                    sin nudo tiene una de género 0: un disco. <a href="teoria.html#seifert">En la teoría</a></p>
+            </details>
         </div>
     </section>
 
@@ -219,24 +246,35 @@
                                                                   min="0.1" step="0.1" type="range"></label>
                 <label class="check"><input id="four-play" type="checkbox"><span>Avanzar solo</span></label>
             </div>
-            <p class="hint">El nudo se apoya en una esfera de cuatro dimensiones, que gira en dos planos a la vez: una vuelta en
-                xw y dos en yw. Se ve su proyección en 3D. Ahí dos tramos pueden atravesarse, pero en 4D están separados y no
-                se tocan nunca: el nudo no cambia.</p>
+            <p class="hint">Parece que la cuerda se atraviesa, pero en 4D no se toca nunca.</p>
+            <details class="more-info">
+                <summary>Saber más</summary>
+                <p>El nudo se apoya en una esfera de cuatro dimensiones, que gira en dos planos a la
+                    vez: una vuelta en xw y dos en yw. Lo que se ve es su proyección en 3D. <a href="teoria.html#cuatro">En la teoría</a></p>
+            </details>
         </div>
         <div class="option">
             <label class="check"><input id="untangle" type="checkbox"><span>Desatar en 4D</span></label>
             <div class="dependent">
                 <p class="height-scale" hidden id="height-scale"><span>w &lt; 0</span><span>w = 0</span><span>w &gt; 0</span></p>
             </div>
-            <p class="hint">En cuatro dimensiones no hay nudos: dos tramos que acá chocarían pasan uno al lado del otro si están a
-                distinta altura en w. Acá parece que se atraviesan, pero no se tocan nunca. Al apagarlo vuelve el nudo de
-                antes.</p>
+            <p class="hint">Con lugar para esquivarse, todo nudo se deshace. Al apagarlo vuelve el de antes.</p>
+            <details class="more-info">
+                <summary>Saber más</summary>
+                <p>Dos tramos que acá chocarían pasan uno al lado del otro si están a distinta altura
+                    en w, la cuarta dimensión. El color muestra esa altura. <a href="teoria.html#cuatro">En la teoría</a></p>
+            </details>
         </div>
     </section>
 
     <section aria-labelledby="topic-data-tab" hidden id="topic-data" role="tabpanel">
         <h2>Datos</h2>
-        <p class="hint">Se calculan con la cuerda tal como está. No cambian aunque se mueva.</p>
+        <p class="hint">Se calculan con la cuerda tal como está, y no cambian aunque se mueva.</p>
+        <details class="more-info">
+            <summary>Saber más</summary>
+            <p>Son invariantes: si dos nudos dan distinto, son distintos. El polinomio de Alexander es el
+                que más distingue de estos. <a href="teoria.html#alexander">En la teoría</a></p>
+        </details>
         <dl>
             <dt>Componentes</dt>
             <dd id="measure-components"></dd>

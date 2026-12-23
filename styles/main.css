@@ -27,8 +27,6 @@
     --height-zero: light-dark(#a9a59b, #b9bcc2);
     --height-above: light-dark(#d2432f, #ff6a4d);
     --error: light-dark(#b3261e, #f28b82);
-    /* alto de la barra superior en el celular: abajo queda pegado el nudo */
-    --topbar: 88px;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     color-scheme: light dark;
 }
@@ -191,7 +189,7 @@ h1, h2, p, dl, dd, fieldset, figure {
     font: 34px/1.15 var(--serif);
 }
 
-.caption p:last-child {
+#knot-note {
     margin-top: 6px;
     color: var(--muted);
 }
@@ -238,6 +236,38 @@ h1, h2, p, dl, dd, fieldset, figure {
     inset: 40% 24px auto;
     text-align: center;
     color: var(--error);
+}
+
+#layers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.chip {
+    padding: 3px 10px;
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    background: var(--panel);
+    color: var(--ink);
+    font: 13px/1.4 system-ui, sans-serif;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.chip::after {
+    content: "×";
+    margin-left: 7px;
+    color: var(--muted);
+}
+
+.chip:hover {
+    background: var(--surface);
+}
+
+.chip[hidden] {
+    display: none;
 }
 
 /* Lo que hace falta con cualquier tema abierto */
@@ -316,6 +346,27 @@ h1, h2, p, dl, dd, fieldset, figure {
 
 .option:not(:has(> .check input:checked)) > .dependent {
     display: none;
+}
+
+/* Esconde el panel, que solo hace falta en el celular */
+.grip {
+    display: none;
+}
+
+.more-info {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.more-info summary {
+    width: fit-content;
+    color: var(--accent);
+    cursor: pointer;
+}
+
+.more-info p {
+    margin-top: 4px;
 }
 
 .more a {
@@ -516,7 +567,7 @@ dd {
     font-weight: 600;
 }
 
-:is(button, input, a):focus-visible, .segmented input:focus-visible + span {
+:is(button, input, a, summary):focus-visible, .segmented input:focus-visible + span {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
@@ -798,49 +849,70 @@ dl + .actions {
         display: none;
     }
 
+    /* Barra, nudo, hoja con las opciones y temas abajo, al alcance del pulgar */
     body {
-        height: auto;
-        min-height: 100dvh;
-        grid-template: auto auto 1fr / minmax(0, 1fr);
+        grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+        padding-bottom: 50px;
     }
 
     .topbar {
-        position: sticky;
-        top: 0;
-        z-index: 2;
-        flex-wrap: wrap;
         gap: 0;
-        height: var(--topbar);
-        padding: 0 6px 0 16px;
+        padding: 0 4px 0 16px;
     }
 
-    .topbar :is(button, a) {
-        padding: 11px 10px 9px;
-    }
-
-    .topbar nav {
-        order: 1;
-        width: 100%;
-        margin-left: -8px;
-    }
-
-    .topbar nav button {
-        padding-inline: 8px;
+    .topbar-end :is(button, a) {
+        padding: 12px 6px 10px;
         font-size: 14px;
     }
 
-    .stage {
-        position: sticky;
-        top: var(--topbar);
+    .topbar nav {
+        position: fixed;
+        inset: auto 0 0;
         z-index: 1;
-        height: 56dvh;
-        background: var(--stage);
+        height: 50px;
+        border-top: 1px solid var(--line);
+        background: var(--panel);
+    }
+
+    .topbar nav button {
+        flex: 1 0 auto;
+        padding: 0 5px;
+        border-top: 2px solid transparent;
+        border-bottom: 0;
+        font-size: 13px;
     }
 
     .panel {
+        height: 40dvh;
+        padding-top: 0;
         border-left: 0;
         border-top: 1px solid var(--line);
-        overflow: visible;
+    }
+
+    .panel.is-collapsed {
+        display: none;
+    }
+
+    .grip {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: 26px;
+        border: 0;
+        background: var(--panel);
+        cursor: pointer;
+    }
+
+    .grip::before {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 4px;
+        margin: 0 auto;
+        border-radius: 2px;
+        background: var(--muted);
     }
 
     .caption {
@@ -862,12 +934,17 @@ dl + .actions {
     }
 
     .status {
-        font-size: 13px;
+        font-size: 12px;
     }
 
     .toolbar button {
         min-width: 0;
-        padding: 7px 10px;
+        padding: 6px 8px;
+        font-size: 14px;
+    }
+
+    #layers {
+        margin-top: 6px;
     }
 
     .popup {
@@ -876,6 +953,21 @@ dl + .actions {
 
     .catalog {
         grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    }
+}
+
+@media (max-width: 355px) {
+    .topbar {
+        padding-left: 10px;
+    }
+
+    .topbar h1 {
+        font-size: 19px;
+    }
+
+    .topbar-end :is(button, a) {
+        padding-inline: 4px;
+        font-size: 13px;
     }
 }
 
@@ -967,7 +1059,7 @@ dl + .actions {
     display: none;
 }
 
-@media (max-width: 1000px) {
+@media (min-width: 801px) and (max-width: 1000px) {
     .topbar {
         gap: 8px;
         padding: 0 10px 0 16px;
@@ -979,16 +1071,6 @@ dl + .actions {
 }
 
 @media (max-width: 800px) {
-    .topbar {
-        gap: 0;
-        padding-right: 4px;
-    }
-
-    .topbar-end :is(button, a) {
-        padding-inline: 6px;
-        font-size: 14px;
-    }
-
     .overlay {
         width: 100vw;
         height: 100dvh;

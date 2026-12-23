@@ -8,6 +8,7 @@ import {DEGREE} from '../core/geometry/rotation.js';
 import {buildKnot, CATALOG, catalogEntry} from '../core/knots/catalog.js';
 import {MoveType} from '../core/topology/reidemeister.js';
 import {drawThumbnail} from '../render/thumbnail.js';
+import {ActiveLayers} from './active-layers.js';
 import {polynomialText} from './polynomial-text.js';
 import {CssClass, ElementId, findElement, MOVE_COUNTERS, optionsOf, OptionGroup} from './page.js';
 import {knotText, STRINGS} from './strings.js';
@@ -83,7 +84,8 @@ export class ControlPanel {
         this._view = view;
         this._onSelect = onSelect;
         this._cards = new Map();
-        new TopicTabs(this._element(ElementId.TOPICS));
+        new TopicTabs(this._element(ElementId.TOPICS), this._element(ElementId.PANEL), this._element(ElementId.PANEL_HIDE));
+        this._layers = new ActiveLayers(document);
         this._buildCatalog();
         this.showTheme(theme);
         this._bindControls(onRecenter);
@@ -136,6 +138,11 @@ export class ControlPanel {
     /** @param {Object<number, number>} counts — movimientos de Reidemeister, por MoveType */
     showMoves(counts) {
         for (const type of Object.values(MoveType)) this._text(MOVE_COUNTERS[type], String(counts[type]));
+    }
+
+    /** Etiquetas de lo que está prendido. */
+    showLayers() {
+        this._layers.update();
     }
 
     /** @param {{pieces: number, genus: number}|null} shape — null: no se muestra @param {number|null} minimum */
@@ -268,7 +275,7 @@ export class ControlPanel {
      */
     _onKey(e) {
         // En un control o en una ventana abierta, las teclas son de ahí
-        if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, input, dialog')) return;
+        if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, input, summary, a, dialog')) return;
         const action = {
             ' ': () => this._toggleRelaxing(), r: () => this._restart(), c: () => this._onRecenter(),
         }[e.key.toLowerCase()];

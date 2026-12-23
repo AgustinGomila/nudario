@@ -27,6 +27,24 @@ export default async (p) => {
         p.cuadros(1);
     }
 
+    // Lo prendido se ve, y se apaga, desde cualquier tema
+    const etiquetas = () => [...document.querySelectorAll('.chip')].filter((e) => e.checkVisibility());
+    for (const id of ['seifert', 'four', 'signs']) p.cambiar(id, true);
+    p.$('topic-knots-tab').click();
+    p.cuadros(1);
+    p.exigir(etiquetas().map((e) => e.textContent).join() === 'Signos,Superficie,Giro en 4D', 'una etiqueta por cada cosa prendida');
+    etiquetas().at(-1).click();
+    p.cuadros(1);
+    p.exigir(!p.$('four').checked && p.app.session.four === null && etiquetas().length === 2, 'tocarla la apaga');
+    p.cambiar('walls', false);
+    p.cuadros(1);
+    p.exigir(etiquetas().length === 1, 'sin paredes no hay signos');
+    p.cambiar('walls', true);
+    p.cuadros(1);
+    for (const etiqueta of etiquetas()) etiqueta.click();
+    p.cuadros(1);
+    p.exigir(etiquetas().length === 0, 'no queda ninguna');
+
     // Con el teclado: las flechas dan la vuelta
     temas.at(-1).click();
     temas.at(-1).dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true, cancelable: true}));

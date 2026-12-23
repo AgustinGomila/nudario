@@ -162,6 +162,10 @@ no prende ni apaga nada. Los botones de la simulación están debajo del nudo, p
 Lo que depende de otra opción va en un `.dependent` dentro de su `.option`: el CSS lo muestra recién cuando está marcada.
 Para agregar un tema alcanza con su botón y su `section` en `index.html`; `tests/page.test.js` comprueba que coincidan.
 
+Cada opción se explica en una frase; el resto va en su «Saber más», que lleva a la sección de la teoría. `ActiveLayers` pone
+una etiqueta sobre el dibujo por cada cosa prendida, y tocarla la apaga. En el celular los temas van abajo, y el panel es
+una hoja que se esconde con su manija o tocando el tema abierto.
+
 ## Páginas sobre el simulador
 
 La enciclopedia y la teoría son páginas completas, que se pueden abrir solas. Desde la app, `PageOverlay` las muestra en un

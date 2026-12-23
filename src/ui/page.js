@@ -18,6 +18,9 @@ export const ElementId = Object.freeze({
     STEPS: 'steps',
     ERROR: 'error',
     TOPICS: 'topics',
+    PANEL: 'panel',
+    PANEL_HIDE: 'panel-hide',
+    LAYERS: 'layers',
     OVERLAY: 'overlay',
     OVERLAY_BODY: 'overlay-body',
     OVERLAY_APART: 'overlay-apart',
@@ -103,7 +106,7 @@ export const OptionGroup = Object.freeze({
 
 /** @enum {string} — clases que pone el código */
 export const CssClass = Object.freeze({
-    CARD: 'card', CARDS: 'cards', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
+    CARD: 'card', CARDS: 'cards', CHIP: 'chip', COLLAPSED: 'is-collapsed', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
     MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',
     CURRENT: 'is-current', FOCUSED: 'is-focused', STRUCK: 'is-struck', BROKEN: 'is-broken',
     DIAGRAM: 'diagram', PAINTABLE: 'paintable', HIT: 'hit', WRONG: 'is-wrong',

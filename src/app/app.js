@@ -137,6 +137,7 @@ export class App {
         }
         this.panel.showFour(session.four !== null, session.fourAngle);
         this.panel.showUntangling(session.untangler !== null);
+        this.panel.showLayers();
         if (session.knot !== this._drawnKnot) {
             this._drawnKnot = session.knot;
             this.renderer.setKnot(session.knot);
