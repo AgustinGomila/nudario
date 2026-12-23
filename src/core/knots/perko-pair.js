@@ -5,10 +5,12 @@
  * El recorrido no está escrito, se calcula: se relajan los dos por separado, que no corta la cuerda, hasta que tienen
  * casi la misma forma. Se va de uno a esa forma, y de ahí al otro por su relajación al revés. Mientras tanto se gira,
  * para terminar mirándolo de donde se dibuja el segundo. El tramo del medio, de una forma a la otra, es en línea recta:
- * que tampoco ahí se toquen las hebras lo comprueba tests/perko-pair.test.js.
+ * como ahí nada las frena, se separan las hebras que quedan muy juntas. Que no se toquen en ningún momento lo comprueba
+ * tests/perko-pair.test.js.
  */
 
 import {rotateVectors} from '../geometry/rotation.js';
+import {segmentDistance} from '../geometry/segments.js';
 import {reindex, superpose} from '../geometry/superpose.js';
 import {cross} from '../geometry/vectors.js';
 import {Relaxer} from '../dynamics/relaxer.js';
@@ -31,6 +33,16 @@ const VERTICES = 84;
 const STEPS_PER_KEY = 4, STEPS_PER_PAUSE = 40;
 /** Partes en que se divide el giro, que acompaña a la relajación del primero. */
 const TILTING_KEYS = 60;
+/** Partes del tramo recto entre las dos formas. */
+const MIDDLE_KEYS = 60;
+/** Distancia entre hebras, en lados, que se cuida en ese tramo: más que el ancho con que se las dibuja. */
+const APART = 0.95;
+/** Vueltas para separarlas: al correr una se puede acercar a otra. */
+const SEPARATING_ROUNDS = 12;
+/** Cuánto se parece, en cada vuelta, lo que se corre un vértice a lo que se corren sus vecinos: 0..1. */
+const SHARED = 0.5;
+/** Lados de distancia sobre la cuerda desde los que se los separa: los más cercanos son la misma hebra. */
+const SEPARATING_GAP = 3;
 /** Momentos del recorrido, separados por el mismo movimiento de la cuerda. */
 export const FRAME_COUNT = 400;
 
@@ -59,10 +71,13 @@ export function* perkoPath() {
     const tilt = tiltOf(axis, angle);
     const aligned = evenly(start, TILTING_KEYS).map((positions) => (
         rotated(rotated(reindex(positions, step, shift), axis, angle), tilt.axis, -tilt.angle)));
-    const keys = [
-        ...aligned.map((positions, k) => rotated(positions, tilt.axis, tilt.angle * k / (aligned.length - 1))),
-        ...end.toReversed(),
-    ];
+    const tilted = aligned.map((positions, k) => rotated(positions, tilt.axis, tilt.angle * k / (aligned.length - 1)));
+    const middle = [];
+    for (const positions of evenly([tilted.at(-1), end.at(-1)], MIDDLE_KEYS).slice(1, -1)) {
+        middle.push(separated(positions));
+        yield;
+    }
+    const keys = [...tilted, ...middle, ...end.toReversed()];
     yield;
     const frames = [], tracker = new ReidemeisterTracker(FRONT), {components} = perkoKnot(PERKO_PAIR.to.code);
     const moving = new Knot(keys[0].slice(), components);
@@ -91,6 +106,38 @@ function* relaxation({code, steps}) {
         if (k % STEPS_PER_PAUSE === 0) yield;
     }
     return keys;
+}
+
+/**
+ * La misma cuerda, con las hebras a unos APART. Cada par se empuja por sus puntos más cercanos, sin cambiar de lado, y
+ * lo que se corre cada vértice se reparte con sus vecinos, para que la cuerda se curve en vez de quebrarse.
+ * @param {Float64Array} positions — de una sola cuerda
+ * @returns {Float64Array}
+ */
+function separated(positions) {
+    const p = positions.slice(), count = p.length / 3, contact = new Float64Array(5);
+    for (let round = 0; round < SEPARATING_ROUNDS; round++) {
+        const moved = p.map((v, i) => v - positions[i]), length = p.length;
+        for (let i = 0; i < length; i++) {
+            const beside = (moved[(i + 3) % length] + moved[(i + length - 3) % length]) / 2;
+            p[i] += SHARED * (beside - moved[i]);
+        }
+        for (let a = 0; a < count; a++) {
+            for (let b = a + SEPARATING_GAP; b < Math.min(count, a + count - SEPARATING_GAP + 1); b++) {
+                const [a2, b2] = [(a + 1) % count, (b + 1) % count], d = segmentDistance(p, a, a2, b, b2, contact);
+                if (d >= APART) continue;
+                const [s, t] = contact, push = (APART - d) / (2 * d);
+                for (let c = 0; c < 3; c++) {
+                    const move = push * contact[2 + c];
+                    p[3 * a + c] += (1 - s) * move;
+                    p[3 * a2 + c] += s * move;
+                    p[3 * b + c] -= (1 - t) * move;
+                    p[3 * b2 + c] -= t * move;
+                }
+            }
+        }
+    }
+    return p;
 }
 
 /**

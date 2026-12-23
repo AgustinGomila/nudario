@@ -17,15 +17,17 @@ const path = perkoPath();
 let step = path.next();
 while (!step.done) step = path.next();
 const frames = step.value;
+/** Ancho de la cuerda en el dibujo de la página, en lados (ui/perko-bench.js). */
+const DRAWN_WIDTH = 0.6;
 
 const jonesOf = (code) => jonesPolynomial(codedTopology(code), codedTopology(code).crossings);
 const entryOf = (symbol) => ENCYCLOPEDIA.find((entry) => entry.symbol === symbol);
-/** La menor distancia entre dos lados que no se tocan. */
-const clearance = ({positions, vertexCount: n}) => {
+/** La menor distancia entre dos lados que están al menos a `gap` lados sobre la cuerda. */
+const clearance = ({positions, vertexCount: n}, gap = 2) => {
     let least = Infinity;
     for (let a = 0; a < n; a++) {
-        for (let b = a + 2; b < n; b++) {
-            if ((b + 1) % n !== a) least = Math.min(least, segmentDistance(positions, a, a + 1, b, (b + 1) % n));
+        for (let b = a + gap; b < n; b++) {
+            if (a + n - b >= gap) least = Math.min(least, segmentDistance(positions, a, a + 1, b, (b + 1) % n));
         }
     }
     return least;
@@ -70,6 +72,11 @@ test('en ningún momento se toca la cuerda', () => {
         // Dos lados que se mueven menos que la mitad de lo que los separa no llegan a tocarse
         assert.ok(2 * most < clearance(before), `${k}: ${most} de ${clearance(before)}`);
     }
+});
+
+test('las hebras no se acercan más que el ancho con que se las dibuja', () => {
+    // Si no, se ve cómo una atraviesa a la otra
+    frames.forEach(({knot}, k) => assert.ok(clearance(knot, 3) > DRAWN_WIDTH, `${k}: ${clearance(knot, 3)}`));
 });
 
 test('cada cambio del dibujo es un movimiento de Reidemeister, con dos rulos, los menos posibles', () => {
