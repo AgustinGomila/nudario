@@ -133,7 +133,7 @@ export const SPANISH = Object.freeze({
     /** Qué es cada pieza de un dibujo (ui/knot-text.js elige cuál corresponde). */
     identity: Object.freeze({
         unlinked: 'Sus polinomios son los de cuerdas sueltas: es probable que se puedan separar.',
-        unknownLink: 'Es un enlace que no está en la enciclopedia.',
+        unknownLink: 'Es un enlace que no está en el catálogo.',
         unknownKnot: (crossings) => `No es ningún nudo de hasta ${crossings} cruces: necesita más.`,
         circle: 'No está anudado: es un círculo.',
         likelyCircle: 'Parece un círculo sin anudar.',
@@ -209,7 +209,7 @@ export const SPANISH = Object.freeze({
     tourEnd: 'Terminar',
     turnOff: (name) => `Apagar: ${name}`,
     /** Por OverlayPage: el nombre de la página, para quien no la ve. */
-    overlay: Object.freeze({enciclopedia: 'Enciclopedia de nudos y enlaces', teoria: 'La teoría detrás de los nudos'}),
+    overlay: Object.freeze({enciclopedia: 'Catálogo de nudos y enlaces', teoria: 'La teoría detrás de los nudos'}),
     /** La página de teoría. */
     theory: Object.freeze({
         error: 'No se pudieron calcular los diagramas y las tablas. El texto está completo.',
@@ -251,13 +251,13 @@ export const SPANISH = Object.freeze({
                 : '¡Se cumple, y con más de un color! Entonces no se puede deshacer.';
         },
     }),
-    /** Nombre y nota en la app de uno que está solo en la enciclopedia. */
+    /** Nombre y nota en la app de uno que está solo en el catálogo. */
     unnamed: ({symbol, components, crossings}) => ({
         name: `${components > 1 ? 'Enlace' : 'Nudo'} ${symbol}`,
-        note: `De la enciclopedia: ${plural(crossings, 'cruce', 'cruces')} como mínimo.`,
+        note: `Del catálogo: ${plural(crossings, 'cruce', 'cruces')} como mínimo.`,
     }),
     encyclopedia: Object.freeze({
-        error: 'No se pudo armar la enciclopedia: hace falta un navegador más nuevo.',
+        error: 'No se pudo armar el catálogo: hace falta un navegador más nuevo.',
         /** Debajo del símbolo, en la ficha. */
         shortName: ({known, crossings}) => (known ? SPANISH.knots[known].name : crossings === 0 ? 'Círculo' : ''),
         title: (entry) => [entry.symbol, SPANISH.encyclopedia.shortName(entry)].filter(Boolean).join(' · '),

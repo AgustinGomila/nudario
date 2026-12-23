@@ -141,7 +141,7 @@ test('lo que se dice de cada dibujo', () => {
         /^Son 2 piezas sueltas\. 1: No está.* 2: Es este/);
     const unknown = {entries: [], unlinked: false, certain: false};
     assert.match(identityText([{...unknown, components: 1}]), /más/);
-    assert.match(identityText([{...unknown, components: 2}]), /no está en la enciclopedia/);
+    assert.match(identityText([{...unknown, components: 2}]), /no está en el catálogo/);
     assert.match(identityText([{...unknown, components: 1, entries: [ENCYCLOPEDIA[1], ENCYCLOPEDIA[1]],
         certain: true}]),
         /a continuación/);

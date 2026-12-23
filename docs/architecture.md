@@ -207,7 +207,7 @@ recorrido, el nudo y las opciones que hacen falta; los textos están en `STRINGS
 
 ## Páginas sobre el simulador
 
-La enciclopedia y la teoría son páginas completas, que se pueden abrir solas. Desde la app, `PageOverlay` las muestra en
+El catálogo y la teoría son páginas completas, que se pueden abrir solas. Desde la app, `PageOverlay` las muestra en
 un marco dentro de una ventana, y sigue los enlaces entre ellas sin salir. Mientras tanto no se simula ni se dibuja, así
 que el nudo queda como estaba. `Navigation` mantiene la dirección: `#nudo-8-5`, `#enciclopedia`, `#teoria/colores`.
 
@@ -226,7 +226,10 @@ paso.
 eje paralelo al espejo, la silueta es exactamente la del otro y solo cambia qué hebra pasa por arriba: se detiene ahí y
 marca los cruces. Gira uno por vez, porque con los dos a media vuelta dejarían de coincidir.
 
-## Enciclopedia
+## Catálogo
+
+En la página se llama «Catálogo». El archivo, la dirección y el código conservan el nombre anterior, `enciclopedia` y
+`encyclopedia`, para no romper los enlaces ya compartidos. `core/knots/catalog.js` es otra cosa: los once del panel.
 
 `core/knots/encyclopedia.js` no guarda datos calculados: solo la notación de Conway de cada nudo o enlace, en el orden
 de las tablas de Rolfsen. Todo lo demás sale de ahí.
@@ -236,7 +239,7 @@ de las tablas de Rolfsen. Todo lo demás sale de ahí.
 - `invariantsOf()` calcula los invariantes. El de Jones separa a todos los de la lista entre sí, y así
   `tests/encyclopedia.test.js` comprueba que no haya repetidos; los determinantes confirman la numeración.
 - La página relaja uno por cuadro antes de dibujarlo, con la misma relajación que la app.
-- `findEntry` (`core/knots/entries.js`) busca en el catálogo, en la enciclopedia y entre los dibujos.
+- `findEntry` (`core/knots/entries.js`) busca en los del panel, en el catálogo y entre los dibujos.
 
 Para agregar uno alcanza con su notación en `TABLE`, si su cantidad de cruces y de cuerdas ya tiene lugar.
 
@@ -246,7 +249,7 @@ Para agregar uno alcanza con su notación en `TABLE`, si su cantidad de cruces y
 su id (`dibujo-<puntos>-<cruces>`), y por eso en la dirección: no se guarda nada. `entries.js` lo pasa a 3D subiendo y
 bajando la cuerda en cada cruce, y comprueba que el resultado tenga los mismos polinomios que el dibujo.
 
-`identify.js` compara los polinomios de Alexander y de Jones con los de la enciclopedia. En un enlace, el sentido de las
+`identify.js` compara los polinomios de Alexander y de Jones con los del catálogo. En un enlace, el sentido de las
 cuerdas de un dibujo es casual: ahí compara los coeficientes de Jones y los números de enlace sin signo. Cada grupo de
 cuerdas que no se cruza con el resto se identifica aparte.
 

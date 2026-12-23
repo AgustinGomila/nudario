@@ -55,7 +55,7 @@ completa y funciona sin conexión.
 - Giro del nudo sobre el eje que se elija. Los dos giros tienen velocidad regulable.
 - El polinomio de Alexander paso a paso: arcos, una ecuación por cruce, matriz y determinante, sobre el nudo tal como
   está.
-- Una enciclopedia con los nudos primos de hasta ocho cruces y los enlaces de hasta siete, clasificados por cruces,
+- Un catálogo con los nudos primos de hasta ocho cruces y los enlaces de hasta siete, clasificados por cruces,
   determinante, género y otros invariantes. Cada uno se abre en 3D.
 - Dibujar un nudo a mano: la página dice cuál es, lo muestra en 3D y se puede compartir con su dirección.
 - Exportar el nudo como se ve, a STL para imprimirlo en 3D o a OBJ para otro programa, con sus medidas en milímetros.
@@ -73,12 +73,12 @@ sistema, o se elige en la misma barra. Las opciones del panel quedan guardadas e
 src/
   core/        Matemática pura, sin navegador
     geometry/  Curvas y distancia entre segmentos
-    knots/     Nudo, generadores, catálogo y enciclopedia; dibujos a mano e identificación
+    knots/     Nudo, generadores, catálogo; dibujos a mano e identificación
     topology/  Cruces, diagramas, coloreos, número de enlace, polinomios de Alexander y de Jones,
                  movimientos de Reidemeister, superficie de Seifert
     dynamics/  Relajación que conserva el nudo, y desatado en 4D
   render/      Cámara, tubo, paredes con diagramas, WebGL2, miniaturas, archivos STL y OBJ
-  ui/          Barra de temas, panel, ventanas, recorridos, páginas de teoría y enciclopedia, textos por idioma y tema
+  ui/          Barra de temas, panel, ventanas, recorridos, páginas de teoría y catálogo, textos por idioma y tema
   app/         Sesión, puntero, dirección de la página y bucle de cuadros
 en/            Las tres páginas en inglés; las de español están en la raíz
 iconos/        Los íconos de la app instalada

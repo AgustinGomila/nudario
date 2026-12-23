@@ -54,7 +54,7 @@ screen and works offline.
   the fourth.
 - Rotation of the knot around the axis of your choice. Both rotations have adjustable speed.
 - The Alexander polynomial step by step: arcs, one equation per crossing, matrix and determinant, on the knot as it is.
-- An encyclopedia with the prime knots with up to eight crossings and the prime links with up to seven, classified by
+- A catalog with the prime knots with up to eight crossings and the prime links with up to seven, classified by
   crossings, determinant, genus and other invariants. Each one opens in 3D.
 - Drawing a knot by hand: the page says which one it is, shows it in 3D, and it can be shared through its address.
 - Exporting the knot as it looks, to STL for 3D printing or to OBJ for another program, with its measurements in
@@ -73,12 +73,12 @@ theme: it follows the system, or is chosen in the same bar. The panel options ar
 src/
   core/        Pure mathematics, no browser
     geometry/  Curves and distance between segments
-    knots/     Knot, generators, catalog and encyclopedia; hand drawings and identification
+    knots/     Knot, generators, catalog; hand drawings and identification
     topology/  Crossings, diagrams, colorings, linking number, Alexander and Jones polynomials,
                  Reidemeister moves, Seifert surface
     dynamics/  Relaxation that preserves the knot, and untying in 4D
   render/      Camera, tube, walls with diagrams, WebGL2, thumbnails, STL and OBJ files
-  ui/          Topic bar, panel, windows, tours, theory and encyclopedia pages, texts by language and theme
+  ui/          Topic bar, panel, windows, tours, theory and catalog pages, texts by language and theme
   app/         Session, pointer, page address and frame loop
 en/            The three pages in English; the Spanish ones are in the root
 iconos/        The icons of the installed app

@@ -112,7 +112,7 @@ export const ENGLISH = Object.freeze({
     }),
     identity: Object.freeze({
         unlinked: 'Its polynomials are those of loose ropes: they can probably be separated.',
-        unknownLink: 'It is a link that is not in the encyclopedia.',
+        unknownLink: 'It is a link that is not in the catalog.',
         unknownKnot: (crossings) => `It is not any knot with up to ${crossings} crossings: it needs more.`,
         circle: 'It is not knotted: it is a circle.',
         likelyCircle: 'It looks like an unknotted circle.',
@@ -184,7 +184,7 @@ export const ENGLISH = Object.freeze({
     tourNext: 'Next',
     tourEnd: 'Finish',
     turnOff: (name) => `Turn off: ${name}`,
-    overlay: Object.freeze({enciclopedia: 'Encyclopedia of knots and links', teoria: 'The theory behind knots'}),
+    overlay: Object.freeze({enciclopedia: 'Catalog of knots and links', teoria: 'The theory behind knots'}),
     theory: Object.freeze({
         error: 'The diagrams and tables could not be calculated. The text is complete.',
         view: (crossings) => plural(crossings, 'crossing', 'crossings'),
@@ -219,10 +219,10 @@ export const ENGLISH = Object.freeze({
     }),
     unnamed: ({symbol, components, crossings}) => ({
         name: `${components > 1 ? 'Link' : 'Knot'} ${symbol}`,
-        note: `From the encyclopedia: at least ${plural(crossings, 'crossing', 'crossings')}.`,
+        note: `From the catalog: at least ${plural(crossings, 'crossing', 'crossings')}.`,
     }),
     encyclopedia: Object.freeze({
-        error: 'The encyclopedia could not be built: a newer browser is required.',
+        error: 'The catalog could not be built: a newer browser is required.',
         shortName: ({known, crossings}) => (known ? ENGLISH.knots[known].name : crossings === 0 ? 'Circle' : ''),
         title: (entry) => [entry.symbol, ENGLISH.encyclopedia.shortName(entry)].filter(Boolean).join(' · '),
         count: (items) => {
