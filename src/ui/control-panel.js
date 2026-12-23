@@ -9,22 +9,64 @@ import {buildKnot, CATALOG, catalogEntry} from '../core/knots/catalog.js';
 import {MoveType} from '../core/topology/reidemeister.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {polynomialText} from './polynomial-text.js';
-import {
-    CssClass, ElementId, findElement, MOVE_COUNTERS, optionsOf, OptionGroup,
-} from './page.js';
+import {CssClass, ElementId, findElement, MOVE_COUNTERS, optionsOf, OptionGroup} from './page.js';
 import {STRINGS} from './strings.js';
 import {themeChoice} from './theme.js';
 
 const THUMBNAIL_SIZE = 128;
 
+/** Controles deslizantes, con la opción de ViewOptions que cambia cada uno. */
+const VIEW_NUMBERS = Object.freeze([
+    [ElementId.RADIUS, 'radius'],
+    [ElementId.SPEED, 'stepsPerFrame'],
+    [ElementId.SEIFERT_OPACITY, 'seifertOpacity'],
+    [ElementId.FOUR_SPEED, 'fourSpeed'],
+    [ElementId.ROTATION_SPEED, 'rotationSpeed'],
+]);
+/** Casillas, ídem. */
+const VIEW_CHECKS = Object.freeze([
+    [ElementId.WALLS, 'walls'],
+    [ElementId.COLOR_ARCS, 'colorArcs'],
+    [ElementId.SIGNS, 'signs'],
+    [ElementId.MOVES, 'moves'],
+    [ElementId.HOLD_MOVES, 'holdMoves'],
+    [ElementId.SEIFERT, 'seifert'],
+    [ElementId.FOUR_PLAY, 'fourPlay'],
+    [ElementId.COLOR_ALONG, 'colorAlong'],
+    [ElementId.AUTO_ROTATE, 'autoRotate'],
+]);
+/** Los que solo sirven en 4D. */
+const FOUR_CONTROLS = Object.freeze([ElementId.FOUR_PLAY, ElementId.FOUR_ANGLE, ElementId.FOUR_SPEED]);
+
+/**
+ * Lo que el panel usa de la sesión.
+ * @typedef {Object} PanelSession
+ * @property {import('../core/knots/catalog.js').CatalogEntry} entry — el nudo elegido
+ * @property {boolean} relaxing
+ * @property {string} repulsion — Repulsion
+ * @property {Object|null} four — null: no está en 4D
+ * @property {number} fourAngle — radianes
+ * @property {(on: boolean) => void} setFour
+ */
+
+/**
+ * Datos del nudo a la vista.
+ * @typedef {Object} Measures
+ * @property {number[]} polynomial — de Alexander, por potencia de t
+ * @property {number} determinant
+ * @property {number} colorings — cuántos coloreos con tres colores
+ * @property {ReturnType<typeof import('../core/topology/crossings.js').linkingNumbers>} linking
+ * @property {boolean} intact — conserva el polinomio con el que empezó
+ * @property {number} components
+ * @property {number} length — de la cuerda, en lados
+ */
+
 export class ControlPanel {
     /**
      * @param {Document} document
      * @param {Object} options
-     * @param {import('../app/knot-session.js').KnotSession} options.session
-     * @param {{radius: number, walls: boolean, colorArcs: boolean, signs: boolean, moves: boolean, holdMoves: boolean,
-     *   seifert: boolean, seifertOpacity: number, colorAlong: boolean, fourPlay: boolean, fourSpeed: number, autoRotate: boolean,
-     *   rotationAxis: 'x'|'y'|'z', rotationSpeed: number, stepsPerFrame: number}} options.view
+     * @param {PanelSession} options.session
+     * @param {import('./view-options.js').ViewOptions} options.view — el panel la modifica
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
      * @param {() => void} options.onRecenter
@@ -75,7 +117,7 @@ export class ControlPanel {
         this._text(ElementId.RELAX_TOGGLE, this._session.relaxing ? STRINGS.pause : STRINGS.relax);
     }
 
-    /** @param {ReturnType<import('../app/knot-session.js').KnotSession['measure']>} measures */
+    /** @param {Measures} measures */
     showMeasures({polynomial, determinant, linking, colorings, intact, components}) {
         this._text(ElementId.MEASURE_COMPONENTS, String(components));
         this._text(ElementId.MEASURE_POLYNOMIAL, polynomialText(polynomial));
@@ -100,7 +142,7 @@ export class ControlPanel {
     /** @param {boolean} on @param {number} angle — radianes */
     showFour(on, angle) {
         this._element(ElementId.FOUR).checked = on;
-        for (const id of [ElementId.FOUR_PLAY, ElementId.FOUR_ANGLE, ElementId.FOUR_SPEED]) this._element(id).disabled = !on;
+        for (const id of FOUR_CONTROLS) this._element(id).disabled = !on;
         this._element(ElementId.RELAX_TOGGLE).disabled = on;
         const degrees = String(Math.round(angle / DEGREE));
         if (this._element(ElementId.FOUR_ANGLE).value !== degrees) this._element(ElementId.FOUR_ANGLE).value = degrees;
@@ -134,63 +176,16 @@ export class ControlPanel {
         this._element(ElementId.RESTART).addEventListener('click', () => this._restart());
         this._element(ElementId.RECENTER).addEventListener('click', onRecenter);
 
-        this._bindNumber(ElementId.RADIUS, view.radius, (v) => {
-            view.radius = v;
-        });
-        this._bindNumber(ElementId.SPEED, view.stepsPerFrame, (v) => {
-            view.stepsPerFrame = v;
-        });
-        this._bindCheck(ElementId.WALLS, view.walls, (v) => {
-            view.walls = v;
-            this._enableWallControls();
-        });
-        this._bindCheck(ElementId.COLOR_ARCS, view.colorArcs, (v) => {
-            view.colorArcs = v;
-        });
-        this._bindCheck(ElementId.SIGNS, view.signs, (v) => {
-            view.signs = v;
-        });
-        this._bindCheck(ElementId.MOVES, view.moves, (v) => {
-            view.moves = v;
-            this._enableWallControls();
-        });
-        this._bindCheck(ElementId.HOLD_MOVES, view.holdMoves, (v) => {
-            view.holdMoves = v;
-        });
-        this._enableWallControls();
-        this._bindCheck(ElementId.SEIFERT, view.seifert, (v) => {
-            view.seifert = v;
-            this._element(ElementId.SEIFERT_OPACITY).disabled = !v;
-        });
-        this._bindNumber(ElementId.SEIFERT_OPACITY, view.seifertOpacity, (v) => {
-            view.seifertOpacity = v;
-        });
-        this._element(ElementId.SEIFERT_OPACITY).disabled = !view.seifert;
+        for (const [id, option] of VIEW_NUMBERS) this._bindNumber(id, view[option], (v) => this._setView(option, v));
+        for (const [id, option] of VIEW_CHECKS) this._bindCheck(id, view[option], (v) => this._setView(option, v));
+        this._bindChoice(OptionGroup.ROTATION_AXIS, view.rotationAxis, (v) => this._setView('rotationAxis', v));
+        this._enableControls();
+
         this._bindCheck(ElementId.FOUR, session.four !== null, (v) => session.setFour(v));
-        this._bindCheck(ElementId.FOUR_PLAY, view.fourPlay, (v) => {
-            view.fourPlay = v;
-        });
-        this._bindNumber(ElementId.FOUR_SPEED, view.fourSpeed, (v) => {
-            view.fourSpeed = v;
-        });
         this._bindNumber(ElementId.FOUR_ANGLE, 0, (degrees) => {
             session.fourAngle = degrees * DEGREE;
             // Mover el control a mano lo frena: si no, se escaparía del puntero
             view.fourPlay = this._element(ElementId.FOUR_PLAY).checked = false;
-        });
-        this._bindCheck(ElementId.COLOR_ALONG, view.colorAlong, (v) => {
-            view.colorAlong = v;
-        });
-        this._bindCheck(ElementId.AUTO_ROTATE, view.autoRotate, (v) => {
-            view.autoRotate = v;
-            this._element(ElementId.ROTATION_SPEED).disabled = !v;
-        });
-        this._bindNumber(ElementId.ROTATION_SPEED, view.rotationSpeed, (v) => {
-            view.rotationSpeed = v;
-        });
-        this._element(ElementId.ROTATION_SPEED).disabled = !view.autoRotate;
-        this._bindChoice(OptionGroup.ROTATION_AXIS, view.rotationAxis, (v) => {
-            view.rotationAxis = v;
         });
         this._bindChoice(OptionGroup.REPULSION, session.repulsion, (v) => {
             session.repulsion = v;
@@ -198,11 +193,23 @@ export class ControlPanel {
         this._onRecenter = onRecenter;
     }
 
-    /** Sin paredes no hay diagramas que marcar, y sin movimientos no hay en qué frenar. */
-    _enableWallControls() {
-        const {walls, moves} = this._view;
+    /**
+     * Cambia una opción de la vista.
+     * @param {keyof import('./view-options.js').ViewOptions} option
+     * @param {number|boolean|string} value
+     */
+    _setView(option, value) {
+        this._view[option] = value;
+        this._enableControls();
+    }
+
+    /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
+    _enableControls() {
+        const {walls, moves, seifert, autoRotate} = this._view;
         for (const id of [ElementId.COLOR_ARCS, ElementId.SIGNS, ElementId.MOVES]) this._element(id).disabled = !walls;
         this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
+        this._element(ElementId.SEIFERT_OPACITY).disabled = !seifert;
+        this._element(ElementId.ROTATION_SPEED).disabled = !autoRotate;
     }
 
     /**

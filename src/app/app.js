@@ -6,14 +6,14 @@ import {axisVector} from '../core/geometry/vectors.js';
 import {CATALOG} from '../core/knots/catalog.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
-import {AXES, Axis, ProjectionRoom} from '../render/projection-room.js';
+import {AXES, ProjectionRoom} from '../render/projection-room.js';
 import {AlexanderDialog} from '../ui/alexander-dialog.js';
 import {ControlPanel} from '../ui/control-panel.js';
-import {ElementId, findElement} from '../ui/page.js';
+import {FloatingLabels} from '../ui/floating-labels.js';
+import {CssClass, ElementId, findElement} from '../ui/page.js';
 import {STRINGS} from '../ui/strings.js';
 import {chooseTheme, readTheme} from '../ui/theme.js';
-import {MoveLabels} from '../ui/move-labels.js';
-import {WallLabels} from '../ui/wall-labels.js';
+import {DEFAULT_VIEW} from '../ui/view-options.js';
 import {FourSurface} from './four-surface.js';
 import {KnotSession, Phase} from './knot-session.js';
 import {MoveHistory} from './move-history.js';
@@ -32,36 +32,18 @@ const MAX_FRAME_MS = 100;
 const HOLD_MS = 1000;
 const HIGHLIGHT_RADIUS = 2.2;
 
-/** Lo que se elige en el panel, como está al abrir la página. */
-const DEFAULT_VIEW = Object.freeze({
-    radius: 0.36,
-    walls: true,
-    colorArcs: false,
-    signs: false,
-    seifert: false,
-    seifertOpacity: 0.55,
-    colorAlong: false,
-    moves: false,
-    holdMoves: false,
-    fourPlay: true,
-    fourSpeed: 0.5,   // radianes por segundo, igual que rotationSpeed
-    autoRotate: false,
-    rotationAxis: Axis.Y,
-    rotationSpeed: 0.25,
-    stepsPerFrame: 6,
-});
-
 export class App {
     /** @param {Document} document */
     constructor(document) {
         this.session = new KnotSession();
         this.camera = new OrbitCamera();
         this.room = new ProjectionRoom();
-        this.wallLabels = new WallLabels(findElement(document, ElementId.WALL_LABELS));
+        this.wallLabels = new FloatingLabels(findElement(document, ElementId.WALL_LABELS), STRINGS.wall);
         this.moves = new MoveHistory();
         this.surface = new KnotSurface();
         this.fourSurface = new FourSurface();
-        this.moveLabels = new MoveLabels(findElement(document, ElementId.MOVE_LABELS));
+        this.moveLabels = new FloatingLabels(findElement(document, ElementId.MOVE_LABELS),
+            ({type, change}) => STRINGS.move(type, change), CssClass.MOVE);
         this.theme = readTheme(document);
         this.renderer = new KnotRenderer(findElement(document, ElementId.STAGE));
         this.pointer = new PointerControls(this.renderer.canvas, this.camera, this.session);

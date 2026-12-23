@@ -190,7 +190,10 @@ export class KnotSession {
         return genusBound(this._reference, this.knot.components.length);
     }
 
-    /** Datos del nudo. `intact`: conserva el polinomio con el que empezó. En 4D, los del nudo que gira, no los de su sombra. */
+    /**
+     * Datos del nudo. En 4D, los del que gira, no los de su sombra.
+     * @returns {import('../ui/control-panel.js').Measures}
+     */
     measure() {
         const polynomial = alexanderPolynomial(this.restingKnot), {crossings} = simplestView(this.restingKnot);
         return {

@@ -1,0 +1,41 @@
+/** view-options.js — Lo que se elige en el panel sobre cómo se ve el nudo. */
+
+import {Axis} from '../render/projection-room.js';
+
+/**
+ * @typedef {Object} ViewOptions
+ * @property {number} radius — de la cuerda, en lados
+ * @property {boolean} walls — las tres paredes con sus diagramas
+ * @property {boolean} colorArcs — diagramas con tres colores
+ * @property {boolean} signs — signos de los cruces
+ * @property {boolean} seifert — superficie de Seifert
+ * @property {number} seifertOpacity — 0..1
+ * @property {boolean} colorAlong — color a lo largo de la cuerda
+ * @property {boolean} moves — marcar los movimientos de Reidemeister
+ * @property {boolean} holdMoves — frenar en cada uno
+ * @property {boolean} fourPlay — en 4D, girar solo
+ * @property {number} fourSpeed — radianes por segundo
+ * @property {boolean} autoRotate — girar solo el nudo
+ * @property {'x'|'y'|'z'} rotationAxis — Axis
+ * @property {number} rotationSpeed — radianes por segundo
+ * @property {number} stepsPerFrame — pasos de relajación
+ */
+
+/** @type {Readonly<ViewOptions>} como está al abrir la página */
+export const DEFAULT_VIEW = Object.freeze({
+    radius: 0.36,
+    walls: true,
+    colorArcs: false,
+    signs: false,
+    seifert: false,
+    seifertOpacity: 0.55,
+    colorAlong: false,
+    moves: false,
+    holdMoves: false,
+    fourPlay: true,
+    fourSpeed: 0.5,
+    autoRotate: false,
+    rotationAxis: Axis.Y,
+    rotationSpeed: 0.25,
+    stepsPerFrame: 6,
+});

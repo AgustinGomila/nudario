@@ -15,11 +15,11 @@ const ALLOWED = {
 
 const files = readdirSync(SOURCE, {recursive: true}).filter((f) => f.endsWith('.js') && f.includes(sep));
 
-test('cada módulo importa solo de su capa o de las de abajo', () => {
+test('cada módulo importa, también en sus tipos, solo de su capa o de las de abajo', () => {
     assert.ok(files.length > 10);
     for (const file of files) {
         const text = readFileSync(join(SOURCE, file), 'utf8');
-        for (const [, target] of text.matchAll(/^import .*?from '(.+?)';/gms)) {
+        for (const [, target] of text.matchAll(/(?:^import [^;]*?from |\bimport\()'(.+?)'/gm)) {
             const layer = relative(SOURCE, resolve(SOURCE, dirname(file), target)).split(sep)[0];
             assert.ok(ALLOWED[file.split(sep)[0]].includes(layer), `${file} importa ${target}`);
         }
