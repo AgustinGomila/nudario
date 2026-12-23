@@ -2,6 +2,7 @@
   "name": "nudario",
   "version": "0.1.0",
   "description": "Nudos matemáticos en 3D, en el navegador",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {

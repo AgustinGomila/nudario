@@ -65,3 +65,7 @@ tools/         Servidor de desarrollo y lector de JSDoc para las pruebas
 ```
 
 El diseño y sus porqués están en [docs/architecture.md](docs/architecture.md).
+
+## Licencia
+
+[MIT](LICENSE).
