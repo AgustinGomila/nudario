@@ -70,7 +70,7 @@ export function catalogEntry(id) {
     return entry;
 }
 
-/** @param {CatalogEntry} entry */
+/** @param {Pick<CatalogEntry, 'vertices'|'curves'>} entry — de cualquier origen: alcanza con su curva */
 export function buildKnot(entry) {
     const cos = Math.cos(TURN), sin = Math.sin(TURN);
     const cosTilt = Math.cos(TILT), sinTilt = Math.sin(TILT);

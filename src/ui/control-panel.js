@@ -44,7 +44,7 @@ const FOUR_CONTROLS = Object.freeze([ElementId.FOUR_PLAY, ElementId.FOUR_ANGLE, 
 /**
  * Lo que el panel usa de la sesión.
  * @typedef {Object} PanelSession
- * @property {import('../core/knots/catalog.js').CatalogEntry} entry — el nudo elegido
+ * @property {NonNullable<ReturnType<typeof import('../core/knots/entries.js').findEntry>>} entry — el nudo elegido
  * @property {boolean} relaxing
  * @property {string} repulsion — Repulsion
  * @property {Object|null} four — null: no está en 4D

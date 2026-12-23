@@ -125,7 +125,7 @@ export function readDrawing(id) {
     const [, points, levels] = (id.length <= MAX_ID && FORMAT.exec(id)) || [];
     if (!points) return null;
     const curves = points.split('.').map((text) => Array.from({length: text.length / (2 * DIGITS)}, (_, i) => (
-        [0, 1].map((c) => parseInt(text.substr((2 * i + c) * DIGITS, DIGITS), RADIX)))));
+        [0, 1].map((c) => parseInt(text.slice((2 * i + c) * DIGITS, (2 * i + c + 1) * DIGITS), RADIX)))));
     if (curves.some((curve) => curve.length < MIN_POINTS || curve.flat().some((v) => v > BOARD))) return null;
     const drawing = createDrawing(curves);
     if (drawing?.crossings.length !== levels.length) return null;

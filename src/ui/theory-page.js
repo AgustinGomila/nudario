@@ -106,7 +106,7 @@ export class TheoryPage {
      * Arma una tabla; la primera celda de cada fila es su título.
      * @param {string} id — TheoryId
      * @param {readonly string[]} columns
-     * @param {(string|Node[])[][]} rows
+     * @param {[Node[], ...string[]][]} rows
      */
     _fill(id, columns, rows) {
         const table = findElement(this._document, id), head = table.createTHead().insertRow();

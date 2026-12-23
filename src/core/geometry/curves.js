@@ -67,9 +67,9 @@ function difference(a, b) {
  * @param {import('../knots/knot.js').Knot} knot
  * @param {number} vertex — inicio del lado
  * @param {number} t — 0..1 sobre el lado
- * @param {Float64Array|number[]} point — recibe xyz en point[o..]
+ * @param {Float64Array|Float32Array|number[]} point — recibe xyz en point[o..]
  * @param {number} [o]
- * @param {Float64Array|null} [tangent] — ídem, la derivada sin normalizar
+ * @param {Float64Array|number[]|null} [tangent] — ídem, la derivada sin normalizar
  */
 export function smoothPoint({positions: p, next, previous}, vertex, t, point, o = 0, tangent = null) {
     const p0 = 3 * previous[vertex], p1 = 3 * vertex, p2 = 3 * next[vertex], p3 = 3 * next[next[vertex]];

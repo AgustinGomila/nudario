@@ -37,7 +37,7 @@ export function buildDiagram(knot, direction, gap) {
 /**
  * Qué arcos se tocan en cada cruce. Los numera igual que `buildDiagram`: por componente, cada uno
  * empieza donde termina un paso por abajo.
- * @param {import('../knots/knot.js').Knot} knot
+ * @param {{components: Object[]}} knot — un Knot, o solo sus cuerdas: la forma no hace falta
  * @param {import('./crossings.js').Crossing[]} crossings
  * @returns {{relations: {sign: 1|-1, over: number, incoming: number, outgoing: number}[], arcCount: number}}
  *   `incoming` y `outgoing` son los dos arcos de la hebra cortada, en el sentido de la curva
