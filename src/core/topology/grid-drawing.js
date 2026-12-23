@@ -19,7 +19,7 @@ const TOUCH = 1e-6;
 const FEWEST_VERTICES = 3;
 /** Qué parte de la distancia a lo más cercano ocupa el cuadrado de cada cruce. */
 const BOX = 0.4;
-/** Desde qué fracción se mira un segmento vecino: la punta que comparten no cuenta. */
+/** Desde dónde se mira un segmento vecino, respecto del lado menor del triángulo: la punta que comparten no cuenta. */
 const SKIPPED = 1e-3;
 /** Un cruce girado un cuarto de vuelta: de oeste a este por arriba y de sur a norte por abajo. */
 const TURNED_OVER = Object.freeze([[-2, 0], [-2, -1], [0, -1], [0, 1], [2, 1], [2, 0]]);
@@ -205,12 +205,16 @@ function squareOff(ropes) {
  */
 function isClear(ropes, rope, k, corner) {
     const n = rope.length, a = rope[k], b = rope[(k + 1) % n], triangle = [a, corner, b];
+    // Del vecino se saltea menos que el triángulo: con una fracción de su propio largo se pasaría por alto un cruce
+    const skipped = SKIPPED * Math.min(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]));
+    const trimmed = (from, to) => (
+        between(from, to, Math.min(SKIPPED, skipped / Math.hypot(to[0] - from[0], to[1] - from[1]))));
     return ropes.every((other) => other.every((from, i) => {
         let start = from, end = other[(i + 1) % other.length];
         if (other === rope) {
             if (i === k) return true;
-            if (i === (k + 1) % n) start = between(start, end, SKIPPED);
-            if (i === (k + n - 1) % n) end = between(end, start, SKIPPED);
+            if (i === (k + 1) % n) start = trimmed(start, end);
+            if (i === (k + n - 1) % n) end = trimmed(end, start);
         }
         return !touches(start, end, triangle);
     }));
