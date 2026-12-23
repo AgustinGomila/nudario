@@ -76,8 +76,9 @@
         <p>A single knot has infinitely many diagrams. These all show the same trefoil, standing still, seen from three
             places:</p>
         <div class="figures" id="theory-views"></div>
-        <p>In 1927, Kurt Reidemeister proved that two diagrams belong to the same knot exactly when one can be turned
-            into the other with three moves:</p>
+        <p>In 1927, Kurt Reidemeister and, independently, James Alexander and Garland Briggs proved that two diagrams
+            belong to the same knot exactly when one can be turned into the other with three moves, apart from deforming
+            the drawing without touching its crossings:</p>
         <dl class="definitions">
             <dt>R1</dt>
             <dd>Make or undo a loop. Changes one crossing.</dd>
@@ -95,7 +96,9 @@
         <p>That a path made of those moves exists does not mean it is easy to find. Charles Little put these two
             ten-crossing knots in his table of 1900, as different ones, and they were copied that way for more than
             seventy years. In 1973, Kenneth Perko, a New York lawyer who had studied mathematics, showed that they are
-            the same. Dale Rolfsen’s book, from 1976, still lists them under two numbers: 10₁₆₁ and 10₁₆₂.</p>
+            the same. Dale Rolfsen’s book, from 1976, still lists them under two numbers: 10₁₆₁ and 10₁₆₂. In these
+            symbols, the large number is the smallest number of crossings the knot can be drawn with, and the small one,
+            its order in the table.</p>
         <p>Move the rope of the first until it looks like the second. The circle marks each move:</p>
         <div class="pair" id="theory-perko"></div>
         <div class="playback">
@@ -109,7 +112,8 @@
         <p>Little had a reason to keep them apart. Each crossing has a sign, + or −, depending on how the strands cross,
             and he believed he had proved that the sum is the same in every diagram of a knot that has no crossings to
             spare. Here it is 10 in one and 8 in the other, and both have ten crossings: the pair is a counterexample.
-            For alternating diagrams it is indeed true, and it was not proved until 1987. These are not alternating.</p>
+            It is indeed true if the rope always goes over one time and under the next, and it was not proved until
+            1987. In these two it does not go like that.</p>
         <p>R2 and R3 do not change that sum, and R1 changes it by one. So, to go from 10 to 8, any path needs at least
             two loops.</p>
         <p>When the duplicate was removed, many tables shifted the numbers after it by one. Today’s 10₁₆₂, also in the
@@ -152,7 +156,7 @@
             one and the other:</p>
         <math display="block"><mi>lk</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>c</mi>
             </munder><msub><mi>ε</mi><mi>c</mi></msub><mspace width="0.8em"/>
-            <mtext>for each</mtext><mspace width="0.3em"/><msub><mi>ε</mi><mi>c</mi></msub><mo>=</mo>
+            <mtext>with each</mtext><mspace width="0.3em"/><msub><mi>ε</mi><mi>c</mi></msub><mo>=</mo>
             <mo form="prefix">±</mo><mn>1</mn></math>
         <p>It counts how many times one winds around the other. R1 only affects crossings of a rope with itself, R2 adds
             one + and one −, and R3 does not change any sign: it is an invariant.</p>
@@ -199,8 +203,9 @@
         <h2>The Jones polynomial</h2>
         <p>In 1984, Vaughan Jones found another polynomial, which sees things the Alexander polynomial does not. Shortly
             after, Louis Kauffman gave a simple way to calculate it. Each crossing of a diagram <i>D</i> can be opened
-            in two ways: it is cut and the ends are joined in pairs, without crossing. This replaces one diagram with
-            two others that have one crossing fewer:</p>
+            in two ways: it is cut and the ends are joined in pairs, without crossing. In <i>D</i>₁, the two regions
+            swept by the strand on top when it is turned counterclockwise to the one underneath are joined, and in
+            <i>D</i>₂, the other two. This replaces one diagram with two others that have one crossing fewer:</p>
         <math display="block"><mo stretchy="false">⟨</mo><mi>D</mi><mo stretchy="false">⟩</mo><mo>=</mo><mi>A</mi>
             <mo stretchy="false">⟨</mo><msub><mi>D</mi><mn>1</mn></msub><mo stretchy="false">⟩</mo><mo>+</mo>
             <msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
@@ -235,8 +240,9 @@
             this does not lead from one to the other either. Today it can be seen with the Jones polynomial: in the
             table above, that of the trefoil and that of its image are different.</p>
         <p>Not every knot is chiral. The figure eight can be turned into its image by moving the rope, without cutting
-            it. Of the 249 prime knots with three to ten crossings, only twenty are like that: 4₁, 6₃, five with
-            eight crossings and thirteen with ten.</p>
+            it. Knots that cannot be obtained by tying two others in the same rope are called prime. Of the 249 there
+            are with three to ten crossings, only twenty are the same as their image: 4₁, 6₃, five with eight crossings
+            and thirteen with ten.</p>
         <p>The Jones polynomial is not always enough: the knot 9₄₂ is chiral, and its polynomial is the same as that of
             its image.</p>
     </section>
@@ -271,8 +277,8 @@
         <math display="block"><mi>V</mi><mo>−</mo><mi>E</mi><mo>+</mo><mi>F</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn>
             <mi>g</mi><mo>−</mo><mi>μ</mi></math>
         <p>where μ is the number of ropes, and the surface is in one piece. The genus of a knot is the lowest among all
-            its surfaces: only the circle has genus 0. The polynomial gives a bound, because its degree cannot exceed
-            2<i>g</i> + μ − 1.</p>
+            its surfaces: only the circle has genus 0. The Alexander polynomial gives a bound, because its degree cannot
+            exceed 2<i>g</i> + μ − 1.</p>
         <p>The app does not build the surface from a diagram. From each point in space it measures the solid angle Ω at
             which the rope is seen, that is, how much of the sky it encloses. Going once around the rope changes Ω by
             4π. The points where it has the same value form a surface with the rope as its edge:</p>
@@ -291,9 +297,9 @@
             imagine it as a place: it is enough to think of it as one more piece of data, for example a color.</p>
         <h3>Rotating</h3>
         <p>In the plane, things rotate around a point, and in space, around an axis. In four dimensions they rotate
-            around a plane, and two rotations can happen at once. “Rotate in 4D” lays the knot on a four-dimensional
-            sphere and combines one in the <i>xw</i> plane with another, twice as fast, in the <i>yw</i> plane. After 2π
-            everything is back in place. This is the first one:</p>
+            around a plane, and two rotations can happen at once. “Rotate in 4D” lays the knot on a sphere in
+            four-dimensional space and combines one in the <i>xw</i> plane with another, twice as fast, in the <i>yw</i>
+            plane. After 2π everything is back in place. This is the first one:</p>
         <math display="block"><mi>x</mi><mo lspace="0" rspace="0">′</mo><mo>=</mo><mi>x</mi><mspace width="0.17em"/>
             <mi>cos</mi><mspace width="0.17em"/><mi>θ</mi><mo>−</mo><mi>w</mi><mspace width="0.17em"/><mi>sin</mi>
             <mspace width="0.17em"/><mi>θ</mi></math>
@@ -309,7 +315,7 @@
         <p>The rotation is rigid: the knot is not deformed and does not touch itself. What is deformed is its
             projection.</p>
         <h3>Untying</h3>
-        <p>In four dimensions there are no knots. Two strands that would collide in space pass by each other if they
+        <p>In four dimensions no rope stays knotted. Two strands that would collide in space pass by each other if they
             have different <i>w</i>, like two cars, one on a bridge and one on the street below: on the map they cross,
             and they do not touch.</p>
         <p>One way to see it: let the rope go up in <i>w</i> along one half and down along the other. At each height
@@ -322,8 +328,8 @@
         <h2>Relaxing without cutting</h2>
         <p>In the app the rope is a chain of vertices, and its unit of measurement is the length of an edge. At each
             step a few forces are added up: a spring that keeps the length of the edges, a stiffness that avoids sharp
-            corners, and a repulsion between vertices that are not neighbors. At a distance <i>d</i>, near repulsion
-            falls off as 1/<i>d</i>⁴ and far repulsion as 1/<i>d</i>³.</p>
+            corners, a repulsion between vertices that are not neighbors, and a push between strands that almost touch.
+            At a distance <i>d</i>, near repulsion falls off as 1/<i>d</i>⁴ and far repulsion as 1/<i>d</i>³.</p>
         <p>Forces guarantee nothing: a strong pull could push one strand through another. The guarantee is geometric.
             Between two edges separated by a distance <i>d</i> there fits a strip of that width, with one edge on each
             side. If in one step no vertex moves towards the other edge by more than a fraction <i>s</i> of that
@@ -338,26 +344,25 @@
     <section id="clasificar">
         <h2>Classifying knots</h2>
         <p>Tables order knots by their smallest number of crossings, and they are more than a century old. Making them
-            without repetitions is not easy: the ten-crossing table listed the same knot twice until 1973, the one in
-            the Perko pair. The <a href="enciclopedia.html">catalog</a> has those with up to ten.</p>
+            without repetitions is not easy: in the ten-crossing table, the Perko pair was listed as two knots for more
+            than seventy years. The <a href="enciclopedia.html">catalog</a> has those with up to ten.</p>
         <h3>Sums</h3>
         <p>Two knots are added by tying them one after the other in the same rope. Those that cannot be obtained this
-            way, except by adding a circle, are prime, and tables list only those. As with numbers, every knot is a sum
-            of primes in a unique way. But there is no subtraction: once a real knot is tied, no other can undo it,
-            because genera add up. The Alexander and Jones polynomials of a sum are the product of those of its
-            parts.</p>
+            way, except by adding a circle, are the prime ones, and tables list only those. The circle is not counted
+            among them, like 1 among numbers. As with numbers, every knot is a sum of primes in a unique way. But there
+            is no subtraction: once a real knot is tied, no other can undo it, because genera add up. The Alexander and
+            Jones polynomials of a sum are the product of those of its parts.</p>
         <h3>Mirror images</h3>
         <p>A knot and its mirror image have the same crossings, with over and under swapped. Even when they are
             different, like the two trefoils, tables list only one.</p>
+        <h3>Bridges</h3>
+        <p>Seen from the side, a knot goes up and down. The smallest number of maxima it can be arranged with is its
+            bridge number. Only the circle has one.</p>
         <h3>Torus knots</h3>
         <p>Some knots can lie on a torus, the surface of a doughnut, without the rope crossing itself. T(<i>p</i>,
             <i>q</i>) goes <i>p</i> times around the hole and <i>q</i> times around the tube. It is a single rope if
             <i>p</i> and <i>q</i> have no common divisors; otherwise, a link. The trefoil is T(2, 3), and 8₁₉ is T(3,
-            4). With <i>p</i> less than <i>q</i>, they need <i>q</i>(<i>p</i> − 1)
-            crossings and <i>p</i> bridges.</p>
-        <h3>Bridges</h3>
-        <p>Seen from the side, a knot goes up and down. The smallest number of maxima it can be arranged with is its
-            bridge number. Only the circle has one.</p>
+            4). If <i>p</i> is less than <i>q</i>, they need <i>q</i>(<i>p</i> − 1) crossings and <i>p</i> bridges.</p>
         <h3>Conway notation</h3>
         <p>John Conway found a short way to write two-bridge knots and many others: they are built by twisting two
             strands, then turning everything and twisting again. The number of crossings made each time is written down.
@@ -373,12 +378,13 @@
         <p>“Draw a knot” finds the crossings of the stroke, calculates the Alexander and Jones polynomials, and compares
             them with those in the catalog and those of the sums of its knots. A match is not always a proof:</p>
         <ul>
-            <li>For a knot with up to ten crossings, it is: they are all on the list. There are only six cases of two
-                with the same polynomials, such as 5₁ and 10₁₃₂, and there the app names both.</li>
+            <li>If it is a knot and the drawing has up to ten crossings, it almost always is, because they are all on
+                the list. Only in six cases are there two with the same polynomials, such as 5₁ and 10₁₃₂: if the
+                drawing is not enough to decide, the app names both.</li>
             <li>With more crossings, it is not: it may be one that is not on the list. That is why the app says it is
                 not a proof.</li>
-            <li>If the Jones polynomial is 1, it is a circle, by the result of Tuzun and Sikora: the app accepts
-                drawings with up to 20 crossings.</li>
+            <li>If there is a single rope and the Jones polynomial is 1, it is a circle, by the result of Tuzun and
+                Sikora: the app accepts drawings with up to 20 crossings.</li>
             <li>For a link, the Jones polynomial depends on the direction of each rope. Its coefficients and the linking
                 number are compared, ignoring the sign, and the answer is never given as certain.</li>
         </ul>
@@ -387,9 +393,9 @@
 
     <section id="celticos">
         <h2>Celtic knots</h2>
-        <p>The interlaced patterns that fill the pages of the Book of Kells, from around the year 800, can be built on a
-            grid. The strands run diagonally, bounce off the edges, and at each crossing they go over one time and under
-            the next. The result is a closed plait, with no loose ends.</p>
+        <p>Many of the interlaced patterns in the Book of Kells, from around the year 800, can be built on a grid. The
+            strands run diagonally, bounce off the edges, and at each crossing they go over one time and under the next.
+            The result is a closed plait, with no loose ends.</p>
         <p>The number of ropes is known without following them: in a grid of <i>c</i> columns and <i>r</i> rows it is
             the greatest common divisor of <i>c</i> and <i>r</i>. With 4 and 3 there is only one; with 4 and 4,
             four.</p>
@@ -423,19 +429,16 @@
             of ropes is the greatest common divisor of <i>s</i> and 2<i>a</i>. A single ring gives familiar ones: three
             sectors make the trefoil, four make Solomon’s knot and five make 5₁.</p>
         <h3>Always alternating</h3>
-        <p>A diagram where each rope keeps alternating over and under is called alternating, and all of these are. It
-            also works the other way: Jonathan Gross and Thomas Tucker proved that every alternating link can be drawn
-            like this, on a large enough grid and with the right walls. Those that are not alternating, such as 8₁₉,
-            never come out.</p>
+        <p>Since each rope goes over one time and under the next, all these diagrams are alternating. It also works the
+            other way: Jonathan Gross and Thomas Tucker proved that every alternating link can be drawn like this, on a
+            large enough grid and with the right walls. Those that are not alternating, such as 8₁₉, never come out.</p>
     </section>
 
     <section id="tabla">
         <h2>The knots in the panel</h2>
-        <p>Just calculated, from each curve. In the symbol, the large number is the smallest number of crossings it can
-            be drawn with, and the subscript is its order in the tables. For links, the superscript is the number of
-            ropes.</p>
+        <p>Just calculated, from each curve. In the symbol of a link, the superscript is the number of ropes.</p>
         <div class="scroll"><table class="data" id="theory-catalog"></table></div>
-        <p>The minimum genus is the bound given by the polynomial: in these cases it matches the true one.</p>
+        <p>The minimum genus is the bound given by the Alexander polynomial: in these cases it matches the true one.</p>
     </section>
 
     <section id="lecturas">
@@ -445,10 +448,12 @@
                 far.</li>
             <li>Charles Livingston, <cite>Knot Theory</cite>. More formal, with plenty on colorings and
                 polynomials.</li>
-            <li>Dale Rolfsen, <cite>Knots and Links</cite>. The classic, with the tables that give the links here their
-                names.</li>
+            <li>Dale Rolfsen, <cite>Knots and Links</cite>. The classic, with the tables that give the knots and links
+                here their names.</li>
             <li>Kenneth Perko, <cite>On the Classification of Knots</cite> (1974). The paper that uncovered the repeated
                 knot.</li>
+            <li>Jonathan Gross and Thomas Tucker, <cite>A Celtic Framework for Knots and Links</cite> (2011). Why every
+                alternating link comes from a Celtic grid.</li>
             <li>Jarke van Wijk and Arjeh Cohen, <cite>Visualization of Seifert Surfaces</cite> (2006). How to draw those
                 surfaces from a diagram.</li>
         </ul>

@@ -333,7 +333,7 @@ export const SPANISH = Object.freeze({
                 + 'número grande del símbolo.',
             components: 'Cuántas cuerdas cerradas tiene. Con una sola es un nudo; con más, un enlace.',
             determinant: 'El valor absoluto del polinomio de Alexander en t = −1. En un nudo es siempre impar; en un '
-                + 'enlace de estos, par.',
+                + 'enlace, par.',
             genus: 'La cantidad de agujeros de la superficie más simple que tiene a la cuerda como borde. En un enlace '
                 + 'depende del sentido de cada cuerda: acá, el que trae, y es la cota que da el polinomio de '
                 + 'Alexander.',
@@ -341,9 +341,8 @@ export const SPANISH = Object.freeze({
                 + 'lograr.',
             colorings: 'De cuántas maneras se pintan los arcos con más de un color, siguiendo la regla de los tres '
                 + 'colores.',
-            alternating: 'Si tiene un diagrama en que la cuerda pasa, una vez por arriba y una por abajo, siempre '
-                + 'alternando. Los que no lo tienen recién aparecen con seis cruces en los enlaces, y con ocho en los '
-                + 'nudos.',
+            alternating: 'Si tiene un diagrama en que cada cuerda pasa siempre una vez por arriba y una por abajo. Los '
+                + 'que no lo tienen recién aparecen con seis cruces en los enlaces, y con ocho en los nudos.',
             mirror: 'Si se lo puede llevar a su imagen en el espejo moviendo la cuerda, sin mirar en qué sentido se la '
                 + 'recorre.',
         }),

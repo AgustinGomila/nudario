@@ -287,7 +287,7 @@ export const ENGLISH = Object.freeze({
                 + 'large number in the symbol.',
             components: 'How many closed ropes it has. With just one it is a knot; with more, a link.',
             determinant: 'The absolute value of the Alexander polynomial at t = −1. For a knot it is always odd; for '
-                + 'the links listed here, even.',
+                + 'a link, even.',
             genus: 'The number of holes in the simplest surface that has the rope as its edge. For a link it depends '
                 + 'on the direction of each rope: here, the one it comes with, and it is the bound given by the '
                 + 'Alexander polynomial.',
@@ -295,8 +295,8 @@ export const ENGLISH = Object.freeze({
                 + 'achieved.',
             colorings: 'In how many ways its arcs can be painted with more than one color, following the three-color '
                 + 'rule.',
-            alternating: 'Whether it has a diagram where the rope passes over, then under, always alternating. Those '
-                + 'that do not first appear at six crossings among links, and at eight among knots.',
+            alternating: 'Whether it has a diagram where each rope always goes over one time and under the next. '
+                + 'Those that do not first appear at six crossings among links, and at eight among knots.',
             mirror: 'Whether it can be turned into its mirror image by moving the rope, regardless of the direction in '
                 + 'which it is traversed.',
         }),

@@ -82,8 +82,9 @@
             arriba. La de abajo se dibuja cortada. Los tramos entre un corte y el siguiente son los arcos.</p>
         <p>Un mismo nudo tiene infinitos diagramas. Estos son del mismo trébol, quieto, mirado desde tres lugares:</p>
         <div class="figures" id="theory-views"></div>
-        <p>En 1927, Kurt Reidemeister demostró que dos diagramas son del mismo nudo justo cuando se pasa de uno a otro
-            con tres movimientos:</p>
+        <p>En 1927, Kurt Reidemeister y, por su lado, James Alexander y Garland Briggs demostraron que dos diagramas son
+            del mismo nudo justo cuando se pasa de uno a otro con tres movimientos, además de deformar el dibujo sin
+            tocar sus cruces:</p>
         <dl class="definitions">
             <dt>R1</dt>
             <dd>Hacer o deshacer un rulo. Cambia un cruce.</dd>
@@ -101,7 +102,9 @@
         <p>Que exista un camino con esos movimientos no quiere decir que sea fácil encontrarlo. Charles Little puso
             estos dos nudos de diez cruces en su tabla de 1900, como distintos, y así se los copió durante más de
             setenta años. En 1973, Kenneth Perko, un abogado de Nueva York que había estudiado matemática, mostró que
-            son el mismo. El libro de Dale Rolfsen, de 1976, todavía los trae con dos números: 10₁₆₁ y 10₁₆₂.</p>
+            son el mismo. El libro de Dale Rolfsen, de 1976, todavía los trae con dos números: 10₁₆₁ y 10₁₆₂. En esos
+            símbolos, el número grande es la menor cantidad de cruces con que se puede dibujar el nudo, y el chico, su
+            orden en la tabla.</p>
         <p>Mové la cuerda del primero hasta que quede como el segundo. El círculo marca cada movimiento:</p>
         <div class="pair" id="theory-perko"></div>
         <div class="playback">
@@ -114,8 +117,9 @@
             casi la misma forma, y pasa de uno al otro por ahí.</p>
         <p>Little tenía un motivo para separarlos. Cada cruce tiene un signo, + o −, según cómo se cruzan las hebras, y
             él creía haber demostrado que la suma es la misma en todos los diagramas de un nudo a los que no les sobran
-            cruces. Acá es 10 en uno y 8 en el otro, y los dos tienen diez cruces: el par es un contraejemplo. Para los
-            diagramas alternantes sí es cierto, y se demostró recién en 1987. Estos no lo son.</p>
+            cruces. Acá es 10 en uno y 8 en el otro, y los dos tienen diez cruces: el par es un contraejemplo. Sí es
+            cierto si la cuerda pasa siempre una vez por arriba y una por abajo, y se demostró recién en 1987. En estos
+            dos no pasa así.</p>
         <p>R2 y R3 no cambian esa suma, y R1 la cambia en uno. Por eso, para ir de 10 a 8, cualquier camino necesita al
             menos dos rulos.</p>
         <p>Al sacar el repetido, muchas tablas corrieron un lugar los números siguientes. El 10₁₆₂ de hoy, también en el
@@ -205,8 +209,9 @@
         <h2>El polinomio de Jones</h2>
         <p>En 1984, Vaughan Jones encontró otro polinomio, que ve cosas que el de Alexander no ve. Louis Kauffman dio
             poco después una manera simple de calcularlo. Cada cruce de un diagrama <i>D</i> se puede abrir de dos
-            maneras: se corta y se unen las puntas de a pares, sin que se crucen. Así se cambia un diagrama por otros
-            dos, con un cruce menos:</p>
+            maneras: se corta y se unen las puntas de a pares, sin que se crucen. En <i>D</i>₁ quedan unidas las dos
+            zonas que barre la hebra de arriba si se la gira en sentido antihorario hasta la de abajo, y en <i>D</i>₂,
+            las otras dos. Así se cambia un diagrama por otros dos, con un cruce menos:</p>
         <math display="block"><mo stretchy="false">⟨</mo><mi>D</mi><mo stretchy="false">⟩</mo><mo>=</mo><mi>A</mi>
             <mo stretchy="false">⟨</mo><msub><mi>D</mi><mn>1</mn></msub><mo stretchy="false">⟩</mo><mo>+</mo>
             <msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
@@ -239,9 +244,9 @@
         <p>Girarlo no alcanza como demostración, porque la cuerda también se puede deformar. Max Dehn probó en 1914 que
             tampoco así se llega de uno al otro. Hoy se ve con el polinomio de Jones: en la tabla de arriba, el del
             trébol y el de su imagen son distintos.</p>
-        <p>No todos los nudos son quirales. El ocho se puede llevar a su imagen moviendo la cuerda, sin cortarla. De los
-            249 nudos primos de entre tres y diez cruces, solo veinte son así: 4₁, 6₃, cinco de ocho cruces y trece de
-            diez.</p>
+        <p>No todos los nudos son quirales. El ocho se puede llevar a su imagen moviendo la cuerda, sin cortarla. Los
+            nudos que no se obtienen atando otros dos en la misma cuerda se llaman primos. De los 249 que hay de entre
+            tres y diez cruces, solo veinte son iguales a su imagen: 4₁, 6₃, cinco de ocho cruces y trece de diez.</p>
         <p>El de Jones no siempre alcanza: el nudo 9₄₂ es quiral, y su polinomio es igual al de su imagen.</p>
     </section>
 
@@ -274,8 +279,8 @@
         <math display="block"><mi>V</mi><mo>−</mo><mi>L</mi><mo>+</mo><mi>C</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn>
             <mi>g</mi><mo>−</mo><mi>μ</mi></math>
         <p>donde μ es la cantidad de cuerdas, y la superficie es de una sola pieza. El género de un nudo es el menor
-            entre todas sus superficies: solo el círculo tiene género 0. El polinomio da una cota, porque su grado no
-            puede pasar de 2<i>g</i> + μ − 1.</p>
+            entre todas sus superficies: solo el círculo tiene género 0. El polinomio de Alexander da una cota, porque
+            su grado no puede pasar de 2<i>g</i> + μ − 1.</p>
         <p>La app no arma la superficie a partir de un diagrama. Mide desde cada punto del espacio con qué ángulo sólido
             Ω se ve la cuerda, es decir, qué parte del cielo encierra. Al dar una vuelta alrededor de la cuerda, Ω
             cambia en 4π. Los puntos donde vale lo mismo forman una superficie con la cuerda como borde:</p>
@@ -294,9 +299,9 @@
             imaginarla como un lugar: alcanza con pensarla como un dato más, por ejemplo un color.</p>
         <h3>Girar</h3>
         <p>En el plano se gira alrededor de un punto y en el espacio, alrededor de un eje. En cuatro dimensiones se gira
-            alrededor de un plano, y se pueden hacer dos giros a la vez. «Giro en 4D» apoya el nudo sobre una esfera de
-            cuatro dimensiones y combina uno en el plano <i>xw</i> con otro, el doble de rápido, en el <i>yw</i>.
-            Después de 2π todo vuelve a su lugar. Este es el primero:</p>
+            alrededor de un plano, y se pueden hacer dos giros a la vez. «Giro en 4D» apoya el nudo sobre una esfera del
+            espacio de cuatro dimensiones y combina uno en el plano <i>xw</i> con otro, el doble de rápido, en el
+            <i>yw</i>. Después de 2π todo vuelve a su lugar. Este es el primero:</p>
         <math display="block"><mi>x</mi><mo lspace="0" rspace="0">′</mo><mo>=</mo><mi>x</mi><mspace width="0.17em"/>
             <mi>cos</mi><mspace width="0.17em"/><mi>θ</mi><mo>−</mo><mi>w</mi><mspace width="0.17em"/><mi>sen</mi>
             <mspace width="0.17em"/><mi>θ</mi></math>
@@ -311,9 +316,9 @@
                     stretchy="false">)</mo></math>
         <p>El giro es rígido: el nudo no se deforma ni se toca. Lo que se deforma es su proyección.</p>
         <h3>Desatar</h3>
-        <p>En cuatro dimensiones no hay nudos. Dos hebras que en el espacio chocarían pasan una al lado de la otra si
-            tienen distinto <i>w</i>, como dos autos en un puente y en la calle de abajo: en el mapa se cruzan, y no se
-            tocan.</p>
+        <p>En cuatro dimensiones ninguna cuerda queda anudada. Dos hebras que en el espacio chocarían pasan una al lado
+            de la otra si tienen distinto <i>w</i>, como dos autos en un puente y en la calle de abajo: en el mapa se
+            cruzan, y no se tocan.</p>
         <p>Una manera de verlo: que la cuerda suba en <i>w</i> por una mitad y baje por la otra. A cada altura quedan
             solo dos puntos, que pueden moverse casi sin estorbarse, y toda la cuerda se puede llevar a un círculo. Es
             lo que hace «Desatar en 4D», con el color como <i>w</i>.</p>
@@ -324,8 +329,8 @@
         <h2>Relajar sin cortar</h2>
         <p>En la app la cuerda es una cadena de vértices, y su unidad de medida es el largo de un lado. En cada paso se
             suman unas pocas fuerzas: un resorte que mantiene el largo de los lados, una rigidez que evita las puntas, y
-            una repulsión entre los vértices que no son vecinos. A distancia <i>d</i>, la repulsión cercana cae como
-            1/<i>d</i>⁴ y la lejana, como 1/<i>d</i>³.</p>
+            una repulsión entre los vértices que no son vecinos y un empuje entre las hebras que casi se tocan. A
+            distancia <i>d</i>, la repulsión cercana cae como 1/<i>d</i>⁴ y la lejana, como 1/<i>d</i>³.</p>
         <p>Las fuerzas no garantizan nada: un tirón fuerte podría pasar una hebra a través de otra. La garantía es
             geométrica. Entre dos lados separados por una distancia <i>d</i> cabe una franja de ese ancho, con uno a
             cada costado. Si en un paso ningún vértice avanza hacia el otro lado más de una fracción <i>s</i> de esa
@@ -340,26 +345,25 @@
     <section id="clasificar">
         <h2>Clasificar nudos</h2>
         <p>Las tablas ordenan los nudos por su menor cantidad de cruces, y tienen más de un siglo. No es fácil hacerlas
-            sin repetir: en la de diez cruces figuró dos veces el mismo hasta 1973, el del par de Perko. El <a
+            sin repetir: en la de diez cruces, el par de Perko figuró como dos nudos durante más de setenta años. El <a
             href="enciclopedia.html">catálogo</a> tiene los de hasta diez.</p>
         <h3>Sumas</h3>
         <p>Dos nudos se suman atándolos uno a continuación del otro en la misma cuerda. Los que no se obtienen así,
-            salvo sumando un círculo, son primos, y las tablas traen solo esos. Como con los números, todo nudo es una
-            suma de primos de una única manera. Pero no hay resta: si se ata un nudo de verdad, ningún otro puede
-            deshacerlo, porque los géneros se suman. Los polinomios de Alexander y de Jones de una suma son el producto
-            de los de sus partes.</p>
+            salvo sumando un círculo, son los primos, y las tablas traen solo esos. El círculo no se cuenta entre ellos,
+            como el 1 entre los números. Como con los números, todo nudo es una suma de primos de una única manera. Pero
+            no hay resta: si se ata un nudo de verdad, ningún otro puede deshacerlo, porque los géneros se suman. Los
+            polinomios de Alexander y de Jones de una suma son el producto de los de sus partes.</p>
         <h3>Espejos</h3>
         <p>Un nudo y su imagen en el espejo tienen los mismos cruces, con arriba y abajo cambiados. Aunque sean
             distintos, como los dos tréboles, las tablas traen solo uno.</p>
+        <h3>Puentes</h3>
+        <p>Mirado de costado, un nudo sube y baja. La menor cantidad de máximos con que se lo puede acomodar es su
+            número de puentes. Solo el círculo tiene uno.</p>
         <h3>Tóricos</h3>
         <p>Hay nudos que se pueden apoyar en un toro, la superficie de una rosquilla, sin que la cuerda se cruce.
             T(<i>p</i>, <i>q</i>) da <i>p</i> vueltas alrededor del agujero y <i>q</i> por el tubo. Es una sola cuerda
             si <i>p</i> y <i>q</i> no tienen divisores en común; si no, un enlace. El trébol es T(2, 3), y el 8₁₉, T(3,
-            4). Con <i>p</i> menor que <i>q</i>, necesitan <i>q</i>(<i>p</i> − 1) cruces y
-            <i>p</i> puentes.</p>
-        <h3>Puentes</h3>
-        <p>Mirado de costado, un nudo sube y baja. La menor cantidad de máximos con que se lo puede acomodar es su
-            número de puentes. Solo el círculo tiene uno.</p>
+            4). Si <i>p</i> es menor que <i>q</i>, necesitan <i>q</i>(<i>p</i> − 1) cruces y <i>p</i> puentes.</p>
         <h3>La notación de Conway</h3>
         <p>John Conway encontró una manera breve de escribir los nudos de dos puentes y muchos otros: se arman
             retorciendo dos hebras, después se gira todo y se retuerce de nuevo. Se anota cuántos cruces se hacen cada
@@ -375,11 +379,12 @@
         <p>«Dibujar un nudo» busca los cruces del trazo, calcula los polinomios de Alexander y de Jones, y los compara
             con los del catálogo y los de las sumas de sus nudos. Que coincidan no siempre es una prueba:</p>
         <ul>
-            <li>Con hasta diez cruces, lo es para un nudo: están todos en la lista. Hay solo seis casos de dos con los
-                mismos polinomios, como el 5₁ y el 10₁₃₂, y ahí la app nombra a los dos.</li>
+            <li>Si es un nudo y el dibujo tiene hasta diez cruces, casi siempre lo es, porque están todos en la lista.
+                Solo en seis casos hay dos con los mismos polinomios, como el 5₁ y el 10₁₃₂: si el dibujo no alcanza
+                para decidir, la app nombra a los dos.</li>
             <li>Con más cruces, no: puede ser uno que no está en la lista, y la app dice que no es una prueba.</li>
-            <li>Si el de Jones es 1, es un círculo, por el resultado de Tuzun y Sikora: la app acepta dibujos de hasta
-                20 cruces.</li>
+            <li>Si es una sola cuerda y el de Jones es 1, es un círculo, por el resultado de Tuzun y Sikora: la app
+                acepta dibujos de hasta 20 cruces.</li>
             <li>En un enlace, el de Jones depende del sentido de cada cuerda. Se comparan sus coeficientes y el número
                 de enlace, sin signo, y nunca se da por seguro.</li>
         </ul>
@@ -388,9 +393,9 @@
 
     <section id="celticos">
         <h2>Nudos célticos</h2>
-        <p>Los entrelazados que llenan las páginas del Libro de Kells, de alrededor del año 800, se pueden armar sobre
-            una grilla. Las hebras van en diagonal, rebotan en los bordes, y en cada cruce van una vez por arriba y la
-            siguiente por abajo. Así sale una trenza cerrada, sin puntas sueltas.</p>
+        <p>Muchos de los entrelazados del Libro de Kells, de alrededor del año 800, se pueden armar sobre una grilla.
+            Las hebras van en diagonal, rebotan en los bordes, y en cada cruce van una vez por arriba y la siguiente por
+            abajo. Así sale una trenza cerrada, sin puntas sueltas.</p>
         <p>Cuántas cuerdas tiene se sabe sin seguirlas: en una grilla de <i>c</i> columnas y <i>f</i> filas son el
             máximo común divisor de <i>c</i> y <i>f</i>. Con 4 y 3 es una sola; con 4 y 4, cuatro.</p>
         <p>Los dibujos más libres salen de cambiar algunos cruces por muros, donde las dos hebras rebotan en vez de
@@ -423,7 +428,7 @@
             las cuerdas son el máximo común divisor de <i>s</i> y 2<i>a</i>. Con un solo anillo salen conocidos: tres
             sectores dan el trébol, cuatro el nudo de Salomón y cinco el 5₁.</p>
         <h3>Siempre alternantes</h3>
-        <p>Un diagrama donde cada cuerda va alternando arriba y abajo se llama alternante, y estos lo son todos. También
+        <p>Como cada cuerda va una vez por arriba y una por abajo, todos estos diagramas son alternantes. También vale
             al revés: Jonathan Gross y Thomas Tucker probaron que todo enlace alternante se puede dibujar así, en una
             grilla bastante grande y con los muros adecuados. Los que no son alternantes, como el 8₁₉, no salen
             nunca.</p>
@@ -431,11 +436,10 @@
 
     <section id="tabla">
         <h2>Los nudos del panel</h2>
-        <p>Calculados recién, a partir de cada curva. En el símbolo, el número grande es la menor cantidad de cruces con
-            que se puede dibujar, y el de abajo, su orden en las tablas. En los enlaces, el de arriba es la cantidad de
+        <p>Calculados recién, a partir de cada curva. En el símbolo de un enlace, el número de arriba es la cantidad de
             cuerdas.</p>
         <div class="scroll"><table class="data" id="theory-catalog"></table></div>
-        <p>El género mínimo es la cota que da el polinomio: en estos casos coincide con el verdadero.</p>
+        <p>El género mínimo es la cota que da el polinomio de Alexander: en estos casos coincide con el verdadero.</p>
     </section>
 
     <section id="lecturas">
@@ -443,10 +447,12 @@
         <ul>
             <li>Colin Adams, <cite>The Knot Book</cite>. La mejor entrada: pide poca matemática y llega lejos.</li>
             <li>Charles Livingston, <cite>Knot Theory</cite>. Más formal, con mucho sobre coloreos y polinomios.</li>
-            <li>Dale Rolfsen, <cite>Knots and Links</cite>. El clásico, con las tablas que dan nombre a los enlaces de
-                acá.</li>
+            <li>Dale Rolfsen, <cite>Knots and Links</cite>. El clásico, con las tablas que dan nombre a los nudos y
+                enlaces de acá.</li>
             <li>Kenneth Perko, <cite>On the Classification of Knots</cite> (1974). El artículo que descubrió el nudo
                 repetido.</li>
+            <li>Jonathan Gross y Thomas Tucker, <cite>A Celtic Framework for Knots and Links</cite> (2011). Por qué todo
+                enlace alternante sale de una grilla céltica.</li>
             <li>Jarke van Wijk y Arjeh Cohen, <cite>Visualization of Seifert Surfaces</cite> (2006). Cómo dibujar esas
                 superficies a partir de un diagrama.</li>
         </ul>

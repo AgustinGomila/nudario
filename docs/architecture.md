@@ -273,7 +273,7 @@ cuerdas que no se cruza con el resto se identifica aparte.
 - Hasta diez cruces, la respuesta es segura para un nudo: están todos, primos y sumas. Seis pares comparten los dos
   polinomios, y ahí se nombran los dos. Con más cruces, o en un enlace, la página dice que coinciden y que no es una
   prueba.
-- Que sea un círculo es seguro hasta 22 cruces, por el resultado de Tuzun y Sikora; se aceptan 20.
+- Que sea un círculo es seguro hasta 24 cruces, por el resultado de Tuzun y Sikora; se aceptan 20.
 - Al agregar una cuerda, los cruces que ya estaban no cambian.
 - El de Jones se calcula agregando un cruce por vez y juntando los estados iguales, no recorriendo los 2ⁿ.
 
