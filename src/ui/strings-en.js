@@ -317,6 +317,10 @@ export const ENGLISH = Object.freeze({
         alternation: (symbol, repeats) => (repeats === 0 ? `${symbol}: it always alternates`
             : `${symbol}: ${plural(repeats, 'time', 'times')} it goes over two crossings in a row`),
         arcs: (symbol, count, pairs) => `${symbol}, with ${count}: ${pairs}`,
+        braid: (symbol, word, strands) => `${symbol}, with ${strands} strands: ${word}`,
+        capstanColumn: 'Around the post',
+        capstanRow: (turns) => (turns < 1 ? 'Half a turn' : plural(turns, 'turn', 'turns')),
+        times: (value) => value.toLocaleString('en', {maximumFractionDigits: value < 10 ? 1 : 0}),
         celtic: Object.freeze({
             plain: Object.freeze({
                 panel: (columns, rows, ropes, summary) => `No walls, gcd(${columns}, ${rows}) = ${ropes}: ${summary}`,

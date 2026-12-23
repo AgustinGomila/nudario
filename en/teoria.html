@@ -42,11 +42,13 @@
             <li><a href="#alternancia">Alternation</a></li>
             <li><a href="#arcos">Arc presentations</a></li>
             <li><a href="#seifert">Seifert surfaces</a></li>
+            <li><a href="#trenzas">Braids</a></li>
             <li><a href="#cuatro">The fourth dimension</a></li>
             <li><a href="#relajacion">Relaxing without cutting</a></li>
             <li><a href="#clasificar">Classifying knots</a></li>
             <li><a href="#identificar">Identifying a drawing</a></li>
             <li><a href="#celticos">Celtic knots</a></li>
+            <li><a href="#friccion">Friction</a></li>
             <li><a href="#tabla">The knots in the panel</a></li>
             <li><a href="#lecturas">Further reading</a></li>
         </ol>
@@ -319,6 +321,37 @@
             lowest genus.</p>
     </section>
 
+    <section id="trenzas">
+        <h2>Braids</h2>
+        <p>A braid is several strands that go down from one row of points to another and cross along the way, without
+            ever going back up. Emil Artin studied them in 1925. To write one down it is enough to name its crossings,
+            from top to bottom: in σ₁ the strand in the first place goes over the one in the second, and in σ₂, the one
+            in the second goes over the one in the third. With ⁻¹ it is the same crossing, but it goes under.</p>
+        <p>If each bottom end is joined to the top end in the same place, the result is a closed braid: a knot or a link
+            in which the rope always turns the same way around an axis. The figure eight repeats the same two crossings
+            twice, and the Borromean rings, 6³₂, three times:</p>
+        <div class="figures" id="theory-braids"></div>
+        <h3>Every knot is a closed braid</h3>
+        <p>James Alexander, the one of the polynomial, proved it in 1923, and it holds for links too. The idea is to
+            choose a point of the drawing as the axis and follow the rope. Whatever turns around the axis the chosen way
+            is left as it is. Whatever turns the other way is split into short stretches that always go over, or always
+            under, what they cross. Each stretch can then be moved to the other side of the axis without bumping into
+            anything, and there it turns the right way. When none are left turning the wrong way, it is a closed
+            braid.</p>
+        <h3>Many braids for one knot</h3>
+        <p>A knot comes from infinitely many different braids. Some are the same one drawn differently: removing σ₁σ₁⁻¹
+            is the move R2, and replacing σ₁σ₂σ₁ with σ₂σ₁σ₂ is R3. Once closed, there are two more ways to leave the
+            knot unchanged: moving the last crossing to the beginning, and adding a strand at the side with a single
+            crossing, which is a twist. Andrey Markov Jr. announced in the nineteen-thirties that this is enough to go
+            from one braid to any other that closes into the same knot, followed in the same direction.</p>
+        <p>The smallest number of strands needed is an invariant, the braid index. That of the circle is 1, that of the
+            trefoil, 2, and that of the figure eight, 3.</p>
+        <p>It can be read from the diagrams. If both strands are cut at each crossing and joined again without crossing,
+            following the direction of the rope, separate circles are left. They are the Seifert circles, because he
+            built his surface with them. Shuji Yamada proved in 1987 that the smallest number a diagram of the knot can
+            have is its braid index.</p>
+    </section>
+
     <section id="cuatro">
         <h2>The fourth dimension</h2>
         <p>A fourth coordinate, <i>w</i>, can be added to a point (<i>x</i>, <i>y</i>, <i>z</i>). There is no need to
@@ -431,7 +464,7 @@
         <h2>Celtic knots</h2>
         <p>Many of the interlaced patterns in the Book of Kells, from around the year 800, can be built on a grid. The
             strands run diagonally, bounce off the edges, and at each crossing they go over one time and under the next.
-            The result is a closed plait, with no loose ends.</p>
+            That way the drawing closes on itself, with no loose ends.</p>
         <p>The number of ropes is known without following them: in a grid of <i>c</i> columns and <i>r</i> rows it is
             the greatest common divisor of <i>c</i> and <i>r</i>. With 4 and 3 there is only one; with 4 and 4,
             four.</p>
@@ -468,6 +501,40 @@
         <p>Since each rope goes over one time and under the next, all these diagrams are alternating. It also works the
             other way: Jonathan Gross and Thomas Tucker proved that every alternating link can be drawn like this, on a
             large enough grid and with the right walls. Those that are not alternating, such as 8₁₉, never come out.</p>
+    </section>
+
+    <section id="friccion">
+        <h2>Friction</h2>
+        <p>In a rope with ends there are no knots as far as mathematics is concerned: an end can always be taken back
+            the way it came. What keeps a real knot tied is friction, and none of the invariants on this page says
+            whether it will hold.</p>
+        <p>The simplest law is the one Guillaume Amontons published in 1699. If two things are pressed together with a
+            force <i>N</i>, friction <i>F</i> can stop one from sliding over the other up to a limit proportional to
+            that force:</p>
+        <math display="block"><mi>F</mi><mo>≤</mo><mi>μ</mi><mi>N</mi></math>
+        <p>The number <i>μ</i>, which here does not count ropes, depends on the materials, and not on the size of the
+            contact. It is an approximation, and real ropes only follow it more or less.</p>
+        <h3>Around a post</h3>
+        <p>A rope that goes around a post presses against it, and the tighter it is, the harder it presses. In each
+            little piece, then, friction lets the tension grow by the same proportion, and not by the same amount.
+            Something that grows like that is an exponential. If the hand holds the tail with a force
+            <i>T</i><sub>0</sub>, the rope does not slip as long as the load <i>T</i> satisfies</p>
+        <math display="block"><mi>T</mi><mo>≤</mo><msub><mi>T</mi><mn>0</mn></msub>
+            <msup><mi>e</mi><mrow><mi>μ</mi><mi>θ</mi></mrow></msup></math>
+        <p>where <i>θ</i> is the angle it goes around, in radians: 2<i>π</i> per turn. Leonhard Euler studied it in
+            1769. The thickness of the post does not appear, as long as the rope bends without effort. This is the load
+            that is held, in times the force of the hand:</p>
+        <div class="scroll"><table class="data" id="theory-capstan"></table></div>
+        <h3>Letting the load act as the hand</h3>
+        <p>If nobody holds the tail, <i>T</i><sub>0</sub> is zero, and zero times any number is still zero: with turns
+            alone, the rope slips. A knot that holds has to do the work of the hand, with a tight strand that presses on
+            the tail.</p>
+        <p>That strand presses in proportion to the load. With twice the load there is twice as much to stop, but also
+            twice the friction. That is why, in the theory Benjamin Bayman published in 1977 for knots tied to a post,
+            whether one slips or not depends on the friction and on its shape, and not on how hard it is pulled. Whether
+            the rope breaks is another matter.</p>
+        <p>In “Practical knots” you can <a href="nudos-practicos.html">load one and let go of its tail</a>. There the
+            rope has thickness and resists bending, so these figures give an idea, and not the exact value.</p>
     </section>
 
     <section id="tabla">

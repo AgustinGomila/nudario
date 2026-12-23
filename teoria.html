@@ -50,11 +50,13 @@
             <li><a href="#alternancia">Alternancia</a></li>
             <li><a href="#arcos">Presentación de arcos</a></li>
             <li><a href="#seifert">Superficies de Seifert</a></li>
+            <li><a href="#trenzas">Trenzas</a></li>
             <li><a href="#cuatro">La cuarta dimensión</a></li>
             <li><a href="#relajacion">Relajar sin cortar</a></li>
             <li><a href="#clasificar">Clasificar nudos</a></li>
             <li><a href="#identificar">Identificar un dibujo</a></li>
             <li><a href="#celticos">Nudos célticos</a></li>
+            <li><a href="#friccion">La fricción</a></li>
             <li><a href="#tabla">Los nudos del panel</a></li>
             <li><a href="#lecturas">Para seguir leyendo</a></li>
         </ol>
@@ -320,6 +322,36 @@
             género.</p>
     </section>
 
+    <section id="trenzas">
+        <h2>Trenzas</h2>
+        <p>Una trenza son varias hebras que bajan desde una fila de puntos hasta otra y se cruzan por el camino, sin
+            volver a subir nunca. Emil Artin las estudió en 1925. Para escribir una alcanza con nombrar sus cruces, de
+            arriba hacia abajo: en σ₁ la hebra del primer lugar pasa por encima de la del segundo, y en σ₂, la del
+            segundo por encima de la del tercero. Con ⁻¹ es el mismo cruce, pero pasa por debajo.</p>
+        <p>Si se une cada punta de abajo con la de arriba que está en el mismo lugar, queda una trenza cerrada: un nudo
+            o un enlace, en el que la cuerda gira siempre para el mismo lado alrededor de un eje. El ocho repite dos
+            veces los mismos dos cruces, y los anillos borromeos, el 6³₂, tres veces:</p>
+        <div class="figures" id="theory-braids"></div>
+        <h3>Todo nudo es una trenza cerrada</h3>
+        <p>James Alexander, el del polinomio, lo probó en 1923, y también vale para los enlaces. La idea es elegir un
+            punto del dibujo como eje y recorrer la cuerda. Lo que gira alrededor del eje para el lado elegido se deja
+            como está. Lo que gira al revés se parte en tramos cortos, que pasen siempre por arriba, o siempre por
+            abajo, de lo que cruzan. Cada tramo se puede llevar entonces al otro lado del eje sin chocar con nada, y ahí
+            gira para el lado bueno. Cuando no queda ninguno al revés, es una trenza cerrada.</p>
+        <h3>Muchas trenzas para un nudo</h3>
+        <p>Un nudo sale de infinitas trenzas distintas. Algunas son la misma con otro dibujo: sacar σ₁σ₁⁻¹ es el
+            movimiento R2, y cambiar σ₁σ₂σ₁ por σ₂σ₁σ₂ es R3. Al cerrarlas hay dos maneras más de no cambiar el nudo:
+            pasar el último cruce al comienzo, y agregar al costado una hebra con un solo cruce, que es un rulo. Andréi
+            Márkov hijo anunció en los años treinta que con eso alcanza para ir de una trenza a cualquier otra que
+            cierre en el mismo nudo, recorrido en el mismo sentido.</p>
+        <p>La menor cantidad de hebras que hacen falta es un invariante, el índice de trenza. El del círculo es 1, el
+            del trébol, 2, y el del ocho, 3.</p>
+        <p>Se la puede leer en los diagramas. Si en cada cruce se cortan las dos hebras y se las vuelve a unir sin que
+            se crucen, siguiendo el sentido de la cuerda, quedan círculos sueltos. Son los círculos de Seifert, porque
+            con ellos armó su superficie. Shuji Yamada probó en 1987 que la menor cantidad que puede tener un diagrama
+            del nudo es su índice de trenza.</p>
+    </section>
+
     <section id="cuatro">
         <h2>La cuarta dimensión</h2>
         <p>A un punto (<i>x</i>, <i>y</i>, <i>z</i>) se le puede sumar una cuarta coordenada, <i>w</i>. No hace falta
@@ -429,7 +461,7 @@
         <h2>Nudos célticos</h2>
         <p>Muchos de los entrelazados del Libro de Kells, de alrededor del año 800, se pueden armar sobre una grilla.
             Las hebras van en diagonal, rebotan en los bordes, y en cada cruce van una vez por arriba y la siguiente por
-            abajo. Así sale una trenza cerrada, sin puntas sueltas.</p>
+            abajo. Así el dibujo se cierra solo, sin puntas sueltas.</p>
         <p>Cuántas cuerdas tiene se sabe sin seguirlas: en una grilla de <i>c</i> columnas y <i>f</i> filas son el
             máximo común divisor de <i>c</i> y <i>f</i>. Con 4 y 3 es una sola; con 4 y 4, cuatro.</p>
         <p>Los dibujos más libres salen de cambiar algunos cruces por muros, donde las dos hebras rebotan en vez de
@@ -466,6 +498,40 @@
             al revés: Jonathan Gross y Thomas Tucker probaron que todo enlace alternante se puede dibujar así, en una
             grilla bastante grande y con los muros adecuados. Los que no son alternantes, como el 8₁₉, no salen
             nunca.</p>
+    </section>
+
+    <section id="friccion">
+        <h2>La fricción</h2>
+        <p>En una cuerda con puntas no hay nudos para la matemática: siempre se puede llevar una punta de vuelta por
+            donde vino. Lo que mantiene atado a un nudo de verdad es la fricción, y ninguno de los invariantes de esta
+            página dice si va a aguantar.</p>
+        <p>La ley más simple es la que publicó Guillaume Amontons en 1699. Si dos cosas se aprietan con una fuerza
+            <i>N</i>, la fricción <i>F</i> puede frenar que una se deslice sobre la otra hasta un límite proporcional a
+            esa fuerza:</p>
+        <math display="block"><mi>F</mi><mo>≤</mo><mi>μ</mi><mi>N</mi></math>
+        <p>El número <i>μ</i>, que acá no cuenta cuerdas, depende de los materiales, y no del tamaño del contacto. Es
+            una aproximación, y las cuerdas de verdad la cumplen solo más o menos.</p>
+        <h3>Rodear un poste</h3>
+        <p>Una cuerda que rodea un poste se aprieta contra él, y más cuanto más tirante está. En cada pedacito,
+            entonces, la fricción deja crecer la tensión en una misma proporción, y no en una misma cantidad. Algo que
+            crece así es una exponencial. Si la mano sostiene la cola con una fuerza <i>T</i><sub>0</sub>, la cuerda no
+            se corre mientras la carga <i>T</i> cumpla</p>
+        <math display="block"><mi>T</mi><mo>≤</mo><msub><mi>T</mi><mn>0</mn></msub>
+            <msup><mi>e</mi><mrow><mi>μ</mi><mi>θ</mi></mrow></msup></math>
+        <p>donde <i>θ</i> es el ángulo que rodea, en radianes: 2<i>π</i> por vuelta. Leonhard Euler lo estudió en 1769.
+            El grosor del poste no aparece, siempre que la cuerda se doble sin esfuerzo. Esta es la carga que se
+            sostiene, en veces la fuerza de la mano:</p>
+        <div class="scroll"><table class="data" id="theory-capstan"></table></div>
+        <h3>Que la carga haga de mano</h3>
+        <p>Si nadie sostiene la cola, <i>T</i><sub>0</sub> es cero, y cero por cualquier número sigue siendo cero: con
+            vueltas solas, la cuerda se corre. Un nudo que aguanta tiene que hacer el trabajo de la mano, con una hebra
+            tirante que apriete la cola.</p>
+        <p>Esa hebra aprieta en proporción a la carga. Con el doble de carga hay el doble para frenar, pero también el
+            doble de fricción. Por eso, en la teoría que Benjamin Bayman publicó en 1977 para los nudos que se atan a un
+            poste, que uno se corra o no depende de la fricción y de su forma, y no de cuánto se tire. Que la cuerda se
+            corte es otro asunto.</p>
+        <p>En «Nudos prácticos» se puede <a href="nudos-practicos.html">cargar uno y soltarle la cola</a>. Ahí la cuerda
+            tiene grosor y resiste doblarse, así que estas cuentas dan una idea, y no el valor justo.</p>
     </section>
 
     <section id="tabla">

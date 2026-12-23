@@ -113,6 +113,21 @@
     margin-top: 8px;
 }
 
+.figures .braid {
+    height: 250px;
+}
+
+.braid path {
+    fill: none;
+    stroke-width: 0.24;
+}
+
+/* Lo que se agrega para cerrarla */
+.braid .closing {
+    stroke-width: 0.12;
+    opacity: 0.6;
+}
+
 .workbench {
     padding: 18px;
     border: 1px solid var(--line);

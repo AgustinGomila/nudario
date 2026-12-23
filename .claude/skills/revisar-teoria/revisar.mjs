@@ -43,6 +43,9 @@ const TERMINOS = {
     puentes: [/\bpuentes\b/i, /número de puentes/],
     'índice de arcos': [/índice de arcos/i, /es un invariante: el índice de arcos/],
     muro: [/\bmuros?\b/i, /cruces por muros/],
+    trenza: [/\btrenzas?\b/i, /Una trenza son varias hebras/],
+    'índice de trenza': [/índice de trenza/i, /es un invariante, el índice de trenza/],
+    'círculos de Seifert': [/círculos de Seifert/i, /Son los círculos de Seifert/],
 };
 
 // =========================================

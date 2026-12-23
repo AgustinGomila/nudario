@@ -615,6 +615,70 @@
     ]
   },
   {
+    "seccion": "trenzas",
+    "comienzo": "Una trenza son varias hebras",
+    "huella": "ba35df355221",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Braid_group",
+      "https://mathshistory.st-andrews.ac.uk/Biographies/Artin/",
+      "src/ui/braid-figure.js"
+    ]
+  },
+  {
+    "seccion": "trenzas",
+    "comienzo": "Si se une cada punta",
+    "huella": "b5b87625838d",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Braid_group",
+      "tests/braid.test.js: cada trenza de la página se cierra en su nudo"
+    ]
+  },
+  {
+    "seccion": "trenzas",
+    "comienzo": "James Alexander, el del polinomio,",
+    "huella": "151903e8ce2a",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Alexander%27s_theorem",
+      "razón: la idea de la demostración es deducida: un tramo que pasa por arriba de todo se puede mover sin cambiar el nudo, y al cruzar el eje cambia de sentido"
+    ]
+  },
+  {
+    "seccion": "trenzas",
+    "comienzo": "Un nudo sale de infinitas",
+    "huella": "647385344254",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://arxiv.org/pdf/math/0409205",
+      "https://en.wikipedia.org/wiki/Braid_group",
+      "tests/braid.test.js: los cambios que cuenta la teoría no cambian el nudo",
+      "razón: las fuentes dan 1935 y 1936, por eso va la década"
+    ]
+  },
+  {
+    "seccion": "trenzas",
+    "comienzo": "La menor cantidad de hebras",
+    "huella": "9e0dfd025ab8",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://mathworld.wolfram.com/BraidIndex.html",
+      "razón: con una hebra solo sale el círculo; con dos, los que retuercen dos hebras, y el ocho no es uno de ellos",
+      "tests/braid.test.js: los cambios que cuenta la teoría no cambian el nudo"
+    ]
+  },
+  {
+    "seccion": "trenzas",
+    "comienzo": "Se la puede leer en",
+    "huella": "f6b4530c495f",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/yamada.pdf",
+      "https://mathworld.wolfram.com/BraidIndex.html"
+    ]
+  },
+  {
     "seccion": "cuatro",
     "comienzo": "A un punto (x, y,",
     "huella": "6be720af7406",
@@ -910,7 +974,7 @@
   {
     "seccion": "celticos",
     "comienzo": "Muchos de los entrelazados del",
-    "huella": "c41e24d6bf47",
+    "huella": "c9768639cdd9",
     "revisado": "2026-12-23",
     "respaldo": [
       "https://en.wikipedia.org/wiki/Book_of_Kells",
@@ -971,6 +1035,104 @@
     "respaldo": [
       "https://link.springer.com/article/10.1007/s00454-010-9257-0",
       "tests/celtic.test.js: con cualquier muro se alternan, y se pueden armar en 3D"
+    ]
+  },
+  {
+    "seccion": "friccion",
+    "comienzo": "En una cuerda con puntas",
+    "huella": "b8c981c8e901",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "razón: retirar la punta por donde entró deshace cualquier cruce, y los invariantes no usan fuerzas"
+    ]
+  },
+  {
+    "seccion": "friccion",
+    "comienzo": "La ley más simple es",
+    "huella": "e9dfb37b2451",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Friction"
+    ]
+  },
+  {
+    "seccion": "friccion",
+    "comienzo": "F ≤ μ N",
+    "huella": "1e154bce869a",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Friction"
+    ]
+  },
+  {
+    "seccion": "friccion",
+    "comienzo": "El número μ, que acá",
+    "huella": "a5da5889844f",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Friction",
+      "https://www.lightandmatter.com/article/knots.html"
+    ]
+  },
+  {
+    "seccion": "friccion",
+    "comienzo": "Una cuerda que rodea un",
+    "huella": "70528f59f715",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Capstan_equation",
+      "tests/practical.test.js: rodear un poste multiplica la carga por e^μθ"
+    ]
+  },
+  {
+    "seccion": "friccion",
+    "comienzo": "T ≤ T 0 e",
+    "huella": "9f825878a777",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Capstan_equation",
+      "tests/practical.test.js: rodear un poste multiplica la carga por e^μθ"
+    ]
+  },
+  {
+    "seccion": "friccion",
+    "comienzo": "donde θ es el ángulo",
+    "huella": "558c78062cb6",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Capstan_equation",
+      "razón: la tabla se calcula en src/ui/theory-page.js, y coincide con la de la fuente"
+    ]
+  },
+  {
+    "seccion": "friccion",
+    "comienzo": "Si nadie sostiene la cola,",
+    "huella": "dec248a4eb38",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Capstan_equation",
+      "https://www.lightandmatter.com/article/knots.html"
+    ]
+  },
+  {
+    "seccion": "friccion",
+    "comienzo": "Esa hebra aprieta en proporción",
+    "huella": "35d78ebc9c66",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://www.lightandmatter.com/article/knots.html",
+      "https://en.wikipedia.org/wiki/Hitch_(knot)",
+      "razón: las ecuaciones de Bayman son proporcionales a la tensión, y la condición que da la fuente no incluye la carga"
+    ]
+  },
+  {
+    "seccion": "friccion",
+    "comienzo": "En «Nudos prácticos» se puede",
+    "huella": "2f89d6914e68",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "src/core/rope/rope.js",
+      "src/ui/practical-page.js"
     ]
   },
   {

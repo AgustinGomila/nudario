@@ -13,7 +13,11 @@ export default async (p) => {
     const salida = {
         vistas: [...doc.querySelectorAll('#theory-views figcaption')].map((e) => e.textContent),
         enlaces: filas('theory-linking'), jones: filas('theory-jones'), catalogo: filas('theory-catalog'), coloreo: {},
+        poste: filas('theory-capstan'),
+        trenzas: [...doc.querySelectorAll('#theory-braids figcaption')].map((e) => e.textContent),
     };
+
+    p.exigir(salida.trenzas.length === 3 && salida.poste.length === 5, 'trenzas y tabla del poste');
 
     const resultado = () => $('theory-coloring-result').textContent;
     const arcos = () => [...doc.querySelectorAll('.paintable .arc')];

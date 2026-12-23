@@ -275,6 +275,10 @@ paso.
 eje paralelo al espejo, la silueta es exactamente la del otro y solo cambia qué hebra pasa por arriba: se detiene ahí y
 marca los cruces. Gira uno por vez, porque con los dos a media vuelta dejarían de coincidir.
 
+`drawBraid` dibuja una trenza con la misma escritura que `closedBraid`: +*k* cruza los lugares *k* y *k* + 1, con la
+hebra de la izquierda por arriba. Las puntas se unen con medias vueltas alrededor de un mismo eje, así que no agregan
+cruces.
+
 ## Catálogo
 
 En la página se llama «Catálogo». El archivo, la dirección y el código conservan el nombre anterior, `enciclopedia` y

@@ -363,6 +363,11 @@ export const SPANISH = Object.freeze({
             : `${symbol}: ${plural(repeats, 'vez', 'veces')} pasa por arriba dos cruces seguidos`),
         /** `count`: «5 arcos». `pairs`: qué columnas une cada fila. */
         arcs: (symbol, count, pairs) => `${symbol}, con ${count}: ${pairs}`,
+        /** `word`: los cruces, «σ₁σ₂⁻¹». */
+        braid: (symbol, word, strands) => `${symbol}, con ${strands} hebras: ${word}`,
+        capstanColumn: 'Alrededor del poste',
+        capstanRow: (turns) => (turns < 1 ? 'Media vuelta' : plural(turns, 'vuelta', 'vueltas')),
+        times: (value) => value.toLocaleString('es', {maximumFractionDigits: value < 10 ? 1 : 0}),
         celtic: Object.freeze({
             /** Por Layout: la cuenta de las cuerdas, sin muros. */
             plain: Object.freeze({

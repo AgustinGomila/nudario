@@ -12,6 +12,7 @@ import {genusBound} from '../core/topology/seifert-surface.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {AlternationFigure} from './alternation-figure.js';
 import {arcPairs, drawArcs} from './arc-figure.js';
+import {braidText, drawBraid} from './braid-figure.js';
 import {CelticBench} from './celtic-bench.js';
 import {ChiralityBench} from './chirality-bench.js';
 import {ColoringBench} from './coloring-bench.js';
@@ -29,6 +30,14 @@ const VIEWED_KNOT = 'trefoil';
 const MIRRORED_KNOTS = Object.freeze(['trefoil', 'cinquefoil', 'figureEight', 'sixThree']);
 /** De los que se muestra la presentación de arcos: dos alternantes y uno que no. */
 export const ARC_KNOTS = Object.freeze(['3₁', '4₁', '8₁₉']);
+/** Trenzas que se cierran en un nudo o un enlace conocido. */
+export const BRAIDS = Object.freeze([
+    {symbol: '3₁', strands: 2, word: [1, 1, 1]},
+    {symbol: '4₁', strands: 3, word: [1, -2, 1, -2]},
+    {symbol: '6³₂', strands: 3, word: [1, -2, 1, -2, 1, -2]},
+]);
+/** Para la tabla de la carga que se sostiene rodeando un poste: vueltas y fricciones. */
+const POST_TURNS = Object.freeze([0.5, 1, 2, 3]), POST_FRICTIONS = Object.freeze([0.2, 0.3, 0.5]);
 /** Píxeles de lado de cada miniatura: el doble de lo que mide en la página. */
 const THUMBNAIL_SIZE = 72;
 
@@ -49,6 +58,8 @@ export class TheoryPage {
         this._chirality = new ChiralityBench(this._document);
         this._alternation = new AlternationFigure(this._document);
         this._showArcs();
+        this._showBraids();
+        this._showCapstan();
         new CelticBench(this._document);
         this._showCatalog();
         this._paintThumbnails();
@@ -79,6 +90,29 @@ export class TheoryPage {
             figure.append(svg, caption);
             return figure;
         }));
+    }
+
+    _showBraids() {
+        findElement(this._document, TheoryId.BRAIDS).append(...BRAIDS.map((braid) => {
+            const figure = this._document.createElement('figure'), caption = this._document.createElement('figcaption');
+            const text = STRINGS.theory.braid(braid.symbol, braidText(braid), braid.strands);
+            const svg = createDiagram(this._document, text);
+            svg.setAttribute('class', CssClass.BRAID);
+            drawBraid(svg, braid);
+            caption.textContent = text;
+            figure.append(svg, caption);
+            return figure;
+        }));
+    }
+
+    /** Cuántas veces la fuerza de la mano: e^μθ. */
+    _showCapstan() {
+        const {capstanColumn, capstanRow, times} = STRINGS.theory;
+        this._fill(TheoryId.CAPSTAN, [capstanColumn, ...POST_FRICTIONS.map((friction) => `μ = ${times(friction)}`)],
+            POST_TURNS.map((turns) => [
+                [this._document.createTextNode(capstanRow(turns))],
+                ...POST_FRICTIONS.map((friction) => times(Math.exp(friction * 2 * Math.PI * turns))),
+            ]));
     }
 
     _showLinking() {

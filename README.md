@@ -69,8 +69,8 @@ completa y funciona sin conexión.
   corredizo, el as de guía, el nudo simple, el ocho y el Prusik. Se los carga, se suelta la cola y se ve cuál se traba
   y cuál se corre. Es un modelo para entenderlos y compararlos, no para confiarle una carga.
 - Una página de teoría, con diagramas para colorear a mano, un trébol y su imagen en el espejo para girarlos y
-  compararlos, el par de Perko para ver que son el mismo nudo, una grilla de nudos célticos y tablas calculadas en el
-  momento.
+  compararlos, el par de Perko para ver que son el mismo nudo, trenzas que se cierran en un nudo, una grilla de nudos
+  célticos y tablas calculadas en el momento.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
 
 En español e inglés: la primera vez sigue al navegador, y se cambia en la barra de arriba. Tema claro y oscuro: sigue al

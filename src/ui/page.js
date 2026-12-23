@@ -139,6 +139,8 @@ export const TheoryId = Object.freeze({
     CHIRALITY_RESULT: 'theory-chirality-result',
     ALTERNATION: 'theory-alternation',
     ARCS: 'theory-arcs',
+    BRAIDS: 'theory-braids',
+    CAPSTAN: 'theory-capstan',
     PERKO: 'theory-perko',
     PERKO_PLAY: 'theory-perko-play',
     PERKO_POSITION: 'theory-perko-position',
@@ -206,7 +208,7 @@ export const CssClass = Object.freeze({
     MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',
     CURRENT: 'is-current', FOCUSED: 'is-focused', STRUCK: 'is-struck', BROKEN: 'is-broken',
     STRAND: 'strand', SWITCH: 'switch', PREVIEW: 'preview', PEN: 'pen', WALL: 'wall', DIAGRAM: 'diagram',
-    ARC_GRID: 'arc-grid',
+    ARC_GRID: 'arc-grid', BRAID: 'braid', CLOSING: 'closing',
     PAINTABLE: 'paintable', HIT: 'hit', CONTOUR: 'contour', WRONG: 'is-wrong',
 });
 

@@ -103,6 +103,7 @@ const FILES = [
     'src/ui/alexander-dialog.js',
     'src/ui/alternation-figure.js',
     'src/ui/arc-figure.js',
+    'src/ui/braid-figure.js',
     'src/ui/celtic-bench.js',
     'src/ui/celtic-dialog.js',
     'src/ui/celtic-editor.js',
