@@ -109,6 +109,7 @@ export const TheoryId = Object.freeze({
     COLORING_CLEAR: 'theory-coloring-clear',
     COLORING_SOLVE: 'theory-coloring-solve',
     LINKING: 'theory-linking',
+    JONES: 'theory-jones',
     CATALOG: 'theory-catalog',
 });
 
@@ -143,7 +144,7 @@ export const CssClass = Object.freeze({
     MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',
     CURRENT: 'is-current', FOCUSED: 'is-focused', STRUCK: 'is-struck', BROKEN: 'is-broken',
     STRAND: 'strand', SWITCH: 'switch', PREVIEW: 'preview', DIAGRAM: 'diagram', PAINTABLE: 'paintable', HIT: 'hit',
-        WRONG: 'is-wrong',
+    WRONG: 'is-wrong',
 });
 
 /**

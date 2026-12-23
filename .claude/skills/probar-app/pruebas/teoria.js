@@ -12,7 +12,7 @@ export default async (p) => {
     const filas = (id) => [...$(id).rows].map((fila) => [...fila.cells].map((celda) => celda.textContent).join(' | '));
     const salida = {
         vistas: [...doc.querySelectorAll('#theory-views figcaption')].map((e) => e.textContent),
-        enlaces: filas('theory-linking'), catalogo: filas('theory-catalog'), coloreo: {},
+        enlaces: filas('theory-linking'), jones: filas('theory-jones'), catalogo: filas('theory-catalog'), coloreo: {},
     };
 
     const resultado = () => $('theory-coloring-result').textContent;

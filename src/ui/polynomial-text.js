@@ -1,8 +1,7 @@
 /** polynomial-text.js — Polinomios como texto: [1, −3, 1] → "1 − 3t + t²". */
 
-import {MINUS} from './strings.js';
-
 import {superscript} from '../core/knots/digits.js';
+import {MINUS} from './strings.js';
 
 /** @param {number[]} coefficients — desde t⁰ */
 export function polynomialText(coefficients) {

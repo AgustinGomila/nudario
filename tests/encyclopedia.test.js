@@ -7,9 +7,10 @@ import {buildKnot, CATALOG} from '../src/core/knots/catalog.js';
 import {ENCYCLOPEDIA} from '../src/core/knots/encyclopedia.js';
 import {findEntry} from '../src/core/knots/entries.js';
 import {closedBraid} from '../src/core/knots/generators.js';
+import {table} from '../src/core/knots/identify.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {conway} from '../src/core/knots/tangles.js';
-import {normalize} from '../src/core/topology/alexander.js';
+import {alexanderPolynomial, normalize} from '../src/core/topology/alexander.js';
 import {findCrossings, simplestView} from '../src/core/topology/crossings.js';
 import {invariantsOf} from '../src/core/topology/invariants.js';
 import {jonesPolynomial} from '../src/core/topology/jones.js';
@@ -112,4 +113,25 @@ test('se abren en la app, con nombre, y siguen siendo el mismo nudo', () => {
     }
     assert.equal(findEntry('nudo-9-1'), null);
     assert.throws(() => session.load('nudo-9-1'), /desconocido/);
+});
+
+test('lo que dice la página de teoría', () => {
+    const invariants = (symbol) => items.find(({entry}) => entry.symbol === symbol).invariants;
+    // 10₁₃₂, como trenza: comparte los dos polinomios con el 5₁, o con su espejo
+    const perplexing = Knot.fromCurves(closedBraid(4, [1, 1, 1, -2, -1, -1, -2, -3, 2, -3, -3]), 400);
+    assert.deepEqual(alexanderPolynomial(perplexing), invariants('5₁').alexander);
+    const texts = [perplexing, perplexing.mirrored()].map((knot) => jonesText(jones(knot)));
+    assert.ok(texts.includes(jonesText(invariants('5₁').jones)), texts.join('; '));
+    // El 8₂₀ y dos tréboles atados: mismo polinomio de Alexander, distinto de Jones
+    const trefoils = [...table()].filter(([, entries]) => entries.map(({symbol}) => symbol).join() === '3₁,3₁');
+    assert.equal(trefoils.length, 2);
+    for (const [key] of trefoils) assert.equal(key.split('|')[1], invariants('8₂₀').alexander.join());
+    // La fracción de una notación de dos puentes: su numerador es el determinante
+    for (const {entry, invariants: {determinant}} of items) {
+        if (entry.crossings === 0 || !/^\d+$/.test(entry.notation)) continue;
+        const [numerator] = [...entry.notation].map(Number).reduce(([n, d], digit) => [digit * n + d, n], [1, 0]);
+        assert.equal(numerator, determinant, entry.symbol);
+    }
+    const alternating = items.filter(({entry}) => entry.components === 1 && entry.crossings < 8);
+    assert.ok(alternating.every((item) => item.invariants.alternating) && alternating.length === 15);
 });

@@ -33,9 +33,12 @@
             <li><a href="#colores">Tres colores</a></li>
             <li><a href="#enlace">Signos y número de enlace</a></li>
             <li><a href="#alexander">El polinomio de Alexander</a></li>
+            <li><a href="#jones">El polinomio de Jones</a></li>
             <li><a href="#seifert">Superficies de Seifert</a></li>
             <li><a href="#cuatro">La cuarta dimensión</a></li>
             <li><a href="#relajacion">Relajar sin cortar</a></li>
+            <li><a href="#clasificar">Clasificar nudos</a></li>
+            <li><a href="#identificar">Identificar un dibujo</a></li>
             <li><a href="#tabla">Los nudos del catálogo</a></li>
             <li><a href="#lecturas">Para seguir leyendo</a></li>
         </ol>
@@ -156,6 +159,33 @@
             está.</p>
     </section>
 
+    <section id="jones">
+        <h2>El polinomio de Jones</h2>
+        <p>En 1984, Vaughan Jones encontró otro polinomio, que ve cosas que el de Alexander no ve. Louis Kauffman dio
+            poco después una manera simple de calcularlo. Cada cruce de un diagrama <i>D</i> se puede abrir de dos
+            maneras: se corta y se unen las puntas de a pares, sin que se crucen. Así se cambia un diagrama por otros
+            dos, con un cruce menos:</p>
+        <math display="block"><mo stretchy="false">⟨</mo><mi>D</mi><mo stretchy="false">⟩</mo><mo>=</mo><mi>A</mi>
+            <mo stretchy="false">⟨</mo><msub><mi>D</mi><mn>1</mn></msub><mo stretchy="false">⟩</mo><mo>+</mo>
+            <msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+            <mo stretchy="false">⟨</mo><msub><mi>D</mi><mn>2</mn></msub><mo stretchy="false">⟩</mo></math>
+        <p>Al abrirlos todos quedan solo círculos sueltos. Uno solo vale 1, y cada uno de más multiplica por
+            −<i>A</i>² − <i>A</i>⁻². Sumando todas las combinaciones se tiene el corchete del diagrama. R2 y R3 no lo
+            cambian. R1 sí, y se corrige con <i>w</i>, la suma de los signos de todos los cruces:</p>
+        <math display="block"><mi>V</mi><mo>=</mo><msup>
+            <mrow><mo stretchy="false">(</mo><mo>−</mo><msup><mi>A</mi><mn>3</mn></msup><mo stretchy="false">)</mo>
+            </mrow>
+            <mrow><mo>−</mo><mi>w</mi></mrow></msup>
+            <mo stretchy="false">⟨</mo><mi>D</mi><mo stretchy="false">⟩</mo></math>
+        <p>Para escribirlo con <i>t</i> se reemplaza cada <i>A</i>⁴ por <i>t</i>⁻¹. En la imagen en el espejo, <i>t</i>
+            y <i>t</i>⁻¹ cambian de lugar. Si el polinomio no queda igual, el nudo y su imagen son distintos:</p>
+        <div class="scroll"><table class="data" id="theory-jones"></table></div>
+        <p>El de Alexander nunca distingue a un nudo de su espejo. Tampoco distingue al 8₂₀ de dos tréboles iguales
+            atados en la misma cuerda, y el de Jones sí.</p>
+        <p>No se sabe si hay algún nudo, aparte del círculo, con polinomio de Jones igual a 1. Robert Tuzun y Adam
+            Sikora controlaron con computadora que no hay ninguno de hasta 24 cruces.</p>
+    </section>
+
     <section id="seifert">
         <h2>Superficies de Seifert</h2>
         <p>Una película de jabón sobre un alambre cerrado es una superficie que lo tiene como borde. Herbert Seifert
@@ -226,6 +256,56 @@
         <p>la franja se achica, pero no se cierra: los lados no llegan a tocarse. Paso a paso, el nudo es siempre el
             mismo. El dato «Sigue siendo el mismo» lo controla por otro camino, comparando el polinomio con el del
             comienzo.</p>
+    </section>
+
+    <section id="clasificar">
+        <h2>Clasificar nudos</h2>
+        <p>Las tablas ordenan los nudos por su menor cantidad de cruces, y tienen más de un siglo. No es fácil hacerlas
+            sin repetir: en la de diez cruces figuraron dos veces el mismo hasta que Kenneth Perko lo notó, en 1974. La
+            <a href="enciclopedia.html">enciclopedia</a> tiene los de hasta ocho.</p>
+        <h3>Sumas</h3>
+        <p>Dos nudos se suman atándolos uno a continuación del otro en la misma cuerda. Los que no se obtienen así,
+            salvo sumando un círculo, son primos, y las tablas traen solo esos. Como con los números, todo nudo es una
+            suma de primos de una única manera. Pero no hay resta: si se ata un nudo de verdad, ningún otro puede
+            deshacerlo, porque los géneros se suman. Los polinomios de Alexander y de Jones de una suma son el producto
+            de los de sus partes.</p>
+        <h3>Espejos</h3>
+        <p>Un nudo y su imagen en el espejo tienen los mismos cruces, con arriba y abajo cambiados. El ocho se puede
+            llevar a la suya moviendo la cuerda, y el trébol no: hay uno derecho y otro izquierdo. Las tablas traen uno
+            de los dos.</p>
+        <h3>Alternantes</h3>
+        <p>Un diagrama es alternante si, al recorrer la cuerda, se pasa una vez por arriba y una por abajo. Si además no
+            tiene cruces que se puedan sacar dando vuelta una parte, ya no se puede dibujar con menos. Eso se sospechaba
+            desde el siglo XIX, y se demostró en 1987 gracias al polinomio de Jones. Hasta siete cruces, todos los nudos
+            tienen un diagrama así. Con ocho aparecen los primeros tres que no.</p>
+        <h3>Puentes</h3>
+        <p>Mirado de costado, un nudo sube y baja. La menor cantidad de máximos con que se lo puede acomodar es su
+            número de puentes. Solo el círculo tiene uno.</p>
+        <h3>La notación de Conway</h3>
+        <p>John Conway encontró una manera breve de escribir los nudos de dos puentes y muchos otros: se arman
+            retorciendo dos hebras, después se gira todo y se retuerce de nuevo. Se anota cuántos cruces se hacen cada
+            vez. El trébol es 3, y el nudo 6₂, 312. Las cifras dan también una fracción:</p>
+        <math display="block"><mn>312</mn><mo>→</mo><mn>2</mn><mo>+</mo>
+            <mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac></mrow></mfrac>
+            <mo>=</mo><mfrac><mn>11</mn><mn>4</mn></mfrac></math>
+        <p>El numerador es el determinante: el de 6₂ es 11.</p>
+    </section>
+
+    <section id="identificar">
+        <h2>Identificar un dibujo</h2>
+        <p>«Dibujar un nudo» busca los cruces del trazo, calcula los polinomios de Alexander y de Jones, y los compara
+            con los de la enciclopedia y los de las sumas de sus nudos. Que coincidan no siempre es una prueba:</p>
+        <ul>
+            <li>Hasta ocho cruces, lo es para un nudo. Están todos en la lista, y no hay dos con los mismos
+                polinomios.</li>
+            <li>Con más, no: el 10₁₃₂ tiene los dos polinomios iguales a los del 5₁. Por eso la app dice «lo más
+                probable».</li>
+            <li>Si el de Jones es 1, es un círculo, por el resultado de Tuzun y Sikora: la app acepta dibujos de hasta
+                20 cruces.</li>
+            <li>En un enlace, el de Jones depende del sentido de cada cuerda. Se comparan sus coeficientes y el número
+                de enlace, sin signo, y nunca se da por seguro.</li>
+        </ul>
+        <p>Si no coincide con ninguno, eso sí es una prueba: no es ninguno de ellos.</p>
     </section>
 
     <section id="tabla">

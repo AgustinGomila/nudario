@@ -78,6 +78,11 @@ export class Knot {
         return new Knot(this.positions.slice(), this.components);
     }
 
+    /** Su imagen en el espejo. */
+    mirrored() {
+        return new Knot(this.positions.map((v, i) => (i % 3 === 0 ? -v : v)), this.components);
+    }
+
     /** Lleva el centro de la cuerda al origen. */
     center() {
         const p = this.positions, center = ropeCenter(p, this.next);

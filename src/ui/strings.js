@@ -225,6 +225,7 @@ export const STRINGS = Object.freeze({
         error: 'No se pudieron calcular los diagramas y las tablas. El texto está completo.',
         view: (crossings) => plural(crossings, 'cruce', 'cruces'),
         linkingColumns: Object.freeze(['Enlace', 'Cruces entre cuerdas', 'Número de enlace']),
+        jonesColumns: Object.freeze(['Nudo', 'Polinomio de Jones', 'El de su imagen en el espejo']),
         catalogColumns: Object.freeze(
             ['Nudo', 'Símbolo', 'Polinomio', 'Determinante', 'Se colorea con tres', 'Género mínimo']),
         /** Un arco del diagrama para colorear; `color`, 0..2, o null sin pintar. */

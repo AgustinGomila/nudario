@@ -5,18 +5,21 @@ import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.j
 import {alexanderSteps} from '../core/topology/alexander-steps.js';
 import {threeColorings} from '../core/topology/coloring.js';
 import {linkingNumbers, signedCrossings, simplestView} from '../core/topology/crossings.js';
+import {jonesPolynomial} from '../core/topology/jones.js';
 import {genusBound} from '../core/topology/seifert-surface.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {ColoringBench} from './coloring-bench.js';
 import {createDiagram, DiagramSvg, outlineGap} from './diagram-svg.js';
 import {findElement, TheoryId} from './page.js';
-import {polynomialText} from './polynomial-text.js';
+import {jonesText, polynomialText} from './polynomial-text.js';
 import {STRINGS} from './strings.js';
 import {readTheme, watchTheme} from './theme.js';
 
 /** Desde dónde se muestra el mismo nudo: elegidas para que los cruces no se encimen. */
 const VIEWS = Object.freeze([[0.02, -0.06, 1], [0.19, -0.63, 0.75], [0.96, -0.19, 0.2]]);
 const VIEWED_KNOT = 'trefoil';
+/** Los que se comparan con su imagen en el espejo: dos distintos de ella y dos iguales. */
+const MIRRORED_KNOTS = Object.freeze(['trefoil', 'cinquefoil', 'figureEight', 'sixThree']);
 /** Píxeles de lado de cada miniatura: el doble de lo que mide en la página. */
 const THUMBNAIL_SIZE = 72;
 
@@ -32,6 +35,7 @@ export class TheoryPage {
         this._showViews();
         this._coloring = new ColoringBench(this._document);
         this._showLinking();
+        this._showJones();
         this._showCatalog();
         this._paintThumbnails();
         watchTheme(this._document, () => this._paintThumbnails());
@@ -59,6 +63,14 @@ export class TheoryPage {
                 return [this._name(entry, knot), String(between), STRINGS.linking(linkingNumbers(crossings, count))];
             });
         this._fill(TheoryId.LINKING, STRINGS.theory.linkingColumns, rows);
+    }
+
+    _showJones() {
+        const textOf = (knot) => jonesText(jonesPolynomial(knot, simplestView(knot).crossings));
+        this._fill(TheoryId.JONES, STRINGS.theory.jonesColumns, MIRRORED_KNOTS.map((id) => {
+            const entry = catalogEntry(id), knot = buildKnot(entry);
+            return [this._name(entry, knot), textOf(knot), textOf(knot.mirrored())];
+        }));
     }
 
     _showCatalog() {
