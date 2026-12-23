@@ -248,6 +248,18 @@ export const SPANISH = Object.freeze({
                 done: 'Volvió a su lugar, y en ningún momento fue igual al de al lado.',
             }),
         }),
+        perko: Object.freeze({
+            play: 'Mover',
+            pause: 'Pausa',
+            name: (symbol) => `${symbol} en la tabla de Rolfsen`,
+            /** `sum`: la de los signos. `counts`: movimientos hasta ahí, de R1, R2 y R3. `last`: ya llegó. */
+            state: ({crossings, sum, counts, last}) => [
+                `${plural(crossings, 'cruce', 'cruces')}, y sus signos suman ${sum}.`,
+                counts.some(Boolean) ? `Movimientos: ${counts[0]} de R1, ${counts[1]} de R2 y ${counts[2]} de R3.`
+                    : 'Todavía no hubo movimientos.',
+                last ? 'Llegó: los dos son el mismo nudo.' : '',
+            ].filter(Boolean).join(' '),
+        }),
         /** `repeats`: veces que la cuerda pasa por arriba dos veces seguidas. */
         alternation: (symbol, repeats) => (repeats === 0 ? `${symbol}: siempre alterna`
             : `${symbol}: ${plural(repeats, 'vez', 'veces')} pasa por arriba dos cruces seguidos`),

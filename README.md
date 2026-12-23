@@ -63,7 +63,8 @@ completa y funciona sin conexión.
 - Exportar el nudo como se ve, a STL para imprimirlo en 3D o a OBJ para otro programa, con sus medidas en milímetros.
 - Recorridos de pocos pasos para empezar, como «¿Por qué el trébol no se desata?».
 - Una página de teoría, con diagramas para colorear a mano, un trébol y su imagen en el espejo para girarlos y
-  compararlos, una grilla de nudos célticos y tablas calculadas en el momento.
+  compararlos, el par de Perko para ver que son el mismo nudo, una grilla de nudos célticos y tablas calculadas en el
+  momento.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
 
 En español e inglés: la primera vez sigue al navegador, y se cambia en la barra de arriba. Tema claro y oscuro: sigue al

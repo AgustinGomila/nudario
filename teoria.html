@@ -41,6 +41,7 @@
         <ol>
             <li><a href="#nudo">Qué es un nudo</a></li>
             <li><a href="#diagramas">Diagramas y movimientos</a></li>
+            <li><a href="#perko">El par de Perko</a></li>
             <li><a href="#colores">Tres colores</a></li>
             <li><a href="#enlace">Signos y número de enlace</a></li>
             <li><a href="#alexander">El polinomio de Alexander</a></li>
@@ -93,6 +94,33 @@
         </dl>
         <p>Es un resultado muy útil: para saber si una cuenta es un invariante, basta con ver que ninguno de los tres la
             cambia. En la app, «Movimientos de Reidemeister» los marca en las paredes en el momento en que ocurren.</p>
+    </section>
+
+    <section id="perko">
+        <h2>El par de Perko</h2>
+        <p>Que exista un camino con esos movimientos no quiere decir que sea fácil encontrarlo. Charles Little puso
+            estos dos nudos de diez cruces en su tabla de 1900, como distintos, y así se los copió durante más de
+            setenta años. En 1973, Kenneth Perko, un abogado de Nueva York que había estudiado matemática, mostró que
+            son el mismo. El libro de Dale Rolfsen, de 1976, todavía los trae con dos números: 10₁₆₁ y 10₁₆₂.</p>
+        <p>Mové la cuerda del primero hasta que quede como el segundo. El círculo marca cada movimiento:</p>
+        <div class="pair" id="theory-perko"></div>
+        <div class="playback">
+            <button disabled id="theory-perko-play" type="button"></button>
+            <input aria-label="Momento del recorrido" autocomplete="off" disabled id="theory-perko-position" min="0"
+                type="range" value="0">
+        </div>
+        <p class="playback-state" id="theory-perko-result"></p>
+        <p>El recorrido no está dibujado a mano. La app relaja los dos por separado, sin cortarlos, hasta que tienen
+            casi la misma forma, y pasa de uno al otro por ahí.</p>
+        <p>Little tenía un motivo para separarlos. Cada cruce tiene un signo, + o −, según cómo se cruzan las hebras, y
+            él creía haber demostrado que la suma es la misma en todos los diagramas de un nudo a los que no les sobran
+            cruces. Acá es 10 en uno y 8 en el otro, y los dos tienen diez cruces: el par es un contraejemplo. Para los
+            diagramas alternantes sí es cierto, y se demostró recién en 1987. Estos no lo son.</p>
+        <p>R2 y R3 no cambian esa suma, y R1 la cambia en uno. Por eso, para ir de 10 a 8, cualquier camino necesita al
+            menos dos rulos.</p>
+        <p>Al sacar el repetido, muchas tablas corrieron un lugar los números siguientes. El 10₁₆₂ de hoy, también en el
+            <a href="enciclopedia.html">catálogo</a>, es el que antes era 10₁₆₃: un nudo distinto, que a veces se
+            muestra por error como parte del par.</p>
     </section>
 
     <section id="colores">
@@ -312,8 +340,8 @@
     <section id="clasificar">
         <h2>Clasificar nudos</h2>
         <p>Las tablas ordenan los nudos por su menor cantidad de cruces, y tienen más de un siglo. No es fácil hacerlas
-            sin repetir: en la de diez cruces figuraron dos veces el mismo hasta que Kenneth Perko lo notó, en 1973. El
-            <a href="enciclopedia.html">catálogo</a> tiene los de hasta diez.</p>
+            sin repetir: en la de diez cruces figuró dos veces el mismo hasta 1973, el del par de Perko. El <a
+            href="enciclopedia.html">catálogo</a> tiene los de hasta diez.</p>
         <h3>Sumas</h3>
         <p>Dos nudos se suman atándolos uno a continuación del otro en la misma cuerda. Los que no se obtienen así,
             salvo sumando un círculo, son primos, y las tablas traen solo esos. Como con los números, todo nudo es una
@@ -417,6 +445,8 @@
             <li>Charles Livingston, <cite>Knot Theory</cite>. Más formal, con mucho sobre coloreos y polinomios.</li>
             <li>Dale Rolfsen, <cite>Knots and Links</cite>. El clásico, con las tablas que dan nombre a los enlaces de
                 acá.</li>
+            <li>Kenneth Perko, <cite>On the Classification of Knots</cite> (1974). El artículo que descubrió el nudo
+                repetido.</li>
             <li>Jarke van Wijk y Arjeh Cohen, <cite>Visualization of Seifert Surfaces</cite> (2006). Cómo dibujar esas
                 superficies a partir de un diagrama.</li>
         </ul>

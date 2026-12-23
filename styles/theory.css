@@ -213,10 +213,55 @@
     max-width: 240px;
 }
 
+#theory-perko canvas {
+    max-width: 330px;
+}
+
 .pair figcaption {
     color: var(--muted);
     font-size: 14px;
     text-align: center;
+}
+
+/* Un recorrido que se mira andar o se maneja a mano */
+.playback {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.playback button {
+    min-width: 96px;
+    padding: 8px 18px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.playback button:hover {
+    border-color: var(--accent);
+}
+
+.playback button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.playback input {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--accent);
+}
+
+/* Con el lugar del texto más largo, para que la página no salte */
+.theory .playback-state {
+    min-height: 3.2em;
+    font-variant-numeric: tabular-nums;
 }
 
 /* Un nudo y su imagen. La línea entre los dos es el espejo */
@@ -342,7 +387,7 @@
         padding: 0 8px;
     }
 
-    .theory .mirror-result {
+    .theory :is(.mirror-result, .playback-state) {
         min-height: 4.8em;
     }
 }

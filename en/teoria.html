@@ -33,6 +33,7 @@
         <ol>
             <li><a href="#nudo">What a knot is</a></li>
             <li><a href="#diagramas">Diagrams and moves</a></li>
+            <li><a href="#perko">The Perko pair</a></li>
             <li><a href="#colores">Three colors</a></li>
             <li><a href="#enlace">Signs and linking number</a></li>
             <li><a href="#alexander">The Alexander polynomial</a></li>
@@ -87,6 +88,33 @@
         </dl>
         <p>This is a very useful result: to know whether a calculation is an invariant, it is enough to check that none
             of the three changes it. In the app, “Reidemeister moves” marks them on the walls as they happen.</p>
+    </section>
+
+    <section id="perko">
+        <h2>The Perko pair</h2>
+        <p>That a path made of those moves exists does not mean it is easy to find. Charles Little put these two
+            ten-crossing knots in his table of 1900, as different ones, and they were copied that way for more than
+            seventy years. In 1973, Kenneth Perko, a New York lawyer who had studied mathematics, showed that they are
+            the same. Dale Rolfsen’s book, from 1976, still lists them under two numbers: 10₁₆₁ and 10₁₆₂.</p>
+        <p>Move the rope of the first until it looks like the second. The circle marks each move:</p>
+        <div class="pair" id="theory-perko"></div>
+        <div class="playback">
+            <button disabled id="theory-perko-play" type="button"></button>
+            <input aria-label="Point along the path" autocomplete="off" disabled id="theory-perko-position" min="0"
+                type="range" value="0">
+        </div>
+        <p class="playback-state" id="theory-perko-result"></p>
+        <p>The path is not drawn by hand. The app relaxes both separately, without cutting them, until they have almost
+            the same shape, and goes from one to the other through it.</p>
+        <p>Little had a reason to keep them apart. Each crossing has a sign, + or −, depending on how the strands cross,
+            and he believed he had proved that the sum is the same in every diagram of a knot that has no crossings to
+            spare. Here it is 10 in one and 8 in the other, and both have ten crossings: the pair is a counterexample.
+            For alternating diagrams it is indeed true, and it was not proved until 1987. These are not alternating.</p>
+        <p>R2 and R3 do not change that sum, and R1 changes it by one. So, to go from 10 to 8, any path needs at least
+            two loops.</p>
+        <p>When the duplicate was removed, many tables shifted the numbers after it by one. Today’s 10₁₆₂, also in the
+            <a href="enciclopedia.html">catalog</a>, is the one that used to be 10₁₆₃: a different knot, sometimes shown
+            by mistake as part of the pair.</p>
     </section>
 
     <section id="colores">
@@ -310,8 +338,8 @@
     <section id="clasificar">
         <h2>Classifying knots</h2>
         <p>Tables order knots by their smallest number of crossings, and they are more than a century old. Making them
-            without repetitions is not easy: the ten-crossing table listed the same knot twice until Kenneth Perko
-            noticed it in 1973. The <a href="enciclopedia.html">catalog</a> has those with up to ten.</p>
+            without repetitions is not easy: the ten-crossing table listed the same knot twice until 1973, the one in
+            the Perko pair. The <a href="enciclopedia.html">catalog</a> has those with up to ten.</p>
         <h3>Sums</h3>
         <p>Two knots are added by tying them one after the other in the same rope. Those that cannot be obtained this
             way, except by adding a circle, are prime, and tables list only those. As with numbers, every knot is a sum
@@ -419,6 +447,8 @@
                 polynomials.</li>
             <li>Dale Rolfsen, <cite>Knots and Links</cite>. The classic, with the tables that give the links here their
                 names.</li>
+            <li>Kenneth Perko, <cite>On the Classification of Knots</cite> (1974). The paper that uncovered the repeated
+                knot.</li>
             <li>Jarke van Wijk and Arjeh Cohen, <cite>Visualization of Seifert Surfaces</cite> (2006). How to draw those
                 surfaces from a diagram.</li>
         </ul>

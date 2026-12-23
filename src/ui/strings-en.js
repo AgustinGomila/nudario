@@ -215,6 +215,17 @@ export const ENGLISH = Object.freeze({
                 done: 'It is back in place, and at no point was it the same as the one next to it.',
             }),
         }),
+        perko: Object.freeze({
+            play: 'Move',
+            pause: 'Pause',
+            name: (symbol) => `${symbol} in Rolfsen’s table`,
+            state: ({crossings, sum, counts, last}) => [
+                `${plural(crossings, 'crossing', 'crossings')}, and their signs add up to ${sum}.`,
+                counts.some(Boolean) ? `Moves: ${counts[0]} of R1, ${counts[1]} of R2 and ${counts[2]} of R3.`
+                    : 'No moves yet.',
+                last ? 'Done: both are the same knot.' : '',
+            ].filter(Boolean).join(' '),
+        }),
         alternation: (symbol, repeats) => (repeats === 0 ? `${symbol}: it always alternates`
             : `${symbol}: ${plural(repeats, 'time', 'times')} it goes over two crossings in a row`),
         celtic: Object.freeze({

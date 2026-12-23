@@ -252,6 +252,14 @@ enlace, o el código de su diagrama, en el orden de las tablas de Rolfsen. Todo 
 Para agregar uno alcanza con su código en `CODED`, si su cantidad de cruces y de cuerdas ya tiene lugar. De las tablas
 publicadas se toma solo qué nudo lleva cada número; los códigos los calcula un programa propio.
 
+## El par de Perko
+
+En la teoría, un diagrama del 10₁₆₁ se convierte en el que las tablas tuvieron por otro nudo. `core/knots/perko-pair.js`
+calcula el recorrido: relaja los dos, `core/geometry/superpose.js` gira uno sobre el otro, y va de uno a la forma común
+y de ahí al otro. `ReidemeisterTracker` cuenta los movimientos. `tests/perko-pair.test.js` comprueba que en ningún
+momento se toque la cuerda: si se cambian los vértices o los pasos, el recorrido es otro y puede hacerse mucho más
+largo.
+
 ## Dibujar e identificar
 
 `core/knots/drawing.js` convierte un trazo en una curva cerrada, busca los cruces y los alterna. El dibujo entero va en

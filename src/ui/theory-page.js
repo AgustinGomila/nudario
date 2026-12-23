@@ -14,6 +14,7 @@ import {ChiralityBench} from './chirality-bench.js';
 import {ColoringBench} from './coloring-bench.js';
 import {createDiagram, DiagramSvg, outlineGap} from './diagram-svg.js';
 import {findElement, TheoryId} from './page.js';
+import {PerkoBench} from './perko-bench.js';
 import {jonesText, polynomialText} from './polynomial-text.js';
 import {STRINGS} from './strings.js';
 import {readTheme, watchTheme} from './theme.js';
@@ -36,6 +37,7 @@ export class TheoryPage {
 
     start() {
         this._showViews();
+        this._perko = new PerkoBench(this._document);
         this._coloring = new ColoringBench(this._document);
         this._showLinking();
         this._showJones();
@@ -108,6 +110,7 @@ export class TheoryPage {
         for (const {canvas, knot} of this._thumbnails) drawThumbnail(canvas, knot, strandsCss);
         this._chirality.paint(strandsCss);
         this._alternation.paint(strandsCss);
+        this._perko.paint(strandsCss);
     }
 
     /**

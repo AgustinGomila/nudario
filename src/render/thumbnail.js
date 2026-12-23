@@ -61,7 +61,7 @@ export function drawThumbnail(canvas, knot, colors, {line = LINE, extent = flatE
 }
 
 /** Lo que se aleja del centro, a lo ancho o a lo alto. @param {import('../core/knots/knot.js').Knot} knot */
-function flatExtent({positions: p, vertexCount}) {
+export function flatExtent({positions: p, vertexCount}) {
     let extent = 0;
     for (let i = 0; i < vertexCount; i++) extent = Math.max(extent, Math.abs(p[3 * i]), Math.abs(p[3 * i + 1]));
     return extent;
