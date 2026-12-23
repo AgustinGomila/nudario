@@ -1,7 +1,8 @@
 /** polynomial-text.js — Polinomios como texto: [1, −3, 1] → "1 − 3t + t²". */
 
 import {superscript} from '../core/knots/digits.js';
-import {MINUS} from './strings.js';
+import {MINUS} from './string-parts.js';
+import {STRINGS} from './strings.js';
 
 /** @param {number[]} coefficients — desde t⁰ */
 export function polynomialText(coefficients) {
@@ -14,7 +15,7 @@ export function polynomialText(coefficients) {
  */
 export function jonesText({lowest, coefficients}) {
     if (lowest % 2 === 0) return sumText(coefficients.map((c, k) => ({c, k: lowest / 2 + k})));
-    return `${sumText(coefficients.map((c, k) => ({c, k: lowest + 2 * k})), 's')}, con s = √t`;
+    return `${sumText(coefficients.map((c, k) => ({c, k: lowest + 2 * k})), 's')}${STRINGS.halfPowers}`;
 }
 
 /**

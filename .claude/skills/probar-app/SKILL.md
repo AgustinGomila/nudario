@@ -37,5 +37,5 @@ Un archivo en `pruebas/` que exporta `async (p) => salida`; la primera línea, `
 - La salida no puede depender del tiempo: `cuadros(n)` en vez de esperar.
 - Lo que tiene que valer siempre se comprueba con `p.exigir`: comparar solo avisa que algo cambió, no que está mal.
 - La bienvenida se cierra antes de empezar, salvo con `export const conBienvenida = true;`.
-- Otro tamaño de pantalla: `export const ventana = [390, 844];`
+- Otro tamaño de pantalla: `export const ventana = [390, 844];`. Otra página: `export const pagina = 'en/index.html';`
 - Para algo puntual, un `.js` suelto fuera del repo: `probar.mjs ruta/a/prueba.js`.

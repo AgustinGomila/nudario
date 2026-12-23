@@ -260,10 +260,26 @@ el programa que lo abre.
 `styles/main.css` define cada color una vez, con `light-dark()`. `readTheme` los resuelve para WebGL y las miniaturas,
 y se vuelve a leer cuando cambia el tema elegido o el del sistema.
 
+## Idiomas
+
+Cada idioma tiene sus tres páginas completas: las de español en la raíz y las de inglés en `en/`, con los mismos
+nombres, ids y secciones. Así cada una tiene su dirección, se lee sin esperar al código y los enlaces entre
+ellas son iguales.
+
+- `pageLanguage` lee el `lang` de la página, y `ui/strings.js` elige con él entre `strings-es.js` y `strings-en.js`. Lo
+  que comparten está en `string-parts.js`.
+- Las páginas en español pasan al inglés antes de dibujarse si se lo eligió, o si no se eligió nada y el navegador está
+  en otro idioma. Las de inglés no redirigen: quien recibe un enlace a ellas las ve así.
+- Los enlaces de idioma son los que llevan `hreflang`: guardan la elección y conservan el nudo de la dirección.
+
+Un cambio en una página o en un texto se hace en los dos idiomas. `tests/language.test.js` comprueba que tengan la misma
+estructura, no que digan lo mismo. Para sumar otro idioma hacen falta su carpeta, sus textos y su valor en `Language`, y
+que las páginas en español sepan cuándo pasar a él.
+
 ## Agregar un nudo
 
 1. Una entrada en `core/knots/catalog.js`, con su polinomio publicado.
-2. Su nombre y su nota en `ui/strings.js`.
+2. Su nombre y su nota en `ui/strings-es.js` y `ui/strings-en.js`.
 
 Las pruebas recorren el catálogo: comprueban el polinomio, la relajación, los tirones y que tenga texto.
 

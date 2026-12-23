@@ -4,7 +4,7 @@ import {readdirSync, readFileSync} from 'node:fs';
 import {test} from 'node:test';
 
 const ROOT = new URL('../', import.meta.url);
-const FOLDERS = ['.claude/hooks', '.claude/skills', 'docs', 'src', 'styles', 'tests', 'tools'];
+const FOLDERS = ['.claude/hooks', '.claude/skills', 'docs', 'en', 'src', 'styles', 'tests', 'tools'];
 /** Lo que no se puede partir: una fila de una tabla y la descripción de una skill. */
 const WHOLE = /^(\||description: )/;
 

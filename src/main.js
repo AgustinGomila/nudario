@@ -1,7 +1,10 @@
 import {App} from './app/app.js';
+import {connectLanguageLinks} from './ui/language.js';
 import {ElementId, findElement} from './ui/page.js';
 import {STRINGS} from './ui/strings.js';
 
+// Antes que el resto: si algo falla, igual se puede cambiar de idioma
+connectLanguageLinks(document);
 try {
     const app = new App(document);
     app.start();

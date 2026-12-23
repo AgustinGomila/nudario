@@ -1,0 +1,273 @@
+/** strings-en.js — Los textos que arma el código, en inglés. Qué recibe cada uno está explicado en strings-es.js. */
+
+import {subscript} from '../core/knots/digits.js';
+import {COLORS} from '../core/topology/coloring.js';
+import {MINUS, plural, PRINTABLE_GAP, signed} from './string-parts.js';
+
+/** @param {number} count — de coloreos, contando los de un solo color */
+const coloringsText = (count) => (count > COLORS ? `Yes, in ${count - COLORS} ways` : 'No');
+
+/** @param {number} n */
+const millimeters = (n) => `${n.toLocaleString('en', {maximumFractionDigits: 1})} mm`;
+
+const NO_PROOF = 'Most likely that is the one, but this is not a proof.';
+
+export const ENGLISH = Object.freeze({
+    startError: 'Could not start: a browser with WebGL2 is required.',
+    knots: Object.freeze({
+        trefoil: {name: 'Trefoil', note: 'The simplest knot: it cannot be undone without cutting the rope.'},
+        figureEight: {name: 'Figure eight', note: 'The only one with four crossings. It equals its mirror image.'},
+        cinquefoil: {name: 'Cinquefoil', note: 'Winds five times around a torus, as the trefoil does three times.'},
+        threeTwist: {name: 'Three-twist', note: 'A loop with three twists, closed by a clasp.'},
+        stevedore: {name: 'Stevedore', note: 'The stopper knot used by stevedores, with its ends joined.'},
+        sixThree: {name: 'Six three', note: 'Six crossings, and it also equals its mirror image.'},
+        torus34: {name: 'Torus (3, 4)', note: 'Three turns one way around the torus and four the other way.'},
+        hopf: {name: 'Hopf link', note: 'Two linked rings: the simplest link.'},
+        whitehead: {name: 'Whitehead link', note: 'Its linking number is zero, yet the rings do not come apart.'},
+        borromean: {name: 'Borromean rings', note: 'All three are held together, although no two are linked.'},
+        tangledCircle: {
+            name: 'Tangled circle',
+            note: 'It looks like a knot, but it is not. With far repulsion it comes undone by itself.',
+        },
+    }),
+    phases: Object.freeze({
+        relaxing: 'Relaxing', settled: 'Settled', paused: 'Paused', held: 'Held at a move',
+        four: 'Rotating in 4D, not relaxing', untangling: 'Untying in 4D', untangled: 'Untied in 4D',
+    }),
+    keys: Object.freeze({
+        choose: 'Arrows: rotate the view · With Alt: rotate the knot · With Shift: move along the rope · Enter: grab '
+            + 'it',
+        pull: 'Arrows: pull the rope · Enter: let go',
+        four: 'Arrows: rotate the view · With Alt: rotate the knot · In 4D the rope cannot be pulled',
+    }),
+    steps: (n) => `${n.toLocaleString('en')} steps`,
+    wall: ({axis, crossings, uncolored, signSum, linked}) => [
+        axis,
+        plural(crossings, 'crossing', 'crossings'),
+        ...(signSum === null ? [] : [`${linked ? 'sum between ropes' : 'sum'} ${signed(signSum)}`]),
+        ...(uncolored ? ['not colorable'] : []),
+    ].join(' · '),
+    move: (type, change) => (change === 0 ? `R${type}` : `R${type} ${signed(change)}`),
+    surface: ({pieces, genus}, minimum) => {
+        if (pieces > 1) return `Now: ${pieces} separate pieces, with total genus ${genus}.`;
+        if (genus === minimum) return `Now: genus ${genus}, the lowest possible.`;
+        return `Now: genus ${genus}.${minimum === null ? '' : ` None can have less than ${minimum}.`}`;
+    },
+    linking: (numbers) => (numbers.length ? numbers.map(signed).join(', ') : '—'),
+    colorings: coloringsText,
+    alexander: Object.freeze({
+        arcs: (arcs, crossings) => (crossings === 0
+            ? 'Seen this way there are no crossings: the diagram is a single arc.'
+            : `Seen this way it has ${plural(crossings, 'crossing', 'crossings')}. The strand underneath is cut at `
+            + `each one, leaving ${plural(arcs, 'arc', 'arcs')}: each arc goes from one cut to the next.`),
+        unknowns: 'Each arc is given an unknown: x₁, x₂… Each crossing will give an equation relating the three arcs '
+            + 'that meet there.',
+        manyCrossings: Object.freeze({
+            from: 10,
+            text: 'That is a lot of crossings. Let the knot relax and open this window again: there will be fewer.',
+        }),
+        equation: Object.freeze({
+            over: {join: ' ', factor: '(1 − t) '}, right: {join: ' + ', factor: 't '},
+            left: {join: ' − ', factor: ''}, end: ' = 0',
+        }),
+        emptyCell: '·',
+        noCrossings: 'With no crossings there are no equations.',
+        unknown: (arc) => `x${subscript(arc)}`,
+        rule: 'Stand on the arc that passes over, facing the way its arrow points. That arc gets 1 − t, the one on the '
+            + 'right gets t, and the one on the left, −1.',
+        repeated: 'Here the same arc appears twice: in the matrix, its terms are added together.',
+        matrix: 'With one row per crossing and one column per arc, the equations form a matrix.',
+        struck: 'Each row adds up to zero, so the determinant of the whole matrix is always 0 and says nothing. That '
+            + 'is why one row and one column are struck out. Any will do: here, the last ones.',
+        determinant: (size) => `The determinant of what is left, ${size} × ${size}:`,
+        emptyDeterminant: 'After striking out a row and a column nothing is left. The determinant of an empty matrix '
+            + 'is 1:',
+        factor: 'Choosing another row, another column or another side to look from can only change its sign or '
+            + 'multiply it by a power of t. Leaving that aside, what remains is the Alexander polynomial:',
+        zero: 'The Alexander polynomial is 0. This happens, for example, when the ropes can be separated.',
+        views: 'The same calculation from the three axes. The crossings and the determinant change; the polynomial '
+            + 'does not.',
+        viewColumns: Object.freeze(['From', 'Crossings', 'Determinant', 'Polynomial']),
+        colors: (value) => `At t = −1 the polynomial is ${value}, ignoring the sign: that is the “Determinant” in `
+            + 'Data. And each equation now says that twice the arc on top is the sum of the other two, which is the '
+            + 'three-color rule. That is why a knot can be colored exactly when that number is a multiple of 3: '
+            + `this one ${value % COLORS ? 'is not' : 'is'}.`,
+        limits: 'If two knots have different polynomials, they are different. The converse fails: there are different '
+            + 'knots with the same polynomial.',
+    }),
+    layers: Object.freeze({
+        'color-along': 'Color along the rope', 'auto-rotate': 'Rotating', 'color-arcs': 'Three colors', signs: 'Signs',
+        moves: 'Moves', seifert: 'Surface', four: '4D rotation', untangle: 'Untie in 4D',
+    }),
+    drawing: Object.freeze({
+        name: 'Your drawing',
+        empty: 'Draw the rope in a single stroke: it closes itself when you let go. Each new stroke is another rope.',
+        rejected: (most) => `That stroke could not be added: it makes more than ${most} crossings, or touches another `
+            + 'strand without crossing it. Try again.',
+        tooShort: 'Too short for a rope. Try a bigger one.',
+        marking: (count, closable) => `${plural(count, 'point marked', 'points marked')}. `
+            + (closable ? 'Enter again in the same place closes the rope.' : 'Not enough to close it yet.'),
+        tooClose: 'Some strands are too close together to build it in 3D. Try a more open drawing.',
+        flip: (name) => `Crossing ${name}: change which strand passes over`,
+    }),
+    identity: Object.freeze({
+        unlinked: 'Its polynomials are those of loose ropes: they can probably be separated.',
+        unknownLink: 'It is a link that is not in the encyclopedia.',
+        unknownKnot: (crossings) => `It is not any knot with up to ${crossings} crossings: it needs more.`,
+        circle: 'It is not knotted: it is a circle.',
+        likelyCircle: 'It looks like an unknotted circle.',
+        names: (names) => names.join(' + ') + (names.length > 1 ? ', tied one after the other' : ''),
+        certain: (names) => `This is it: ${names}.`,
+        likelyKnot: (names) => `It has the same polynomials as ${names}. ${NO_PROOF}`,
+        likelyLink: (names) => `It has the same Jones polynomial and linking number as ${names}. ${NO_PROOF}`,
+        pieces: (texts) => `There are ${texts.length} loose pieces. ${texts.map((text, k) => `${k + 1}: ${text}`)
+            .join(' ')}`,
+    }),
+    export: Object.freeze({
+        sizes: ({size, thickness, gap}) => [
+            `The longest side measures ${size} mm, and the rope is ${millimeters(thickness)} thick.`,
+            gap === Infinity ? '' : gap < 0 ? 'Some strands overlap: they will be printed fused together.'
+                : gap < PRINTABLE_GAP ? 'Some strands almost touch: they may be printed fused together.'
+                    : `There are at least ${millimeters(gap)} between strands.`,
+            ...(gap < PRINTABLE_GAP ? ['To separate them, reduce the thickness or use near repulsion.'] : []),
+        ].filter(Boolean).join(' '),
+    }),
+    tours: Object.freeze({
+        trefoil: {
+            title: 'Why can’t the trefoil be untied?',
+            steps: [
+                'Pull the rope as much as you like: it changes shape, but does not come loose. Are we just not patient '
+                + 'enough? Trying is not enough: we need a proof.',
+                'Each wall shows its diagram. However you move the rope, it can only change in three ways: R1, R2 and '
+                + 'R3. Pull it and you will see where they happen.',
+                'Now, three colors: at each crossing, the three arcs are all the same or all different. The trefoil '
+                + 'can be painted using all three, and none of those moves changes that.',
+                'This is a tangled circle. A circle with no crossings has a single color, and however much you tangle '
+                + 'it that stays true: it cannot be colored. The trefoil can. So it can never become a circle.',
+            ],
+        },
+        circle: {
+            title: 'Is it a knot, or does it just look like one?',
+            steps: [
+                'It has many crossings and looks well knotted. You cannot tell by eye. There is a clue in the data: '
+                + 'its Alexander polynomial is 1, the same as a circle’s.',
+                'With far repulsion, every part of the rope moves away from the others. In a few seconds it opens up '
+                + 'by itself: it was a tangled circle.',
+                'This is the figure eight. Its polynomial is not 1, and that is enough to know it cannot be undone. '
+                + 'The converse fails: there are real knots that also give 1.',
+            ],
+        },
+        rings: {
+            title: 'What holds the rings together?',
+            steps: [
+                'Two linked rings. The signs of the crossings between them add up to the same on all three walls, and '
+                + 'not to zero: that is why they cannot be separated.',
+                'In the Whitehead link the sum is zero, and yet the rings do not come apart either. A zero proves '
+                + 'nothing: we have to look at another invariant.',
+                'In the Borromean rings, no two are linked. Take any one away and the other two are free. The three '
+                + 'together cannot be separated.',
+            ],
+        },
+        four: {
+            title: 'And with one more dimension?',
+            steps: [
+                'In three dimensions the trefoil cannot be undone without cutting it: two stretches of rope would have '
+                + 'to pass through each other.',
+                'This is the same trefoil rotating in four dimensions. It seems to pass through itself, but what you '
+                + 'see is its projection: in 4D it never touches.',
+                'With that extra room, two stretches avoid each other by passing at different heights in the fourth '
+                + 'dimension, shown by the color. That way every knot can be untied.',
+            ],
+        },
+    }),
+    tourStep: (step, total) => `${step} of ${total}`,
+    tourNext: 'Next',
+    tourEnd: 'Finish',
+    turnOff: (name) => `Turn off: ${name}`,
+    overlay: Object.freeze({enciclopedia: 'Encyclopedia of knots and links', teoria: 'The theory behind knots'}),
+    theory: Object.freeze({
+        error: 'The diagrams and tables could not be calculated. The text is complete.',
+        view: (crossings) => plural(crossings, 'crossing', 'crossings'),
+        linkingColumns: Object.freeze(['Link', 'Crossings between ropes', 'Linking number']),
+        jonesColumns: Object.freeze(['Knot', 'Jones polynomial', 'That of its mirror image']),
+        catalogColumns: Object.freeze(
+            ['Knot', 'Symbol', 'Polynomial', 'Determinant', 'Three-colorable', 'Minimum genus']),
+        arc: (number, color) => `Arc ${number}, ${color === null ? 'unpainted' : `color ${color + 1}`}`,
+        coloring: ({missing, wrong, single, solvable}) => {
+            const left = `${plural(missing, 'arc', 'arcs')} left to paint.`;
+            if (wrong) {
+                const where = wrong === 1 ? 'the marked crossing' : `the ${wrong} marked crossings`;
+                const rest = missing ? left : solvable ? 'Try another combination.'
+                    : 'In this knot it cannot be done with more than one color.';
+                return `The rule fails at ${where}: there are exactly two colors. ${rest}`;
+            }
+            if (missing) return left;
+            return single ? 'The rule holds, but with a single color it always does. Try using more.'
+                : 'The rule holds, and with more than one color! So this knot cannot be undone.';
+        },
+    }),
+    unnamed: ({symbol, components, crossings}) => ({
+        name: `${components > 1 ? 'Link' : 'Knot'} ${symbol}`,
+        note: `From the encyclopedia: at least ${plural(crossings, 'crossing', 'crossings')}.`,
+    }),
+    encyclopedia: Object.freeze({
+        error: 'The encyclopedia could not be built: a newer browser is required.',
+        shortName: ({known, crossings}) => (known ? ENGLISH.knots[known].name : crossings === 0 ? 'Circle' : ''),
+        title: (entry) => [entry.symbol, ENGLISH.encyclopedia.shortName(entry)].filter(Boolean).join(' · '),
+        count: (items) => {
+            const links = items.filter(({entry}) => entry.components > 1).length, knots = items.length - links;
+            return [knots && plural(knots, 'knot', 'knots'), links && plural(links, 'link', 'links')]
+                .filter(Boolean).join(' and ');
+        },
+        explanations: Object.freeze({
+            crossings: 'The smallest number of crossings it can be drawn with. This is the classic classification: the '
+                + 'large number in the symbol.',
+            components: 'How many closed ropes it has. With just one it is a knot; with more, a link.',
+            determinant: 'The absolute value of the Alexander polynomial at t = −1. For a knot it is always odd; for '
+                + 'the links listed here, even.',
+            genus: 'The number of holes in the simplest surface that has the rope as its edge. For a link it depends '
+                + 'on the direction of each rope: here, the one it comes with, and it is the bound given by the '
+                + 'Alexander polynomial.',
+            bridges: 'Seen from the side, the rope goes up and down: this is the smallest number of maxima that can be '
+                + 'achieved.',
+            colorings: 'In how many ways its arcs can be painted with more than one color, following the three-color '
+                + 'rule.',
+            alternating: 'Whether it has a diagram where the rope passes over, then under, always alternating. Those '
+                + 'that do not first appear at six crossings among links, and at eight among knots.',
+            mirror: 'Whether it can be turned into its mirror image by moving the rope, regardless of the direction in '
+                + 'which it is traversed.',
+        }),
+        groups: Object.freeze({
+            crossings: (n) => plural(n, 'crossing', 'crossings'),
+            components: (n) => plural(n, 'rope', 'ropes'),
+            determinant: (n) => `Determinant ${n}`,
+            genus: (n) => `Genus ${n}`,
+            bridges: (n) => plural(n, 'bridge', 'bridges'),
+            colorings: (n) => (n > COLORS ? `Colorable in ${n - COLORS} ways` : 'Not colorable'),
+            alternating: (value) => (value === 0 ? 'Alternating' : 'Non-alternating'),
+            mirror: (value) => (value === 0 ? 'Same as their mirror image' : 'Different from their mirror image'),
+        }),
+        details: ({entry, invariants, alexander, jones}) => [
+            ['Crossings', String(entry.crossings)],
+            ...(entry.components > 1 ? [
+                ['Ropes', String(entry.components)],
+                ['Linking number', invariants.linking.map(signed).join(', ')],
+            ] : []),
+            ['Conway notation', entry.notation.replaceAll('-', MINUS)],
+            ['Alexander polynomial', alexander],
+            ['Jones polynomial', jones],
+            ['Determinant', String(invariants.determinant)],
+            ['Genus', String(invariants.genus)],
+            ['Bridges', String(entry.bridges)],
+            ['Three-colorable', coloringsText(invariants.colorings)],
+            ['Alternating', invariants.alternating ? 'Yes' : 'No'],
+            ['Same as its mirror image', invariants.mirrored ? 'Yes' : 'No'],
+        ],
+    }),
+    halfPowers: ', with s = √t',
+    pause: 'Pause',
+    relax: 'Relax',
+    intact: 'Yes',
+    broken: 'No: the rope passed through itself',
+    untangled: 'No: it was untied in 4D',
+});

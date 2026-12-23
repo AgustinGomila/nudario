@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>The theory · Nudario</title>
+    <meta content="What a knot is and how to tell knots apart: diagrams, colors, polynomials, surfaces and 4D."
+          name="description">
+    <link href="../icono.svg" rel="icon" type="image/svg+xml">
+    <script>
+        // Antes de dibujar la página, para que no parpadee en el otro tema (ver src/ui/theme.js)
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem('nudario-theme') ?? 'auto';
+        } catch {
+        }
+        // Dentro de la app no hace falta el enlace para volver (ver src/ui/page-overlay.js)
+        if (parent !== window) document.documentElement.dataset.embedded = '';
+    </script>
+    <link href="../styles/main.css" rel="stylesheet">
+    <link href="../styles/theory.css" rel="stylesheet">
+    <script src="../src/theory.js" type="module"></script>
+</head>
+<body class="theory">
+<header>
+    <p class="standalone"><a href="index.html">← Back to Nudario</a> ·
+        <a href="../teoria.html" hreflang="es" lang="es">Español</a></p>
+    <h1>The theory behind knots</h1>
+    <p>What a knot is in mathematics, how two knots are proved to be different, and what the app does to show it. The
+        diagrams and tables on this page are calculated on the spot, with the same code as the app.</p>
+    <nav aria-label="Contents">
+        <ol>
+            <li><a href="#nudo">What a knot is</a></li>
+            <li><a href="#diagramas">Diagrams and moves</a></li>
+            <li><a href="#colores">Three colors</a></li>
+            <li><a href="#enlace">Signs and linking number</a></li>
+            <li><a href="#alexander">The Alexander polynomial</a></li>
+            <li><a href="#jones">The Jones polynomial</a></li>
+            <li><a href="#seifert">Seifert surfaces</a></li>
+            <li><a href="#cuatro">The fourth dimension</a></li>
+            <li><a href="#relajacion">Relaxing without cutting</a></li>
+            <li><a href="#clasificar">Classifying knots</a></li>
+            <li><a href="#identificar">Identifying a drawing</a></li>
+            <li><a href="#tabla">The knots in the catalog</a></li>
+            <li><a href="#lecturas">Further reading</a></li>
+        </ol>
+    </nav>
+</header>
+
+<main>
+    <p class="error" hidden id="theory-error" role="alert"></p>
+
+    <section id="nudo">
+        <h2>What a knot is</h2>
+        <p>A shoelace knot comes undone by pulling on one end. For the question “is it knotted?” to make sense,
+            mathematicians join the ends: a knot is a closed curve in space that does not touch itself. If there are
+            several curves, it is called a link.</p>
+        <p>Two knots are the same if one can be turned into the other by moving the rope, stretching it or shrinking it,
+            without cutting it or passing it through itself. The simplest is the circle, the trivial knot. That is why
+            the “Tangled circle” in the catalog, however many turns it has, is not a real knot.</p>
+        <p>Showing that two knots are the same is a matter of finding the movement. Showing that they are different is
+            harder: trying many times and failing is not enough. It takes an invariant, something that can be calculated
+            and does not change however the rope is moved. If it gives different values, the knots are different.</p>
+    </section>
+
+    <section id="diagramas">
+        <h2>Diagrams and moves</h2>
+        <p>A diagram is the shadow of a knot on a plane, with one more piece of information: at each crossing, which
+            strand passes over. The one underneath is drawn with a gap. The stretches between one gap and the next are
+            the arcs.</p>
+        <p>A single knot has infinitely many diagrams. These all show the same trefoil, standing still, seen from three
+            places:</p>
+        <div class="figures" id="theory-views"></div>
+        <p>In 1927, Kurt Reidemeister proved that two diagrams belong to the same knot exactly when one can be turned
+            into the other with three moves:</p>
+        <dl class="definitions">
+            <dt>R1</dt>
+            <dd>Make or undo a loop. Changes one crossing.</dd>
+            <dt>R2</dt>
+            <dd>Pass one strand over another, or take it back. Changes two crossings.</dd>
+            <dt>R3</dt>
+            <dd>Pass a strand over, or under, a crossing of two others. The number of crossings does not change.</dd>
+        </dl>
+        <p>This is a very useful result: to know whether a calculation is an invariant, it is enough to check that none
+            of the three changes it. In the app, “Reidemeister moves” marks them on the walls as they happen.</p>
+    </section>
+
+    <section id="colores">
+        <h2>Three colors</h2>
+        <p>The easiest invariant to explain. Each arc is painted with one of three colors, following one rule: at each
+            crossing, the three arcs that meet are all the same or all different. Using a single color is always
+            possible, so it says nothing. The question is whether it can be done with more than one.</p>
+        <p>Try it: each click on an arc changes its color.</p>
+        <div class="workbench">
+            <fieldset class="segmented">
+                <legend class="visually-hidden">Knot to color</legend>
+                <label><input name="theory-knot" type="radio" value="trefoil"><span>Trefoil</span></label>
+                <label><input name="theory-knot" type="radio" value="figureEight"><span>Figure eight</span></label>
+                <label><input name="theory-knot" type="radio" value="stevedore"><span>Stevedore</span></label>
+            </fieldset>
+            <svg aria-label="Diagram to color" class="diagram" id="theory-coloring" role="group"></svg>
+            <p aria-live="polite" id="theory-coloring-result"></p>
+            <div class="actions">
+                <button id="theory-coloring-clear" type="button">Clear</button>
+                <button id="theory-coloring-solve" type="button">Show a solution</button>
+            </div>
+        </div>
+        <p>No Reidemeister move changes the number of colorings. The circle, with no crossings, only allows those with a
+            single color. So the trefoil, which allows others, cannot be undone: this is a complete proof.</p>
+        <p>The figure eight cannot be colored, and that does not mean it is trivial. An invariant that gives the same
+            value proves nothing: we have to look for a finer one.</p>
+    </section>
+
+    <section id="enlace">
+        <h2>Signs and linking number</h2>
+        <p>If each rope is given a direction, crossings come in two types, each the mirror image of the other. One gets
+            the sign + and the other −: a crossing is positive if turning the arrow on top counterclockwise, the short
+            way around, brings it to the one underneath.</p>
+        <p>In a link of two ropes, the linking number is half the sum of the signs, counting only the crossings between
+            one and the other:</p>
+        <math display="block"><mi>lk</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>c</mi>
+            </munder><msub><mi>ε</mi><mi>c</mi></msub><mspace width="0.8em"/>
+            <mtext>for each</mtext><mspace width="0.3em"/><msub><mi>ε</mi><mi>c</mi></msub><mo>=</mo>
+            <mo form="prefix">±</mo><mn>1</mn></math>
+        <p>It counts how many times one winds around the other. R1 only affects crossings of a rope with itself, R2 adds
+            one + and one −, and R3 does not change any sign: it is an invariant.</p>
+        <div class="scroll"><table class="data" id="theory-linking"></table></div>
+        <p>If it is not zero, the ropes cannot be separated. If it is zero, that may still be the case: the Whitehead
+            link and the Borromean rings show it.</p>
+    </section>
+
+    <section id="alexander">
+        <h2>The Alexander polynomial</h2>
+        <p>In 1928 James Alexander found an invariant that gives a polynomial instead of a yes or a no. Each arc is
+            assigned an unknown, and each crossing gives an equation. Standing on the arc on top and facing in its
+            direction:</p>
+        <math display="block"><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo>
+            <mo>·</mo><mtext>over</mtext><mo>+</mo><mi>t</mi><mo>·</mo><mtext>right</mtext><mo>−</mo>
+            <mtext>left</mtext><mo>=</mo><mn>0</mn></math>
+        <p>The trefoil has three crossings and three arcs. Each arc passes over once, and with the right numbering this
+            is the matrix:</p>
+        <math display="block"><mrow><mo>(</mo><mtable>
+            <mtr><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd><mtd><mi>t</mi></mtd><mtd><mo>−</mo><mn>1</mn></mtd></mtr>
+            <mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd><mtd><mi>t</mi></mtd></mtr>
+            <mtr><mtd><mi>t</mi></mtd><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd></mtr>
+        </mtable><mo>)</mo></mrow></math>
+        <p>Each row adds up to zero, so the full determinant says nothing. One row and one column are struck out, here
+            the last ones, and the determinant of what is left is calculated:</p>
+        <math display="block"><mi mathvariant="normal">Δ</mi><mo stretchy="false">(</mo><mi>t</mi>
+            <mo stretchy="false">)</mo><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi>
+            <mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>t</mi><mo>=</mo><mn>1</mn><mo>−</mo>
+            <mi>t</mi><mo>+</mo><msup><mi>t</mi><mn>2</mn></msup></math>
+        <p>With another diagram, or another row and column, the result can only change sign or be multiplied by a power
+            of <i>t</i>. Apart from that, it is always the same. Some properties:</p>
+        <ul>
+            <li>It reads the same forwards and backwards, except for the sign.</li>
+            <li>For a knot, Δ(1) is 1 or −1. For a link, 0.</li>
+            <li>The value |Δ(−1)| is called the determinant of the knot, and it is always odd. The knot can be colored
+                with three colors exactly when it is a multiple of 3.</li>
+        </ul>
+        <p>That of the circle is 1. But there are real knots, such as the Conway knot, with eleven crossings, that also
+            give 1: this invariant does not tell everything apart either. In the app, “See the polynomial step by step”
+            does this calculation with the knot as it is.</p>
+    </section>
+
+    <section id="jones">
+        <h2>The Jones polynomial</h2>
+        <p>In 1984, Vaughan Jones found another polynomial, which sees things the Alexander polynomial does not. Shortly
+            after, Louis Kauffman gave a simple way to calculate it. Each crossing of a diagram <i>D</i> can be opened
+            in two ways: it is cut and the ends are joined in pairs, without crossing. This replaces one diagram with
+            two others that have one crossing fewer:</p>
+        <math display="block"><mo stretchy="false">⟨</mo><mi>D</mi><mo stretchy="false">⟩</mo><mo>=</mo><mi>A</mi>
+            <mo stretchy="false">⟨</mo><msub><mi>D</mi><mn>1</mn></msub><mo stretchy="false">⟩</mo><mo>+</mo>
+            <msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
+            <mo stretchy="false">⟨</mo><msub><mi>D</mi><mn>2</mn></msub><mo stretchy="false">⟩</mo></math>
+        <p>Once they are all opened, only loose circles remain. A single one is worth 1, and each additional one
+            multiplies by −<i>A</i>² − <i>A</i>⁻². Adding up all the combinations gives the bracket of the diagram. R2
+            and R3 do not change it. R1 does, and this is corrected with <i>w</i>, the sum of the signs of all the
+            crossings:</p>
+        <math display="block"><mi>V</mi><mo>=</mo><msup>
+            <mrow><mo stretchy="false">(</mo><mo>−</mo><msup><mi>A</mi><mn>3</mn></msup><mo stretchy="false">)</mo>
+            </mrow>
+            <mrow><mo>−</mo><mi>w</mi></mrow></msup>
+            <mo stretchy="false">⟨</mo><mi>D</mi><mo stretchy="false">⟩</mo></math>
+        <p>To write it in terms of <i>t</i>, each <i>A</i>⁴ is replaced by <i>t</i>⁻¹. In the mirror image, <i>t</i> and
+            <i>t</i>⁻¹ swap places. If the polynomial does not stay the same, the knot and its image are different:</p>
+        <div class="scroll"><table class="data" id="theory-jones"></table></div>
+        <p>The Alexander polynomial never distinguishes a knot from its mirror image. Nor does it distinguish 8₂₀ from
+            two equal trefoils tied in the same rope, while the Jones polynomial does.</p>
+        <p>It is not known whether any knot, apart from the circle, has a Jones polynomial equal to 1. Robert Tuzun and
+            Adam Sikora checked by computer that there are none with up to 24 crossings.</p>
+    </section>
+
+    <section id="seifert">
+        <h2>Seifert surfaces</h2>
+        <p>A soap film on a closed wire is a surface that has the wire as its edge. In 1934 Herbert Seifert proved that
+            every knot is the edge of a two-sided surface that does not cut through itself. The number of holes in that
+            surface, like those of a doughnut, is its genus <i>g</i>. It comes from counting the vertices, edges and
+            faces of a mesh:</p>
+        <math display="block"><mi>V</mi><mo>−</mo><mi>E</mi><mo>+</mo><mi>F</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn>
+            <mi>g</mi><mo>−</mo><mi>μ</mi></math>
+        <p>where μ is the number of ropes, and the surface is in one piece. The genus of a knot is the lowest among all
+            its surfaces: only the circle has genus 0. The polynomial gives a bound, because its degree cannot exceed
+            2<i>g</i> + μ − 1.</p>
+        <p>The app does not build the surface from a diagram. From each point in space it measures the solid angle Ω at
+            which the rope is seen, that is, how much of the sky it encloses. Going once around the rope changes Ω by
+            4π. The points where it has the same value form a surface with the rope as its edge:</p>
+        <math display="block"><mi>S</mi><mo>=</mo><mo stretchy="false">{</mo><mi>x</mi><mo>:</mo>
+            <mi mathvariant="normal">Ω</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <msub><mi mathvariant="normal">Ω</mi><mn>0</mn></msub><mo stretchy="false">}</mo></math>
+        <p>It can also be read physically: the direction in which Ω changes fastest is that of the magnetic field that
+            an electric current along the rope would produce. The surface is perpendicular to that field. This gives a
+            surface for any position, one that follows the knot as it moves, although it is not always the one with the
+            lowest genus.</p>
+    </section>
+
+    <section id="cuatro">
+        <h2>The fourth dimension</h2>
+        <p>A fourth coordinate, <i>w</i>, can be added to a point (<i>x</i>, <i>y</i>, <i>z</i>). There is no need to
+            imagine it as a place: it is enough to think of it as one more piece of data, for example a color.</p>
+        <h3>Rotating</h3>
+        <p>In the plane, things rotate around a point, and in space, around an axis. In four dimensions they rotate
+            around a plane, and two rotations can happen at once. “Rotate in 4D” lays the knot on a four-dimensional
+            sphere and combines one in the <i>xw</i> plane with another, twice as fast, in the <i>yw</i> plane. After 2π
+            everything is back in place. This is the first one:</p>
+        <math display="block"><mi>x</mi><mo lspace="0" rspace="0">′</mo><mo>=</mo><mi>x</mi><mspace width="0.17em"/>
+            <mi>cos</mi><mspace width="0.17em"/><mi>θ</mi><mo>−</mo><mi>w</mi><mspace width="0.17em"/><mi>sin</mi>
+            <mspace width="0.17em"/><mi>θ</mi></math>
+        <math display="block"><mi>w</mi><mo lspace="0" rspace="0">′</mo><mo>=</mo><mi>x</mi><mspace width="0.17em"/>
+            <mi>sin</mi><mspace width="0.17em"/><mi>θ</mi><mo>+</mo><mi>w</mi><mspace width="0.17em"/><mi>cos</mi>
+            <mspace width="0.17em"/><mi>θ</mi></math>
+        <p>To see it, it is projected in perspective, just as a photo takes three dimensions to two. With the eye at a
+            distance <i>e</i> along the <i>w</i> axis, whatever is closer looks bigger:</p>
+        <math display="block"><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo>,</mo>
+            <mi>w</mi><mo stretchy="false">)</mo><mo>→</mo><mfrac><mi>e</mi><mrow><mi>e</mi><mo>−</mo><mi>w</mi></mrow>
+            </mfrac><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo
+                    stretchy="false">)</mo></math>
+        <p>The rotation is rigid: the knot is not deformed and does not touch itself. What is deformed is its
+            projection.</p>
+        <h3>Untying</h3>
+        <p>In four dimensions there are no knots. Two strands that would collide in space pass by each other if they
+            have different <i>w</i>, like two cars, one on a bridge and one on the street below: on the map they cross,
+            and they do not touch.</p>
+        <p>One way to see it: let the rope go up in <i>w</i> along one half and down along the other. At each height
+            only two points remain, which can move with hardly any interference, and the whole rope can be turned into a
+            circle. That is what “Untie in 4D” does, with color as <i>w</i>.</p>
+        <p>What can be knotted in four dimensions are surfaces: a sphere can be knotted.</p>
+    </section>
+
+    <section id="relajacion">
+        <h2>Relaxing without cutting</h2>
+        <p>In the app the rope is a chain of vertices, and its unit of measurement is the length of an edge. At each
+            step a few forces are added up: a spring that keeps the length of the edges, a stiffness that avoids sharp
+            corners, and a repulsion between vertices that are not neighbors. At a distance <i>d</i>, near repulsion
+            falls off as 1/<i>d</i>⁴ and far repulsion as 1/<i>d</i>³.</p>
+        <p>Forces guarantee nothing: a strong pull could push one strand through another. The guarantee is geometric.
+            Between two edges separated by a distance <i>d</i> there fits a strip of that width, with one edge on each
+            side. If in one step no vertex moves towards the other edge by more than a fraction <i>s</i> of that
+            distance,</p>
+        <math display="block"><mtext>advance</mtext><mo>≤</mo><mi>s</mi><mi>d</mi><mo>,</mo><mspace width="1em"/>
+            <mi>s</mi><mo>&lt;</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>
+        <p>the strip narrows but does not close: the edges never touch. Step by step, the knot is always the same. The
+            “Still the same knot” value checks this in another way, by comparing the polynomial with the initial
+            one.</p>
+    </section>
+
+    <section id="clasificar">
+        <h2>Classifying knots</h2>
+        <p>Tables order knots by their smallest number of crossings, and they are more than a century old. Making them
+            without repetitions is not easy: the ten-crossing table listed the same knot twice until Kenneth Perko
+            noticed it in 1974. The <a href="enciclopedia.html">encyclopedia</a> has those with up to eight.</p>
+        <h3>Sums</h3>
+        <p>Two knots are added by tying them one after the other in the same rope. Those that cannot be obtained this
+            way, except by adding a circle, are prime, and tables list only those. As with numbers, every knot is a sum
+            of primes in a unique way. But there is no subtraction: once a real knot is tied, no other can undo it,
+            because genera add up. The Alexander and Jones polynomials of a sum are the product of those of its
+            parts.</p>
+        <h3>Mirror images</h3>
+        <p>A knot and its mirror image have the same crossings, with over and under swapped. The figure eight can be
+            turned into its own by moving the rope, and the trefoil cannot: there is a right-handed one and a
+            left-handed one. Tables list one of the two.</p>
+        <h3>Alternating knots</h3>
+        <p>A diagram is alternating if, following the rope, it passes over once and then under once. If, in addition, it
+            has no crossings that can be removed by flipping one part, it cannot be drawn with fewer. This had been
+            suspected since the 19th century, and was proved in 1987 thanks to the Jones polynomial. Up to seven
+            crossings, every knot has a diagram like this. At eight, the first three that do not appear.</p>
+        <h3>Bridges</h3>
+        <p>Seen from the side, a knot goes up and down. The smallest number of maxima it can be arranged with is its
+            bridge number. Only the circle has one.</p>
+        <h3>Conway notation</h3>
+        <p>John Conway found a short way to write two-bridge knots and many others: they are built by twisting two
+            strands, then turning everything and twisting again. The number of crossings made each time is written down.
+            The trefoil is 3, and the knot 6₂ is 312. The digits also give a fraction:</p>
+        <math display="block"><mn>312</mn><mo>→</mo><mn>2</mn><mo>+</mo>
+            <mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac></mrow></mfrac>
+            <mo>=</mo><mfrac><mn>11</mn><mn>4</mn></mfrac></math>
+        <p>The numerator is the determinant: that of 6₂ is 11.</p>
+    </section>
+
+    <section id="identificar">
+        <h2>Identifying a drawing</h2>
+        <p>“Draw a knot” finds the crossings of the stroke, calculates the Alexander and Jones polynomials, and compares
+            them with those in the encyclopedia and those of the sums of its knots. A match is not always a proof:</p>
+        <ul>
+            <li>For a knot with up to eight crossings, it is. They are all on the list, and no two have the same
+                polynomials.</li>
+            <li>With more, it is not: 10₁₃₂ has both polynomials equal to those of 5₁. That is why the app says “most
+                likely”.</li>
+            <li>If the Jones polynomial is 1, it is a circle, by the result of Tuzun and Sikora: the app accepts
+                drawings with up to 20 crossings.</li>
+            <li>For a link, the Jones polynomial depends on the direction of each rope. Its coefficients and the linking
+                number are compared, ignoring the sign, and the answer is never given as certain.</li>
+        </ul>
+        <p>If it matches none, that is indeed a proof: it is none of them.</p>
+    </section>
+
+    <section id="tabla">
+        <h2>The knots in the catalog</h2>
+        <p>Just calculated, from each curve. In the symbol, the large number is the smallest number of crossings it can
+            be drawn with, and the subscript is its order in the tables. For links, the superscript is the number of
+            ropes.</p>
+        <div class="scroll"><table class="data" id="theory-catalog"></table></div>
+        <p>The minimum genus is the bound given by the polynomial: in these cases it matches the true one.</p>
+    </section>
+
+    <section id="lecturas">
+        <h2>Further reading</h2>
+        <ul>
+            <li>Colin Adams, <cite>The Knot Book</cite>. The best way in: it asks for little mathematics and goes
+                far.</li>
+            <li>Charles Livingston, <cite>Knot Theory</cite>. More formal, with plenty on colorings and
+                polynomials.</li>
+            <li>Dale Rolfsen, <cite>Knots and Links</cite>. The classic, with the tables that give the links here their
+                names.</li>
+            <li>Jarke van Wijk and Arjeh Cohen, <cite>Visualization of Seifert Surfaces</cite> (2006). How to draw those
+                surfaces from a diagram.</li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

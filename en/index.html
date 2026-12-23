@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>Nudario</title>
+    <meta content="Mathematical knots in 3D: watch them relax, pull the rope and check that it never changes."
+          name="description">
+    <link href="../icono.svg" rel="icon" type="image/svg+xml">
+    <script>
+        // Antes de dibujar la página, para que no parpadee en el otro tema (ver src/ui/theme.js)
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem('nudario-theme') ?? 'auto';
+        } catch {
+        }
+    </script>
+    <link href="../styles/main.css" rel="stylesheet">
+    <script src="../src/main.js" type="module"></script>
+</head>
+<body>
+<header class="topbar">
+    <h1>Nudario</h1>
+    <nav aria-label="Topics" id="topics" role="tablist">
+        <button aria-controls="topic-knots" aria-selected="true" id="topic-knots-tab" role="tab"
+                type="button">Knots</button>
+        <button aria-controls="topic-shape" aria-selected="false" id="topic-shape-tab" role="tab"
+                type="button">Shape</button>
+        <button aria-controls="topic-diagrams" aria-selected="false" id="topic-diagrams-tab" role="tab"
+                type="button">Diagrams</button>
+        <button aria-controls="topic-surface" aria-selected="false" id="topic-surface-tab" role="tab"
+                type="button">Surface</button>
+        <button aria-controls="topic-four" aria-selected="false" id="topic-four-tab" role="tab"
+                type="button">4D</button>
+        <button aria-controls="topic-data" aria-selected="false" id="topic-data-tab" role="tab"
+                type="button">Data</button>
+    </nav>
+    <div class="topbar-end">
+        <a href="enciclopedia.html">Encyclopedia</a>
+        <a href="teoria.html">Theory</a>
+        <button popovertarget="help" type="button">Help</button>
+        <button popovertarget="theme-choice" type="button">Theme</button>
+        <button aria-label="Language" popovertarget="language-choice" type="button">
+            <span class="full-label">Language</span><span class="short-label">EN</span></button>
+    </div>
+</header>
+
+<div aria-label="Help" class="popup" id="help" popover>
+    <h2>How to use it</h2>
+    <dl>
+        <div><dt>Pull the rope</dt><dd>drag it</dd></div>
+        <div><dt>Rotate the view</dt><dd>drag the background</dd></div>
+        <div><dt>Rotate the knot</dt><dd><kbd>Alt</kbd> and drag</dd></div>
+        <div><dt>Zoom</dt><dd>the wheel, or two fingers</dd></div>
+        <div><dt>Pause or relax</dt><dd><kbd>Space</kbd></dd></div>
+        <div><dt>Restart</dt><dd><kbd>R</kbd></dd></div>
+        <div><dt>Recenter</dt><dd><kbd>C</kbd></dd></div>
+    </dl>
+    <section class="keys-help">
+        <h2>With the keyboard, on the knot</h2>
+        <dl>
+            <div><dt>Go to the knot</dt><dd><kbd>Tab</kbd></dd></div>
+            <div><dt>Rotate the view</dt><dd>arrows</dd></div>
+            <div><dt>Rotate the knot</dt><dd><kbd>Alt</kbd> and arrows</dd></div>
+            <div><dt>Move along the rope</dt><dd><kbd>Shift</kbd>, <kbd>←</kbd> and <kbd>→</kbd></dd></div>
+            <div><dt>Go to another rope</dt><dd><kbd>Shift</kbd>, <kbd>↑</kbd> and <kbd>↓</kbd></dd></div>
+            <div><dt>Grab it or let go</dt><dd><kbd>Enter</kbd></dd></div>
+            <div><dt>Pull it</dt><dd>arrows</dd></div>
+            <div><dt>Zoom in or out</dt><dd><kbd>+</kbd> and <kbd>−</kbd></dd></div>
+        </dl>
+    </section>
+</div>
+
+<div aria-label="Theme" class="popup" id="theme-choice" popover>
+    <fieldset class="segmented">
+        <legend>Theme</legend>
+        <label><input name="theme" type="radio" value="auto"><span>System</span></label>
+        <label><input name="theme" type="radio" value="light"><span>Light</span></label>
+        <label><input name="theme" type="radio" value="dark"><span>Dark</span></label>
+    </fieldset>
+</div>
+
+<div aria-label="Language" class="popup" id="language-choice" popover>
+    <h2>Language</h2>
+    <nav aria-label="Language" class="languages">
+        <a href="../index.html" hreflang="es" lang="es">Español</a>
+        <a aria-current="true" href="index.html" hreflang="en" lang="en">English</a>
+    </nav>
+</div>
+
+<main class="stage">
+    <canvas aria-label="Knot in 3D" id="stage" role="application" tabindex="0"></canvas>
+    <p aria-live="polite" class="keys-hint" id="keys-hint"></p>
+    <div class="wall-labels" id="wall-labels"></div>
+    <div aria-hidden="true" class="wall-labels" id="move-labels"></div>
+    <header class="caption">
+        <p class="caption-symbol" id="knot-symbol"></p>
+        <h2 id="knot-name"></h2>
+        <p id="knot-note"></p>
+        <div aria-label="What is turned on" id="layers" role="group"></div>
+    </header>
+    <section aria-label="Welcome" class="guide" hidden id="welcome">
+        <h2>Knots to look at, move and understand</h2>
+        <ol>
+            <li><strong>Pull the rope</strong> by dragging it: the knot moves, but is never cut.</li>
+            <li><strong>Rotate the view</strong> by dragging the background.</li>
+            <li><strong>Choose a topic</strong> in the bar, to change knots or see something else.</li>
+        </ol>
+        <div class="actions">
+            <button id="welcome-tour" type="button">Take a tour</button>
+            <button class="primary" id="welcome-close" type="button">Start</button>
+        </div>
+    </section>
+    <section aria-labelledby="tour-title" class="guide" hidden id="tour">
+        <header>
+            <h2 id="tour-title"></h2>
+            <span id="tour-count"></span>
+            <button aria-label="Close the tour" id="tour-close" type="button">×</button>
+        </header>
+        <p aria-live="polite" id="tour-text"></p>
+        <div class="actions">
+            <a href="teoria.html" id="tour-more">Learn more in the theory</a>
+            <button id="tour-previous" type="button">Previous</button>
+            <button class="primary" id="tour-next" type="button">Next</button>
+        </div>
+    </section>
+    <footer>
+        <p class="status"><span id="phase"></span> · <span id="steps"></span></p>
+        <div aria-label="Simulation" class="toolbar" role="toolbar">
+            <button class="primary" id="relax-toggle" title="Space" type="button">Pause</button>
+            <button id="restart" title="R" type="button">Restart</button>
+            <button id="recenter" title="C" type="button">Recenter</button>
+        </div>
+    </footer>
+    <p class="error" hidden id="error" role="alert"></p>
+</main>
+
+<aside aria-label="Options" class="panel" id="panel">
+    <button aria-label="Hide the options" class="grip" id="panel-hide" type="button"></button>
+    <section aria-labelledby="topic-knots-tab" id="topic-knots" role="tabpanel">
+        <h2>Knots and links</h2>
+        <p class="hint">Choose one to see it in 3D and pull the rope.</p>
+        <div class="actions">
+            <button id="drawing-open" type="button">Draw a knot</button>
+        </div>
+        <div class="catalog" id="catalog"></div>
+        <h3>Tours</h3>
+        <div class="tours" id="tours"></div>
+        <h3>More knots</h3>
+        <p class="more"><a href="enciclopedia.html">See the encyclopedia</a></p>
+        <p class="hint">All knots with up to eight crossings and links with up to seven.</p>
+    </section>
+
+    <section aria-labelledby="topic-shape-tab" hidden id="topic-shape" role="tabpanel">
+        <h2>Shape</h2>
+        <p class="hint">How the rope settles and how it looks.</p>
+        <fieldset class="segmented">
+            <legend>Repulsion</legend>
+            <label><input name="repulsion" type="radio" value="near"><span>Near</span></label>
+            <label><input name="repulsion" type="radio" value="far"><span>Far</span></label>
+        </fieldset>
+        <p class="hint">Near repulsion tidies the knot. Far repulsion opens it up and helps untangle it.</p>
+        <details class="more-info">
+            <summary>Learn more</summary>
+            <p>The parts of the rope push each other away. In no step do they move far enough to pass through one
+                another: that is why the knot is always the same. <a href="teoria.html#relajacion">In the theory</a></p>
+        </details>
+        <label class="field"><span>Speed</span><input id="speed" max="30" min="1" step="1" type="range"></label>
+        <label class="field"><span>Thickness</span><input id="radius" max="0.8" min="0.1" step="0.02"
+                                                          type="range"></label>
+        <div class="option">
+            <label class="check"><input id="color-along" type="checkbox">
+                <span>Color along the rope</span></label>
+        </div>
+        <div class="option">
+            <label class="check"><input id="auto-rotate" type="checkbox"><span>Rotate the knot by itself</span></label>
+            <div class="dependent">
+                <label class="field"><span>Speed</span>
+                    <input aria-label="Knot rotation speed" id="rotation-speed" max="4" min="0.05" step="0.05"
+                           type="range"></label>
+                <fieldset class="segmented is-inline">
+                    <legend class="visually-hidden">Rotation axis</legend>
+                    <label><input name="rotation-axis" type="radio" value="x"><span>x axis</span></label>
+                    <label><input name="rotation-axis" type="radio" value="y"><span>y axis</span></label>
+                    <label><input name="rotation-axis" type="radio" value="z"><span>z axis</span></label>
+                </fieldset>
+            </div>
+        </div>
+        <div class="option">
+            <div class="actions">
+                <button id="export-open" type="button">Export or print in 3D</button>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="topic-diagrams-tab" hidden id="topic-diagrams" role="tabpanel">
+        <h2>Diagrams</h2>
+        <p class="hint">The knot flattened onto each wall, with its crossings.</p>
+        <div class="option">
+            <label class="check"><input id="walls" type="checkbox"><span>Show on the walls</span></label>
+            <p class="hint">How many crossings you see depends on where you look from.</p>
+            <details class="more-info">
+                <summary>Learn more</summary>
+                <p>Each wall shows the knot flattened along an axis, with the strand underneath cut at each crossing.
+                    The drawing changes, but not the knot or its polynomial. <a href="teoria.html#diagramas">In the
+                    theory</a></p>
+            </details>
+            <div class="dependent">
+                <div class="option">
+                    <label class="check"><input id="color-arcs" type="checkbox"><span>Three colors</span></label>
+                    <p class="hint">If it can be done with more than one, the knot cannot be undone.</p>
+                    <details class="more-info">
+                        <summary>Learn more</summary>
+                        <p>Three arcs meet at each crossing: they must be all the same or all different. If it can be
+                            done from one side, it can be done from any.
+                            <a href="teoria.html#colores">In the theory</a></p>
+                    </details>
+                </div>
+                <div class="option">
+                    <label class="check"><input id="signs" type="checkbox"><span>Crossing signs</span></label>
+                    <p class="hint">Each crossing is + or −, depending on which way the strand underneath goes.</p>
+                    <details class="more-info">
+                        <summary>Learn more</summary>
+                        <p>Following the arrows, it is + if the one underneath goes from the right to the left of the
+                            one on top. For a knot, the sum depends on where you look from. For a link, the crossings
+                            between different ropes are marked, and the sum never changes: it is twice the linking
+                            number.
+                            <a href="teoria.html#enlace">In the theory</a></p>
+                    </details>
+                </div>
+                <div class="option">
+                    <label class="check"><input id="moves" type="checkbox">
+                        <span>Reidemeister moves</span></label>
+                    <p class="hint">The only three ways a diagram can change.</p>
+                    <details class="more-info">
+                        <summary>Learn more</summary>
+                        <p>A loop appears or comes undone (R1), a strand passes over another (R2) or over a crossing
+                            (R3). They are marked where they happen, and counted across the three walls.
+                            <a href="teoria.html#diagramas">In the theory</a></p>
+                    </details>
+                    <div class="dependent">
+                        <div class="moves">
+                            <figure>
+                                <svg aria-hidden="true" viewBox="0 0 108 56">
+                                    <path class="halo" d="M10 50C10 34 40 30 40 17C40 6 22 6 22 17"/>
+                                    <path d="M10 50C10 34 40 30 40 17C40 6 22 6 22 17"/>
+                                    <path class="halo" d="M22 17C22 30 44 34 44 50"/>
+                                    <path d="M22 17C22 30 44 34 44 50"/>
+                                    <path class="separator" d="M54 8V48"/>
+                                    <path class="halo" d="M72 50C72 10 92 10 92 50"/>
+                                    <path d="M72 50C72 10 92 10 92 50"/>
+                                </svg>
+                                <figcaption>R1: <output id="moves-1">0</output></figcaption>
+                            </figure>
+                            <figure>
+                                <svg aria-hidden="true" viewBox="0 0 108 56">
+                                    <path class="halo" d="M12 6C48 18 48 38 12 50"/>
+                                    <path d="M12 6C48 18 48 38 12 50"/>
+                                    <path class="halo" d="M40 6C4 18 4 38 40 50"/>
+                                    <path d="M40 6C4 18 4 38 40 50"/>
+                                    <path class="separator" d="M54 8V48"/>
+                                    <path class="halo" d="M66 6C80 18 80 38 66 50"/>
+                                    <path d="M66 6C80 18 80 38 66 50"/>
+                                    <path class="halo" d="M96 6C82 18 82 38 96 50"/>
+                                    <path d="M96 6C82 18 82 38 96 50"/>
+                                </svg>
+                                <figcaption>R2: <output id="moves-2">0</output></figcaption>
+                            </figure>
+                            <figure>
+                                <svg aria-hidden="true" viewBox="0 0 108 56">
+                                    <path class="halo" d="M8 6L44 50"/>
+                                    <path d="M8 6L44 50"/>
+                                    <path class="halo" d="M44 6L8 50"/>
+                                    <path d="M44 6L8 50"/>
+                                    <path class="halo" d="M4 16H48"/>
+                                    <path d="M4 16H48"/>
+                                    <path class="separator" d="M54 8V48"/>
+                                    <path class="halo" d="M64 6L100 50"/>
+                                    <path d="M64 6L100 50"/>
+                                    <path class="halo" d="M100 6L64 50"/>
+                                    <path d="M100 6L64 50"/>
+                                    <path class="halo" d="M60 40H104"/>
+                                    <path d="M60 40H104"/>
+                                </svg>
+                                <figcaption>R3: <output id="moves-3">0</output></figcaption>
+                            </figure>
+                        </div>
+                        <label class="check"><input id="hold-moves" type="checkbox">
+                            <span>Pause at each one</span></label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="topic-surface-tab" hidden id="topic-surface" role="tabpanel">
+        <h2>Seifert surface</h2>
+        <p class="hint">A surface whose only edge is the rope.</p>
+        <div class="option">
+            <label class="check"><input id="seifert" type="checkbox"><span>Show the surface</span></label>
+            <div class="dependent">
+                <p class="hint" hidden id="seifert-shape"></p>
+                <label class="field"><span>Opacity</span><input id="seifert-opacity" max="1" min="0.1" step="0.05"
+                                                                 type="range"></label>
+            </div>
+            <p class="hint">It has two sides, one of each color.</p>
+            <details class="more-info">
+                <summary>Learn more</summary>
+                <p>Every knot is the edge of many. The genus counts their holes, and only the unknotted circle has one
+                    of genus 0: a disk. <a href="teoria.html#seifert">In the theory</a></p>
+            </details>
+        </div>
+    </section>
+
+    <section aria-labelledby="topic-four-tab" hidden id="topic-four" role="tabpanel">
+        <h2>Four dimensions</h2>
+        <p class="hint">With one more dimension there is room for the strands to avoid each other.</p>
+        <div class="option">
+            <label class="check"><input id="four" type="checkbox"><span>Rotate in 4D</span></label>
+            <div class="dependent">
+                <label class="field"><span>Angle</span><input id="four-angle" max="360" min="0" step="1"
+                        type="range"></label>
+                <label class="field"><span>Speed</span>
+                    <input aria-label="4D rotation speed" id="four-speed" max="4" min="0.1" step="0.1"
+                           type="range"></label>
+                <label class="check"><input id="four-play" type="checkbox"><span>Play</span></label>
+            </div>
+            <p class="hint">The rope seems to pass through itself, but in 4D it never touches.</p>
+            <details class="more-info">
+                <summary>Learn more</summary>
+                <p>The knot lies on a four-dimensional sphere that rotates in two planes at once: one turn in xw and two
+                    in yw. What you see is its projection to 3D.
+                    <a href="teoria.html#cuatro">In the theory</a></p>
+            </details>
+        </div>
+        <div class="option">
+            <label class="check"><input id="untangle" type="checkbox"><span>Untie in 4D</span></label>
+            <div class="dependent">
+                <p class="height-scale" hidden id="height-scale">
+                    <span>w &lt; 0</span><span>w = 0</span><span>w &gt; 0</span></p>
+            </div>
+            <p class="hint">With room to dodge, every knot comes undone. Turn it off to get the original back.</p>
+            <details class="more-info">
+                <summary>Learn more</summary>
+                <p>Two stretches that would collide here pass by each other if they are at different heights in w, the
+                    fourth dimension. The color shows that height. <a href="teoria.html#cuatro">In the theory</a></p>
+            </details>
+        </div>
+    </section>
+
+    <section aria-labelledby="topic-data-tab" hidden id="topic-data" role="tabpanel">
+        <h2>Data</h2>
+        <p class="hint">Calculated from the rope as it is, and they do not change even if it moves.</p>
+        <details class="more-info">
+            <summary>Learn more</summary>
+            <p>They are invariants: if two knots give different values, they are different. Of these, the Alexander
+                polynomial tells the most knots apart. <a href="teoria.html#alexander">In the theory</a></p>
+        </details>
+        <dl>
+            <dt>Components</dt>
+            <dd id="measure-components"></dd>
+            <dt>Alexander polynomial</dt>
+            <dd id="measure-polynomial"></dd>
+            <dt>Determinant</dt>
+            <dd id="measure-determinant"></dd>
+            <dt>Linking number</dt>
+            <dd id="measure-linking"></dd>
+            <dt>Three-colorable</dt>
+            <dd id="measure-colorings"></dd>
+            <dt>Still the same knot</dt>
+            <dd id="measure-intact"></dd>
+        </dl>
+        <div class="actions">
+            <button id="alexander-open" type="button">See the polynomial step by step</button>
+        </div>
+    </section>
+</aside>
+
+<dialog aria-label="Encyclopedia and theory" class="overlay" id="overlay">
+    <header>
+        <nav aria-label="Pages">
+            <a href="enciclopedia.html">Encyclopedia</a>
+            <a href="teoria.html">Theory</a>
+        </nav>
+        <a href="enciclopedia.html" id="overlay-apart" target="_blank">Open separately</a>
+        <button aria-label="Close" id="overlay-close" type="button">×</button>
+    </header>
+    <div id="overlay-body"></div>
+</dialog>
+
+<dialog aria-labelledby="drawing-title" class="explainer is-narrow" id="drawing">
+    <header>
+        <h2 id="drawing-title">Draw a knot</h2>
+        <button aria-label="Close" id="drawing-close" type="button">×</button>
+    </header>
+    <div class="board">
+        <svg aria-describedby="drawing-keys" aria-label="Drawing board" id="drawing-board" role="group"
+             tabindex="0"></svg>
+    </div>
+    <p aria-live="polite" id="drawing-status"></p>
+    <p class="hint">Tap a crossing to change which strand passes over.</p>
+    <p class="hint" id="drawing-keys">Arrows: move the cross. Enter: mark a point. Backspace: delete the last one. Tab:
+        go to the crossings.</p>
+    <div class="actions">
+        <button id="drawing-undo" type="button">Undo</button>
+        <button id="drawing-clear" type="button">Clear</button>
+        <button class="primary" id="drawing-show" type="button">View in 3D</button>
+    </div>
+</dialog>
+
+<dialog aria-labelledby="export-title" class="explainer is-narrow is-short" id="export">
+    <header>
+        <h2 id="export-title">Export the knot</h2>
+        <button aria-label="Close" id="export-close" type="button">×</button>
+    </header>
+    <p>As it looks now, with the thickness chosen in Shape.</p>
+    <label class="field"><span>Size</span><input id="export-size" max="200" min="30" step="5" type="range"></label>
+    <p aria-live="polite" id="export-info"></p>
+    <p class="hint">STL is the format used by 3D printers. OBJ is for further work in a program such as Blender: there,
+        each rope is a separate object.</p>
+    <div class="actions">
+        <button id="export-obj" type="button">Download OBJ</button>
+        <button class="primary" id="export-stl" type="button">Download STL</button>
+    </div>
+</dialog>
+
+<dialog aria-labelledby="alexander-title" class="explainer" id="alexander">
+    <header>
+        <h2 id="alexander-title">Alexander polynomial: <span id="alexander-name"></span></h2>
+        <button aria-label="Close" id="alexander-close" type="button">×</button>
+    </header>
+    <fieldset class="segmented">
+        <legend class="visually-hidden">Stage</legend>
+        <label><input name="alexander-stage" type="radio" value="arcs">
+                <span><span class="number">1. </span>Arcs</span></label>
+        <label><input name="alexander-stage" type="radio" value="crossings">
+                <span><span class="number">2. </span>Crossings</span></label>
+        <label><input name="alexander-stage" type="radio" value="matrix">
+                <span><span class="number">3. </span>Matrix</span></label>
+        <label><input name="alexander-stage" type="radio" value="determinant">
+                <span><span class="number">4. </span>Determinant</span></label>
+        <label><input name="alexander-stage" type="radio" value="check">
+                <span><span class="number">5. </span>Check</span></label>
+    </fieldset>
+    <div class="explainer-content">
+        <svg aria-label="Diagram with numbered arcs" class="diagram" id="alexander-diagram" role="img"></svg>
+        <div aria-live="polite" id="alexander-body"></div>
+    </div>
+    <div class="actions">
+        <button id="alexander-previous" type="button">Previous</button>
+        <button autofocus class="primary" id="alexander-next" type="button">Next</button>
+    </div>
+</dialog>
+</body>
+</html>

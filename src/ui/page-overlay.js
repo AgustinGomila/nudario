@@ -5,6 +5,7 @@
  * primera vez y quedan, así que al volver están donde se las dejó.
  */
 
+import {isLanguageLink} from './language.js';
 import {ElementId, findElement, OverlayPage} from './page.js';
 import {STRINGS} from './strings.js';
 
@@ -100,7 +101,7 @@ export class PageOverlay {
         // Con una tecla se pide otra pestaña, y eso lo hace el navegador
         if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         const link = e.target.closest?.('a[href]');
-        if (!link || link.target) return;
+        if (!link || link.target || isLanguageLink(link)) return;
         const target = targetOf(link);
         if (!target) return;
         e.preventDefault();

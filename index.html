@@ -13,6 +13,13 @@
             document.documentElement.dataset.theme = localStorage.getItem('nudario-theme') ?? 'auto';
         } catch {
         }
+        // Al inglés, si se lo eligió o si el navegador no está en español (ver src/ui/language.js)
+        try {
+            const browser = navigator.language.startsWith('es') ? 'es' : 'en';
+            const language = localStorage.getItem('nudario-language') ?? browser;
+            if (language === 'en') location.replace(`en/index.html${location.search}${location.hash}`);
+        } catch {
+        }
     </script>
     <link href="styles/main.css" rel="stylesheet">
     <script src="src/main.js" type="module"></script>
@@ -39,6 +46,8 @@
         <a href="teoria.html">Teoría</a>
         <button popovertarget="help" type="button">Ayuda</button>
         <button popovertarget="theme-choice" type="button">Tema</button>
+        <button aria-label="Idioma" popovertarget="language-choice" type="button">
+            <span class="full-label">Idioma</span><span class="short-label">ES</span></button>
     </div>
 </header>
 
@@ -75,6 +84,14 @@
         <label><input name="theme" type="radio" value="light"><span>Claro</span></label>
         <label><input name="theme" type="radio" value="dark"><span>Oscuro</span></label>
     </fieldset>
+</div>
+
+<div aria-label="Idioma" class="popup" id="language-choice" popover>
+    <h2>Idioma</h2>
+    <nav aria-label="Idioma" class="languages">
+        <a aria-current="true" href="index.html" hreflang="es" lang="es">Español</a>
+        <a href="en/index.html" hreflang="en" lang="en">English</a>
+    </nav>
 </div>
 
 <main class="stage">

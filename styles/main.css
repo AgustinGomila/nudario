@@ -144,6 +144,38 @@ h1, h2, p, dl, dd, fieldset, figure {
     padding: 4px 0;
 }
 
+.languages {
+    display: flex;
+}
+
+.languages a {
+    flex: 1;
+    padding: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+}
+
+.languages a:first-of-type {
+    border-radius: 8px 0 0 8px;
+}
+
+.languages a:last-of-type {
+    border-radius: 0 8px 8px 0;
+}
+
+.languages a[aria-current] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.short-label {
+    display: none;
+}
+
 .popup .segmented {
     margin-top: 0;
 }
@@ -1175,6 +1207,14 @@ dl + .actions {
         padding: 0 4px 0 16px;
     }
 
+    .topbar .full-label {
+        display: none;
+    }
+
+    .topbar .short-label {
+        display: inline;
+    }
+
     .topbar-end :is(button, a) {
         padding: 12px 6px 10px;
         font-size: 14px;
@@ -1357,7 +1397,7 @@ dl + .actions {
     }
 }
 
-@media (max-width: 355px) {
+@media (max-width: 385px) {
     .topbar {
         padding-left: 10px;
     }
@@ -1369,5 +1409,16 @@ dl + .actions {
     .topbar-end :is(button, a) {
         padding-inline: 4px;
         font-size: 13px;
+    }
+}
+
+@media (max-width: 345px) {
+    .topbar h1 {
+        font-size: 17px;
+    }
+
+    .topbar-end :is(button, a) {
+        padding-inline: 3px;
+        font-size: 12px;
     }
 }

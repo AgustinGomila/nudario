@@ -194,7 +194,7 @@ class Sesion {
 /**
  * @returns {Promise<{salida: Object|null, dibujos: Object, errores: string[], captura: Buffer|null}>}
  */
-async function correr(chrome, url, {modulo, ventana}) {
+async function correr(chrome, url, {modulo, ventana, pagina}) {
     const errores = [];
     const p = await chrome.pestana();
     p.alEvento = ({method, params}) => {
@@ -221,7 +221,7 @@ async function correr(chrome, url, {modulo, ventana}) {
             const anterior = p.alEvento;
             p.alEvento = (m) => m.method === 'Page.loadEventFired' ? ok() : anterior(m);
         });
-        await p.pedir('Page.navigate', {url: `${url}index.html`});
+        await p.pedir('Page.navigate', {url: `${url}${pagina}`});
         await cargada;
         const tope = new Promise((_, mal) => {
             reloj = setTimeout(() => mal(new Error(`sin respuesta en ${TOPE_PRUEBA_MS / 1000} s`)), TOPE_PRUEBA_MS);
@@ -298,6 +298,11 @@ function ventanaDe(archivo) {
     return m && [Number(m[1]), Number(m[2])];
 }
 
+/** Página en la que corre una prueba. */
+function paginaDe(archivo) {
+    return /^export const pagina = '([^']+)'/m.exec(readFileSync(archivo, 'utf8'))?.[1] ?? 'index.html';
+}
+
 async function main() {
     const nombres = readdirSync(join(AQUI, 'pruebas')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
     if (op.lista) {
@@ -313,12 +318,14 @@ async function main() {
     const elegidas = positionals.length ? positionals : nombres;
     const pruebas = elegidas.map(n => {
         if (nombres.includes(n)) {
-            return {nombre: n, modulo: `/__probar/pruebas/${n}.js`,
-                ventana: ventanaDe(join(AQUI, 'pruebas', `${n}.js`))};
+            const archivo = join(AQUI, 'pruebas', `${n}.js`);
+            return {nombre: n, modulo: `/__probar/pruebas/${n}.js`, ventana: ventanaDe(archivo),
+                pagina: paginaDe(archivo)};
         }
         if (!existsSync(n)) throw new Error(`No existe la prueba "${n}". Hay: ${nombres.join(', ')}`);
         sueltas.push(resolve(n));
-        return {nombre: basename(n, '.js'), modulo: `/__probar/suelta/${sueltas.length - 1}.js`, ventana: ventanaDe(n)};
+        return {nombre: basename(n, '.js'), modulo: `/__probar/suelta/${sueltas.length - 1}.js`, ventana: ventanaDe(n),
+            pagina: paginaDe(n)};
     });
 
     const comparar = !op['sin-base'];

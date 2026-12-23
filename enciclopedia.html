@@ -15,6 +15,14 @@
         }
         // Dentro de la app no hace falta el enlace para volver (ver src/ui/page-overlay.js)
         if (parent !== window) document.documentElement.dataset.embedded = '';
+        // Al inglés, si se lo eligió o si el navegador no está en español (ver src/ui/language.js)
+        try {
+            const browser = navigator.language.startsWith('es') ? 'es' : 'en';
+            const language = localStorage.getItem('nudario-language') ?? browser;
+            if (parent === window && language === 'en')
+                location.replace(`en/enciclopedia.html${location.search}${location.hash}`);
+        } catch {
+        }
     </script>
     <link href="styles/main.css" rel="stylesheet">
     <link href="styles/encyclopedia.css" rel="stylesheet">
@@ -22,7 +30,8 @@
 </head>
 <body class="encyclopedia">
 <header>
-    <p class="standalone"><a href="index.html">← Volver a Nudario</a> · <a href="teoria.html">La teoría</a></p>
+    <p class="standalone"><a href="index.html">← Volver a Nudario</a> · <a href="teoria.html">La teoría</a> ·
+        <a href="en/enciclopedia.html" hreflang="en" lang="en">English</a></p>
     <h1>Enciclopedia de nudos y enlaces</h1>
     <p>Todos los nudos primos de hasta ocho cruces y los enlaces primos de hasta siete. Primos son los que no se
         obtienen atando otros dos, uno a continuación del otro. De cada uno y su imagen en el espejo figura uno
