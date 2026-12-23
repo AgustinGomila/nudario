@@ -3,17 +3,17 @@
 ## Capas
 
 `core ← render ← ui ← app`: cada una importa solo de sí misma o de las que tiene a la izquierda. `core` no usa el DOM.
-`tests/architecture.test.js` lo comprueba.
+`tests/architecture.test.js` lo comprueba, también en los tipos de los comentarios.
 
 | Capa     | Responsabilidad                                 | Pieza central                                               |
 |----------|-------------------------------------------------|-------------------------------------------------------------|
 | `core`   | Qué es un nudo, cómo se mueve, cómo se reconoce | `Knot`, `Relaxer`, `alexanderPolynomial`                    |
 | `render` | Dibujar un nudo que recibe                      | `KnotRenderer`, `TubeMesh`, `ProjectionRoom`, `OrbitCamera` |
-| `ui`     | Panel y textos                                  | `ControlPanel`, `STRINGS`                                   |
+| `ui`     | Panel, carteles y textos                        | `ControlPanel`, `FloatingLabels`, `STRINGS`                 |
 | `app`    | Unir todo y decidir cuándo simular              | `App`, `KnotSession`, `PointerControls`                     |
 
 `KnotSession` concentra las reglas de uso (relajar, acomodado, pausa, arrastre) sin DOM ni WebGL, para poder probarlas
-en Node.
+en Node. `ui/page.js` reúne los nombres que el código comparte con la página y los estilos.
 
 ## El nudo
 
@@ -90,6 +90,9 @@ puede cambiar la suma de los signos. Se sigue siempre el mismo lado de cada eje,
 `KnotSession` no sabe de diagramas. Tirar de la cuerda no se frena.
 
 ## Superficie de Seifert
+
+Está en tres módulos: `seifert-grid.js` (los cubos y tetraedros), `seifert-mesh.js` (forma, borde y emparejado) y
+`seifert-surface.js` (el recorrido, y acompañar a la cuerda).
 
 Desde cada punto del espacio la cuerda se ve con un ángulo sólido, que crece 4π al dar una vuelta alrededor de ella. Los
 puntos donde vale lo mismo forman una superficie de dos caras con la cuerda como borde. No hace falta un diagrama, así que

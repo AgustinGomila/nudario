@@ -33,6 +33,7 @@ npm test           # pruebas, con el corredor de Node (22 o posterior)
 - Movimientos de Reidemeister, marcados en las paredes en el momento en que ocurren.
 - Superficie de Seifert translúcida, con opacidad regulable y su género: sigue al nudo mientras se mueve.
 - Giro en cuatro dimensiones, visto en proyección, con sus diagramas y su superficie.
+- Giro del nudo sobre el eje que se elija. Los dos giros tienen velocidad regulable.
 - El polinomio de Alexander paso a paso: arcos, una ecuación por cruce, matriz y determinante, sobre el nudo tal como
   está.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
@@ -50,10 +51,10 @@ src/
                  superficie de Seifert
     dynamics/  Relajación que conserva el nudo
   render/      Cámara, tubo, paredes con diagramas, WebGL2, miniaturas
-  ui/          Panel, textos y tema
+  ui/          Panel, carteles, textos y tema
   app/         Sesión, puntero y bucle de cuadros
 tests/         Pruebas de cada capa y de la arquitectura
-tools/         Servidor de desarrollo
+tools/         Servidor de desarrollo y lector de JSDoc para las pruebas
 ```
 
 El diseño y sus porqués están en [docs/architecture.md](docs/architecture.md).
