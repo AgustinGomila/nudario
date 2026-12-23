@@ -20,8 +20,14 @@ export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * 
  * @returns {number[]}
  */
 export function unit(vector) {
-    const length = Math.hypot(...vector) || 1;
-    return Array.from(vector, (v) => v / length);
+    // Sin repartir ni recorrer el array: se llama miles de veces por cuadro
+    const [x, y, z] = vector;
+    if (z === undefined) {
+        const length = Math.hypot(x, y) || 1;
+        return [x / length, y / length];
+    }
+    const length = Math.hypot(x, y, z) || 1;
+    return [x / length, y / length, z / length];
 }
 
 /**
