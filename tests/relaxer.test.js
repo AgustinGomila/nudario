@@ -39,7 +39,7 @@ for (const entry of CATALOG) {
     });
 }
 
-/** Los extremos de los controles de «Forma». */
+/** Los extremos de los controles de «Movimiento». */
 const EXTREMES = [
     {repulsionStrength: 4}, {repulsionStrength: 0.2}, {inertia: 0.98}, {inertia: 0.5}, {shake: 0.12},
     {repulsionStrength: 4, inertia: 0.98, shake: 0.12},

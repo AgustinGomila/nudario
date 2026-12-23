@@ -21,6 +21,18 @@ export function curvatures({positions: p, vertexCount, next, previous}) {
 }
 
 /**
+ * Curvatura total: cuánto gira en total la dirección de la cuerda, sumando todas las curvas.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @returns {number} en vueltas: un círculo da 1
+ */
+export function totalTurns(knot) {
+    const {positions: p, next, previous} = knot;
+    const side = (i, j) => Math.hypot(p[3 * i] - p[3 * j], p[3 * i + 1] - p[3 * j + 1], p[3 * i + 2] - p[3 * j + 2]);
+    return curvatures(knot).reduce((sum, v, i) => sum + v * (side(i, next[i]) + side(i, previous[i])) / 2, 0)
+        / (2 * Math.PI);
+}
+
+/**
  * La curvatura para una escala de color, la misma en todos los nudos: −1 es recta; 1, muy doblada.
  * @param {import('../knots/knot.js').Knot} knot
  */

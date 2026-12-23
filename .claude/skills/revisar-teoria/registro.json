@@ -795,7 +795,7 @@
   {
     "seccion": "relajacion",
     "comienzo": "En la app la cuerda",
-    "huella": "78e94cd102b1",
+    "huella": "689d0cca816b",
     "revisado": "2026-12-23",
     "respaldo": [
       "src/core/dynamics/relaxer.js",
@@ -830,6 +830,30 @@
     "respaldo": [
       "tests/relaxer.test.js: relajar no cambia el nudo: ",
       "tests/session.test.js: avisa si el nudo cambió"
+    ]
+  },
+  {
+    "seccion": "medidas",
+    "comienzo": "El gráfico de «Movimiento» sigue",
+    "huella": "7ade43527b15",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Average_crossing_number",
+      "src/ui/shape-charts.js",
+      "tests/shape.test.js: los cruces promedio son los que se cuentan mirando desde muchas direcciones",
+      "tests/shape.test.js: ninguna medida pasa por debajo de su mínimo, ni al empezar ni al acomodarse"
+    ]
+  },
+  {
+    "seccion": "medidas",
+    "comienzo": "La curvatura total es cuánto",
+    "huella": "6b09b20e3610",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/F%C3%A1ry%E2%80%93Milnor_theorem",
+      "https://arxiv.org/pdf/2203.15137",
+      "tests/shape.test.js: un círculo plano no tiene cruces y da una vuelta",
+      "tests/shape.test.js: ninguna medida pasa por debajo de su mínimo, ni al empezar ni al acomodarse"
     ]
   },
   {

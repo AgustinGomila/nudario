@@ -28,8 +28,11 @@
         <button aria-controls="topic-knots" aria-selected="true" id="topic-knots-tab" role="tab"
                 type="button">Knots
         </button>
-        <button aria-controls="topic-shape" aria-selected="false" id="topic-shape-tab" role="tab"
-                type="button">Shape
+        <button aria-controls="topic-motion" aria-selected="false" id="topic-motion-tab" role="tab"
+                type="button">Motion
+        </button>
+        <button aria-controls="topic-look" aria-selected="false" id="topic-look-tab" role="tab"
+                type="button">Look
         </button>
         <button aria-controls="topic-diagrams" aria-selected="false" id="topic-diagrams-tab" role="tab"
                 type="button">Diagrams
@@ -219,9 +222,9 @@
         <p class="hint">All knots with up to ten crossings, links with up to nine and torus knots.</p>
     </section>
 
-    <section aria-labelledby="topic-shape-tab" hidden id="topic-shape" role="tabpanel">
-        <h2>Shape</h2>
-        <p class="hint">How the rope settles and how it looks.</p>
+    <section aria-labelledby="topic-motion-tab" hidden id="topic-motion" role="tabpanel">
+        <h2>Motion</h2>
+        <p class="hint">How the rope settles.</p>
         <fieldset class="segmented">
             <legend>Repulsion</legend>
             <label><input name="repulsion" type="radio" value="near"><span>Near</span></label>
@@ -240,21 +243,15 @@
             <input id="inertia" max="0.98" min="0.5" step="0.02" type="range"></label>
         <p class="hint">With a lot of inertia, the rope overshoots and bounces. With little, it stops right away.</p>
         <label class="field"><span>Speed</span><input id="speed" max="30" min="1" step="1" type="range"></label>
-        <label class="field"><span>Thickness</span><input id="radius" max="1.5" min="0.1" step="0.02"
-                                                          type="range"></label>
-        <div class="option">
-            <label class="check"><input id="color-along" type="checkbox">
-                <span>Color along the rope</span></label>
-            <label class="check"><input id="color-curvature" type="checkbox"><span>Color by curvature</span></label>
-            <p class="color-scale is-curvature" hidden id="curvature-scale">
-                <span>Almost straight</span><span>Sharply bent</span></p>
-        </div>
-        <div class="option">
-            <label class="check"><input id="beads" type="checkbox"><span>Beads and sticks</span></label>
-            <label class="check"><input id="orientation" type="checkbox"><span>Orientation arrows</span></label>
-            <p class="hint">The rope is a chain of straight stretches. The arrows show which way it is traveled: the
-                signs of the crossings come from that.</p>
-        </div>
+        <figure class="option" id="shape-charts">
+            <p class="hint">Since the knot was loaded. They are not invariants: they change with the shape.</p>
+            <details class="more-info">
+                <summary>Learn more</summary>
+                <p>The average crossings are the ones seen from every direction. The total curvature is how much the
+                    rope turns: a circle makes one turn, and a knot that cannot be undone, always more than two. <a
+                    href="teoria.html#medidas">In the theory</a></p>
+            </details>
+        </figure>
         <div class="option">
             <label class="check"><input id="shake" type="checkbox"><span>Shake the rope</span></label>
             <div class="dependent">
@@ -277,6 +274,26 @@
                     <label><input name="rotation-axis" type="radio" value="z"><span>z axis</span></label>
                 </fieldset>
             </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="topic-look-tab" hidden id="topic-look" role="tabpanel">
+        <h2>Look</h2>
+        <p class="hint">How the rope looks. The knot is the same.</p>
+        <label class="field"><span>Thickness</span><input id="radius" max="1.5" min="0.1" step="0.02"
+                                                          type="range"></label>
+        <div class="option">
+            <label class="check"><input id="color-along" type="checkbox">
+                <span>Color along the rope</span></label>
+            <label class="check"><input id="color-curvature" type="checkbox"><span>Color by curvature</span></label>
+            <p class="color-scale is-curvature" hidden id="curvature-scale">
+                <span>Almost straight</span><span>Sharply bent</span></p>
+        </div>
+        <div class="option">
+            <label class="check"><input id="beads" type="checkbox"><span>Beads and sticks</span></label>
+            <label class="check"><input id="orientation" type="checkbox"><span>Orientation arrows</span></label>
+            <p class="hint">The rope is a chain of straight stretches. The arrows show which way it is traveled: the
+                signs of the crossings come from that.</p>
         </div>
         <div class="option">
             <div class="actions">

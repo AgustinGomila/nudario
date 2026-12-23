@@ -14,6 +14,7 @@ import {knotText} from './knot-text.js';
 import {CssClass, ElementId, findElement, MOVE_COUNTERS, optionsOf, OptionGroup} from './page.js';
 import {polynomialText} from './polynomial-text.js';
 import {rememberSetting} from './settings.js';
+import {ShapeCharts} from './shape-charts.js';
 import {STRINGS} from './strings.js';
 import {themeChoice} from './theme.js';
 import {TopicTabs} from './topic-tabs.js';
@@ -122,6 +123,7 @@ export class ControlPanel {
         this._tabs = new TopicTabs(this._element(ElementId.TOPICS), this._element(ElementId.PANEL),
             this._element(ElementId.PANEL_HIDE));
         this._layers = new ActiveLayers(document);
+        this._shapeCharts = new ShapeCharts(this._element(ElementId.SHAPE_CHARTS));
         this._buildCatalog();
         this.showTheme(theme);
         this._bindControls(onRecenter);
@@ -186,6 +188,21 @@ export class ControlPanel {
         if (!arcs) return;
         drawArcs(this._element(ElementId.ARCS_DRAWING), arcs);
         this._text(ElementId.ARCS_PAIRS, arcPairs(arcs));
+    }
+
+    /** Otro nudo: el gráfico empieza de nuevo. @param {import('./shape-charts.js').ShapeFloors} floors */
+    restartShape(floors) {
+        this._shapeCharts.restart(floors);
+    }
+
+    /** @param {import('./shape-charts.js').ShapeSample} sample */
+    addShape(sample) {
+        this._shapeCharts.add(sample);
+    }
+
+    /** Se llama en cada cuadro. */
+    showShape() {
+        this._shapeCharts.update();
     }
 
     /** @param {Object<number, number>} counts — movimientos de Reidemeister, por MoveType */

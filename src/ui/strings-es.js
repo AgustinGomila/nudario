@@ -10,6 +10,8 @@ import {MINUS, plural, PRINTABLE_GAP, signed} from './string-parts.js';
  */
 const coloringsText = (count) => (count > COLORS ? `Sí, de ${count - COLORS} maneras` : 'No');
 
+/** @param {number} n — con un decimal */
+const tenths = (n) => n.toLocaleString('es', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 /** @param {number} n */
 const millimeters = (n) => `${n.toLocaleString('es', {maximumFractionDigits: 1})} mm`;
 
@@ -126,6 +128,17 @@ export const SPANISH = Object.freeze({
         'auto-rotate': 'Girando', shake: 'Agitando',
         'color-arcs': 'Tres colores', signs: 'Signos',
         moves: 'Movimientos', seifert: 'Superficie', four: 'Giro en 4D', untangle: 'Desatar en 4D',
+    }),
+    /** El gráfico de cómo se acomoda la cuerda, por ShapeMeasure. */
+    shape: Object.freeze({
+        names: Object.freeze({crossings: 'Cruces promedio', turns: 'Curvatura total'}),
+        amounts: Object.freeze({crossings: tenths, turns: (n) => `${tenths(n)} vueltas`}),
+        floors: Object.freeze({
+            crossings: (floor) => (!floor ? '' : `Nunca menos de ${floor}.`),
+            turns: (floor, knotted) => (knotted ? `Siempre más de ${floor}.` : `Nunca menos de ${floor}.`),
+        }),
+        atStep: (amount, step) => `${amount} en el paso ${step.toLocaleString('es')}`,
+        note: (first, floor) => `Empezó en ${first}. ${floor}`,
     }),
     /** La ventana para dibujar. */
     drawing: Object.freeze({

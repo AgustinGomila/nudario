@@ -35,7 +35,7 @@ export default async (p) => {
     etiqueta().click();
     p.cuadros(2);
     p.exigir(!view.shaking && etiqueta().hidden, 'se apaga desde la etiqueta');
-    p.$('topic-shape-tab').click();
+    p.$('topic-motion-tab').click();
     p.cargar('trefoil');
     p.cuadros(300);
     return salida;

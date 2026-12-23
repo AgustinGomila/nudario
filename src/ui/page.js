@@ -82,6 +82,7 @@ export const ElementId = Object.freeze({
     SHAKE: 'shake',
     SHAKE_STRENGTH: 'shake-strength',
     RADIUS: 'radius',
+    SHAPE_CHARTS: 'shape-charts',
     WALLS: 'walls',
     COLOR_ARCS: 'color-arcs',
     SIGNS: 'signs',
@@ -124,8 +125,8 @@ export const ElementId = Object.freeze({
 
 /** @enum {string} — id de la sección del panel de cada tema, en el orden de la barra */
 export const Topic = Object.freeze({
-    KNOTS: 'topic-knots', SHAPE: 'topic-shape', DIAGRAMS: 'topic-diagrams', SURFACE: 'topic-surface',
-    FOUR: 'topic-four', DATA: 'topic-data',
+    KNOTS: 'topic-knots', MOTION: 'topic-motion', LOOK: 'topic-look', DIAGRAMS: 'topic-diagrams',
+    SURFACE: 'topic-surface', FOUR: 'topic-four', DATA: 'topic-data',
 });
 
 /** @enum {string} — páginas que se abren sobre el simulador: el nombre del archivo, y de la dirección */
@@ -249,6 +250,8 @@ export const OptionGroup = Object.freeze({
 
 /** @enum {string} — clases que pone el código */
 export const CssClass = Object.freeze({
+    SHAPE_CHART: 'shape-chart', SHAPE_VALUE: 'shape-value', SHAPE_LINE: 'shape-line',
+    SHAPE_DOT: 'shape-dot', SHAPE_FLOOR: 'shape-floor', SHAPE_POINTER: 'shape-pointer',
     CARD: 'card', CARDS: 'cards', CHIP: 'chip', COLLAPSED: 'is-collapsed', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
     MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',
     CURRENT: 'is-current', FOCUSED: 'is-focused', STRUCK: 'is-struck', BROKEN: 'is-broken',

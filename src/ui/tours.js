@@ -44,7 +44,7 @@ export const TOURS = Object.freeze({
     [TourId.CIRCLE]: {
         section: 'nudo', steps: [
             step('tangledCircle', Topic.DATA, [], {relaxing: false}),
-            step('tangledCircle', Topic.SHAPE, [], {repulsion: Repulsion.FAR}),
+            step('tangledCircle', Topic.MOTION, [], {repulsion: Repulsion.FAR}),
             step('figureEight', Topic.DATA),
         ],
     },

@@ -48,7 +48,8 @@ test('sin página, los textos son los de español', () => {
 test('no queda español en los textos en inglés', () => {
     for (const text of textsOf(TRANSLATIONS[Language.EN])) assert.doesNotMatch(text, SPANISH_ONLY);
     for (const page of PAGES) {
-        const html = read(`en/${page}`).replace(/<script>.*?<\/script>/gs, '').replace(/>Español</g, '><');
+        const html = read(`en/${page}`).replace(/<script>.*?<\/script>/gs, '').replace(/>Español</g, '><')
+            .replace(/István\s+Fáry/g, '');
         assert.doesNotMatch(html, SPANISH_ONLY, page);
     }
 });

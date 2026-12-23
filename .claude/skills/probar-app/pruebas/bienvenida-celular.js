@@ -13,7 +13,7 @@ export default async (p) => {
     };
     p.exigir(visible('welcome') && !visible('panel'), 'la bienvenida, sin la hoja');
     entra('bienvenida');
-    p.$('topic-shape-tab').click();
+    p.$('topic-motion-tab').click();
     p.exigir(!visible('welcome') && visible('panel'), 'un tema muestra la hoja en su lugar');
     p.$('panel-hide').click();
     p.exigir(visible('welcome'), 'y al esconderla vuelve');

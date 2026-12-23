@@ -52,6 +52,22 @@ export function findEntry(id) {
 }
 
 /**
+ * Con cuántos cruces, como mínimo, se puede dibujar un nudo.
+ * @param {{symbol: string, crossings?: number, identity?: import('./identify.js').Identity[]}} entry — de findEntry()
+ * @returns {number|null} null si no se sabe
+ */
+export function minimumCrossings(entry) {
+    if (entry.crossings !== undefined) return entry.crossings;
+    if (entry.identity) {
+        const [{certain, entries}] = entry.identity;
+        return entry.identity.length === 1 && certain
+            ? entries.reduce((sum, {crossings}) => sum + crossings, 0) : null;
+    }
+    // Los del panel están también en la enciclopedia, con el mismo símbolo
+    return ENCYCLOPEDIA.find(({symbol}) => symbol === entry.symbol)?.crossings ?? null;
+}
+
+/**
  * Un dibujo como nudo para la app.
  * @param {import('./drawing.js').Drawing} drawing
  * @returns {DrawnEntry|null} null si las hebras están tan juntas que la cuerda no sale igual al dibujo

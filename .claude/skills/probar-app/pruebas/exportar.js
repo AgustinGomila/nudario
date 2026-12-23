@@ -12,7 +12,7 @@ export default async (p) => {
     const texto = () => p.$('export-info').textContent;
     p.cargar('hopf');
     p.cuadros(200);
-    p.$('topic-shape-tab').click();
+    p.$('topic-look-tab').click();
     p.$('export-open').click();
     p.exigir(p.$('export').open && texto().includes('80 mm'), texto());
     p.exigir(p.$('export').scrollHeight <= p.$('export').clientHeight, 'entra en la ventana');

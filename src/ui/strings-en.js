@@ -7,6 +7,8 @@ import {MINUS, plural, PRINTABLE_GAP, signed} from './string-parts.js';
 /** @param {number} count — de coloreos, contando los de un solo color */
 const coloringsText = (count) => (count > COLORS ? `Yes, in ${count - COLORS} ways` : 'No');
 
+/** @param {number} n — con un decimal */
+const tenths = (n) => n.toLocaleString('en', {minimumFractionDigits: 1, maximumFractionDigits: 1});
 /** @param {number} n */
 const millimeters = (n) => `${n.toLocaleString('en', {maximumFractionDigits: 1})} mm`;
 
@@ -106,6 +108,16 @@ export const ENGLISH = Object.freeze({
         orientation: 'Orientation', 'auto-rotate': 'Rotating', shake: 'Shaking',
         'color-arcs': 'Three colors', signs: 'Signs',
         moves: 'Moves', seifert: 'Surface', four: '4D rotation', untangle: 'Untie in 4D',
+    }),
+    shape: Object.freeze({
+        names: Object.freeze({crossings: 'Average crossings', turns: 'Total curvature'}),
+        amounts: Object.freeze({crossings: tenths, turns: (n) => `${tenths(n)} turns`}),
+        floors: Object.freeze({
+            crossings: (floor) => (!floor ? '' : `Never less than ${floor}.`),
+            turns: (floor, knotted) => (knotted ? `Always more than ${floor}.` : `Never less than ${floor}.`),
+        }),
+        atStep: (amount, step) => `${amount} at step ${step.toLocaleString('en')}`,
+        note: (first, floor) => `Started at ${first}. ${floor}`,
     }),
     drawing: Object.freeze({
         name: 'Your drawing',

@@ -45,6 +45,7 @@
             <li><a href="#trenzas">Braids</a></li>
             <li><a href="#cuatro">The fourth dimension</a></li>
             <li><a href="#relajacion">Relaxing without cutting</a></li>
+            <li><a href="#medidas">Measuring the shape</a></li>
             <li><a href="#clasificar">Classifying knots</a></li>
             <li><a href="#identificar">Identifying a drawing</a></li>
             <li><a href="#celticos">Celtic knots</a></li>
@@ -408,7 +409,7 @@
             step a few forces are added up: a spring that keeps the length of the edges, a stiffness that avoids sharp
             corners, a repulsion between vertices that are not neighbors, and a push between strands that almost
             touch. At a distance <i>d</i>, near repulsion falls off as 1/<i>d</i>⁴ and far repulsion as 1/<i>d</i>³.
-            Under “Shape” you can change how much repulsion weighs and how much inertia the rope has, or shake it at
+            Under “Motion” you can change how much repulsion weighs and how much inertia the rope has, or shake it at
             random.</p>
         <p>Forces, whatever they are, guarantee nothing: a strong pull could push one strand through another. The
             guarantee is geometric. Between two edges separated by a distance <i>d</i> there fits a strip of that
@@ -419,6 +420,18 @@
         <p>the strip narrows but does not close: the edges never touch. Step by step, the knot is always the same. The
             “Still the same knot” value checks this in another way, by comparing the polynomial with the initial
             one.</p>
+    </section>
+
+    <section id="medidas">
+        <h2>Measuring the shape</h2>
+        <p>The chart under “Motion” follows two measurements of the rope as it settles. They are not invariants: they
+            change with its shape. The average crossings are the ones seen, on average, looking at the knot from every
+            direction. Almost every direction gives a diagram of the knot, so the average is never less than the
+            minimum number of crossings it can be drawn with: three, for the trefoil.</p>
+        <p>The total curvature is how much the direction of the rope turns when traveling all of it. A circle makes
+            one turn, and no closed curve makes less. A knot that cannot be undone always makes more than two: István
+            Fáry (1949) and John Milnor (1950) proved it. The converse is false: a rope that is tangled but not
+            knotted can also make more than two.</p>
     </section>
 
     <section id="clasificar">

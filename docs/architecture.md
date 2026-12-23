@@ -393,6 +393,16 @@ acostado. Sigue las hebras en diagonal hasta que se cierran y da un `Drawing`, e
 - `CelticEditor` es la grilla que se toca. La usan la ventana de la app (`CelticDialog`) y la teoría (`CelticBench`).
 - `strand-paths.js` dibuja las cuerdas cortadas en los cruces, también las de los dibujos a mano.
 
+## El gráfico de la forma
+
+`ShapeCharts` muestra dos medidas de la cuerda mientras se relaja. Cada una va en su gráfico, con su mínimo como piso.
+
+- `averageCrossings` es exacta: suma, por cada par de lados, el área de las direcciones desde las que se cruzan. Con 180
+  vértices lleva menos de un milisegundo, y se toma una muestra cada 100 ms.
+- El mínimo de cruces sale de la tabla (`minimumCrossings`). Si no se sabe qué nudo es, no se dice.
+- El de las vueltas es 2 si el nudo no es un círculo (Fáry–Milnor), y si no, una por cuerda.
+- En 4D y al desatar no se toman muestras: ahí la forma cambia por otra cosa.
+
 ## La cuerda a la vista
 
 El tubo sale de `TubeMesh`. Las cuentas, las varillas y las flechas son formas de revolución repetidas

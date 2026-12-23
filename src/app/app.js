@@ -37,6 +37,8 @@ const FRAME_BUDGET_MS = 9;
 const SURFACE_BUDGET_MS = 2.5;
 /** Cada cuánto se rehacen las medidas (polinomio y demás) mientras el nudo se mueve. */
 const MEASURE_INTERVAL_MS = 500;
+/** Ídem, las del gráfico. */
+const SHAPE_INTERVAL_MS = 100;
 /** Tras una pestaña oculta el salto de tiempo no debe girar el nudo de golpe. */
 const MAX_FRAME_MS = 100;
 /** Cuánto se frena el nudo en cada movimiento de Reidemeister, si se pidió. */
@@ -107,6 +109,7 @@ export class App {
         this._lastFrame = 0;
         this._heldUntil = -Infinity;
         this._lastMeasure = -Infinity;
+        this._lastShape = {time: -Infinity, step: -1};
         this._measured = false;
         this._frame = (time) => this._onFrame(time);
     }
@@ -132,7 +135,9 @@ export class App {
         this.camera.recenter();
         this._fitView(true);
         this._lastMeasure = -Infinity;
+        this._lastShape = {time: -Infinity, step: -1};
         this.panel.showEntry(this.session.entry);
+        this.panel.restartShape(this.session.shapeFloors);
         this.navigation.update();
         this.tour.knotChanged(id);
     }
@@ -305,10 +310,28 @@ export class App {
     _report(time, active, held) {
         this.panel.showPhase(held && (active || this.session.four) ? Phase.HELD : this.session.phase,
             this.session.steps);
+        this._reportShape(time);
         if (active) this._measured = false;
         if (this._measured || (this.session.active && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
         this._lastMeasure = time;
         this._measured = !this.session.active;
         this.panel.showMeasures(this.session.measure());
+    }
+
+    /**
+     * Una muestra más para el gráfico, si la cuerda se movió.
+     * @param {number} time — milisegundos, del cuadro
+     */
+    _reportShape(time) {
+        const {session, _lastShape: last} = this, step = session.steps;
+        // Al detenerse, la última va enseguida
+        if (step !== last.step && (!session.active || time - last.time >= SHAPE_INTERVAL_MS)) {
+            const sample = session.shape;
+            if (sample) {
+                this._lastShape = {time, step};
+                this.panel.addShape(sample);
+            }
+        }
+        this.panel.showShape();
     }
 }

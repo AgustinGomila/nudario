@@ -46,6 +46,7 @@ screen and works offline.
 - Relaxation with two repulsions: *near*, which gives compact shapes, and *far*, which helps untangle.
   Its strength and the inertia of the rope can be changed, and the rope can be shaken too.
 - Three walls behind the knot, one per axis, with the flat diagram seen from each one and its number of crossings.
+- A live chart of how it settles: the average crossings and the total curvature, with their theoretical minimum.
 - The rope colored by how much it bends, as beads and sticks, or with arrows that show its orientation.
 - Coloring of the diagrams with three colors, to see why the trefoil cannot be undone.
 - Crossing signs and linking number, with the sum seen from each wall.

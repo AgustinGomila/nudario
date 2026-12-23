@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {curvatures, curvatureScale} from '../src/core/geometry/curvature.js';
+import {curvatures, curvatureScale, totalTurns} from '../src/core/geometry/curvature.js';
 import {Relaxer} from '../src/core/dynamics/relaxer.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {Knot} from '../src/core/knots/knot.js';
@@ -66,14 +66,10 @@ test('la altura en 4D pasa a la malla, pareja entre vértices', () => {
 test('la curvatura de un círculo es pareja y suma una vuelta; en los nudos, más de dos', () => {
     const circle = Knot.fromCurves([Array.from({length: 200}, (_, i) => (
         [Math.cos(2 * Math.PI * i / 200), Math.sin(2 * Math.PI * i / 200), 0]))], 60);
-    const turns = (knot) => curvatures(knot).reduce((sum, v, i) => {
-        const {positions: p} = knot, side = (a, b) => Math.hypot(...[0, 1, 2].map((c) => p[3 * a + c] - p[3 * b + c]));
-        return sum + v * (side(i, knot.next[i]) + side(i, knot.previous[i])) / 2;
-    }, 0) / (2 * Math.PI);
-    assert.ok(Math.abs(turns(circle) - 1) < 1e-6);
+    assert.ok(Math.abs(totalTurns(circle) - 1) < 1e-6);
     curvatures(circle).forEach((v) => assert.ok(Math.abs(v - 2 * Math.PI / 60) < 0.005));
     // Teorema de Fáry–Milnor
-    assert.ok(turns(buildKnot(catalogEntry('trefoil'))) > 2);
+    assert.ok(totalTurns(buildKnot(catalogEntry('trefoil'))) > 2);
     for (const entry of CATALOG) assert.ok(curvatureScale(buildKnot(entry)).every((v) => v >= -1 && v <= 1));
 });
 

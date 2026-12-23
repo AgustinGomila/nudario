@@ -2,7 +2,7 @@
 export default async (p) => {
     const {session, view} = p.app, fotos = {};
     const pasa = (id) => [p.$(id).checked, !p.$('curvature-scale').hidden];
-    p.$('topic-shape-tab').click();
+    p.$('topic-look-tab').click();
     p.cargar('figureEight');
     p.cuadros(20);
     p.cambiar('color-along', true);

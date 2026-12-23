@@ -17,7 +17,7 @@ export default async (p) => {
 
     for (const [tema, opcion, depende] of [
         ['surface', 'seifert', 'seifert-opacity'], ['four', 'four', 'four-angle'],
-        ['shape', 'auto-rotate', 'rotation-speed'],
+        ['motion', 'auto-rotate', 'rotation-speed'],
         ['diagrams', 'moves', 'hold-moves'], ['four', 'untangle', 'height-scale'],
     ]) {
         p.$(`topic-${tema}-tab`).click();

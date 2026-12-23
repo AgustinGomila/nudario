@@ -5,9 +5,11 @@
  */
 
 import {DEFAULT_INERTIA, Repulsion} from '../core/dynamics/relaxer.js';
+import {averageCrossings} from '../core/geometry/average-crossings.js';
+import {totalTurns} from '../core/geometry/curvature.js';
 import {rotateVectors} from '../core/geometry/rotation.js';
 import {buildKnot} from '../core/knots/catalog.js';
-import {findEntry} from '../core/knots/entries.js';
+import {findEntry, minimumCrossings} from '../core/knots/entries.js';
 import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.js';
 import {arcPresentation} from '../core/topology/arc-presentation.js';
 import {threeColorings} from '../core/topology/coloring.js';
@@ -231,6 +233,23 @@ export class KnotSession {
     get genusBound() {
         if (this._untangling) return null;   // lo que se ve va cambiando de nudo
         return genusBound(this._reference, this.knot.components.length);
+    }
+
+    /**
+     * Cuánto le falta a la cuerda para estar ordenada, o null si no se está acomodando: en 4D cambia por otra cosa.
+     * @returns {import('../ui/shape-charts.js').ShapeSample|null}
+     */
+    get shape() {
+        if (this._four || this._untangling) return null;
+        return {step: this.steps, crossings: averageCrossings(this.knot), turns: totalTurns(this.knot)};
+    }
+
+    /** Lo menos que puede dar `shape` en este nudo. @returns {import('../ui/shape-charts.js').ShapeFloors} */
+    get shapeFloors() {
+        const crossings = minimumCrossings(this.entry), {length} = this.restingKnot.components;
+        // Cada curva cerrada da al menos una vuelta; si está anudada, más de dos (Fáry–Milnor)
+        const knotted = length === 1 && (crossings > 0 || this._reference.length > 1);
+        return {crossings, turns: knotted ? 2 : length, knotted};
     }
 
     /**
