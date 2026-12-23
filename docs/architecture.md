@@ -256,6 +256,12 @@ que pase; acá la gracia es que pueda soltarse, y eso depende de fuerzas, veloci
   dice que aguanta menos, y no cuánto.
 - En la vuelta de escota las dos colas salen para el mismo lado: la mano tira de más, y arrastraría todo. La parte firme
   de la segunda cuerda está fija a algo (`PracticalSetup.anchor`), y devuelve la fuerza de las otras tres puntas.
+- El constrictor se prueba apretado desde las dos puntas (`PracticalSetup.tightened`). Con la mano de siempre, una carga
+  grande y una cuerda áspera, la cola se sale antes de que el nudo se cierre. Acá aguanta casi como el ballestrinque:
+  lo que lo hace tan difícil de desatar en la realidad no está en el modelo.
+- `tests/hard-knots.test.js` comprueba con el polinomio de Jones que el constrictor sea un nudo simple bajo una
+  diagonal, y que cada cuerda del doble pescador se cierre en el 5₁: torcidos para el otro lado parecen iguales, y no
+  lo son.
 - El Prusik se agarra y corre sin ninguna regla aparte: sin carga, una mano (`Rope.push`) lo empuja con la misma fuerza
   con que sostiene las colas. La cuerda gruesa es el poste, más fino. Se lo empuja solo hacia arriba: hacia abajo
   también corre, pero al cargarlo de nuevo resbala mucho, y con poca fricción se sale.

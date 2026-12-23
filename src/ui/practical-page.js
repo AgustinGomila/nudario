@@ -41,6 +41,7 @@ export const VIEWS = Object.freeze({
     [PracticalKnot.OVERHAND]: FROM_ABOVE,
     [PracticalKnot.SHEET]: Object.freeze({...FROM_ABOVE, radius: 14, center: [0, -2, 0]}),
     [PracticalKnot.EIGHT]: Object.freeze({...FROM_ABOVE, radius: 16}),
+    [PracticalKnot.FISHERMAN]: FROM_ABOVE, [PracticalKnot.CONSTRICTOR]: AT_POST,
     [PracticalKnot.CLOVE]: AT_POST, [PracticalKnot.TURNS]: AT_POST,
     [PracticalKnot.NOOSE]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 21, center: [-14, 2, 0]}),
     [PracticalKnot.BOWLINE]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 25, center: [-20, 0, 0]}),
@@ -252,11 +253,11 @@ export class PracticalPage {
 
     /** Qué hacer ahora, o qué significa lo que se ve. @param {Trial} trial */
     _detailOf(trial) {
-        const {details, grip, pulling} = STRINGS.practical, {outcome, load, held, isStopper, isGrip} = trial;
+        const {details, grip, pulling} = STRINGS.practical, {outcome, load, hand, held, isStopper, isGrip} = trial;
         if (outcome === Outcome.STOPPED) return grip.stopped(shareOf(trial));
         if (isGrip) return grip.details[outcome === Outcome.REST && !held ? 'pushed' : outcome];
         if (outcome !== Outcome.HELD) return details[outcome];
-        return isStopper ? details.tight : pulling(load / Math.min(HAND, load));
+        return isStopper ? details.tight : pulling(load / hand);
     }
 
     /** Arrastrar gira, la rueda o dos dedos acercan, y las flechas también giran. */

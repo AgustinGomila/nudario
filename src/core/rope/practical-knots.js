@@ -9,8 +9,9 @@ import {ROPE_RADIUS} from './contacts.js';
 
 /** @enum {string} */
 export const PracticalKnot = Object.freeze({
-    REEF: 'llano', GRANNY: 'abuela', THIEF: 'ladron', SHEET: 'escota', CLOVE: 'ballestrinque', TURNS: 'vueltas',
-    NOOSE: 'corredizo', OVERHAND: 'simple', BOWLINE: 'as-de-guia', EIGHT: 'ocho', PRUSIK: 'prusik',
+    REEF: 'llano', GRANNY: 'abuela', THIEF: 'ladron', SHEET: 'escota', FISHERMAN: 'pescador',
+    CLOVE: 'ballestrinque', CONSTRICTOR: 'constrictor', TURNS: 'vueltas', NOOSE: 'corredizo', BOWLINE: 'as-de-guia',
+    OVERHAND: 'simple', EIGHT: 'ocho', PRUSIK: 'prusik',
 });
 
 const D = 2 * ROPE_RADIUS;
@@ -44,6 +45,7 @@ const PRUSIK_BARS = Object.freeze([[1, 35], [-1, 172]].map(([side, angle]) => Ob
  * @property {(number[]|null)[]} loads — por punta, hacia dónde tira la carga; null si no lleva
  * @property {(number[]|null)[]} tails — ídem, hacia dónde tira la mano que sostiene la cola
  * @property {number} [anchor] — la punta que está fija a algo y devuelve la fuerza de las demás, si no se compensan
+ * @property {boolean} [tightened] — si se lo aprieta de las dos puntas: la mano tira de la cola tanto como la carga
  * @property {number} post — radio del poste; 0: no hay
  * @property {readonly import('./contacts.js').Crossbar[]} [bars] — las trabas que lo atraviesan, si lleva
  * @property {boolean} twists — si hace falta la torsión: ver docs/architecture.md
@@ -55,7 +57,9 @@ const BUILDERS = Object.freeze({
     [PracticalKnot.GRANNY]: () => bend(true),
     [PracticalKnot.THIEF]: thief,
     [PracticalKnot.SHEET]: sheetBend,
+    [PracticalKnot.FISHERMAN]: doubleFisherman,
     [PracticalKnot.CLOVE]: cloveHitch,
+    [PracticalKnot.CONSTRICTOR]: constrictor,
     [PracticalKnot.TURNS]: () => turns(2 * TURN),
     [PracticalKnot.NOOSE]: noose,
     [PracticalKnot.OVERHAND]: overhand,
@@ -159,6 +163,42 @@ function cloveHitch() {
     return {
         strands: [withEnds(points, load, tail, FIRM)], loads: [load, null], tails: [null, tail], post: POST_RADIUS,
         twists: false,
+    };
+}
+
+/**
+ * Constrictor: un ballestrinque en que las dos puntas, debajo de la diagonal, se retuercen una vuelta entre sí.
+ * @returns {PracticalSetup}
+ */
+function constrictor() {
+    const half = 1.15, radius = AROUND_POST + 0.1, height = 1.75 * D, inner = 0.6 * D, points = [];
+    const at = (angle, r, z) => [r * Math.cos(angle), r * Math.sin(angle), z];
+    const smooth = (u) => u * u * (3 - 2 * u);
+    /**
+     * Una de las puntas en el frente: media hélice por afuera de la otra, y media por adentro.
+     * @param {number} side — −1 la de abajo, 1 la de arriba
+     */
+    const twisted = (side) => Array.from({length: 17}, (_, k) => {
+        const u = k / 16, turn = TURN * u, lift = inner * Math.min(1, 5 * Math.min(u, 1 - u));
+        return at(half * (2 * u - 1), radius + lift - side * inner * Math.sin(turn), side * inner * Math.cos(turn));
+    });
+    const piece = (from, to, low, high, lift) => {
+        const count = Math.ceil((to - from) / 0.2);
+        for (let k = 1; k < count; k++) {
+            const u = k / count;
+            points.push(at(from + u * (to - from), radius + lift * Math.sin(Math.PI * u) ** 0.6,
+                low + smooth(u) * (high - low)));
+        }
+    };
+    points.push(...twisted(-1));
+    piece(half, TURN - half, -inner, -height, 0);
+    piece(TURN - half, TURN + half, -height, height, 2.3 * D);
+    piece(TURN + half, 2 * TURN - half, height, inner, 0);
+    points.push(...twisted(1));
+    const load = [-Math.sin(half), -Math.cos(half), 0], tail = [-Math.sin(half), Math.cos(half), 0];
+    return {
+        strands: [withEnds(points, load, tail, FIRM)], loads: [load, null], tails: [null, tail], tightened: true,
+        post: POST_RADIUS, twists: false,
     };
 }
 
@@ -326,5 +366,27 @@ function sheetBend() {
         strands: [withEnds(bight, right, right, FIRM), withEnds(around, left, right, FIRM)],
         loads: [right, null, left, null], tails: [null, right, null, right], anchor: 2, post: 0,
         twists: true,
+    };
+}
+
+/**
+ * Doble pescador: cada cuerda da dos vueltas alrededor de la otra y de sí misma, y vuelve por adentro de ellas. Al
+ * cargarlo, los dos nudos corren hasta apoyarse uno contra el otro.
+ * @returns {PracticalSetup}
+ */
+function doubleFisherman() {
+    const inner = 0.85 * D, outer = 2 * D, near = 2, far = 11, count = 28;
+    // Por adentro de cada nudo pasan tres partes: la firme de la otra cuerda, la que llega, y la cola
+    const [passing, arriving, tail] = [90, 30, 150].map((angle) => angle * DEGREE), sweep = tail - arriving + 2 * TURN;
+    const at = (x, radius, angle) => [x, radius * Math.sin(angle), radius * Math.cos(angle)];
+    const coil = Array.from({length: count + 1}, (_, k) => (
+        at(far + (near - far + D) * k / count, outer, arriving + sweep * k / count)));
+    const strand = resampleOpen([
+        at(-far - FIRM, inner, passing), at(-far, inner, passing), at(-near, inner, passing),
+        at(near, inner, arriving), at(far - 1, inner, arriving), ...coil, at(near + 1, inner + 0.6, tail),
+        at(near + 4, inner, tail), at(far, inner, tail), at(far + TAIL, inner, tail)]);
+    return {
+        strands: [strand, strand.map(([x, y, z]) => [-x, -y, z])], loads: [[-1, 0, 0], null, [1, 0, 0], null],
+        tails: [null, [1, 0, 0], null, [-1, 0, 0]], post: 0, twists: true,
     };
 }

@@ -12,10 +12,13 @@ const STRIDE = 0.4;
 const CROSSINGS = {
     [PracticalKnot.REEF]: [0, 3, 6, 6], [PracticalKnot.GRANNY]: [0, 3, 6, 6], [PracticalKnot.OVERHAND]: [0, 1, 2, 3],
     [PracticalKnot.THIEF]: [0, 0, 3, 6], [PracticalKnot.SHEET]: [0, 0, 2, 6, 7], [PracticalKnot.EIGHT]: [0, 1, 1, 2, 4],
+    [PracticalKnot.FISHERMAN]: [0, 8, 13, 26],
     [PracticalKnot.BOWLINE]: [0, 1, 1, 3, 4, 7],
 };
 /** Vueltas al poste al terminar cada paso. */
-const TURNS = {[PracticalKnot.CLOVE]: [0, 1, 1.5, 2, 2.5], [PracticalKnot.TURNS]: [0, 1, 2, 2.4]};
+const TURNS = {
+    [PracticalKnot.CONSTRICTOR]: [0, 1, 1.5, 2, 2.75],
+    [PracticalKnot.CLOVE]: [0, 1, 1.5, 2, 2.5], [PracticalKnot.TURNS]: [0, 1, 2, 2.4]};
 
 /** Lleva el nudo hasta el final de un paso, y avisa cada posición del camino. */
 function follow(tying, step, onMove = () => {}) {

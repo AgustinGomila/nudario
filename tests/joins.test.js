@@ -2,22 +2,10 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {buildPractical, PracticalKnot} from '../src/core/rope/practical-knots.js';
-import {Outcome, Trial} from '../src/core/rope/trial.js';
+import {Outcome} from '../src/core/rope/trial.js';
+import {release} from './rope-trial.js';
 
 const {REEF, THIEF, SHEET} = PracticalKnot;
-/** La carga con que se abre la página. */
-const LOAD = 20;
-
-/** Lo carga con las colas sostenidas, las suelta, y devuelve la prueba terminada. */
-function release(knot, friction) {
-    const trial = new Trial(knot, {friction, load: LOAD});
-    for (let k = 0; k < 150; k++) trial.advance(70);
-    const before = trial.outcome;
-    trial.held = false;
-    for (let k = 0; k < 480; k++) trial.advance(70);
-    assert.ok(trial.rope.positions.every(Number.isFinite) && trial.rope.deepest < 0.05, knot);
-    return {trial, before, outcome: trial.outcome};
-}
 
 for (const knot of [THIEF, SHEET]) {
     test(`con la cuerda del comienzo, ${knot} aguanta`, () => {

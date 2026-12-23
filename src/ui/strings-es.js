@@ -320,6 +320,18 @@ export const SPANISH = Object.freeze({
                     'Se cruza con su propia parte firme, y queda apretada contra el seno.',
                 ]),
             },
+            pescador: {
+                name: 'Doble pescador',
+                note: 'Une dos cuerdas: cada una se ata alrededor de la otra. Al cargarlo, los dos nudos se'
+                    + ' juntan. Es de los que aguantan con menos fricción, y después cuesta mucho '
+                    + 'desatarlo.',
+                steps: Object.freeze([
+                    'Las dos cuerdas, una al lado de la otra, desde lados opuestos.',
+                    'La primera da dos vueltas alrededor de la otra y de sí misma.',
+                    'Vuelve por adentro de sus propias vueltas, y sale.',
+                    'La segunda hace lo mismo del otro lado. Al cargarlas, los dos nudos se juntan.',
+                ]),
+            },
             ballestrinque: {
                 name: 'Ballestrinque',
                 note: 'Dos vueltas al poste que se cruzan por encima. La diagonal aprieta las dos partes de la '
@@ -330,6 +342,20 @@ export const SPANISH = Object.freeze({
                     'La punta cruza por encima de la primera vuelta.',
                     'Otra vuelta, para el mismo lado, más arriba.',
                     'La punta pasa por debajo de su propio cruce, y sale al lado del comienzo.',
+                ]),
+            },
+            constrictor: {
+                name: 'Constrictor',
+                note: 'Un ballestrinque en que las dos puntas, además, se enroscan debajo de la diagonal. '
+                    + 'Es para ceñir algo: se aprieta tirando de las dos puntas, y después cuesta mucho '
+                    + 'desatarlo.',
+                steps: Object.freeze([
+                    'La punta llega al poste.',
+                    'Una vuelta alrededor del poste.',
+                    'La punta cruza por encima de la primera vuelta. Hasta acá, es igual que el ballestrinque.',
+                    'Otra vuelta, para el mismo lado, más arriba.',
+                    'La punta pasa por debajo de la diagonal, y ahí se enrosca con el comienzo de la '
+                        + 'cuerda. Se aprieta tirando de las dos.',
                 ]),
             },
             vueltas: {

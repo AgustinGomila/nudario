@@ -284,6 +284,18 @@ export const ENGLISH = Object.freeze({
                     'It crosses its own standing part, and is pressed against the bight.',
                 ]),
             },
+            pescador: {
+                name: 'Double fisherman’s knot',
+                note: 'It joins two ropes: each one is tied around the other. Under load, the two knots '
+                    + 'come together. It is one of those that hold with the least friction, and afterwards '
+                    + 'it is very hard to untie.',
+                steps: Object.freeze([
+                    'The two ropes, side by side, coming from opposite ends.',
+                    'The first one makes two turns around the other and around itself.',
+                    'It goes back through its own turns, and comes out.',
+                    'The second one does the same on the other side. Under load, the two knots come together.',
+                ]),
+            },
             ballestrinque: {
                 name: 'Clove hitch',
                 note: 'Two turns around the post that cross on top. The diagonal presses both parts of the '
@@ -294,6 +306,20 @@ export const ENGLISH = Object.freeze({
                     'The working end crosses over the first turn.',
                     'Another turn, the same way, higher up.',
                     'The working end goes under its own crossing, and comes out next to the beginning.',
+                ]),
+            },
+            constrictor: {
+                name: 'Constrictor knot',
+                note: 'A clove hitch whose two ends also twist around each other under the diagonal. It is '
+                    + 'meant to bind something: it is tightened by pulling both ends, and afterwards it is '
+                    + 'very hard to untie.',
+                steps: Object.freeze([
+                    'The working end reaches the post.',
+                    'One turn around the post.',
+                    'The working end crosses over the first turn. Up to here, it is the same as the clove hitch.',
+                    'Another turn, the same way, higher up.',
+                    'The working end goes under the diagonal, and there it twists around the beginning of '
+                        + 'the rope. Pulling both tightens it.',
                 ]),
             },
             vueltas: {

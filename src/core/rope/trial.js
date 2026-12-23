@@ -53,7 +53,7 @@ export class Trial {
      * @param {{friction: number, load: number}} options
      */
     constructor(knot, {friction, load}) {
-        const {strands, loads, tails, anchor, post, bars, twists} = buildPractical(knot);
+        const {strands, loads, tails, anchor, tightened, post, bars, twists} = buildPractical(knot);
         this.knot = knot;
         this.post = post;
         this.rope = new Rope(strands, {post, bars, friction, twists});
@@ -63,6 +63,7 @@ export class Trial {
         this._loads = loads;
         this._tails = tails;
         this._anchor = anchor;
+        this._tightened = Boolean(tightened);
         this._pulls = loads.map(() => 0);
         this._reach = Math.max(...strands.map(({length}) => length)) + CLEAR;
         this._speed = 0;
@@ -80,6 +81,11 @@ export class Trial {
     /** El Prusik no tiene cola que soltar: se le quita la carga, y se lo empuja a lo largo de la cuerda gruesa. */
     get isGrip() {
         return this.knot === PracticalKnot.PRUSIK;
+    }
+
+    /** La fuerza de la mano sobre la cola. Con más que la carga, la arrastraría. */
+    get hand() {
+        return this._tightened ? this.load : Math.min(HAND, this.load);
     }
 
     /** @param {number} friction */
@@ -170,8 +176,7 @@ export class Trial {
     /** @param {number} end */
     _targetPull(end) {
         if (this._loads[end]) return (this.isStopper || this.isGrip) && !this.held ? 0 : this.load;
-        // Nadie sostiene la cola con más fuerza que la carga: la arrastraría
-        return this.held ? Math.min(HAND, this.load) : 0;
+        return this.held ? this.hand : 0;
     }
 
     /** Lo que avanzaron las puntas cargadas hacia donde se tira. */
