@@ -5,12 +5,15 @@
 `core ← render ← ui ← app`: cada una importa solo de sí misma o de las que tiene a la izquierda. `core` no usa el DOM.
 `tests/architecture.test.js` lo comprueba, también en los tipos de los comentarios.
 
-| Capa     | Responsabilidad                                 | Pieza central                                               |
-|----------|-------------------------------------------------|-------------------------------------------------------------|
-| `core`   | Qué es un nudo, cómo se mueve, cómo se reconoce | `Knot`, `Relaxer`, `Untangler`, `alexanderPolynomial`       |
-| `render` | Dibujar un nudo que recibe                      | `KnotRenderer`, `TubeMesh`, `ProjectionRoom`, `OrbitCamera` |
-| `ui`     | Barra de temas, panel, carteles y textos        | `TopicTabs`, `ControlPanel`, `FloatingLabels`, `STRINGS`    |
-| `app`    | Unir todo y decidir cuándo simular              | `App`, `KnotSession`, `PointerControls`                     |
+| Capa     | Responsabilidad                                     | Pieza central                                               |
+|----------|-----------------------------------------------------|-------------------------------------------------------------|
+| `core`   | Qué es un nudo, cómo se mueve, cómo se reconoce     | `Knot`, `Relaxer`, `Untangler`, `ENCYCLOPEDIA`, `identify`  |
+| `render` | Dibujar un nudo que recibe, o llevarlo a un archivo | `KnotRenderer`, `ProjectionRoom`, `OrbitCamera`, `solid.js` |
+| `ui`     | Panel, ventanas, páginas, recorridos y textos       | `ControlPanel`, `PageOverlay`, `TourGuide`, `STRINGS`       |
+| `app`    | Unir todo, decidir cuándo simular y la dirección    | `App`, `KnotSession`, `PointerControls`, `Navigation`       |
+
+Cada ventana tiene su clase en `ui`: `AlexanderDialog`, `DrawingDialog` y `ExportDialog`. Las páginas `teoria.html` y
+`enciclopedia.html` arrancan con `src/theory.js` y `src/encyclopedia.js`, y no usan la capa `app`.
 
 `KnotSession` concentra las reglas de uso (relajar, acomodado, pausa, arrastre) sin DOM ni WebGL, para poder probarlas
 en Node. `ui/page.js` reúne los nombres que el código comparte con las páginas y los estilos.
@@ -241,5 +244,8 @@ Las pruebas recorren el catálogo: comprueban el polinomio, la relajación, los 
 ## Límites conocidos
 
 - La repulsión compara todos los pares de vértices: el costo crece con el cuadrado del largo. Alcanza para los 100 a
-  200 vértices del catálogo; cuerdas mucho más largas pedirían una grilla espacial o un worker.
+  200 vértices del catálogo (0,2 ms por paso en una computadora de escritorio). Un dibujo de muchos cruces tiene entre
+  300 y 450, y si las hebras están muy juntas, casi 800: se relaja igual, pero con menos pasos por cuadro. Cuerdas más
+  largas pedirían una grilla espacial o un worker.
+- La cuerda solo se puede tomar con el mouse o el dedo, y también dibujar: falta una manera de hacerlo con el teclado.
 - Con repulsión lejana algunos nudos siguen moviéndose muy despacio sin llegar a acomodarse.

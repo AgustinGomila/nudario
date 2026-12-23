@@ -54,8 +54,8 @@ const GUARD_RANGE = MAX_STEP / SAFETY + CLEARANCE;
 /**
  * Caída de la repulsión con la distancia. Medido con el catálogo (6000 pasos):
  *   NEAR, 1/d⁴: todos llegan a una forma compacta y estable, sin estirar la cuerda (≤ 6 %).
- *   FAR, 1/d³: alcanza más lejos y desenreda el círculo disfrazado, que con NEAR se traba; a
- *   cambio tiende a apretar los nudos de verdad en una parte chica de la cuerda.
+ *   FAR, 1/d³: alcanza más lejos y desenreda el círculo disfrazado, que con NEAR tarda mucho más
+ *   (unos 17 000 pasos hasta quedar sin cruces); a cambio tiende a apretar los nudos de verdad en una parte chica de la cuerda.
  * @enum {string}
  */
 export const Repulsion = Object.freeze({NEAR: 'near', FAR: 'far'});

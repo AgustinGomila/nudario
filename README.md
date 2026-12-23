@@ -12,6 +12,8 @@ npm start          # http://localhost:8080 (otro puerto: npm start 3000)
 npm test           # pruebas, con el corredor de Node (22 o posterior)
 ```
 
+Hace falta un navegador con WebGL2 de 2024 en adelante: Chrome o Edge 123, Firefox 125, Safari 17.5.
+
 | Acción             | Cómo                       |
 |--------------------|----------------------------|
 | Tirar de la cuerda | Arrastrarla                |
@@ -53,16 +55,19 @@ Tema claro y oscuro: sigue al sistema, o se elige en la barra de arriba.
 src/
   core/        Matemática pura, sin navegador
     geometry/  Curvas y distancia entre segmentos
-    knots/     Nudo, generadores y catálogo
-    topology/  Cruces, diagramas, coloreos, número de enlace, polinomio de Alexander,
-                 superficie de Seifert
+    knots/     Nudo, generadores, catálogo y enciclopedia; dibujos a mano e identificación
+    topology/  Cruces, diagramas, coloreos, número de enlace, polinomios de Alexander y de Jones,
+                 movimientos de Reidemeister, superficie de Seifert
     dynamics/  Relajación que conserva el nudo, y desatado en 4D
-  render/      Cámara, tubo, paredes con diagramas, WebGL2, miniaturas
-  ui/          Barra de temas, panel, carteles, textos y tema
-  app/         Sesión, puntero y bucle de cuadros
+  render/      Cámara, tubo, paredes con diagramas, WebGL2, miniaturas, archivos STL y OBJ
+  ui/          Barra de temas, panel, ventanas, recorridos, páginas de teoría y enciclopedia, textos y tema
+  app/         Sesión, puntero, dirección de la página y bucle de cuadros
 tests/         Pruebas de cada capa y de la arquitectura
 tools/         Servidor de desarrollo y lector de JSDoc para las pruebas
 ```
+
+Además de `npm test`, hay pruebas que abren la app en Chrome y comparan contra otra revisión, con capturas:
+`node .claude/skills/probar-app/probar.mjs`. Están explicadas en [su guía](.claude/skills/probar-app/SKILL.md).
 
 El diseño y sus porqués están en [docs/architecture.md](docs/architecture.md).
 
