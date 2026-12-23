@@ -38,6 +38,8 @@ export function drawThumbnail(canvas, knot, colors, {line = LINE, extent = flatE
     const order = Array.from({length: vertexCount}, (_, i) => i).sort((a, b) => height(a) - height(b));
 
     ctx.clearRect(0, 0, size, size);
+    // Donde la cuerda se ve de canto, se pliega: una unión en punta saldría muy lejos
+    ctx.lineJoin = 'round';
     for (const i of order) {
         // De abajo hacia arriba: cada lado borra un margen a sus costados y después se pinta
         ctx.globalCompositeOperation = Composite.ERASE;
