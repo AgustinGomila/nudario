@@ -12,9 +12,11 @@ const HALF_TURN = 2 / Math.PI;
 
 /**
  * @typedef {Object} Solid
- * @property {Float64Array} positions — xyz por vértice, en milímetros; la y va para arriba, y el sólido se apoya en y = 0
+ * @property {Float64Array} positions — xyz por vértice, en milímetros; la y va para arriba, y el sólido se apoya en
+ *   y = 0
  * @property {Float64Array} normals — ídem, unitarias
- * @property {Uint32Array[]} parts — por cuerda, sus triángulos: tres vértices cada uno, en sentido antihorario desde afuera
+ * @property {Uint32Array[]} parts — por cuerda, sus triángulos: tres vértices cada uno, en sentido antihorario desde
+ *   afuera
  * @property {number} scale — milímetros por unidad del nudo
  */
 
@@ -28,7 +30,8 @@ export function buildSolid(knot, radius, size) {
     const mesh = new TubeMesh(knot), positions = [], normals = [];
     mesh.update(radius);
     const parts = knot.components.map(({start, count}, c) => {
-        // La malla repite el primer anillo de cada cuerda para cerrarla. Acá se usa el mismo: si no, quedaría una costura abierta
+        // La malla repite el primer anillo de cada cuerda para cerrarla. Acá se usa el mismo: si no, quedaría una
+        // costura abierta
         const ringSize = SIDES, rings = count * SUBDIVISIONS, own = rings * ringSize;
         const from = (start * SUBDIVISIONS + c) * ringSize, first = positions.length / 3;
         for (let v = from; v < from + own; v++) {
@@ -44,7 +47,8 @@ export function buildSolid(knot, radius, size) {
     const scale = size / Math.max(...high.map((v, c) => v - low[c]));
     const origin = [(low[0] + high[0]) / 2, low[1], (low[2] + high[2]) / 2];
     return {
-        positions: Float64Array.from(positions, (v, i) => (v - origin[i % 3]) * scale), normals: Float64Array.from(normals),
+        positions: Float64Array.from(positions, (v, i) => (v - origin[i % 3]) * scale),
+        normals: Float64Array.from(normals),
         parts, scale,
     };
 }
@@ -60,7 +64,8 @@ export function strandGap({positions, vertexCount, next, componentOf, components
         for (let j = i + 1; j < vertexCount; j++) {
             const distance = segmentDistance(positions, i, next[i], j, next[j]);
             // Si de uno a otro la cuerda no llega a dar media vuelta, son la misma hebra
-            const along = componentOf[i] === componentOf[j] ? Math.min(j - i, components[componentOf[i]].count - (j - i)) - 1 : Infinity;
+            const along = componentOf[i] === componentOf[j]
+                ? Math.min(j - i, components[componentOf[i]].count - (j - i)) - 1 : Infinity;
             if (distance < HALF_TURN * along) smallest = Math.min(smallest, distance);
         }
     }

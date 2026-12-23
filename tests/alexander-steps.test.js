@@ -39,10 +39,13 @@ test('la matriz que se muestra da el determinante y el polinomio que se muestran
             assert.ok(matrix.every((row) => row.length === steps.arcs.length));
             for (const t of [-1, 0.5, 1]) {
                 const values = matrix.map((row) => row.map(([constant, linear]) => constant + linear * t));
-                for (const row of values) assert.ok(Math.abs(row.reduce((a, b) => a + b, 0)) < 1e-12, 'cada fila suma cero');
+                for (const row of values) {
+                    assert.ok(Math.abs(row.reduce((a, b) => a + b, 0)) < 1e-12, 'cada fila suma cero');
+                }
                 const expected = steps.determinant.reduce((sum, c, k) => sum + c * t ** k, 0);
                 const actual = determinant(values.slice(0, -1).map((row) => row.slice(0, -1)));
-                assert.ok(Math.abs(actual - expected) < 1e-6 * Math.max(1, Math.abs(expected)), `${entry.id}: ${actual} ${expected}`);
+                assert.ok(Math.abs(actual - expected) < 1e-6 * Math.max(1, Math.abs(expected)),
+                    `${entry.id}: ${actual} ${expected}`);
             }
         }
     }

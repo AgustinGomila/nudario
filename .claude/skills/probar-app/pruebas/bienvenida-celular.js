@@ -8,7 +8,8 @@ export default async (p) => {
         p.cuadros(2);
         const raiz = document.documentElement;
         p.exigir(raiz.scrollWidth <= innerWidth && raiz.scrollHeight <= innerHeight, `${texto}: no se desborda`);
-        p.exigir(p.app.renderer.canvas.clientHeight >= 180, `${texto}: el nudo se ve (${p.app.renderer.canvas.clientHeight} px)`);
+        p.exigir(p.app.renderer.canvas.clientHeight >= 180,
+            `${texto}: el nudo se ve (${p.app.renderer.canvas.clientHeight} px)`);
     };
     p.exigir(visible('welcome') && !visible('panel'), 'la bienvenida, sin la hoja');
     entra('bienvenida');
@@ -25,7 +26,8 @@ export default async (p) => {
         while (visible('tour')) {
             const cartel = p.$('tour');
             entra(p.$('tour-title').textContent);
-            p.exigir(cartel.scrollHeight <= cartel.clientHeight + 1, `${p.$('tour-count').textContent}: el texto entra`);
+            p.exigir(cartel.scrollHeight <= cartel.clientHeight + 1,
+                `${p.$('tour-count').textContent}: el texto entra`);
             p.$('tour-next').click();
         }
         p.exigir(visible('panel'), 'al terminar vuelven las opciones');
@@ -33,8 +35,10 @@ export default async (p) => {
     // La ventana para dibujar
     p.$('drawing-open').click();
     const ventana = p.$('drawing'), cuadro = p.$('drawing-board').getBoundingClientRect();
-    p.exigir(Math.abs(cuadro.width - cuadro.height) < 1 && cuadro.width > 280, `cuadro de ${cuadro.width} × ${cuadro.height}`);
-    p.exigir(ventana.scrollHeight <= ventana.clientHeight && ventana.scrollWidth <= ventana.clientWidth, 'entra entera');
+    p.exigir(Math.abs(cuadro.width - cuadro.height) < 1 && cuadro.width > 280,
+        `cuadro de ${cuadro.width} × ${cuadro.height}`);
+    p.exigir(ventana.scrollHeight <= ventana.clientHeight && ventana.scrollWidth <= ventana.clientWidth,
+        'entra entera');
     p.$('drawing-close').click();
     document.querySelectorAll('#tours button')[0].click();
     p.cuadros(60);

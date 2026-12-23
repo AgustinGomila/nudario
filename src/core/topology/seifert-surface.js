@@ -247,7 +247,8 @@ function* buildMesh(cut, knot) {
     const sides = uniqueSides(triangles);
     yield;
     const nearestAt = new Float64Array(ropeStart), shape = surfaceShape(triangles, sides);
-    const surface = {positions, normals, triangles, ropeStart, ropeAt, nearestAt, shape, neighbors: neighborsOf(sides, ropeStart)};
+    const surface = {positions, normals, triangles, ropeStart, ropeAt, nearestAt, shape,
+        neighbors: neighborsOf(sides, ropeStart)};
     // La grilla deja triángulos dados vuelta junto a la cuerda: se reparten antes de ajustarlos
     spreadBorder(surface, sides, knot);
     pinToRope(surface, knot);
@@ -304,8 +305,9 @@ export function follow(surface, knot, before, turn = null) {
 function followStep(surface, knot, before, turn) {
     const {positions: p, ropeStart, nearestAt} = surface, angle = new SolidAngle(knot, TOLERANCE);
     const old = {...knot, positions: before}, now = new Float64Array(3), then = new Float64Array(3);
-    // Donde un agujero se cierra, la superficie desaparece de golpe y sus vértices no tienen adónde ir: se dispersarían.
-    // Se reconocen porque tendrían que saltar mucho más que la cuerda; esos quedan como están hasta la próxima malla
+    // Donde un agujero se cierra, la superficie desaparece de golpe y sus vértices no tienen adónde ir: se
+    // dispersarían. Se reconocen porque tendrían que saltar mucho más que la cuerda; esos quedan como están hasta la
+    // próxima malla
     const limit = STRAY_FACTOR * largestMove(knot.positions, before) + STRAY_SLACK;
     for (let v = 0; v < ropeStart; v++) {
         // Primero va con el tramo de cuerda que tiene más cerca, tanto más cuanto más cerca

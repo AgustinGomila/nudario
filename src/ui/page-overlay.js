@@ -1,8 +1,8 @@
 /**
  * PageOverlay — La enciclopedia y la teoría en una ventana sobre el simulador.
  *
- * Cada una es una página completa, que también se puede abrir sola: acá va en un marco. Se cargan al pedirlas por primera
- * vez y quedan, así que al volver están donde se las dejó.
+ * Cada una es una página completa, que también se puede abrir sola: acá va en un marco. Se cargan al pedirlas por
+ * primera vez y quedan, así que al volver están donde se las dejó.
  */
 
 import {ElementId, findElement, OverlayPage} from './page.js';

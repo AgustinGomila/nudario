@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1" name="viewport">
     <title>La teoría · Nudario</title>
-    <meta content="Qué es un nudo en matemática y cómo se distinguen dos: diagramas, colores, polinomios, superficies y la cuarta dimensión."
+    <meta content="Qué es un nudo en matemática y cómo se distinguen: diagramas, colores, polinomios, superficies y 4D."
           name="description">
     <link href="icono.svg" rel="icon" type="image/svg+xml">
     <script>
@@ -50,22 +50,22 @@
         <p>Un nudo de zapatos se desata tirando de una punta. Para que la pregunta «¿está anudado?» tenga sentido, en
             matemática se unen las puntas: un nudo es una curva cerrada en el espacio que no se toca a sí misma. Si son
             varias curvas, se habla de un enlace.</p>
-        <p>Dos nudos son el mismo si uno se puede llevar al otro moviendo la cuerda, estirándola o encogiéndola, sin cortarla
-            ni atravesarla. El más simple es el círculo, el nudo trivial. Por eso el «Círculo enredado» del catálogo, por más
-            vueltas que tenga, no es un nudo de verdad.</p>
+        <p>Dos nudos son el mismo si uno se puede llevar al otro moviendo la cuerda, estirándola o encogiéndola, sin
+            cortarla ni atravesarla. El más simple es el círculo, el nudo trivial. Por eso el «Círculo enredado» del
+            catálogo, por más vueltas que tenga, no es un nudo de verdad.</p>
         <p>Mostrar que dos nudos son iguales es cuestión de encontrar el movimiento. Mostrar que son distintos es más
-            difícil: no alcanza con probar mucho y no lograrlo. Hace falta un invariante, algo que se pueda calcular y que no
-            cambie por más que se mueva la cuerda. Si da distinto, los nudos son distintos.</p>
+            difícil: no alcanza con probar mucho y no lograrlo. Hace falta un invariante, algo que se pueda calcular y
+            que no cambie por más que se mueva la cuerda. Si da distinto, los nudos son distintos.</p>
     </section>
 
     <section id="diagramas">
         <h2>Diagramas y movimientos</h2>
-        <p>Un diagrama es la sombra de un nudo sobre un plano, con un dato más: en cada cruce, qué hebra pasa por arriba. La de
-            abajo se dibuja cortada. Los tramos entre un corte y el siguiente son los arcos.</p>
+        <p>Un diagrama es la sombra de un nudo sobre un plano, con un dato más: en cada cruce, qué hebra pasa por
+            arriba. La de abajo se dibuja cortada. Los tramos entre un corte y el siguiente son los arcos.</p>
         <p>Un mismo nudo tiene infinitos diagramas. Estos son del mismo trébol, quieto, mirado desde tres lugares:</p>
         <div class="figures" id="theory-views"></div>
-        <p>En 1927, Kurt Reidemeister demostró que dos diagramas son del mismo nudo justo cuando se pasa de uno a otro con
-            tres movimientos:</p>
+        <p>En 1927, Kurt Reidemeister demostró que dos diagramas son del mismo nudo justo cuando se pasa de uno a otro
+            con tres movimientos:</p>
         <dl class="definitions">
             <dt>R1</dt>
             <dd>Hacer o deshacer un rulo. Cambia un cruce.</dd>
@@ -74,15 +74,15 @@
             <dt>R3</dt>
             <dd>Pasar una hebra por encima, o por debajo, de un cruce de otras dos. No cambia la cantidad.</dd>
         </dl>
-        <p>Es un resultado muy útil: para saber si una cuenta es un invariante, basta con ver que ninguno de los tres la cambia.
-            En la app, «Movimientos de Reidemeister» los marca en las paredes en el momento en que ocurren.</p>
+        <p>Es un resultado muy útil: para saber si una cuenta es un invariante, basta con ver que ninguno de los tres la
+            cambia. En la app, «Movimientos de Reidemeister» los marca en las paredes en el momento en que ocurren.</p>
     </section>
 
     <section id="colores">
         <h2>Tres colores</h2>
-        <p>El invariante más fácil de contar. Se pinta cada arco de uno de tres colores con una regla: en cada cruce, los tres
-            arcos que se tocan son todos iguales o todos distintos. Usar un solo color siempre se puede, así que no dice nada. La
-            pregunta es si se puede con más de uno.</p>
+        <p>El invariante más fácil de contar. Se pinta cada arco de uno de tres colores con una regla: en cada cruce,
+            los tres arcos que se tocan son todos iguales o todos distintos. Usar un solo color siempre se puede, así
+            que no dice nada. La pregunta es si se puede con más de uno.</p>
         <p>Probá: cada clic en un arco cambia su color.</p>
         <div class="workbench">
             <fieldset class="segmented">
@@ -98,22 +98,25 @@
                 <button id="theory-coloring-solve" type="button">Mostrar una solución</button>
             </div>
         </div>
-        <p>Ningún movimiento de Reidemeister cambia la cantidad de coloreos. El círculo, sin cruces, solo admite los de un
-            color. Entonces el trébol, que admite otros, no se puede deshacer: es una demostración completa.</p>
-        <p>Con el ocho no se puede, y eso no significa que sea trivial. Un invariante que da igual no prueba nada: hay que
-            buscar otro más fino.</p>
+        <p>Ningún movimiento de Reidemeister cambia la cantidad de coloreos. El círculo, sin cruces, solo admite los de
+            un color. Entonces el trébol, que admite otros, no se puede deshacer: es una demostración completa.</p>
+        <p>Con el ocho no se puede, y eso no significa que sea trivial. Un invariante que da igual no prueba nada: hay
+            que buscar otro más fino.</p>
     </section>
 
     <section id="enlace">
         <h2>Signos y número de enlace</h2>
-        <p>Si se le da un sentido a cada cuerda, los cruces son de dos tipos, uno la imagen del otro en un espejo. A uno se le
-            pone signo + y al otro −: el cruce es positivo si, girando la flecha de arriba en sentido antihorario por el camino
-            corto, se llega a la de abajo.</p>
-        <p>En un enlace de dos cuerdas, el número de enlace es la mitad de la suma de los signos, contando solo los cruces
-            entre una y otra:</p>
-        <math display="block"><mi>lk</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>c</mi></munder><msub><mi>ε</mi><mi>c</mi></msub><mspace width="0.8em"/><mtext>con cada</mtext><mspace width="0.3em"/><msub><mi>ε</mi><mi>c</mi></msub><mo>=</mo><mo form="prefix">±</mo><mn>1</mn></math>
-        <p>Cuenta cuántas vueltas da una alrededor de la otra. R1 solo toca cruces de una cuerda consigo misma, R2 agrega un +
-            y un −, y R3 no cambia ningún signo: es un invariante.</p>
+        <p>Si se le da un sentido a cada cuerda, los cruces son de dos tipos, uno la imagen del otro en un espejo. A uno
+            se le pone signo + y al otro −: el cruce es positivo si, girando la flecha de arriba en sentido antihorario
+            por el camino corto, se llega a la de abajo.</p>
+        <p>En un enlace de dos cuerdas, el número de enlace es la mitad de la suma de los signos, contando solo los
+            cruces entre una y otra:</p>
+        <math display="block"><mi>lk</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>c</mi>
+            </munder><msub><mi>ε</mi><mi>c</mi></msub><mspace width="0.8em"/>
+            <mtext>con cada</mtext><mspace width="0.3em"/><msub><mi>ε</mi><mi>c</mi></msub><mo>=</mo>
+            <mo form="prefix">±</mo><mn>1</mn></math>
+        <p>Cuenta cuántas vueltas da una alrededor de la otra. R1 solo toca cruces de una cuerda consigo misma, R2
+            agrega un + y un −, y R3 no cambia ningún signo: es un invariante.</p>
         <div class="scroll"><table class="data" id="theory-linking"></table></div>
         <p>Si no es cero, las cuerdas no se separan. Si es cero, puede que tampoco: el enlace de Whitehead y los anillos
             borromeos lo muestran.</p>
@@ -121,43 +124,59 @@
 
     <section id="alexander">
         <h2>El polinomio de Alexander</h2>
-        <p>James Alexander encontró en 1928 un invariante que en lugar de un sí o un no da un polinomio. A cada arco se le
-            asigna una incógnita, y cada cruce da una ecuación. Parado sobre el arco de arriba y mirando en su sentido:</p>
-        <math display="block"><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo><mo>·</mo><mtext>arriba</mtext><mo>+</mo><mi>t</mi><mo>·</mo><mtext>derecha</mtext><mo>−</mo><mtext>izquierda</mtext><mo>=</mo><mn>0</mn></math>
-        <p>El trébol tiene tres cruces y tres arcos. Cada arco pasa una vez por arriba, y numerándolos como corresponde queda
-            esta matriz:</p>
-        <math display="block"><mrow><mo>(</mo><mtable><mtr><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd><mtd><mi>t</mi></mtd><mtd><mo>−</mo><mn>1</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd><mtd><mi>t</mi></mtd></mtr><mtr><mtd><mi>t</mi></mtd><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd></mtr></mtable><mo>)</mo></mrow></math>
+        <p>James Alexander encontró en 1928 un invariante que en lugar de un sí o un no da un polinomio. A cada arco se
+            le asigna una incógnita, y cada cruce da una ecuación. Parado sobre el arco de arriba y mirando en su
+            sentido:</p>
+        <math display="block"><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo>
+            <mo>·</mo><mtext>arriba</mtext><mo>+</mo><mi>t</mi><mo>·</mo><mtext>derecha</mtext><mo>−</mo>
+            <mtext>izquierda</mtext><mo>=</mo><mn>0</mn></math>
+        <p>El trébol tiene tres cruces y tres arcos. Cada arco pasa una vez por arriba, y numerándolos como corresponde
+            queda esta matriz:</p>
+        <math display="block"><mrow><mo>(</mo><mtable>
+            <mtr><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd><mtd><mi>t</mi></mtd><mtd><mo>−</mo><mn>1</mn></mtd></mtr>
+            <mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd><mtd><mi>t</mi></mtd></mtr>
+            <mtr><mtd><mi>t</mi></mtd><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd></mtr>
+        </mtable><mo>)</mo></mrow></math>
         <p>Cada fila suma cero, así que el determinante completo no dice nada. Se tachan una fila y una columna, acá las
             últimas, y se calcula el de lo que queda:</p>
-        <math display="block"><mi mathvariant="normal">Δ</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>t</mi><mo>=</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo>+</mo><msup><mi>t</mi><mn>2</mn></msup></math>
-        <p>Con otro diagrama, u otra fila y otra columna, el resultado solo puede cambiar de signo o quedar multiplicado por una
-            potencia de <i>t</i>. Descontando eso, es siempre el mismo. Algunas propiedades:</p>
+        <math display="block"><mi mathvariant="normal">Δ</mi><mo stretchy="false">(</mo><mi>t</mi>
+            <mo stretchy="false">)</mo><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi>
+            <mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>t</mi><mo>=</mo><mn>1</mn><mo>−</mo>
+            <mi>t</mi><mo>+</mo><msup><mi>t</mi><mn>2</mn></msup></math>
+        <p>Con otro diagrama, u otra fila y otra columna, el resultado solo puede cambiar de signo o quedar multiplicado
+            por una potencia de <i>t</i>. Descontando eso, es siempre el mismo. Algunas propiedades:</p>
         <ul>
             <li>Se lee igual de adelante hacia atrás, salvo el signo.</li>
             <li>En un nudo, Δ(1) vale 1 o −1. En un enlace, 0.</li>
-            <li>El valor |Δ(−1)| se llama determinante del nudo, y es siempre impar. El nudo se colorea con tres colores justo
-                cuando es múltiplo de 3.</li>
+            <li>El valor |Δ(−1)| se llama determinante del nudo, y es siempre impar. El nudo se colorea con tres colores
+                justo cuando es múltiplo de 3.</li>
         </ul>
-        <p>El del círculo es 1. Pero hay nudos de verdad, como el de Conway, de once cruces, que también dan 1: ni este invariante
-            distingue todo. En la app, «Ver el polinomio paso a paso» hace esta cuenta con el nudo tal como está.</p>
+        <p>El del círculo es 1. Pero hay nudos de verdad, como el de Conway, de once cruces, que también dan 1: ni este
+            invariante distingue todo. En la app, «Ver el polinomio paso a paso» hace esta cuenta con el nudo tal como
+            está.</p>
     </section>
 
     <section id="seifert">
         <h2>Superficies de Seifert</h2>
-        <p>Una película de jabón sobre un alambre cerrado es una superficie que lo tiene como borde. Herbert Seifert probó en
-            1934 que todo nudo es el borde de una superficie de dos caras, que no se corta a sí misma. La cantidad de agujeros de esa
-            superficie, como los de una rosquilla, es su género <i>g</i>. Sale de contar vértices, lados y caras de una malla:</p>
-        <math display="block"><mi>V</mi><mo>−</mo><mi>L</mi><mo>+</mo><mi>C</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn><mi>g</mi><mo>−</mo><mi>μ</mi></math>
-        <p>donde μ es la cantidad de cuerdas, y la superficie es de una sola pieza. El género de un nudo es el menor entre todas sus
-            superficies: solo el círculo tiene género 0. El polinomio da una cota, porque su grado no puede pasar de
-            2<i>g</i> + μ − 1.</p>
-        <p>La app no arma la superficie a partir de un diagrama. Mide desde cada punto del espacio con qué ángulo sólido Ω se ve la
-            cuerda, es decir, qué parte del cielo encierra. Al dar una vuelta alrededor de la cuerda, Ω cambia en 4π. Los
-            puntos donde vale lo mismo forman una superficie con la cuerda como borde:</p>
-        <math display="block"><mi>S</mi><mo>=</mo><mo stretchy="false">{</mo><mi>x</mi><mo>:</mo><mi mathvariant="normal">Ω</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi mathvariant="normal">Ω</mi><mn>0</mn></msub><mo stretchy="false">}</mo></math>
-        <p>También tiene una lectura física: la dirección en que Ω cambia más rápido es la del campo magnético que produciría una
-            corriente eléctrica por la cuerda. La superficie es perpendicular a ese campo. Así se obtiene una para cualquier posición,
-            que acompaña al nudo cuando se mueve, aunque no siempre es la de menor género.</p>
+        <p>Una película de jabón sobre un alambre cerrado es una superficie que lo tiene como borde. Herbert Seifert
+            probó en 1934 que todo nudo es el borde de una superficie de dos caras, que no se corta a sí misma. La
+            cantidad de agujeros de esa superficie, como los de una rosquilla, es su género <i>g</i>. Sale de contar
+            vértices, lados y caras de una malla:</p>
+        <math display="block"><mi>V</mi><mo>−</mo><mi>L</mi><mo>+</mo><mi>C</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn>
+            <mi>g</mi><mo>−</mo><mi>μ</mi></math>
+        <p>donde μ es la cantidad de cuerdas, y la superficie es de una sola pieza. El género de un nudo es el menor
+            entre todas sus superficies: solo el círculo tiene género 0. El polinomio da una cota, porque su grado no
+            puede pasar de 2<i>g</i> + μ − 1.</p>
+        <p>La app no arma la superficie a partir de un diagrama. Mide desde cada punto del espacio con qué ángulo sólido
+            Ω se ve la cuerda, es decir, qué parte del cielo encierra. Al dar una vuelta alrededor de la cuerda, Ω
+            cambia en 4π. Los puntos donde vale lo mismo forman una superficie con la cuerda como borde:</p>
+        <math display="block"><mi>S</mi><mo>=</mo><mo stretchy="false">{</mo><mi>x</mi><mo>:</mo>
+            <mi mathvariant="normal">Ω</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo>
+            <msub><mi mathvariant="normal">Ω</mi><mn>0</mn></msub><mo stretchy="false">}</mo></math>
+        <p>También tiene una lectura física: la dirección en que Ω cambia más rápido es la del campo magnético que
+            produciría una corriente eléctrica por la cuerda. La superficie es perpendicular a ese campo. Así se obtiene
+            una para cualquier posición, que acompaña al nudo cuando se mueve, aunque no siempre es la de menor
+            género.</p>
     </section>
 
     <section id="cuatro">
@@ -166,42 +185,54 @@
             imaginarla como un lugar: alcanza con pensarla como un dato más, por ejemplo un color.</p>
         <h3>Girar</h3>
         <p>En el plano se gira alrededor de un punto y en el espacio, alrededor de un eje. En cuatro dimensiones se gira
-            alrededor de un plano, y se pueden hacer dos giros a la vez. «Giro en 4D» apoya el nudo sobre una esfera de cuatro
-            dimensiones y combina uno en el plano <i>xw</i> con otro, el doble de rápido, en el <i>yw</i>. Después de 2π todo
-            vuelve a su lugar. Este es el primero:</p>
-        <math display="block"><mi>x</mi><mo lspace="0" rspace="0">′</mo><mo>=</mo><mi>x</mi><mspace width="0.17em"/><mi>cos</mi><mspace width="0.17em"/><mi>θ</mi><mo>−</mo><mi>w</mi><mspace width="0.17em"/><mi>sen</mi><mspace width="0.17em"/><mi>θ</mi></math>
-        <math display="block"><mi>w</mi><mo lspace="0" rspace="0">′</mo><mo>=</mo><mi>x</mi><mspace width="0.17em"/><mi>sen</mi><mspace width="0.17em"/><mi>θ</mi><mo>+</mo><mi>w</mi><mspace width="0.17em"/><mi>cos</mi><mspace width="0.17em"/><mi>θ</mi></math>
-        <p>Para verlo se proyecta en perspectiva, igual que una foto lleva tres dimensiones a dos. Con el ojo a distancia
-            <i>e</i> sobre el eje <i>w</i>, lo que está más cerca se ve más grande:</p>
-        <math display="block"><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo>,</mo><mi>w</mi><mo stretchy="false">)</mo><mo>→</mo><mfrac><mi>e</mi><mrow><mi>e</mi><mo>−</mo><mi>w</mi></mrow></mfrac><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false">)</mo></math>
+            alrededor de un plano, y se pueden hacer dos giros a la vez. «Giro en 4D» apoya el nudo sobre una esfera de
+            cuatro dimensiones y combina uno en el plano <i>xw</i> con otro, el doble de rápido, en el <i>yw</i>.
+            Después de 2π todo vuelve a su lugar. Este es el primero:</p>
+        <math display="block"><mi>x</mi><mo lspace="0" rspace="0">′</mo><mo>=</mo><mi>x</mi><mspace width="0.17em"/>
+            <mi>cos</mi><mspace width="0.17em"/><mi>θ</mi><mo>−</mo><mi>w</mi><mspace width="0.17em"/><mi>sen</mi>
+            <mspace width="0.17em"/><mi>θ</mi></math>
+        <math display="block"><mi>w</mi><mo lspace="0" rspace="0">′</mo><mo>=</mo><mi>x</mi><mspace width="0.17em"/>
+            <mi>sen</mi><mspace width="0.17em"/><mi>θ</mi><mo>+</mo><mi>w</mi><mspace width="0.17em"/><mi>cos</mi>
+            <mspace width="0.17em"/><mi>θ</mi></math>
+        <p>Para verlo se proyecta en perspectiva, igual que una foto lleva tres dimensiones a dos. Con el ojo a
+            distancia <i>e</i> sobre el eje <i>w</i>, lo que está más cerca se ve más grande:</p>
+        <math display="block"><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo>,</mo>
+            <mi>w</mi><mo stretchy="false">)</mo><mo>→</mo><mfrac><mi>e</mi><mrow><mi>e</mi><mo>−</mo><mi>w</mi></mrow>
+            </mfrac><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo
+                    stretchy="false">)</mo></math>
         <p>El giro es rígido: el nudo no se deforma ni se toca. Lo que se deforma es su proyección.</p>
         <h3>Desatar</h3>
-        <p>En cuatro dimensiones no hay nudos. Dos hebras que en el espacio chocarían pasan una al lado de la otra si tienen
-            distinto <i>w</i>, como dos autos en un puente y en la calle de abajo: en el mapa se cruzan, y no se tocan.</p>
-        <p>Una manera de verlo: que la cuerda suba en <i>w</i> por una mitad y baje por la otra. A cada altura quedan solo dos
-            puntos, que pueden moverse casi sin estorbarse, y toda la cuerda se puede llevar a un círculo. Es lo que hace «Desatar en 4D»,
-            con el color como <i>w</i>.</p>
+        <p>En cuatro dimensiones no hay nudos. Dos hebras que en el espacio chocarían pasan una al lado de la otra si
+            tienen distinto <i>w</i>, como dos autos en un puente y en la calle de abajo: en el mapa se cruzan, y no se
+            tocan.</p>
+        <p>Una manera de verlo: que la cuerda suba en <i>w</i> por una mitad y baje por la otra. A cada altura quedan
+            solo dos puntos, que pueden moverse casi sin estorbarse, y toda la cuerda se puede llevar a un círculo. Es
+            lo que hace «Desatar en 4D», con el color como <i>w</i>.</p>
         <p>Lo que sí se anuda en cuatro dimensiones son las superficies: una esfera puede estar anudada.</p>
     </section>
 
     <section id="relajacion">
         <h2>Relajar sin cortar</h2>
-        <p>En la app la cuerda es una cadena de vértices, y su unidad de medida es el largo de un lado. En cada paso se suman unas
-            pocas fuerzas: un resorte que mantiene el largo de los lados, una rigidez que evita las puntas, y una repulsión entre
-            los vértices que no son vecinos. A distancia <i>d</i>, la repulsión cercana cae como 1/<i>d</i>⁴ y la
-            lejana, como 1/<i>d</i>³.</p>
-        <p>Las fuerzas no garantizan nada: un tirón fuerte podría pasar una hebra a través de otra. La garantía es geométrica. Entre
-            dos lados separados por una distancia <i>d</i> cabe una franja de ese ancho, con uno a cada costado. Si en un paso
-            ningún vértice avanza hacia el otro lado más de una fracción <i>s</i> de esa distancia,</p>
-        <math display="block"><mtext>avance</mtext><mo>≤</mo><mi>s</mi><mi>d</mi><mo>,</mo><mspace width="1em"/><mi>s</mi><mo>&lt;</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>
-        <p>la franja se achica, pero no se cierra: los lados no llegan a tocarse. Paso a paso, el nudo es siempre el mismo. El
-            dato «Sigue siendo el mismo» lo controla por otro camino, comparando el polinomio con el del comienzo.</p>
+        <p>En la app la cuerda es una cadena de vértices, y su unidad de medida es el largo de un lado. En cada paso se
+            suman unas pocas fuerzas: un resorte que mantiene el largo de los lados, una rigidez que evita las puntas, y
+            una repulsión entre los vértices que no son vecinos. A distancia <i>d</i>, la repulsión cercana cae como
+            1/<i>d</i>⁴ y la lejana, como 1/<i>d</i>³.</p>
+        <p>Las fuerzas no garantizan nada: un tirón fuerte podría pasar una hebra a través de otra. La garantía es
+            geométrica. Entre dos lados separados por una distancia <i>d</i> cabe una franja de ese ancho, con uno a
+            cada costado. Si en un paso ningún vértice avanza hacia el otro lado más de una fracción <i>s</i> de esa
+            distancia,</p>
+        <math display="block"><mtext>avance</mtext><mo>≤</mo><mi>s</mi><mi>d</mi><mo>,</mo><mspace width="1em"/>
+            <mi>s</mi><mo>&lt;</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>
+        <p>la franja se achica, pero no se cierra: los lados no llegan a tocarse. Paso a paso, el nudo es siempre el
+            mismo. El dato «Sigue siendo el mismo» lo controla por otro camino, comparando el polinomio con el del
+            comienzo.</p>
     </section>
 
     <section id="tabla">
         <h2>Los nudos del catálogo</h2>
-        <p>Calculados recién, a partir de cada curva. En el símbolo, el número grande es la menor cantidad de cruces con que se
-            puede dibujar, y el de abajo, su orden en las tablas. En los enlaces, el de arriba es la cantidad de cuerdas.</p>
+        <p>Calculados recién, a partir de cada curva. En el símbolo, el número grande es la menor cantidad de cruces con
+            que se puede dibujar, y el de abajo, su orden en las tablas. En los enlaces, el de arriba es la cantidad de
+            cuerdas.</p>
         <div class="scroll"><table class="data" id="theory-catalog"></table></div>
         <p>El género mínimo es la cota que da el polinomio: en estos casos coincide con el verdadero.</p>
     </section>
@@ -211,7 +242,8 @@
         <ul>
             <li>Colin Adams, <cite>The Knot Book</cite>. La mejor entrada: pide poca matemática y llega lejos.</li>
             <li>Charles Livingston, <cite>Knot Theory</cite>. Más formal, con mucho sobre coloreos y polinomios.</li>
-            <li>Dale Rolfsen, <cite>Knots and Links</cite>. El clásico, con las tablas que dan nombre a los enlaces de acá.</li>
+            <li>Dale Rolfsen, <cite>Knots and Links</cite>. El clásico, con las tablas que dan nombre a los enlaces de
+                acá.</li>
             <li>Jarke van Wijk y Arjeh Cohen, <cite>Visualization of Seifert Surfaces</cite> (2006). Cómo dibujar esas
                 superficies a partir de un diagrama.</li>
         </ul>

@@ -1,11 +1,12 @@
 /**
  * drawing.js — Un nudo dibujado a mano: curvas cerradas en el plano, y en cada cruce, cuál pasa por arriba.
  *
- * Todo el dibujo entra en su id («dibujo-…»), que va en la dirección de la página: así se lo comparte, se vuelve a él con
- * «Atrás» y se lo reinicia como a cualquier otro nudo, sin guardar nada.
+ * Todo el dibujo entra en su id («dibujo-…»), que va en la dirección de la página: así se lo comparte, se vuelve a él
+ * con «Atrás» y se lo reinicia como a cualquier otro nudo, sin guardar nada.
  */
 
 import {closedLength, resampleClosed} from '../geometry/curves.js';
+import {planeDistance} from '../geometry/vectors.js';
 
 /** Lado del cuadro donde se dibuja: los puntos son enteros de 0 a BOARD. */
 export const BOARD = 1000;
@@ -65,12 +66,13 @@ const MAX_ID = 8000;
  */
 export function closeStroke(points) {
     const lengths = [0];
-    for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + distance(points[i], points[i - 1]));
+    for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + planeDistance(points[i], points[i - 1]));
     const total = lengths.at(-1);
     if (!(total >= MIN_LENGTH)) return null;
     const tail = lengths.findIndex((length) => length >= total * (1 - TAIL));
     let end = points.length - 1;
-    for (let i = tail; i < points.length; i++) if (distance(points[i], points[0]) < distance(points[end], points[0])) end = i;
+    const gap = (i) => planeDistance(points[i], points[0]);
+    for (let i = tail; i < points.length; i++) if (gap(i) < gap(end)) end = i;
     const closed = points.slice(0, end + 1).map(([x, y]) => [x, y, 0]);
     const count = Math.max(MIN_POINTS, Math.round(closedLength(closed) / SPACING));
     const clamp = (v) => Math.max(0, Math.min(BOARD, Math.round(v)));
@@ -127,7 +129,8 @@ export function readDrawing(id) {
     if (curves.some((curve) => curve.length < MIN_POINTS || curve.flat().some((v) => v > BOARD))) return null;
     const drawing = createDrawing(curves);
     if (drawing?.crossings.length !== levels.length) return null;
-    return {...drawing, crossings: drawing.crossings.map((crossing, k) => ({...crossing, firstOver: levels[k] === '1'}))};
+    const crossings = drawing.crossings.map((crossing, k) => ({...crossing, firstOver: levels[k] === '1'}));
+    return {...drawing, crossings};
 }
 
 // ─── Usar ─────────────────────────────────────────────────────────────────
@@ -254,7 +257,8 @@ const crossingKey = ({first, second}) => [first.curve, first.at, second.curve, s
  * Reparte arriba y abajo para que cada curva los alterne. En el plano siempre se puede.
  * @param {number} curveCount
  * @param {DrawnCrossing[]} crossings
- * @param {Map<string, boolean>} known — `firstOver` de los que ya estaban, por crossingKey(): se sigue la alternancia de ellos
+ * @param {Map<string, boolean>} known — `firstOver` de los que ya estaban, por crossingKey(): se sigue la alternancia
+ *   de ellos
  * @returns {boolean[]|null} `firstOver` de cada cruce; null si no cierra, porque algún cruce se leyó mal
  */
 function alternate(curveCount, crossings, known) {
@@ -297,6 +301,3 @@ function alternate(curveCount, crossings, known) {
         (phase[first.curve] + order[k].first + phase[second.curve] + order[k].second) % 2 === 1));
     return fits ? levels : null;
 }
-
-/** @param {PlanePoint} a @param {PlanePoint} b */
-const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);

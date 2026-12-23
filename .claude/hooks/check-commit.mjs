@@ -18,12 +18,16 @@ import {rulesProblem, ROOT, syntaxProblem} from './checks.mjs';
 
 const PREFIXES = ['Perf', 'Fix', 'Feat', 'Docs', 'Cleanup', 'Chore'];
 
+/** `git`, al empezar un comando, con sus opciones (`-C ruta`, `--opcion=valor`) y `commit`. */
+const GIT_OPTION = /-[cC][ \t]+(?:"[^"]*"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?/;
+const GIT_COMMIT = new RegExp(`(?:^|[;&|\\n(])[ \\t]*git(?:[ \\t]+(?:${GIT_OPTION.source}))*[ \\t]+commit(?![\\w-])`);
+
 /** Desde `git [opciones] commit` como comando, no la palabra dentro de un texto; null si no hay. */
 function commitCommand(text) {
     // Un heredoc que no es del commit es el contenido de un archivo: puede nombrarlo sin ejecutarlo
     const command = text.replace(/^(.*)<<-?\s*(['"]?)(\w+)\2.*\n[\s\S]*?\n\s*\3\b/gm,
         (heredoc, before) => (/\bcommit\b/.test(before) ? heredoc : before));
-    const m =/(?:^|[;&|\n(])[ \t]*git(?:[ \t]+(?:-[cC][ \t]+(?:"[^"]*"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?))*[ \t]+commit(?![\w-])/.exec(command);
+    const m = GIT_COMMIT.exec(command);
     return m && command.slice(m.index);
 }
 
@@ -52,7 +56,7 @@ function review(commit) {
         problems.push('El mensaje lleva Co-Authored-By: en este proyecto va sin esa línea');
     }
     if (subject && !new RegExp(`^(${PREFIXES.join('|')}): \\S`).test(subject)) {
-        problems.push(`El asunto "${subject}" no empieza con un prefijo del proyecto (${PREFIXES.map((p) => `${p}:`).join(', ')})`);
+        problems.push(`El asunto "${subject}" no empieza con un prefijo del proyecto (${PREFIXES.join(':, ')}:)`);
     }
     return problems.filter(Boolean);
 }

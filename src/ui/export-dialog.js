@@ -36,12 +36,14 @@ export class ExportDialog {
         this._radius = radius;
         this._name = fileName(name);
         this._gap = strandGap(this._knot, radius);
+        /** Milímetros por unidad del nudo, si el lado más largo midiera uno. */
+        this._unitScale = buildSolid(this._knot, radius, 1).scale;
         this._describe();
         this._dialog.showModal();
     }
 
     _describe() {
-        const size = this._size.valueAsNumber, {scale} = buildSolid(this._knot, this._radius, size);
+        const size = this._size.valueAsNumber, scale = size * this._unitScale;
         findElement(this._document, ElementId.EXPORT_INFO).textContent = STRINGS.export.sizes({
             size, thickness: 2 * this._radius * scale, gap: this._gap * scale,
         });

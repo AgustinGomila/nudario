@@ -6,7 +6,8 @@ export default async (p) => {
         p.exigir(condicion(), texto);
     };
     const marco = () => dialogo.querySelector('iframe:not([hidden])');
-    const lista = (id) => () => marco()?.contentDocument?.readyState === 'complete' && marco().contentDocument.getElementById(id);
+    const lista = (id) => () => marco()?.contentDocument?.readyState === 'complete'
+        && marco().contentDocument.getElementById(id);
     const enlace = (donde, href) => donde.querySelector(`a[href="${href}"]`).click();
     const pasos = history.length;
 

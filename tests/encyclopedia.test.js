@@ -35,7 +35,8 @@ const items = ENCYCLOPEDIA.map((entry) => {
 const jones = (knot) => jonesPolynomial(knot, simplestView(knot).crossings);
 
 test('el polinomio de Jones de nudos conocidos, y de su espejo', () => {
-    const right = Knot.fromCurves(closedBraid(2, [1, 1, 1]), 120), left = Knot.fromCurves(closedBraid(2, [-1, -1, -1]), 120);
+    const right = Knot.fromCurves(closedBraid(2, [1, 1, 1]), 120);
+    const left = Knot.fromCurves(closedBraid(2, [-1, -1, -1]), 120);
     const sign = findCrossings(right, FRONT)[0].sign;
     // El trébol derecho, de cruces positivos, es t + t³ − t⁴
     const [positive, negative] = sign > 0 ? [right, left] : [left, right];
@@ -45,7 +46,8 @@ test('el polinomio de Jones de nudos conocidos, y de su espejo', () => {
 });
 
 test('están todos: la cantidad de cada grupo es la conocida', () => {
-    const count = (components) => Object.groupBy(ENCYCLOPEDIA.filter((e) => e.components === components), (e) => e.crossings);
+    const count = (components) => Object.groupBy(ENCYCLOPEDIA.filter((e) => e.components === components),
+        (e) => e.crossings);
     const sizes = (groups) => Object.fromEntries(Object.entries(groups).map(([n, group]) => [n, group.length]));
     assert.deepEqual(sizes(count(1)), {0: 1, 3: 1, 4: 1, 5: 2, 6: 3, 7: 7, 8: 21});
     assert.deepEqual(sizes(count(2)), {2: 1, 4: 1, 5: 1, 6: 3, 7: 8});
@@ -77,7 +79,8 @@ test('los invariantes son los publicados', () => {
         assert.equal(invariants.alternating, !NOT_ALTERNATING.includes(entry.symbol), entry.symbol);
         // |V(−1)| también es el determinante
         const {coefficients} = invariants.jones;
-        assert.equal(Math.abs(coefficients.reduce((sum, c, k) => sum + (k % 2 ? -c : c), 0)), invariants.determinant, entry.symbol);
+        assert.equal(Math.abs(coefficients.reduce((sum, c, k) => sum + (k % 2 ? -c : c), 0)), invariants.determinant,
+            entry.symbol);
     }
 });
 

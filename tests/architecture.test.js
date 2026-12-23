@@ -28,6 +28,7 @@ test('cada módulo importa, también en sus tipos, solo de su capa o de las de a
 
 test('el núcleo no usa el navegador', () => {
     for (const file of files.filter((f) => f.startsWith('core'))) {
-        assert.doesNotMatch(readFileSync(join(SOURCE, file), 'utf8'), /\b(document|window|requestAnimationFrame)\b/, file);
+        assert.doesNotMatch(readFileSync(join(SOURCE, file), 'utf8'), /\b(document|window|requestAnimationFrame)\b/,
+            file);
     }
 });

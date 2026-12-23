@@ -24,7 +24,8 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
  * Nombre de un cruce: A, B… Z, A1, B1…
  * @param {number} k — su índice
  */
-export const crossingName = (k) => LETTERS[k % LETTERS.length] + (k < LETTERS.length ? '' : Math.floor(k / LETTERS.length));
+export const crossingName = (k) => LETTERS[k % LETTERS.length]
+    + (k < LETTERS.length ? '' : Math.floor(k / LETTERS.length));
 
 /**
  * Un SVG vacío para un diagrama.
@@ -81,7 +82,8 @@ export class DiagramSvg {
         });
         this._crossings = outline.crossings.map(({at, beside}, k) => {
             const [x, y] = flip([0, 1].map((c) => at[c] + BESIDE * size * beside[c]));
-            const text = this._create('text', {class: CssClass.CROSSING, x, y, 'font-size': CROSSING_SIZE * LABEL * size});
+            const text = this._create('text',
+                {class: CssClass.CROSSING, x, y, 'font-size': CROSSING_SIZE * LABEL * size});
             text.textContent = crossingName(k);
             return text;
         });
@@ -142,7 +144,8 @@ export class DiagramSvg {
      * @param {number} radius
      */
     _label([x, y], content, radius) {
-        const text = this._create('text', {x, y, 'font-size': (content.length > 1 ? NUMBER_SIZE.long : NUMBER_SIZE.short) * radius});
+        const text = this._create('text',
+            {x, y, 'font-size': (content.length > 1 ? NUMBER_SIZE.long : NUMBER_SIZE.short) * radius});
         text.textContent = content;
         return [this._create('circle', {cx: x, cy: y, r: radius}), text];
     }

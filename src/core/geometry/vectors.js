@@ -31,6 +31,13 @@ export function unit(vector) {
 }
 
 /**
+ * Distancia entre dos puntos del plano.
+ * @param {ArrayLike<number>} a
+ * @param {ArrayLike<number>} b
+ */
+export const planeDistance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+
+/**
  * Vector unitario sobre un eje.
  * @param {number} axis — 0, 1 o 2
  * @param {number} [length] — con signo

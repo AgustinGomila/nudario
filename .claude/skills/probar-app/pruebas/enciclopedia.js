@@ -9,7 +9,8 @@ export default async (p) => {
     });
     const doc = marco.contentDocument, $ = (id) => doc.getElementById(`encyclopedia-${id}`);
     p.exigir($('error').hidden, 'la página arma sus fichas');
-    const pintada = (canvas) => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some((v) => v);
+    const pintada = (canvas) => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
+        .some((v) => v);
     const fichas = () => [...doc.querySelectorAll('.cards .card')];
     // Recién abierta, la última todavía no se relajó: su ficha tiene que mostrar el dibujo igual
     fichas().at(-1).click();
@@ -23,7 +24,8 @@ export default async (p) => {
         $('grouping').value = valor;
         $('grouping').dispatchEvent(new Event('change'));
     };
-    const entra = (donde) => p.exigir(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth, `no se desborda: ${donde}`);
+    const entra = (donde) => p.exigir(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth,
+        `no se desborda: ${donde}`);
     const salida = {grupos: {}, fichas: {}};
     for (const {value} of $('grouping').options) {
         clasificar(value);

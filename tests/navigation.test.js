@@ -36,7 +36,8 @@ function open(hash) {
         hide: () => { page = null; },
     });
     navigation.follow();
-    return {navigation, loads, travel, get hash() { return window.location.hash; }, get id() { return id; }, get page() { return page; }};
+    return {navigation, loads, travel, get hash() { return window.location.hash; }, get id() { return id; },
+        get page() { return page; }};
 }
 
 test('al entrar: el nudo de la dirección, o el primero', () => {

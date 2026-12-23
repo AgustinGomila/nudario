@@ -49,9 +49,9 @@ puntos módulo un primo e interpolando. El resultado se normaliza en signo y en 
 representa como `[]`.
 
 `alexanderSteps` hace la misma cuenta sobre un solo diagrama y devuelve todo lo intermedio, para `AlexanderDialog`. La
-matriz se escribe con una regla que no menciona el signo del cruce: desde la hebra de arriba, 1 − *t* para ella, *t* para
-el arco de la derecha y −1 para el de la izquierda. La ventana trabaja sobre una copia del nudo, así no se mueve mientras
-se explica.
+matriz se escribe con una regla que no menciona el signo del cruce: desde la hebra de arriba, 1 − *t* para ella, *t*
+para el arco de la derecha y −1 para el de la izquierda. La ventana trabaja sobre una copia del nudo, así no se mueve
+mientras se explica.
 
 ## Diagramas en las paredes
 
@@ -81,13 +81,15 @@ que se recorre cada cuerda: por eso las flechas aparecen junto con los signos.
 
 ## Movimientos de Reidemeister
 
-`ReidemeisterTracker` compara los cruces de un cuadro y el siguiente. Empareja los que se corrieron poco sobre la cuerda y
-mira qué sobra: un cruce con un rulo chico es un movimiento 1; dos de signo opuesto y pegados, un 2; ninguno, pero con tres
-cruces que cambiaron de orden de a pares, un 3. Si la diferencia no es exactamente un movimiento, interpola las posiciones
-y prueba con cada mitad. Lo que no se puede separar queda sin tipo y no se muestra: con el catálogo, uno en mil.
+`ReidemeisterTracker` compara los cruces de un cuadro y el siguiente. Empareja los que se corrieron poco sobre la cuerda
+y mira qué sobra: un cruce con un rulo chico es un movimiento 1; dos de signo opuesto y pegados, un 2; ninguno, pero con
+tres cruces que cambiaron de orden de a pares, un 3. Si la diferencia no es exactamente un movimiento, interpola las
+posiciones y prueba con cada mitad. Lo que no se puede separar queda sin tipo y no se muestra: con el catálogo, uno en
+mil.
 
-La prueba es que las cuentas cierren: los movimientos tienen que explicar todo cambio en la cantidad de cruces, y solo el 1
-puede cambiar la suma de los signos. Se sigue siempre el mismo lado de cada eje, así que dar vuelta la vista no cuenta.
+La prueba es que las cuentas cierren: los movimientos tienen que explicar todo cambio en la cantidad de cruces, y solo
+el 1 puede cambiar la suma de los signos. Se sigue siempre el mismo lado de cada eje, así que dar vuelta la vista no
+cuenta.
 
 «Frenar en cada movimiento» detiene la relajación y el giro automático un segundo; lo decide `App`, porque
 `KnotSession` no sabe de diagramas. Tirar de la cuerda no se frena.
@@ -98,8 +100,8 @@ Está en tres módulos: `seifert-grid.js` (los cubos y tetraedros), `seifert-mes
 `seifert-surface.js` (el recorrido, y acompañar a la cuerda).
 
 Desde cada punto del espacio la cuerda se ve con un ángulo sólido, que crece 4π al dar una vuelta alrededor de ella. Los
-puntos donde vale lo mismo forman una superficie de dos caras con la cuerda como borde. No hace falta un diagrama, así que
-sirve en cualquier posición y acompaña al nudo de manera continua.
+puntos donde vale lo mismo forman una superficie de dos caras con la cuerda como borde. No hace falta un diagrama, así
+que sirve en cualquier posición y acompaña al nudo de manera continua.
 
 - `SolidAngle` trabaja con (cos ω/2, sen ω/2), que no tiene saltos, y suma los lados multiplicando complejos.
 - `seifertSurface` recorre la superficie desde la cuerda, sobre una grilla de tetraedros. Donde la cuerda atraviesa un
@@ -108,43 +110,43 @@ sirve en cualquier posición y acompaña al nudo de manera continua.
 - Para calcular, los lados casi alineados de la cuerda se unen: el error es mucho menor que su grosor y tarda la mitad.
 - Antes del ajuste final se empareja la malla: la grilla deja triángulos dados vuelta junto a la cuerda.
 - Es un generador: `KnotSurface` lo reparte entre cuadros (entre 10 y 30 ms en total). Mientras tanto, `follow` lleva la
-  malla anterior con la cuerda y la ajusta a la superficie exacta, media por cuadro. Mover solo el borde dejaba el interior
-  atrasado, con pliegues, y daba un salto al llegar la malla nueva. Trabaja en los ejes propios del nudo, así que girarlo
-  no obliga a recalcular.
-- Acompañar sirve si la cuerda se mueve poco. Al tirar con fuerza la superficie cambia de forma de golpe, y los vértices que
-  quedaban atrás formaban picos. Con más de `TOO_FAR` lados por cuadro se arma una malla en el momento, solo con la grilla
-  gruesa, que tarda casi lo mismo. Con menos, `mendSpikes` alisa al que se aparte demasiado de sus vecinos.
+  malla anterior con la cuerda y la ajusta a la superficie exacta, media por cuadro. Mover solo el borde dejaba el
+  interior atrasado, con pliegues, y daba un salto al llegar la malla nueva. Trabaja en los ejes propios del nudo, así
+  que girarlo no obliga a recalcular.
+- Acompañar sirve si la cuerda se mueve poco. Al tirar con fuerza la superficie cambia de forma de golpe, y los vértices
+  que quedaban atrás formaban picos. Con más de `TOO_FAR` lados por cuadro se arma una malla en el momento, solo con la
+  grilla gruesa, que tarda casi lo mismo. Con menos, `mendSpikes` alisa al que se aparte demasiado de sus vecinos.
 - El género sale de contar vértices, lados y caras. No siempre es el mínimo: al moverse el nudo pueden aparecer agujeros
   de más. El grado del polinomio da una cota, y si coinciden, es el menor posible.
 
 ## Giro en 4D
 
-`FourTurn` apoya el nudo sobre una esfera de cuatro dimensiones, la gira en dos planos (xw una vuelta, yw dos) y la mira en
-perspectiva desde el eje w. Cada punto se apoya donde lo toca la recta que va del ojo a su lugar en pantalla: por eso
+`FourTurn` apoya el nudo sobre una esfera de cuatro dimensiones, la gira en dos planos (xw una vuelta, yw dos) y la mira
+en perspectiva desde el eje w. Cada punto se apoya donde lo toca la recta que va del ojo a su lugar en pantalla: por eso
 con ángulo 0 y con 2π se ve exactamente el nudo en reposo.
 
-- El objeto de 4D es rígido; lo que se deforma es su proyección. Ahí dos hebras pueden atravesarse, y los diagramas de las
-  paredes, que son de la proyección, cambian de nudo. Los datos del panel son del nudo que gira.
+- El objeto de 4D es rígido; lo que se deforma es su proyección. Ahí dos hebras pueden atravesarse, y los diagramas de
+  las paredes, que son de la proyección, cambian de nudo. Los datos del panel son del nudo que gira.
 - La perspectiva correría al nudo hasta 0,75 radios. En cada ángulo se lo traslada para que su centro geométrico
-  (`ropeCenter`: el promedio de la cuerda según su largo) no se mueva. El giro común es alrededor del mismo punto. Con el
-  centro de la caja daba saltos, y no se reescala.
+  (`ropeCenter`: el promedio de la cuerda según su largo) no se mueva. El giro común es alrededor del mismo punto. Con
+  el centro de la caja daba saltos, y no se reescala.
 - La superficie de Seifert gira rígida con el nudo (`FourSurface`): queda acotada y no cambia de género.
 - En la proyección la superficie se atraviesa a sí misma. `SurfaceRenderer` separa por píxel la capa de adelante, para
   que ese cruce no quede dentado.
 - El nudo que se relaja (`restingKnot`) queda quieto; `KnotSession.knot` pasa a ser su proyección, con más vértices.
 
-Se descartó la proyección estereográfica, que no deja que la cuerda se atraviese. Girando en un solo plano, los nudos que
-van sobre un toro se deslizan sobre sí mismos y parecen girar en 3D; y con el eje afuera el giro es casi uno común.
+Se descartó la proyección estereográfica, que no deja que la cuerda se atraviese. Girando en un solo plano, los nudos
+que van sobre un toro se deslizan sobre sí mismos y parecen girar en 3D; y con el eje afuera el giro es casi uno común.
 
 ## Desatar en 4D
 
 `Untangler` agrega a cada vértice una altura en w y mueve la cuerda en cuatro dimensiones. La garantía es la de la
-relajación: la franja entre dos lados también existe ahí, así que la cuerda nunca se toca. Lo que se ve es la proyección,
-sin w, donde los tramos sí se atraviesan.
+relajación: la franja entre dos lados también existe ahí, así que la cuerda nunca se toca. Lo que se ve es la
+proyección, sin w, donde los tramos sí se atraviesan.
 
 - Relajar sin más no alcanza: quedarse en w = 0 también es un equilibrio, y el trébol no salía de ahí. Por eso primero
-  sube: cada punto va a una altura propia, por una mitad de la cuerda hacia arriba y por la otra hacia abajo. A cada altura
-  quedan solo dos puntos, y nada impide que la cuerda se redondee.
+  sube: cada punto va a una altura propia, por una mitad de la cuerda hacia arriba y por la otra hacia abajo. A cada
+  altura quedan solo dos puntos, y nada impide que la cuerda se redondee.
 - Cada cuerda va hacia el círculo de su primer armónico. Con rigidez a distancia también se abría, pero se arrugaba.
 - Las cuerdas de un enlace se separan antes de bajar. Si bajaran una sobre otra, quedarían enganchadas de nuevo.
 - La subida tiene un movimiento máximo mucho menor: sin él, el nudo se deshace en menos de medio segundo.
@@ -159,20 +161,22 @@ vértices, y con ellos los diagramas. Es un movimiento rígido: no lo deforma ni
 
 ## Temas y opciones
 
-La barra superior tiene un botón por tema, y el panel muestra solo las opciones del elegido (`TopicTabs`). Cambiar de tema
-no prende ni apaga nada. Los botones de la simulación están debajo del nudo, porque sirven con cualquiera.
+La barra superior tiene un botón por tema, y el panel muestra solo las opciones del elegido (`TopicTabs`). Cambiar de
+tema no prende ni apaga nada. Los botones de la simulación están debajo del nudo, porque sirven con cualquiera.
 
-Lo que depende de otra opción va en un `.dependent` dentro de su `.option`: el CSS lo muestra recién cuando está marcada.
-Para agregar un tema alcanza con su botón y su `section` en `index.html`; `tests/page.test.js` comprueba que coincidan.
+Lo que depende de otra opción va en un `.dependent` dentro de su `.option`: el CSS lo muestra recién cuando está
+marcada. Para agregar un tema alcanza con su botón y su `section` en `index.html`; `tests/page.test.js` comprueba que
+coincidan.
 
-Cada opción se explica en una frase; el resto va en su «Saber más», que lleva a la sección de la teoría. `ActiveLayers` pone
-una etiqueta sobre el dibujo por cada cosa prendida, y tocarla la apaga. En el celular los temas van abajo, y el panel es
-una hoja que se esconde con su manija o tocando el tema abierto.
+Cada opción se explica en una frase; el resto va en su «Saber más», que lleva a la sección de la teoría. `ActiveLayers`
+pone una etiqueta sobre el dibujo por cada cosa prendida, y tocarla la apaga. En el celular los temas van abajo, y el
+panel es una hoja que se esconde con su manija o tocando el tema abierto.
 
 ## Bienvenida y recorridos
 
-La primera vez, `Welcome` muestra tres indicaciones debajo del dibujo. `ui/tours.js` dice, para cada paso de un recorrido, el
-nudo y las opciones que hacen falta; los textos están en `STRINGS.tours`. `TourGuide` lleva la cuenta y `App` acomoda todo.
+La primera vez, `Welcome` muestra tres indicaciones debajo del dibujo. `ui/tours.js` dice, para cada paso de un
+recorrido, el nudo y las opciones que hacen falta; los textos están en `STRINGS.tours`. `TourGuide` lleva la cuenta y
+`App` acomoda todo.
 
 - Lo que un paso no nombra vuelve a su valor inicial, así que no importa qué estaba prendido.
 - Si el nudo es el mismo, el paso siguiente conserva su forma. Elegir otro termina el recorrido.
@@ -180,9 +184,9 @@ nudo y las opciones que hacen falta; los textos están en `STRINGS.tours`. `Tour
 
 ## Páginas sobre el simulador
 
-La enciclopedia y la teoría son páginas completas, que se pueden abrir solas. Desde la app, `PageOverlay` las muestra en un
-marco dentro de una ventana, y sigue los enlaces entre ellas sin salir. Mientras tanto no se simula ni se dibuja, así que
-el nudo queda como estaba. `Navigation` mantiene la dirección: `#nudo-8-5`, `#enciclopedia`, `#teoria/colores`.
+La enciclopedia y la teoría son páginas completas, que se pueden abrir solas. Desde la app, `PageOverlay` las muestra en
+un marco dentro de una ventana, y sigue los enlaces entre ellas sin salir. Mientras tanto no se simula ni se dibuja, así
+que el nudo queda como estaba. `Navigation` mantiene la dirección: `#nudo-8-5`, `#enciclopedia`, `#teoria/colores`.
 
 - Abrir la ventana suma un paso al historial, y «Atrás» la cierra. Moverse adentro no suma otros.
 - Volver a la dirección del nudo que ya está no lo carga de nuevo: perdería su forma.
@@ -192,14 +196,16 @@ el nudo queda como estaba. `Navigation` mantiene la dirección: `#nudo-8-5`, `#e
 
 `teoria.html` lleva el texto y las fórmulas (en MathML); `src/theory.js` arma con `TheoryPage` lo que se puede calcular:
 los diagramas y las tablas salen del catálogo, así que no pueden contradecir a la app. No usa la capa `app` ni WebGL.
-`ColoringBench` controla la regla de los tres colores en cada cruce, sobre el mismo `DiagramSvg` del polinomio paso a paso.
+`ColoringBench` controla la regla de los tres colores en cada cruce, sobre el mismo `DiagramSvg` del polinomio paso a
+paso.
 
 ## Enciclopedia
 
-`core/knots/encyclopedia.js` no guarda datos calculados: solo la notación de Conway de cada nudo o enlace, en el orden de
-las tablas de Rolfsen. Todo lo demás sale de ahí.
+`core/knots/encyclopedia.js` no guarda datos calculados: solo la notación de Conway de cada nudo o enlace, en el orden
+de las tablas de Rolfsen. Todo lo demás sale de ahí.
 
-- `conway()` arma la curva: ovillos racionales, reflejados y sumados. Los pocos que parten de un poliedro van como trenzas.
+- `conway()` arma la curva: ovillos racionales, reflejados y sumados. Los pocos que parten de un poliedro van como
+  trenzas.
 - `invariantsOf()` calcula los invariantes. El de Jones separa a todos los de la lista entre sí, y así
   `tests/encyclopedia.test.js` comprueba que no haya repetidos; los determinantes confirman la numeración.
 - La página relaja uno por cuadro antes de dibujarlo, con la misma relajación que la app.
@@ -209,13 +215,13 @@ Para agregar uno alcanza con su notación en `TABLE`, si su cantidad de cruces y
 
 ## Dibujar e identificar
 
-`core/knots/drawing.js` convierte un trazo en una curva cerrada, busca los cruces y los alterna. El dibujo entero va en su id
-(`dibujo-<puntos>-<cruces>`), y por eso en la dirección: no se guarda nada. `entries.js` lo pasa a 3D subiendo y bajando la
-cuerda en cada cruce, y comprueba que el resultado tenga los mismos polinomios que el dibujo.
+`core/knots/drawing.js` convierte un trazo en una curva cerrada, busca los cruces y los alterna. El dibujo entero va en
+su id (`dibujo-<puntos>-<cruces>`), y por eso en la dirección: no se guarda nada. `entries.js` lo pasa a 3D subiendo y
+bajando la cuerda en cada cruce, y comprueba que el resultado tenga los mismos polinomios que el dibujo.
 
 `identify.js` compara los polinomios de Alexander y de Jones con los de la enciclopedia. En un enlace, el sentido de las
-cuerdas de un dibujo es casual: ahí compara los coeficientes de Jones y los números de enlace sin signo. Cada grupo de cuerdas que no se cruza con el
-resto se identifica aparte.
+cuerdas de un dibujo es casual: ahí compara los coeficientes de Jones y los números de enlace sin signo. Cada grupo de
+cuerdas que no se cruza con el resto se identifica aparte.
 
 - Hasta ocho cruces, la respuesta es segura para un nudo: las pruebas comprueban que ni los primos ni sus sumas repiten
   polinomios. Con más cruces, o en un enlace, la página dice que coinciden y que no es una prueba.
@@ -225,9 +231,10 @@ resto se identifica aparte.
 
 ## Exportar
 
-`render/solid.js` arma la cuerda como sólido, con la misma malla del dibujo pero sin la costura de cada cuerda, en milímetros.
-`solid-files.js` lo escribe: STL binario, con la z para arriba como las impresoras, y OBJ, con la y para arriba. Se exporta lo
-que se ve, también en 4D. Si dos hebras se superponen, el archivo tiene las dos enteras: las une el programa que lo abre.
+`render/solid.js` arma la cuerda como sólido, con la misma malla del dibujo pero sin la costura de cada cuerda, en
+milímetros. `solid-files.js` lo escribe: STL binario, con la z para arriba como las impresoras, y OBJ, con la y para
+arriba. Se exporta lo que se ve, también en 4D. Si dos hebras se superponen, el archivo tiene las dos enteras: las une
+el programa que lo abre.
 
 ## Tema
 

@@ -79,7 +79,8 @@ class Prueba {
     puntero(tipo, x, y, opciones = {}) {
         const {canvas} = this.app.renderer, {left, top, width, height} = canvas.getBoundingClientRect();
         canvas.dispatchEvent(new PointerEvent(tipo, {
-            pointerId: 1, pointerType: 'mouse', button: tipo === 'pointermove' ? -1 : 0, bubbles: true, cancelable: true,
+            pointerId: 1, pointerType: 'mouse', button: tipo === 'pointermove' ? -1 : 0, bubbles: true,
+            cancelable: true,
             clientX: left + width * (x + 1) / 2, clientY: top + height * (1 - y) / 2, ...opciones,
         }));
     }
@@ -94,12 +95,14 @@ class Prueba {
         const panel = document.querySelector('.panel');
         this.exigir(panel.scrollWidth <= panel.clientWidth, 'el panel no se desborda a lo ancho');
         // En pantalla ancha solo se desplaza el panel
-        this.exigir(innerWidth <= 800 || document.documentElement.scrollHeight <= innerHeight, 'la página no se desplaza');
+        this.exigir(innerWidth <= 800 || document.documentElement.scrollHeight <= innerHeight,
+            'la página no se desplaza');
         return {
             nudo: this.$('knot-name').textContent, fase: this.$('phase').textContent, pasos: app.session.steps,
             datos: Object.fromEntries([...document.querySelectorAll('dt')]
                 .map((dt) => [dt.textContent, dt.nextElementSibling.textContent])),
-            paredes: [...document.querySelectorAll('#wall-labels span')].filter((s) => !s.hidden).map((s) => s.textContent),
+            paredes: [...document.querySelectorAll('#wall-labels span')].filter((s) => !s.hidden)
+                .map((s) => s.textContent),
             cuerda: huella(app.session.knot.positions), dibujo,
         };
     }

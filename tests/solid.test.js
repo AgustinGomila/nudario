@@ -21,7 +21,8 @@ const volumeOf = (count, corner) => {
     let six = 0;
     for (let k = 0; k < count; k += 3) {
         const [a, b, c] = [corner(k), corner(k + 1), corner(k + 2)];
-        six += a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]);
+        six += a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2])
+            + a[2] * (b[0] * c[1] - b[1] * c[0]);
     }
     return six / 6;
 };
@@ -51,7 +52,8 @@ test('cada cuerda es un sólido cerrado, con las caras para afuera y el volumen 
 
 test('mide lo pedido y se apoya en el piso', () => {
     const {positions} = buildSolid(relaxed('trefoil'), RADIUS, SIZE);
-    const sides = [0, 1, 2].map((c) => positions.filter((_, i) => i % 3 === c)).map((v) => [Math.min(...v), Math.max(...v)]);
+    const sides = [0, 1, 2].map((c) => positions.filter((_, i) => i % 3 === c))
+        .map((v) => [Math.min(...v), Math.max(...v)]);
     assert.ok(Math.abs(Math.max(...sides.map(([low, high]) => high - low)) - SIZE) < 1e-6);
     assert.ok(Math.abs(sides[1][0]) < 1e-9);
 });
@@ -82,7 +84,8 @@ test('OBJ: un objeto por cuerda, con índices que existen', () => {
     assert.equal(count('v '), solid.positions.length / 3);
     assert.equal(count('vn '), count('v '));
     assert.equal(count('f '), solid.parts.reduce((sum, part) => sum + part.length / 3, 0));
-    const used = lines.filter((line) => line.startsWith('f ')).flatMap((line) => [...line.matchAll(/(\d+)\/\//g)].map(([, v]) => Number(v)));
+    const used = lines.filter((line) => line.startsWith('f '))
+        .flatMap((line) => [...line.matchAll(/(\d+)\/\//g)].map(([, v]) => Number(v)));
     assert.equal(used.reduce((a, b) => Math.min(a, b)), 1);
     assert.equal(used.reduce((a, b) => Math.max(a, b)), count('v '));
 });

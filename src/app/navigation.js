@@ -32,7 +32,8 @@ export class Navigation {
 
     /** Muestra lo que dice la dirección. El nudo que ya está no se vuelve a cargar: perdería su forma. */
     follow() {
-        const [name, section = ''] = this._location.hash.slice(1).split('/'), {currentId, load, show, hide} = this._target;
+        const [name, section = ''] = this._location.hash.slice(1).split('/');
+        const {currentId, load, show, hide} = this._target;
         const isPage = Object.values(OverlayPage).includes(name), current = currentId();
         if (isPage) show(name, section);
         else hide();

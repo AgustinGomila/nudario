@@ -27,7 +27,8 @@ function totalTurning({positions: p, next, previous, vertexCount}) {
 
 /** Centro y distancias mínima y máxima a él de los vértices de una cuerda. */
 function ring(knot, {start, count}) {
-    const points = Array.from({length: count}, (_, k) => [...knot.positions.subarray(3 * (start + k), 3 * (start + k) + 3)]);
+    const points = Array.from({length: count}, (_, k) =>
+        [...knot.positions.subarray(3 * (start + k), 3 * (start + k) + 3)]);
     const center = [0, 1, 2].map((c) => points.reduce((sum, p) => sum + p[c], 0) / count);
     const radii = points.map((p) => Math.hypot(...p.map((v, c) => v - center[c])));
     return {center, near: Math.min(...radii), far: Math.max(...radii)};
@@ -100,7 +101,8 @@ test('la cuerda no se arruga mientras se desata', () => {
         for (let k = 0; k < 600; k++) {
             untangler.step();
             const now = totalTurning(knot);
-            assert.ok(now < 1.5 * before, `${id}, paso ${k}: ${now.toFixed(1)} vueltas, y al empezar ${before.toFixed(1)}`);
+            assert.ok(now < 1.5 * before,
+                `${id}, paso ${k}: ${now.toFixed(1)} vueltas, y al empezar ${before.toFixed(1)}`);
         }
     }
 });

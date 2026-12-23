@@ -7,7 +7,8 @@ export default async (p) => {
     for (const tema of temas) {
         tema.click();
         const paneles = [...document.querySelectorAll('[role="tabpanel"]')].filter((panel) => panel.checkVisibility());
-        p.exigir(paneles.length === 1 && paneles[0].id === tema.getAttribute('aria-controls'), `${tema.textContent}: un solo panel`);
+        p.exigir(paneles.length === 1 && paneles[0].id === tema.getAttribute('aria-controls'),
+            `${tema.textContent}: un solo panel`);
         p.exigir(visible('relax-toggle') && visible('recenter'), `${tema.textContent}: la simulación, siempre a mano`);
         salida[tema.textContent] = paneles[0].innerText;
         const panel = document.querySelector('.panel');
@@ -15,7 +16,8 @@ export default async (p) => {
     }
 
     for (const [tema, opcion, depende] of [
-        ['surface', 'seifert', 'seifert-opacity'], ['four', 'four', 'four-angle'], ['shape', 'auto-rotate', 'rotation-speed'],
+        ['surface', 'seifert', 'seifert-opacity'], ['four', 'four', 'four-angle'],
+        ['shape', 'auto-rotate', 'rotation-speed'],
         ['diagrams', 'moves', 'hold-moves'], ['four', 'untangle', 'height-scale'],
     ]) {
         p.$(`topic-${tema}-tab`).click();
@@ -32,7 +34,8 @@ export default async (p) => {
     for (const id of ['seifert', 'four', 'signs']) p.cambiar(id, true);
     p.$('topic-knots-tab').click();
     p.cuadros(1);
-    p.exigir(etiquetas().map((e) => e.textContent).join() === 'Signos,Superficie,Giro en 4D', 'una etiqueta por cada cosa prendida');
+    p.exigir(etiquetas().map((e) => e.textContent).join() === 'Signos,Superficie,Giro en 4D',
+        'una etiqueta por cada cosa prendida');
     etiquetas().at(-1).click();
     p.cuadros(1);
     p.exigir(!p.$('four').checked && p.app.session.four === null && etiquetas().length === 2, 'tocarla la apaga');

@@ -3,14 +3,16 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {KnotSession} from '../src/app/knot-session.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
-import {BOARD, closeStroke, createDrawing, drawingId, flipCrossing, readDrawing, topologyOf} from '../src/core/knots/drawing.js';
+import {
+    BOARD, closeStroke, createDrawing, drawingId, flipCrossing, readDrawing, topologyOf,
+} from '../src/core/knots/drawing.js';
 import {ENCYCLOPEDIA} from '../src/core/knots/encyclopedia.js';
 import {drawnEntry, findEntry} from '../src/core/knots/entries.js';
 import {COMPLETE_CROSSINGS, identify, table} from '../src/core/knots/identify.js';
-import {findCrossings, linkingNumbers} from '../src/core/topology/crossings.js';
+import {findCrossings, FRONT, linkingNumbers} from '../src/core/topology/crossings.js';
 import {knotText, STRINGS} from '../src/ui/strings.js';
 
-const FRONT = [0, 0, 1];
+
 /** Trazo de una curva de período 2π, con radio 1, en el cuadro. */
 const stroke = (curve, x = 500, y = 500, size = 380) => Array.from({length: 400}, (_, k) => {
     const [u, v] = curve(2 * Math.PI * k / 400 + 0.1);
@@ -74,7 +76,8 @@ test('un trazo: se cierra aunque se pase de largo, y uno muy corto no cuenta', (
 test('los diagramas de la enciclopedia, dibujados de nuevo, se reconocen', () => {
     for (const entry of ENCYCLOPEDIA) {
         const knot = buildKnot(entry);
-        assert.deepEqual(identify(knot.components.length, findCrossings(knot, FRONT)).map(({entries}) => entries), [[entry]], entry.symbol);
+        assert.deepEqual(identify(knot.components.length, findCrossings(knot, FRONT)).map(({entries}) => entries),
+            [[entry]], entry.symbol);
     }
     const tangled = buildKnot(catalogEntry('tangledCircle'));
     assert.deepEqual(identify(1, findCrossings(tangled, FRONT))[0].entries[0].symbol, '0₁');
@@ -83,7 +86,8 @@ test('los diagramas de la enciclopedia, dibujados de nuevo, se reconocen', () =>
 test('ningún par de nudos de hasta ocho cruces comparte los dos polinomios', () => {
     // 35 primos, el círculo y las sumas: 3+3 y 3+5 (dos) en dos versiones, 3+4 y 4+4 en una
     const knots = [...table()].filter(([key]) => key.startsWith('1|')).map(([, entries]) => entries);
-    const sums = knots.filter((entries) => entries.length === 2).map((entries) => entries.map(({symbol}) => symbol).join('#')).sort();
+    const sums = knots.filter((entries) => entries.length === 2)
+        .map((entries) => entries.map(({symbol}) => symbol).join('#')).sort();
     assert.equal(knots.length - sums.length, ENCYCLOPEDIA.filter((e) => e.components === 1).length);
     assert.deepEqual(sums, ['3₁#3₁', '3₁#3₁', '3₁#4₁', '3₁#5₁', '3₁#5₁', '3₁#5₂', '3₁#5₂', '4₁#4₁']);
     assert.ok(knots.flat().every(({crossings}) => crossings <= COMPLETE_CROSSINGS));
@@ -93,8 +97,11 @@ test('ningún par de nudos de hasta ocho cruces comparte los dos polinomios', ()
 function randomStroke(seed) {
     let state = seed;
     const random = () => (state = state * 48271 % 2147483647) / 2147483647;
-    const waves = Array.from({length: 4}, (_, k) => [0, 1].map(() => [(random() - 0.5) * 1.6 / Math.sqrt(k + 1), 2 * Math.PI * random()]));
-    return stroke((t) => [0, 1].map((c) => waves.reduce((sum, wave, k) => sum + wave[c][0] * Math.sin((k + 1) * t + wave[c][1]), 0)), 500, 500, 330);
+    const waves = Array.from({length: 4}, (_, k) => [0, 1].map(() => [
+        (random() - 0.5) * 1.6 / Math.sqrt(k + 1), 2 * Math.PI * random(),
+    ]));
+    return stroke((t) => [0, 1].map((c) =>
+        waves.reduce((sum, wave, k) => sum + wave[c][0] * Math.sin((k + 1) * t + wave[c][1]), 0)), 500, 500, 330);
 }
 
 test('trazos al azar: la cuerda es la del dibujo, la dirección lo guarda entero, y relajarla no lo cambia', () => {
@@ -130,19 +137,23 @@ test('lo que se dice de cada dibujo', () => {
     assert.match(say(draw(stroke(septafoil))), /: Nudo 7₁\.$/);
     assert.equal(drawnEntry(rings).symbol, '');
     assert.match(say(flipCrossing(rings, 0)), /cuerdas sueltas/);
-    assert.match(say(draw(stroke(circle, 200, 500, 100), stroke(trefoil, 650, 500, 250))), /^Son 2 piezas sueltas\. 1: No está.* 2: Es este/);
+    assert.match(say(draw(stroke(circle, 200, 500, 100), stroke(trefoil, 650, 500, 250))),
+        /^Son 2 piezas sueltas\. 1: No está.* 2: Es este/);
     const {identity} = STRINGS.drawing, unknown = {entries: [], unlinked: false, certain: false};
     assert.match(identity([{...unknown, components: 1}]), /más/);
     assert.match(identity([{...unknown, components: 2}]), /no está en la enciclopedia/);
-    assert.match(identity([{...unknown, components: 1, entries: [ENCYCLOPEDIA[1], ENCYCLOPEDIA[1]], certain: true}]), /a continuación/);
+    assert.match(identity([{...unknown, components: 1, entries: [ENCYCLOPEDIA[1], ENCYCLOPEDIA[1]], certain: true}]),
+        /a continuación/);
 });
 
 test('una dirección mal escrita no es de ningún nudo', () => {
     const id = drawingId(draw(stroke(trefoil)));
-    for (const wrong of ['', 'dibujo-', 'dibujo--', `${id}1`, id.slice(0, -1), id.replace('dibujo-', 'dibujo-zz'), id.replace(/-[01]+$/, ''),
+    for (const wrong of ['', 'dibujo-', 'dibujo--', `${id}1`, id.slice(0, -1), id.replace('dibujo-', 'dibujo-zz'),
+        id.replace(/-[01]+$/, ''),
         `dibujo-${'zzzz'.repeat(8)}-`, `dibujo-${'0000'.repeat(8)}-1`, `dibujo-${'0a0b'.repeat(5000)}-`]) {
         assert.equal(findEntry(wrong), null, wrong.slice(0, 60));
     }
     assert.ok(findEntry(id));
+    assert.equal(findEntry(id), findEntry(id), 'no se arma dos veces');
     for (const {id: known} of CATALOG) assert.equal(readDrawing(known), null);
 });

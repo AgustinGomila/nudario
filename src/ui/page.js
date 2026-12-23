@@ -93,8 +93,8 @@ export const ElementId = Object.freeze({
 
 /** @enum {string} — id de la sección del panel de cada tema, en el orden de la barra */
 export const Topic = Object.freeze({
-    KNOTS: 'topic-knots', SHAPE: 'topic-shape', DIAGRAMS: 'topic-diagrams', SURFACE: 'topic-surface', FOUR: 'topic-four',
-    DATA: 'topic-data',
+    KNOTS: 'topic-knots', SHAPE: 'topic-shape', DIAGRAMS: 'topic-diagrams', SURFACE: 'topic-surface',
+    FOUR: 'topic-four', DATA: 'topic-data',
 });
 
 /** @enum {string} — páginas que se abren sobre el simulador: el nombre del archivo, y de la dirección */
@@ -142,7 +142,8 @@ export const CssClass = Object.freeze({
     CARD: 'card', CARDS: 'cards', CHIP: 'chip', COLLAPSED: 'is-collapsed', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
     MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',
     CURRENT: 'is-current', FOCUSED: 'is-focused', STRUCK: 'is-struck', BROKEN: 'is-broken',
-    STRAND: 'strand', SWITCH: 'switch', PREVIEW: 'preview', DIAGRAM: 'diagram', PAINTABLE: 'paintable', HIT: 'hit', WRONG: 'is-wrong',
+    STRAND: 'strand', SWITCH: 'switch', PREVIEW: 'preview', DIAGRAM: 'diagram', PAINTABLE: 'paintable', HIT: 'hit',
+        WRONG: 'is-wrong',
 });
 
 /**

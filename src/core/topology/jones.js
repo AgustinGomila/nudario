@@ -8,7 +8,8 @@
 
 /**
  * @typedef {Object} Jones
- * @property {number} lowest — menor exponente, en mitades: los enlaces de una cantidad par de cuerdas los tienen impares
+ * @property {number} lowest — menor exponente, en mitades: los enlaces de una cantidad par de cuerdas los tienen
+ *   impares
  * @property {number[]} coefficients — desde `lowest`, de a un exponente entero
  */
 
@@ -26,7 +27,8 @@ export function jonesPolynomial(knot, crossings) {
     bracket = removeCircle(bracket);
     const writhe = crossings.reduce((sum, {sign}) => sum + sign, 0);
     // (−A³) a la −writhe, y A = t^(−1/4)
-    const terms = bracket.map((c, i) => ({c: writhe % 2 ? 0 - c : c, half: -(i - shift - 3 * writhe) / 2})).filter(({c}) => c !== 0);
+    const terms = bracket.map((c, i) => ({c: writhe % 2 ? 0 - c : c, half: -(i - shift - 3 * writhe) / 2}))
+        .filter(({c}) => c !== 0);
     const lowest = Math.min(...terms.map(({half}) => half)), highest = Math.max(...terms.map(({half}) => half));
     const coefficients = new Array((highest - lowest) / 2 + 1).fill(0);
     for (const {c, half} of terms) coefficients[(half - lowest) / 2] = c;

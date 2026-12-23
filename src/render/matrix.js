@@ -11,7 +11,8 @@ import {dot} from '../core/geometry/vectors.js';
  */
 export function perspective(fovY, aspect, near, far) {
     const f = 1 / Math.tan(fovY / 2), depth = near - far;
-    return Float32Array.of(f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / depth, -1, 0, 0, 2 * far * near / depth, 0);
+    return Float32Array.of(f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / depth, -1, 0, 0,
+        2 * far * near / depth, 0);
 }
 
 /**

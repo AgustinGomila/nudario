@@ -5,7 +5,10 @@ import {unit} from '../geometry/vectors.js';
 
 /** Vueltas para emparejar el borde y la malla. */
 const BORDER_ROUNDS = 20, SMOOTH_ROUNDS = 4;
-/** Un vértice más lejos que esto, en lados, del promedio de sus vecinos es un pico. En una malla recién hecha casi no hay. */
+/**
+ * Un vértice más lejos que esto, en lados, del promedio de sus vecinos es un pico. En una malla recién hecha casi no
+ * hay.
+ */
 const SPIKE = 1;
 /** Vueltas para repartir un pico entre los que lo rodean. */
 const MEND_ROUNDS = 12;

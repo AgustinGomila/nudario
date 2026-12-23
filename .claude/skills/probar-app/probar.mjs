@@ -38,7 +38,8 @@ const TOLERANCIA = 20;
 const VENTANA = '1600,900';
 
 const TIPOS = {
-    '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+    '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+    '.mjs': 'text/javascript; charset=utf-8',
     '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
     '.wasm': 'application/wasm', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
 };
@@ -68,7 +69,8 @@ async function servir(leer, sueltas) {
             const cuerpo = ruta.startsWith('__probar/suelta/') ? readFileSync(sueltas[parseInt(basename(ruta), 10)])
                 : ruta.startsWith('__probar/') ? leerDisco(AQUI, ruta.slice(9))
                     : await leer(ruta);
-            res.writeHead(200, {'Content-Type': TIPOS[extname(ruta)] ?? 'application/octet-stream', 'Cache-Control': 'no-store'});
+            res.writeHead(200, {'Content-Type': TIPOS[extname(ruta)] ?? 'application/octet-stream',
+                'Cache-Control': 'no-store'});
             res.end(cuerpo);
         } catch {
             res.writeHead(404).end();
@@ -104,7 +106,8 @@ function buscarChrome() {
     const rutas = [
         process.env.CHROME_PATH,
         ...[process.env.PROGRAMFILES, process.env['PROGRAMFILES(X86)'], process.env.LOCALAPPDATA].filter(Boolean)
-            .flatMap(d => [join(d, 'Google/Chrome/Application/chrome.exe'), join(d, 'Microsoft/Edge/Application/msedge.exe')]),
+            .flatMap(d => [join(d, 'Google/Chrome/Application/chrome.exe'),
+                join(d, 'Microsoft/Edge/Application/msedge.exe')]),
         '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium',
     ];
     const ruta = rutas.find(r => r && existsSync(r));
@@ -118,7 +121,8 @@ class Chrome {
         const chrome = new Chrome();
         chrome.perfil = mkdtempSync(join(tmpdir(), 'nudario-probar-'));
         chrome.proceso = spawn(buscarChrome(), [
-            '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${chrome.perfil}`, `--window-size=${VENTANA}`,
+            '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${chrome.perfil}`,
+            `--window-size=${VENTANA}`,
             '--no-first-run', '--no-default-browser-check', '--lang=es', 'about:blank',
         ], {stdio: 'ignore'});
         const archivo = join(chrome.perfil, 'DevToolsActivePort');
@@ -226,7 +230,9 @@ async function correr(chrome, url, {modulo, ventana}) {
             expression: `import('/__probar/ayuda.js').then(m => m.correr('${modulo}'))`,
             awaitPromise: true, returnByValue: true,
         })]);
-        if (exceptionDetails) errores.push(`la prueba falló: ${exceptionDetails.exception?.description ?? exceptionDetails.text}`);
+        if (exceptionDetails) {
+            errores.push(`la prueba falló: ${exceptionDetails.exception?.description ?? exceptionDetails.text}`);
+        }
         const {data} = await p.pedir('Page.captureScreenshot', {format: 'png'});
         return {salida: null, dibujos: {}, ...result?.value, errores, captura: Buffer.from(data, 'base64')};
     } catch (error) {
@@ -270,7 +276,8 @@ function diferencias(base, nueva) {
         const [da, db] = [base.dibujos[a.has(k) && JSON.parse(antes)], nueva.dibujos[b.has(k) && JSON.parse(ahora)]];
         const px = da && db && pixelesDistintos(da, db);
         if (px && px.n <= TOLERANCIA) continue;
-        out.push(px ? `${k}: cambian ${px.n} píxeles de ${px.de}` : `${k}: ${antes ?? '(no estaba)'} → ${ahora ?? '(ya no está)'}`);
+        out.push(px ? `${k}: cambian ${px.n} píxeles de ${px.de}`
+            : `${k}: ${antes ?? '(no estaba)'} → ${ahora ?? '(ya no está)'}`);
     }
     return out;
 }
@@ -278,7 +285,8 @@ function diferencias(base, nueva) {
 /** Sin puerto ni posición en el código, que cambian entre versiones aunque el error sea el mismo. */
 const comparable = (error) => error.replace(/http:\/\/127\.0\.0\.1:\d+\//g, '').replace(/:\d+:\d+/g, '');
 
-const recortar = (lineas, n = 25) => lineas.length > n ? [...lineas.slice(0, n), `… y ${lineas.length - n} más`] : lineas;
+const recortar = (lineas, n = 25) => (
+    lineas.length > n ? [...lineas.slice(0, n), `… y ${lineas.length - n} más`] : lineas);
 
 // =========================================
 // PROGRAMA
@@ -294,7 +302,8 @@ async function main() {
     const nombres = readdirSync(join(AQUI, 'pruebas')).filter(f => f.endsWith('.js')).map(f => f.slice(0, -3)).sort();
     if (op.lista) {
         for (const n of nombres) {
-            const doc = /\/\*\* ?\n?\s*\*?\s*(.+)/.exec(readFileSync(join(AQUI, 'pruebas', `${n}.js`), 'utf8'))?.[1] ?? '';
+            const doc = /\/\*\* ?\n?\s*\*?\s*(.+)/.exec(readFileSync(join(AQUI, 'pruebas', `${n}.js`), 'utf8'))?.[1]
+                ?? '';
             console.log(`${n.padEnd(16)} ${doc.replace(/\s*\*\/$/, '')}`);
         }
         return 0;
@@ -304,7 +313,8 @@ async function main() {
     const elegidas = positionals.length ? positionals : nombres;
     const pruebas = elegidas.map(n => {
         if (nombres.includes(n)) {
-            return {nombre: n, modulo: `/__probar/pruebas/${n}.js`, ventana: ventanaDe(join(AQUI, 'pruebas', `${n}.js`))};
+            return {nombre: n, modulo: `/__probar/pruebas/${n}.js`,
+                ventana: ventanaDe(join(AQUI, 'pruebas', `${n}.js`))};
         }
         if (!existsSync(n)) throw new Error(`No existe la prueba "${n}". Hay: ${nombres.join(', ')}`);
         sueltas.push(resolve(n));

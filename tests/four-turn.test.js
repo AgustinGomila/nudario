@@ -29,7 +29,8 @@ function largestMove(a, b) {
 }
 
 test('el nudo se apoya en la esfera, en puntos distintos', () => {
-    const {positions, next} = inFour('trefoil', 400).restingKnot, lifted = new FourTurn(positions, next).lift(positions);
+    const {positions, next} = inFour('trefoil', 400).restingKnot;
+    const lifted = new FourTurn(positions, next).lift(positions);
     for (let i = 0; i < lifted.length; i += 4) {
         assert.ok(Math.abs(Math.hypot(...lifted.subarray(i, i + 4)) - 1) < 1e-9);
     }
@@ -52,13 +53,15 @@ test('se mueve sin saltos, no se va lejos y no es un giro rígido', () => {
     for (const {id} of CATALOG) {
         const session = inFour(id, 1200), size = session.restingKnot.radius(), steps = 720;
         assert.ok(session.four.radius < 1.7 * size, `${id}: ${session.four.radius / size}`);
-        const span = ({positions: p}, i, j) => Math.hypot(p[3 * i] - p[3 * j], p[3 * i + 1] - p[3 * j + 1], p[3 * i + 2] - p[3 * j + 2]);
+        const span = ({positions: p}, i, j) =>
+            Math.hypot(p[3 * i] - p[3 * j], p[3 * i + 1] - p[3 * j + 1], p[3 * i + 2] - p[3 * j + 2]);
         const quarter = Math.floor(session.knot.vertexCount / 4), spans = [];
         let before = session.knot.positions.slice();
         for (let k = 1; k <= steps; k++) {
             session.fourAngle = TURN * k / steps;
             const {knot} = session;
-            assert.ok(largestMove(knot.positions, before) < 0.06 * size, `${id}: ${largestMove(knot.positions, before) / size}`);
+            assert.ok(largestMove(knot.positions, before) < 0.06 * size,
+                `${id}: ${largestMove(knot.positions, before) / size}`);
             assert.ok(knot.radius() <= 1.01 * session.four.radius, id);
             before = knot.positions.slice();
             spans.push(span(knot, 0, quarter));
@@ -138,13 +141,17 @@ test('la superficie gira con la cuerda: en reposo es la misma, y nunca se aleja'
             session.fourAngle = TURN * k / 24;
             const {positions: p, normals} = turned.at(surface, session.four);
             assert.ok(p.every(Number.isFinite) && normals.every(Number.isFinite), id);
-            for (let i = 0; i < p.length; i += 3) assert.ok(Math.hypot(p[i], p[i + 1], p[i + 2]) <= 1.1 * session.four.radius, `${id}: ${Math.hypot(p[i], p[i + 1], p[i + 2]) / session.four.radius}`);
+            for (let i = 0; i < p.length; i += 3) {
+                const reach = Math.hypot(p[i], p[i + 1], p[i + 2]) / session.four.radius;
+                assert.ok(reach <= 1.1, `${id}: ${reach}`);
+            }
             // El borde sigue sobre la cuerda
             const {positions: rope} = session.knot;
             for (let v = surface.ropeStart; v < p.length / 3; v += 25) {
                 let nearest = Infinity;
                 for (let i = 0; i < rope.length; i += 3) {
-                    nearest = Math.min(nearest, Math.hypot(rope[i] - p[3 * v], rope[i + 1] - p[3 * v + 1], rope[i + 2] - p[3 * v + 2]));
+                    nearest = Math.min(nearest, Math.hypot(rope[i] - p[3 * v], rope[i + 1] - p[3 * v + 1],
+                        rope[i + 2] - p[3 * v + 2]));
                 }
                 assert.ok(nearest < 1.2, `${id}: ${nearest}`);
             }

@@ -149,6 +149,12 @@ function closing(text, open) {
  * @returns {string}
  */
 function blank(source) {
-    const token = /\/\/[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\[\s\S])*`|(?<=[(,=:[!&|?{};>]\s*|return )\/(?![/*])(?:[^/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/\w*/g;
-    return source.replace(token, (text) => text.replace(/[^\n]/g, ' '));
+    return source.replace(TOKEN, (text) => text.replace(/[^\n]/g, ' '));
 }
+
+/** Lo que no es código: comentarios, textos, plantillas y expresiones regulares. */
+const TOKEN = new RegExp([
+    /\/\/[^\n]*|\/\*[\s\S]*?\*\//,
+    /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\[\s\S])*`/,
+    /(?<=[(,=:[!&|?{};>]\s*|return )\/(?![/*])(?:[^/\\\n[]|\\.|\[(?:[^\]\\\n]|\\.)*\])+\/\w*/,
+].map(({source}) => source).join('|'), 'g');

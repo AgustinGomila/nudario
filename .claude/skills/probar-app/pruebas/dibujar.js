@@ -21,7 +21,8 @@ export default async (p) => {
         puntero('pointerdown', punto);
         puntero('pointerup', punto);
     };
-    const trebol = (t) => [500 + 130 * (Math.sin(t) + 2 * Math.sin(2 * t)), 480 + 130 * (Math.cos(t) - 2 * Math.cos(2 * t))];
+    const trebol = (t) => [500 + 130 * (Math.sin(t) + 2 * Math.sin(2 * t)),
+        480 + 130 * (Math.cos(t) - 2 * Math.cos(2 * t))];
 
     p.cuadros(5);
     p.$('drawing-open').click();
@@ -37,19 +38,22 @@ export default async (p) => {
     p.exigir(estado().startsWith('No está anudado'), 'con un cruce cambiado se deshace');
     cruces()[1].focus();
     cruces()[1].dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}));
-    p.exigir(estado().startsWith('Es este: Trébol') && document.activeElement === cruces()[1], 'también con el teclado');
+    p.exigir(estado().startsWith('Es este: Trébol') && document.activeElement === cruces()[1],
+        'también con el teclado');
     trazo((t) => [500 + 120 * Math.cos(t), 850 + 90 * Math.sin(t)]);
     p.exigir(cruces().length > 3 || estado().startsWith('Son 2'), 'otra cuerda');
     p.$('drawing-undo').click();
     p.exigir(cruces().length === 3 && estado().startsWith('Es este'), 'deshacer la saca');
 
     p.$('drawing-show').click();
-    p.exigir(!p.$('drawing').open && p.$('knot-name').textContent === 'Tu dibujo' && p.$('knot-symbol').textContent === '3₁', 'se ve en 3D');
+    p.exigir(!p.$('drawing').open && p.$('knot-name').textContent === 'Tu dibujo'
+        && p.$('knot-symbol').textContent === '3₁', 'se ve en 3D');
     const direccion = location.hash;
     p.exigir(direccion.startsWith('#dibujo-'), 'la dirección lo guarda');
     p.cuadros(300);
     const foto = p.foto();
-    p.exigir(foto.datos['Sigue siendo el mismo'].startsWith('Sí') && foto.datos['Se colorea con tres'].startsWith('Sí'), 'sigue siendo un trébol');
+    p.exigir(foto.datos['Sigue siendo el mismo'].startsWith('Sí') && foto.datos['Se colorea con tres'].startsWith('Sí'),
+        'sigue siendo un trébol');
 
     // Seguirlo desde otro nudo, y desde la dirección
     p.cargar('hopf');

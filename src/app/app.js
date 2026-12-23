@@ -14,7 +14,7 @@ import {FloatingLabels} from '../ui/floating-labels.js';
 import {PageOverlay} from '../ui/page-overlay.js';
 import {CssClass, ElementId, findElement} from '../ui/page.js';
 import {knotText, STRINGS} from '../ui/strings.js';
-import {chooseTheme, readTheme} from '../ui/theme.js';
+import {chooseTheme, readTheme, watchTheme} from '../ui/theme.js';
 import {TourGuide} from '../ui/tour-guide.js';
 import {TourId} from '../ui/tours.js';
 import {DEFAULT_VIEW} from '../ui/view-options.js';
@@ -69,7 +69,7 @@ export class App {
                 this._refreshTheme(document);
             },
         });
-        matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this._refreshTheme(document));
+        watchTheme(document, () => this._refreshTheme(document));
         this.overlay = new PageOverlay(document, {
             onOpen: (page, section) => this.navigation.open(page, section),
             onKnot: (id) => this.navigation.showKnot(id || this.session.entry.id),
@@ -158,7 +158,8 @@ export class App {
         }
 
         // Con la cuerda en la mano no se frena: tiene que seguir al puntero
-        const held = view.walls && view.moves && view.holdMoves && session.grabbedVertex === null && time < this._heldUntil;
+        const held = view.walls && view.moves && view.holdMoves && session.grabbedVertex === null
+            && time < this._heldUntil;
         const active = session.active;
         if (active && !held) session.advance(view.stepsPerFrame, performance.now() + FRAME_BUDGET_MS);
         if (view.autoRotate && !held && session.grabbedVertex === null) {
@@ -265,7 +266,8 @@ export class App {
      * @param {boolean} held — frenado en un movimiento de Reidemeister
      */
     _report(time, active, held) {
-        this.panel.showPhase(held && (active || this.session.four) ? Phase.HELD : this.session.phase, this.session.steps);
+        this.panel.showPhase(held && (active || this.session.four) ? Phase.HELD : this.session.phase,
+            this.session.steps);
         if (active) this._measured = false;
         if (this._measured || (this.session.active && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
         this._lastMeasure = time;

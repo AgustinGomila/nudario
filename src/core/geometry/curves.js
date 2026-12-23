@@ -20,7 +20,9 @@ export function sampleClosed(curve, count) {
 /** Largo de la curva cerrada. @param {Point[]} points */
 export function closedLength(points) {
     let total = 0;
-    for (let i = 0; i < points.length; i++) total += Math.hypot(...difference(points[(i + 1) % points.length], points[i]));
+    for (let i = 0; i < points.length; i++) {
+        total += Math.hypot(...difference(points[(i + 1) % points.length], points[i]));
+    }
     return total;
 }
 

@@ -22,7 +22,8 @@ export default async (p) => {
     p.$('export-stl').click();
     p.$('export-obj').click();
     const [stl, obj] = bajados;
-    p.exigir(stl.nombre === 'enlace-de-hopf.stl' && obj.nombre === 'enlace-de-hopf.obj', `${stl.nombre}, ${obj.nombre}`);
+    p.exigir(stl.nombre === 'enlace-de-hopf.stl' && obj.nombre === 'enlace-de-hopf.obj',
+        `${stl.nombre}, ${obj.nombre}`);
     const vista = new DataView(await stl.blob.arrayBuffer()), n = vista.getUint32(80, true);
     p.exigir(n > 1000 && vista.byteLength === 84 + 50 * n, 'STL completo');
     let alto = 0, ancho = [Infinity, -Infinity];
@@ -35,7 +36,8 @@ export default async (p) => {
     }
     p.exigir(alto <= 120.01 && ancho[1] - ancho[0] <= 120.01, 'no pasa del tamaño');
     const lineas = (await obj.blob.text()).split('\n');
-    p.exigir(lineas.filter((l) => l.startsWith('o ')).join() === 'o enlace-de-hopf-1,o enlace-de-hopf-2', 'una pieza por cuerda');
+    p.exigir(lineas.filter((l) => l.startsWith('o ')).join() === 'o enlace-de-hopf-1,o enlace-de-hopf-2',
+        'una pieza por cuerda');
 
     // En 4D se exporta lo que se ve
     p.$('export-close').click();

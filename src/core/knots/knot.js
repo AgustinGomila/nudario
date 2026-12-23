@@ -70,7 +70,8 @@ export class Knot {
         for (let i = 0; i < this.vertexCount; i++) {
             for (let k = 0; k < factor; k++) smoothPoint(this, i, k / factor, positions, 3 * (factor * i + k));
         }
-        return new Knot(positions, this.components.map(({start, count}) => ({start: factor * start, count: factor * count})));
+        const components = this.components.map(({start, count}) => ({start: factor * start, count: factor * count}));
+        return new Knot(positions, components);
     }
 
     clone() {

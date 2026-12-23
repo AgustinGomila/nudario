@@ -97,7 +97,8 @@ export class TheoryPage {
      * @param {(string|Node[])[][]} rows
      */
     _fill(id, columns, rows) {
-        const table = findElement(this._document, id), head = table.createTHead().insertRow(), body = table.createTBody();
+        const table = findElement(this._document, id), head = table.createTHead().insertRow();
+        const body = table.createTBody();
         for (const column of columns) head.append(this._header(column, 'col'));
         for (const [title, ...cells] of rows) {
             const row = body.insertRow();

@@ -51,9 +51,11 @@ test('el avance no vuelve atrás en ningún triángulo: si no, ahí se verían t
 
 test('la altura en 4D pasa a la malla, pareja entre vértices', () => {
     const knot = buildKnot(catalogEntry('trefoil')), mesh = new TubeMesh(knot);
-    const height = (ring) => mesh.vertices[ring * (mesh.indices[2] - mesh.indices[0]) * VERTEX_FLOATS + VERTEX_FLOATS - 1];
+    const height = (ring) => mesh.vertices[ring * (mesh.indices[2] - mesh.indices[0]) * VERTEX_FLOATS
+        + VERTEX_FLOATS - 1];
     mesh.update(0.3);
     assert.equal(height(3), 0);
     mesh.update(0.3, Float64Array.from({length: knot.vertexCount}, (_, i) => (i === 1 ? 0.75 : 0)));
-    assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((ring) => Number(height(ring).toFixed(3))), [0, 0.25, 0.5, 0.75, 0.5, 0.25, 0]);
+    assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map((ring) => Number(height(ring).toFixed(3))),
+        [0, 0.25, 0.5, 0.75, 0.5, 0.25, 0]);
 });

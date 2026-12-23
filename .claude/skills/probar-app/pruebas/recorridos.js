@@ -4,7 +4,8 @@ export const conBienvenida = true;
 export default async (p) => {
     const visible = (id) => p.$(id).checkVisibility();
     const texto = (id) => p.$(id).textContent, {session, view} = p.app;
-    const paredes = () => [...document.querySelectorAll('#wall-labels span')].filter((s) => !s.hidden).map((s) => s.textContent);
+    const paredes = () => [...document.querySelectorAll('#wall-labels span')].filter((s) => !s.hidden)
+        .map((s) => s.textContent);
     const paso = (id) => {
         p.$(id).click();
         p.cuadros(40);
@@ -26,21 +27,26 @@ export default async (p) => {
     p.cambiar('walls', false);
     session.relaxing = false;
     paso('welcome-tour');
-    p.exigir(!visible('welcome') && localStorage.getItem('nudario-welcome') === 'seen', 'empezar un recorrido la cierra');
+    p.exigir(!visible('welcome') && localStorage.getItem('nudario-welcome') === 'seen',
+        'empezar un recorrido la cierra');
 
     // El trébol
     p.exigir(texto('tour-count') === '1 de 4' && session.entry.id === 'trefoil', 'primer paso');
     p.exigir(!session.four && session.relaxing && view.walls && !view.seifert && !view.autoRotate, 'todo en su lugar');
-    p.exigir(p.$('tour-previous').disabled && !visible('tour-more') && document.activeElement === p.$('tour-next'), 'sus botones');
+    p.exigir(p.$('tour-previous').disabled && !visible('tour-more') && document.activeElement === p.$('tour-next'),
+        'sus botones');
     const {steps} = session;
     siguiente();
     p.exigir(view.moves && visible('moves-1') && session.steps > steps, 'los movimientos, sin recargar el nudo');
     siguiente();
-    p.exigir(view.colorArcs && !view.moves && paredes().every((t) => !t.includes('no se colorea')), 'el trébol se colorea');
+    p.exigir(view.colorArcs && !view.moves && paredes().every((t) => !t.includes('no se colorea')),
+        'el trébol se colorea');
     siguiente();
-    p.exigir(session.entry.id === 'tangledCircle' && paredes().length && paredes().every((t) => t.includes('no se colorea')),
+    p.exigir(session.entry.id === 'tangledCircle' && paredes().length
+        && paredes().every((t) => t.includes('no se colorea')),
         'el círculo enredado no');
-    p.exigir(visible('tour-more') && p.$('tour-more').getAttribute('href') === 'teoria.html#colores', 'lleva a la teoría');
+    p.exigir(visible('tour-more') && p.$('tour-more').getAttribute('href') === 'teoria.html#colores',
+        'lleva a la teoría');
     paso('tour-previous');
     p.exigir(session.entry.id === 'trefoil' && session.relaxing, 'se puede volver');
     siguiente();
@@ -54,12 +60,14 @@ export default async (p) => {
     p.cuadros(800);
     p.exigir(paredes().some((t) => t.includes('· 0 cruces')), 'se abre');
     siguiente();
-    p.exigir(session.repulsion === 'near' && document.querySelector('input[value="near"]').checked, 'vuelve la repulsión cercana');
+    p.exigir(session.repulsion === 'near' && document.querySelector('input[value="near"]').checked,
+        'vuelve la repulsión cercana');
     p.exigir(texto('measure-polynomial') !== '1', 'el del ocho no');
 
     // Los anillos
     recorrido(2);
-    p.exigir(new Set(paredes().map((t) => t.split('suman ')[1])).size === 1 && !paredes()[0].endsWith(' 0'), 'suman lo mismo');
+    p.exigir(new Set(paredes().map((t) => t.split('suman ')[1])).size === 1 && !paredes()[0].endsWith(' 0'),
+        'suman lo mismo');
     siguiente();
     p.exigir(paredes().every((t) => t.endsWith('suman 0')), 'el de Whitehead suma cero');
     siguiente();

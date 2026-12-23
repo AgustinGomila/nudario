@@ -12,7 +12,9 @@ import {TubeMesh, VERTEX_LAYOUT} from './tube-mesh.js';
 import {FRAGMENT_SHADER, VERTEX_SHADER} from './tube-shaders.js';
 
 const MAX_PIXEL_RATIO = 2;
-/** Lo de atrás se funde con el fondo: desde dónde, en radios del nudo hacia la cámara. Termina a un radio del centro. */
+/**
+ * Lo de atrás se funde con el fondo: desde dónde, en radios del nudo hacia la cámara. Termina a un radio del centro.
+ */
 const VEIL_START = 0.3;
 /** Centro y radio de lo señalado. */
 const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
@@ -109,7 +111,8 @@ export class KnotRenderer {
         setStrandColor(gl, u, style);
         gl.uniform1i(u.uByHeight, style.heights ? 1 : 0);
         gl.uniform3fv(u.uHeightColors, style.heightColors.flat());
-        gl.uniform4fv(u.uHighlight, style.highlight ? [...style.highlight.point, style.highlight.radius] : NO_HIGHLIGHT);
+        const {highlight} = style;
+        gl.uniform4fv(u.uHighlight, highlight ? [...highlight.point, highlight.radius] : NO_HIGHLIGHT);
         const reach = this._knot.radius();
         gl.uniform2f(u.uDepthRange, camera.distance - VEIL_START * reach, camera.distance + reach);
         gl.drawElements(gl.TRIANGLES, this._mesh.indices.length, gl.UNSIGNED_INT, 0);

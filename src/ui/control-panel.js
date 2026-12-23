@@ -86,7 +86,8 @@ export class ControlPanel {
         this._view = view;
         this._onSelect = onSelect;
         this._cards = new Map();
-        this._tabs = new TopicTabs(this._element(ElementId.TOPICS), this._element(ElementId.PANEL), this._element(ElementId.PANEL_HIDE));
+        this._tabs = new TopicTabs(this._element(ElementId.TOPICS), this._element(ElementId.PANEL),
+            this._element(ElementId.PANEL_HIDE));
         this._layers = new ActiveLayers(document);
         this._buildCatalog();
         this.showTheme(theme);
@@ -108,10 +109,12 @@ export class ControlPanel {
     }
 
     /**
-     * Las miniaturas se dibujan con los colores del tema.
+     * El tema elegido, que puede venir de otra pestaña, y las miniaturas con sus colores.
      * @param {{strandsCss: string[]}} theme
      */
     showTheme({strandsCss}) {
+        const choice = themeChoice(this._document);
+        for (const option of optionsOf(this._document, OptionGroup.THEME)) option.checked = option.value === choice;
         for (const [id, card] of this._cards) {
             drawThumbnail(card.querySelector('canvas'), buildKnot(catalogEntry(id)), strandsCss);
         }
@@ -144,7 +147,10 @@ export class ControlPanel {
         for (const type of Object.values(MoveType)) this._text(MOVE_COUNTERS[type], String(counts[type]));
     }
 
-    /** Apaga todo lo que marca o cambia el nudo. @param {readonly string[]} [except] — casillas que quedan como están */
+    /**
+     * Apaga todo lo que marca o cambia el nudo.
+     * @param {readonly string[]} [except] — casillas que quedan como están
+     */
     clearLayers(except = []) {
         for (const id of LAYERS) if (!except.includes(id)) this._check(id, false);
     }
@@ -157,7 +163,9 @@ export class ControlPanel {
         for (const id of [ElementId.WALLS, ElementId.FOUR_PLAY, ...layers]) this._check(id, true);
         const session = this._session;
         if (session.repulsion !== repulsion) session.repulsion = repulsion;
-        for (const option of optionsOf(this._document, OptionGroup.REPULSION)) option.checked = option.value === repulsion;
+        for (const option of optionsOf(this._document, OptionGroup.REPULSION)) {
+            option.checked = option.value === repulsion;
+        }
         if (session.relaxing !== relaxing) session.relaxing = relaxing;
         this._tabs.show(topic);
     }

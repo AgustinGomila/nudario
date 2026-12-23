@@ -7,7 +7,8 @@ export default async (p) => {
         p.cuadros(80);
         salida[id] = p.foto();
         for (const {coloring} of p.app.room.walls) {
-            p.exigir((new Set(coloring).size > 1) === posible, `${id}: coloreo ${posible ? 'con más de un color' : 'imposible'}`);
+            p.exigir((new Set(coloring).size > 1) === posible,
+                `${id}: coloreo ${posible ? 'con más de un color' : 'imposible'}`);
         }
     }
     p.cambiar('walls', false);

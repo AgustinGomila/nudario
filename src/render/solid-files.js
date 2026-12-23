@@ -1,6 +1,8 @@
 /** solid-files.js — Un sólido como archivo STL u OBJ. */
 
-/** STL binario: encabezado, cantidad de triángulos, y por cada uno, su normal, sus tres vértices y dos bytes sin uso. */
+/**
+ * STL binario: encabezado, cantidad de triángulos, y por cada uno, su normal, sus tres vértices y dos bytes sin uso.
+ */
 const STL_HEADER = 80, STL_COUNT = 4, STL_TRIANGLE = 50, FLOAT = 4;
 /** Decimales de las coordenadas en OBJ: de sobra, en milímetros. */
 const DIGITS = 4;

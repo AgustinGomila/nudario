@@ -127,7 +127,8 @@ test('girar el nudo no rehace la superficie; moverlo sí, de a partes y con el b
     while (holder.surface === first) {
         holder.update(session.knot, session.frame, 0, still);
         const {positions, ropeStart, ropeAt} = holder.surface, at = 3 * ropeStart, f = session.frame;
-        const scene = [0, 1, 2].map((c) => f[c] * positions[at] + f[3 + c] * positions[at + 1] + f[6 + c] * positions[at + 2]);
+        const scene = [0, 1, 2].map((c) => f[c] * positions[at] + f[3 + c] * positions[at + 1]
+            + f[6 + c] * positions[at + 2]);
         const v = 3 * Math.floor(ropeAt[0]), p = session.knot.positions;
         assert.ok(Math.hypot(...scene.map((x, c) => x - p[v + c])) < 1.3);
         updates++;
@@ -192,7 +193,8 @@ test('con tirones violentos la malla no se rompe en picos', () => {
             triangles.forEach((a, i) => {
                 const b = triangles[i % 3 === 2 ? i - 2 : i + 1];
                 // Los cubos miden 1,25: un lado así de largo es un vértice que quedó lejos
-                if (Math.hypot(p[3 * a] - p[3 * b], p[3 * a + 1] - p[3 * b + 1], p[3 * a + 2] - p[3 * b + 2]) > 3) stretched++;
+                if (Math.hypot(p[3 * a] - p[3 * b], p[3 * a + 1] - p[3 * b + 1],
+                    p[3 * a + 2] - p[3 * b + 2]) > 3) stretched++;
             });
             assert.ok(stretched < 0.005 * triangles.length, `${id}, cuadro ${frame}: ${stretched} lados estirados`);
         }

@@ -42,7 +42,8 @@ test('el remuestreo reparte los puntos a igual distancia y conserva el largo', (
 
 test('en cuatro dimensiones, la altura separa a dos segmentos que se cruzan', () => {
     const contact = new Float64Array(6);
-    const at = (w) => segmentDistance4(Float64Array.of(-1, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, w, 0, 1, 0, w), 0, 1, 2, 3, contact);
+    const at = (w) => segmentDistance4(Float64Array.of(-1, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, w, 0, 1, 0, w), 0, 1, 2, 3,
+        contact);
     assert.equal(at(0), 0);
     assert.equal(at(2), 2);
     assert.deepEqual([...contact], [0.5, 0.5, 0, 0, 0, -2]);

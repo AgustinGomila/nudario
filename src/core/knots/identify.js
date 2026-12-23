@@ -2,12 +2,13 @@
  * identify.js — Qué nudo es un diagrama: se comparan sus polinomios de Alexander y de Jones con los de la enciclopedia.
  * En un enlace, los de Jones y los números de enlace.
  *
- * Que coincidan no siempre alcanza: hay nudos distintos con los mismos. Pero entre los que se dibujan con hasta ocho cruces,
- * primos o sumas de primos, no hay dos iguales (tests/drawing.test.js). Con uno de esos dibujos la respuesta es segura.
+ * Que coincidan no siempre alcanza: hay nudos distintos con los mismos. Pero entre los que se dibujan con hasta ocho
+ * cruces, primos o sumas de primos, no hay dos iguales (tests/drawing.test.js). Con uno de esos dibujos la respuesta es
+ * segura.
  */
 
 import {alexanderOf, normalize} from '../topology/alexander.js';
-import {findCrossings, linkingNumbers} from '../topology/crossings.js';
+import {findCrossings, FRONT, linkingNumbers} from '../topology/crossings.js';
 import {jonesPolynomial} from '../topology/jones.js';
 import {buildKnot} from './catalog.js';
 import {ENCYCLOPEDIA} from './encyclopedia.js';
@@ -16,15 +17,13 @@ import {ENCYCLOPEDIA} from './encyclopedia.js';
 export const COMPLETE_CROSSINGS = 8;
 /** Hasta acá se comprobó que solo el círculo tiene polinomio de Jones 1 (Tuzun y Sikora). */
 const TRIVIAL_CROSSINGS = 22;
-/** Desde donde se ven los diagramas de la enciclopedia. */
-const FRONT = Object.freeze([0, 0, 1]);
 
 /**
  * Lo que se sabe de una pieza de un dibujo: las cuerdas que se cruzan entre sí, directa o indirectamente.
  * @typedef {Object} Identity
  * @property {number} components
- * @property {import('./encyclopedia.js').EncyclopediaEntry[]} entries — vacía: ninguno coincide; más de uno: atados uno a
- *   continuación del otro
+ * @property {import('./encyclopedia.js').EncyclopediaEntry[]} entries — vacía: ninguno coincide; más de uno: atados uno
+ *   a continuación del otro
  * @property {boolean} unlinked — varias cuerdas, con los polinomios de unos círculos sueltos
  * @property {boolean} certain — es ese, y no otro con los mismos polinomios
  */
@@ -57,7 +56,8 @@ export function table() {
     if (cachedTable) return cachedTable;
     const items = ENCYCLOPEDIA.map((entry) => {
         const knot = buildKnot(entry), crossings = findCrossings(knot, FRONT);
-        return {entry, key: keyOf(knot, crossings), alexander: alexanderOf(knot, crossings), jones: jonesPolynomial(knot, crossings)};
+        const alexander = alexanderOf(knot, crossings), jones = jonesPolynomial(knot, crossings);
+        return {entry, key: keyOf(knot, crossings), alexander, jones};
     });
     const found = new Map(items.map(({entry, key}) => [key, [entry]]));
     // Los polinomios de una suma son el producto. Con hasta ocho cruces entran dos, y no tres
@@ -66,7 +66,10 @@ export function table() {
         for (const b of knots.slice(i)) {
             if (a.entry.crossings + b.entry.crossings > COMPLETE_CROSSINGS) break;
             for (const other of [b.jones, mirror(b.jones)]) {
-                const jones = {lowest: a.jones.lowest + other.lowest, coefficients: multiply(a.jones.coefficients, other.coefficients)};
+                const jones = {
+                    lowest: a.jones.lowest + other.lowest,
+                    coefficients: multiply(a.jones.coefficients, other.coefficients),
+                };
                 found.set(knotKey(normalize(multiply(a.alexander, b.alexander)), jones), [a.entry, b.entry]);
             }
         }
@@ -93,7 +96,8 @@ function piecesOf(componentCount, crossings) {
         return {
             components,
             crossings: crossings.filter((c) => group[c.overComponent] === id).map((c) => ({
-                ...c, overComponent: components.indexOf(c.overComponent), underComponent: components.indexOf(c.underComponent),
+                ...c, overComponent: components.indexOf(c.overComponent),
+                underComponent: components.indexOf(c.underComponent),
             })),
         };
     });
@@ -105,7 +109,8 @@ function piecesOf(componentCount, crossings) {
  */
 function keyOf(knot, crossings) {
     const jones = jonesPolynomial(knot, crossings), {length} = knot.components;
-    return length === 1 ? knotKey(alexanderOf(knot, crossings), jones) : linkKey(linkingNumbers(crossings, length), jones);
+    return length === 1 ? knotKey(alexanderOf(knot, crossings), jones)
+        : linkKey(linkingNumbers(crossings, length), jones);
 }
 
 /**
@@ -120,7 +125,8 @@ function knotKey(alexander, jones) {
 
 /**
  * Lo mismo para un enlace, su imagen en el espejo, y cualquier sentido de sus cuerdas, que en un dibujo es casual. El
- * sentido corre los exponentes de Jones, así que solo cuentan los coeficientes, y cambia el signo de los números de enlace.
+ * sentido corre los exponentes de Jones, así que solo cuentan los coeficientes, y cambia el signo de los números de
+ * enlace.
  * @param {number[]} linking — por par de cuerdas
  * @param {import('../topology/jones.js').Jones} jones
  */

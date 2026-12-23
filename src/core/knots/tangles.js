@@ -23,7 +23,8 @@ const DIGITS = 6;
  */
 
 /**
- * @param {string} notation — cifras para los racionales («312»), comas para sumar («3,21,-2»); una suma puede terminar en «+»
+ * @param {string} notation — cifras para los racionales («312»), comas para sumar («3,21,-2»); una suma puede terminar
+ *   en «+»
  * @returns {import('../geometry/curves.js').Point[][]} una curva por componente
  */
 export function conway(notation) {
@@ -40,7 +41,8 @@ export function conway(notation) {
  */
 function rational(term) {
     const mirrored = term.startsWith('-');
-    const tangle = [...term.replace('-', '')].map((digit) => row(Number(digit))).reduce((left, right) => add(reflect(left), right));
+    const tangle = [...term.replace('-', '')].map((digit) => row(Number(digit)))
+        .reduce((left, right) => add(reflect(left), right));
     return mirrored ? move(tangle, ([x, y, z]) => [x, y, -z]) : tangle;
 }
 
@@ -96,7 +98,8 @@ function add(left, right) {
     // Las puntas de afuera tienen que quedar en las esquinas
     const corners = [
         ...[[a.low, 0], [a.high, height]].filter(([y, to]) => y !== to).map(([y, to]) => [[0, y, 0], [-GAP, to, 0]]),
-        ...[[b.low, 0], [b.high, height]].filter(([y, to]) => y !== to).map(([y, to]) => [[width, y, 0], [width + GAP, to, 0]]),
+        ...[[b.low, 0], [b.high, height]].filter(([y, to]) => y !== to)
+            .map(([y, to]) => [[width, y, 0], [width + GAP, to, 0]]),
     ].map(([from, to]) => bend(from, to));
     return square({width, height, paths: [...a.paths, ...b.paths, ...links, ...corners]});
 }
@@ -125,7 +128,8 @@ function square({width, height, paths}) {
 function bend(from, to) {
     return Array.from({length: STEPS + 1}, (_, k) => {
         const u = k / STEPS, eased = u * u * (3 - 2 * u);
-        return [from[0] + u * (to[0] - from[0]), from[1] + eased * (to[1] - from[1]), from[2] + eased * (to[2] - from[2])];
+        return [from[0] + u * (to[0] - from[0]), from[1] + eased * (to[1] - from[1]),
+            from[2] + eased * (to[2] - from[2])];
     });
 }
 

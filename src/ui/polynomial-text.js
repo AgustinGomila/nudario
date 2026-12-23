@@ -2,7 +2,7 @@
 
 import {MINUS} from './strings.js';
 
-const SUPERSCRIPTS = Object.freeze({...'⁰¹²³⁴⁵⁶⁷⁸⁹', '-': '⁻'});
+import {superscript} from '../core/knots/digits.js';
 
 /** @param {number[]} coefficients — desde t⁰ */
 export function polynomialText(coefficients) {
@@ -39,5 +39,5 @@ function sumText(all, letter = 't') {
  */
 function power(letter, exponent) {
     if (exponent === 0) return '';
-    return exponent === 1 ? letter : letter + [...String(exponent)].map((character) => SUPERSCRIPTS[character]).join('');
+    return exponent === 1 ? letter : letter + superscript(exponent);
 }

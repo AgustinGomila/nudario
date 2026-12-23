@@ -35,7 +35,8 @@ Hace falta un navegador con WebGL2 de 2024 en adelante: Chrome o Edge 123, Firef
 - Movimientos de Reidemeister, marcados en las paredes en el momento en que ocurren.
 - Superficie de Seifert translúcida, con opacidad regulable y su género: sigue al nudo mientras se mueve.
 - Giro en cuatro dimensiones, visto en proyección, con sus diagramas y su superficie.
-- Desatar en cuatro dimensiones: ahí todo nudo se deshace sin cortar la cuerda, y el color muestra la altura en la cuarta.
+- Desatar en cuatro dimensiones: ahí todo nudo se deshace sin cortar la cuerda, y el color muestra la altura en la
+  cuarta.
 - Giro del nudo sobre el eje que se elija. Los dos giros tienen velocidad regulable.
 - El polinomio de Alexander paso a paso: arcos, una ecuación por cruce, matriz y determinante, sobre el nudo tal como
   está.

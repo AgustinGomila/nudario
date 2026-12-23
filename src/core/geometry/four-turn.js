@@ -45,7 +45,9 @@ export class FourTurn {
         for (let k = 0; k < RADIUS_ANGLES; k++) {
             this.turn(2 * Math.PI * k / RADIUS_ANGLES);
             const p = this.positions;
-            for (let i = 0; i < p.length; i += 3) this.radius = Math.max(this.radius, Math.hypot(p[i], p[i + 1], p[i + 2]));
+            for (let i = 0; i < p.length; i += 3) {
+                this.radius = Math.max(this.radius, Math.hypot(p[i], p[i + 1], p[i + 2]));
+            }
         }
         this.turn(0);
     }

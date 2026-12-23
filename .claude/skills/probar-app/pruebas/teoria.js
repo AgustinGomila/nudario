@@ -15,7 +15,8 @@ export default async (p) => {
         enlaces: filas('theory-linking'), catalogo: filas('theory-catalog'), coloreo: {},
     };
 
-    const resultado = () => $('theory-coloring-result').textContent, arcos = () => [...doc.querySelectorAll('.paintable .arc')];
+    const resultado = () => $('theory-coloring-result').textContent;
+    const arcos = () => [...doc.querySelectorAll('.paintable .arc')];
     for (const opcion of doc.querySelectorAll('input[name="theory-knot"]')) {
         opcion.click();
         const textos = [resultado()];

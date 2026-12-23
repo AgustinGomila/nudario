@@ -12,7 +12,10 @@ import {AXES} from '../src/render/projection-room.js';
 import {LAYERS} from '../src/ui/active-layers.js';
 import {Stage} from '../src/ui/alexander-dialog.js';
 import {Grouping, Kind} from '../src/ui/encyclopedia-page.js';
-import {colorClass, CssClass, ElementId, EncyclopediaId, MOVE_COUNTERS, OptionGroup, OverlayPage, roleClass, TheoryId, Topic} from '../src/ui/page.js';
+import {
+    colorClass, CssClass, ElementId, EncyclopediaId, MOVE_COUNTERS, OptionGroup, OverlayPage, roleClass, TheoryId,
+    Topic,
+} from '../src/ui/page.js';
 import {STRINGS} from '../src/ui/strings.js';
 import {ColorProperty, STORAGE_KEY, ThemeChoice} from '../src/ui/theme.js';
 import {TourId, TOURS} from '../src/ui/tours.js';
@@ -72,7 +75,8 @@ test('las opciones de la página son los valores del código', () => {
     };
     const inputs = [...html.matchAll(/<input[^>]*>/g)].map(([tag]) => tag);
     for (const group of Object.keys(values)) {
-        const found = inputs.filter((tag) => tag.includes(`name="${group}"`)).map((tag) => /value="([^"]*)"/.exec(tag)[1]);
+        const found = inputs.filter((tag) => tag.includes(`name="${group}"`))
+            .map((tag) => /value="([^"]*)"/.exec(tag)[1]);
         assert.deepEqual(found.sort(), [...values[group]].sort(), group);
     }
     for (const page of [html, theory, encyclopedia]) {
@@ -89,7 +93,8 @@ test('las opciones de la página son los valores del código', () => {
 test('las opciones de la enciclopedia son los valores del código, y cada clasificación tiene sus textos', () => {
     const valuesOf = (pattern) => [...encyclopedia.matchAll(pattern)].map(([, value]) => value);
     assert.deepEqual(valuesOf(/<option value="([^"]*)"/g).sort(), Object.values(Grouping).sort());
-    assert.deepEqual(valuesOf(/name="encyclopedia-kind" type="radio" value="([^"]*)"/g).sort(), Object.values(Kind).sort());
+    assert.deepEqual(valuesOf(/name="encyclopedia-kind" type="radio"\s+value="([^"]*)"/g).sort(),
+        Object.values(Kind).sort());
     for (const grouping of Object.values(Grouping)) {
         assert.ok(STRINGS.encyclopedia.explanations[grouping] && STRINGS.encyclopedia.groups[grouping](1), grouping);
     }
@@ -123,7 +128,9 @@ test('cada papel de un arco tiene su término en la ecuación', () => {
 });
 
 test('los ids se buscan por su nombre en page.js, no con un texto suelto', () => {
-    for (const file of readdirSync(new URL('../src', import.meta.url), {recursive: true}).filter((f) => f.endsWith('.js'))) {
-        assert.doesNotMatch(read(`src/${file}`), /(getElementById|findElement|_element|_text)\((document, )?['"`]/, file);
+    const files = readdirSync(new URL('../src', import.meta.url), {recursive: true}).filter((f) => f.endsWith('.js'));
+    for (const file of files) {
+        assert.doesNotMatch(read(`src/${file}`), /(getElementById|findElement|_element|_text)\((document, )?['"`]/,
+            file);
     }
 });

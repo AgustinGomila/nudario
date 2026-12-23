@@ -12,8 +12,8 @@ export class TourGuide {
     /**
      * @param {Document} document
      * @param {Object} actions
-     * @param {(step: import('./tours.js').TourStep, fresh: boolean) => void} actions.onStep — `fresh`: el nudo, desde su
-     *   forma inicial
+     * @param {(step: import('./tours.js').TourStep, fresh: boolean) => void} actions.onStep — `fresh`: el nudo, desde
+     *   su forma inicial
      * @param {() => void} actions.onEnd
      */
     constructor(document, {onStep, onEnd}) {

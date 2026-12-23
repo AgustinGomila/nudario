@@ -4,7 +4,8 @@
  * En cuatro dimensiones todo nudo se deshace: dos tramos que en el espacio chocarían pasan uno al lado del otro si
  * tienen distinta altura en w. Se hace en dos etapas (ver Stage):
  *   - subir: cada cuerda sube por una mitad y baja por la otra. Así, a cada altura hay solo dos puntos de ella, y
- *     nada impide que se redondee. Mientras tanto va hacia un círculo, y las cuerdas distintas se corren a los costados;
+ *     nada impide que se redondee. Mientras tanto va hacia un círculo, y las cuerdas distintas se corren a los
+ *     costados;
  *   - bajar: ya redondas y separadas, vuelven todas a w = 0, el espacio de siempre.
  *
  * Lo que se ve es la proyección, sin w: ahí los tramos sí se atraviesan, y por eso el nudo cambia.
@@ -55,7 +56,9 @@ const PARTED = 0.5;
 /** Con los centros más cerca que esto, en lados, no hay una dirección clara en la que separarlas. */
 const SAME_CENTER = 0.5;
 
-/** Altura, en lados, que se ve con la mitad del color. Los tramos se cruzan cerca de w = 0: ahí hay que distinguirlos. */
+/**
+ * Altura, en lados, que se ve con la mitad del color. Los tramos se cruzan cerca de w = 0: ahí hay que distinguirlos.
+ */
 const HALF_COLOR = 1;
 
 /** Se da por terminado con menos movimiento por paso, y menos altura, que estos: en lados. */

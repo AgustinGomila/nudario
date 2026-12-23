@@ -4,6 +4,7 @@
  * Dice en el momento qué nudo es. El dibujo queda al cerrarla, para seguir con él.
  */
 
+import {planeDistance} from '../core/geometry/vectors.js';
 import {
     BOARD, closeStroke, createDrawing, flipCrossing, pointAt, visitsOf,
 } from '../core/knots/drawing.js';
@@ -13,9 +14,14 @@ import {CssClass, ElementId, findElement} from './page.js';
 import {STRINGS} from './strings.js';
 import {ColorProperty} from './theme.js';
 
-/** Distancias en el cuadro (BOARD): hasta dónde un toque es en un cruce, y cuánto se mueve un toque sin ser un trazo. */
+/**
+ * Distancias en el cuadro (BOARD): hasta dónde un toque es en un cruce, y cuánto se mueve un toque sin ser un trazo.
+ */
 const TOUCH = 45, STILL = 15;
-/** Corte de la hebra de abajo a cada lado del cruce, en puntos de la curva; crece si se cruzan en diagonal, hasta un tope. */
+/**
+ * Corte de la hebra de abajo a cada lado del cruce, en puntos de la curva; crece si se cruzan en diagonal, hasta un
+ * tope.
+ */
 const CUT = 2.8, MAX_CUT = 9;
 /** Puntos por unidad de recorrido con que se dibuja un arco. */
 const DENSITY = 2;
@@ -96,7 +102,7 @@ export class DrawingDialog {
         this._drop();
         if (!stroke) return;
         const [start] = stroke;
-        if (stroke.every((point) => distance(point, start) < STILL)) this._touch(start);
+        if (stroke.every((point) => planeDistance(point, start) < STILL)) this._touch(start);
         else this._add(stroke);
     }
 
@@ -116,7 +122,7 @@ export class DrawingDialog {
 
     /** Cambia el cruce más cercano, si se tocó alguno. @param {import('../core/knots/drawing.js').PlanePoint} point */
     _touch(point) {
-        const distances = this._drawing?.crossings.map((crossing) => distance(crossing.point, point)) ?? [];
+        const distances = this._drawing?.crossings.map((crossing) => planeDistance(crossing.point, point)) ?? [];
         const nearest = Math.min(...distances);
         if (nearest <= TOUCH) this._flip(distances.indexOf(nearest));
     }
@@ -144,7 +150,8 @@ export class DrawingDialog {
         this._entry = drawing && drawnEntry(drawing);
         this._undo.disabled = this._clear.disabled = !drawing;
         this._show.disabled = !this._entry;
-        this._status.textContent = !drawing ? TEXT.empty : this._entry ? TEXT.identity(this._entry.identity) : TEXT.tooClose;
+        this._status.textContent = !drawing ? TEXT.empty : this._entry ? TEXT.identity(this._entry.identity)
+            : TEXT.tooClose;
         this._draw();
     }
 
@@ -155,7 +162,8 @@ export class DrawingDialog {
         const arcs = smooth.flatMap((curve, c) => this._arcsOf(c).map(({from, to}) => {
             const path = this._create('path', CssClass.STRAND), steps = Math.max(1, Math.ceil((to - from) * DENSITY));
             path.style.stroke = `var(${ColorProperty.STRANDS[c % ColorProperty.STRANDS.length]})`;
-            path.setAttribute('d', pathOf(Array.from({length: steps + 1}, (_, k) => pointAt(curve, from + k * (to - from) / steps))));
+            path.setAttribute('d', pathOf(
+                Array.from({length: steps + 1}, (_, k) => pointAt(curve, from + k * (to - from) / steps))));
             return path;
         }));
         this._switches = crossings.map(({point: [x, y]}, k) => {
@@ -197,7 +205,8 @@ export class DrawingDialog {
     _sine(k) {
         const {smooth, crossings} = this._drawing;
         const [[ax, ay], [bx, by]] = [crossings[k].first, crossings[k].second].map(({curve, at}) => {
-            const [from, to] = [pointAt(smooth[curve], at - 1), pointAt(smooth[curve], at + 1)], length = distance(from, to) || 1;
+            const [from, to] = [pointAt(smooth[curve], at - 1), pointAt(smooth[curve], at + 1)];
+            const length = planeDistance(from, to) || 1;
             return [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
         });
         return Math.abs(ax * by - ay * bx);
@@ -220,6 +229,3 @@ export class DrawingDialog {
 function pathOf(points) {
     return `M${points.map((point) => point.map((v) => v.toFixed(1)).join(' ')).join('L')}`;
 }
-
-/** @param {import('../core/knots/drawing.js').PlanePoint} a @param {import('../core/knots/drawing.js').PlanePoint} b */
-const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);

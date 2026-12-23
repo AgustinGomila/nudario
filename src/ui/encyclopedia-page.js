@@ -143,7 +143,8 @@ export class EncyclopediaPage {
     /** Arma los grupos con las fichas que correspondan. */
     _show() {
         const grouping = this._grouping.value, kind = this._kinds.find((option) => option.checked).value;
-        const shown = this._items.filter(({entry}) => kind === Kind.ALL || (entry.components > 1) === (kind === Kind.LINKS));
+        const shown = this._items.filter(({entry}) => (
+            kind === Kind.ALL || (entry.components > 1) === (kind === Kind.LINKS)));
         const groups = Map.groupBy(shown, VALUE_OF[grouping]);
         findElement(this._document, EncyclopediaId.EXPLANATION).textContent = TEXT.explanations[grouping];
         this._groups.replaceChildren(...[...groups.keys()].sort((a, b) => a - b).map((value) => {

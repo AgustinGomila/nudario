@@ -1,4 +1,7 @@
-/** tube-shaders.js — Sombreado del tubo: luz difusa y brillo, con la zona señalada más clara. El color, por cuerda o por altura en w. */
+/**
+ * tube-shaders.js — Sombreado del tubo: luz difusa y brillo, con la zona señalada más clara. El color, por cuerda o por
+ * altura en w.
+ */
 
 import {STRAND_COLOR} from './strand-color.js';
 

@@ -13,6 +13,9 @@ import {axisVector, cross, unit} from '../geometry/vectors.js';
  * @property {1|-1} sign — +1 si es derecho
  */
 
+/** La vista de frente: en ella están los dibujos a mano y los diagramas de la enciclopedia. */
+export const FRONT = Object.freeze([0, 0, 1]);
+
 /** Direcciones de vista candidatas, sin simetría con los nudos del catálogo. */
 const DIRECTIONS = [
     [0.0131, 0.0273, 1], [1, 0.0313, 0.0177], [0.0219, 1, 0.0347],

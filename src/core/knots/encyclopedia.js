@@ -7,6 +7,7 @@
  */
 
 import {CATALOG} from './catalog.js';
+import {subscript, superscript} from './digits.js';
 import {closedBraid, torus} from './generators.js';
 import {conway} from './tangles.js';
 
@@ -34,8 +35,8 @@ const TABLE = Object.freeze({
     1: {
         3: ['3'], 4: ['22'], 5: ['5', '32'], 6: ['42', '312', '2112'],
         7: ['7', '52', '43', '313', '322', '2212', '21112'],
-        8: ['62', '512', '44', '413', '3,3,2', '332', '4112', '2312', '3113', '3,21,2', '3212', '2222', '31112', '22112',
-            '21,21,2', '.2.20', '.2.2', '8*', '3,3,-2', '3,21,-2', '21,21,-2'],
+        8: ['62', '512', '44', '413', '3,3,2', '332', '4112', '2312', '3113', '3,21,2', '3212', '2222', '31112',
+            '22112', '21,21,2', '.2.20', '.2.2', '8*', '3,3,-2', '3,21,-2', '21,21,-2'],
     },
     2: {
         2: ['2'], 4: ['4'], 5: ['212'], 6: ['6', '33', '222'],
@@ -49,8 +50,6 @@ const BRAIDS = Object.freeze({
     '6*': [1, -2, 1, -2, 1, -2], '.2': [1, 1, -2, 1, -2, 1, -2], '8*': [1, -2, 1, -2, 1, -2, 1, -2],
     '.2.20': [1, 1, -2, 1, 1, -2, 1, -2], '.2.2': [1, 1, -2, 1, -2, 1, -2, -2],
 });
-
-const SUBSCRIPTS = '₀₁₂₃₄₅₆₇₈₉', SUPERSCRIPTS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 
 /** @type {readonly EncyclopediaEntry[]} — por cruces, después por cuerdas y por orden */
 export const ENCYCLOPEDIA = Object.freeze([
@@ -74,8 +73,7 @@ function curvesOf(notation) {
  * @returns {EncyclopediaEntry}
  */
 function createEntry(crossings, components, order, notation, curves) {
-    const upper = components > 1 ? SUPERSCRIPTS[components] : '';
-    const symbol = `${crossings}${upper}${[...String(order)].map((digit) => SUBSCRIPTS[digit]).join('')}`;
+    const symbol = `${crossings}${components > 1 ? superscript(components) : ''}${subscript(order)}`;
     return Object.freeze({
         id: components > 1 ? `enlace-${crossings}-${components}-${order}` : `nudo-${crossings}-${order}`,
         symbol, notation, crossings, components, order,

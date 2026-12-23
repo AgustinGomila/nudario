@@ -40,7 +40,8 @@ export class AlexanderDialog {
         this._next.addEventListener('click', () => this._go(this._current + 1));
         findElement(document, ElementId.ALEXANDER_CLOSE).addEventListener('click', () => this._dialog.close());
         for (const option of this._stages) {
-            option.addEventListener('change', () => this._go(this._sequence.findIndex((s) => s.stage === option.value)));
+            option.addEventListener('change', () =>
+                this._go(this._sequence.findIndex((s) => s.stage === option.value)));
         }
     }
 
@@ -95,7 +96,8 @@ export class AlexanderDialog {
         return [
             this._paragraph(TEXT.arcs(arcs.length, crossings.length)),
             this._paragraph(TEXT.unknowns),
-            ...(crossings.length > TEXT.manyCrossings.from ? [this._paragraph(TEXT.manyCrossings.text, CssClass.HINT)] : []),
+            ...(crossings.length > TEXT.manyCrossings.from ? [this._paragraph(TEXT.manyCrossings.text, CssClass.HINT)]
+                : []),
         ];
     }
 
@@ -126,7 +128,8 @@ export class AlexanderDialog {
 
     _matrixStage() {
         if (this._steps.crossings.length === 0) return [this._paragraph(TEXT.noCrossings)];
-        return [this._paragraph(TEXT.matrix), this._matrix({struck: true}), this._paragraph(TEXT.struck, CssClass.HINT)];
+        return [this._paragraph(TEXT.matrix), this._matrix({struck: true}),
+            this._paragraph(TEXT.struck, CssClass.HINT)];
     }
 
     _determinant() {
@@ -159,7 +162,9 @@ export class AlexanderDialog {
 
     // ─── Piezas ───────────────────────────────────────────────────────────
 
-    /** @param {{rows?: number, current?: number|null, struck?: boolean}} options — filas a mostrar, la actual, tachar */
+    /**
+     * @param {{rows?: number, current?: number|null, struck?: boolean}} options — filas a mostrar, la actual, tachar
+     */
     _matrix({rows = Infinity, current = null, struck = false}) {
         const {matrix, relations} = this._steps, last = matrix.length - 1, lastArc = matrix[0].length - 1;
         const table = this._create('table', CssClass.MATRIX), head = table.createTHead().insertRow();

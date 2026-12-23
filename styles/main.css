@@ -981,6 +981,121 @@ dl + .actions {
     border-top: 1px solid var(--line);
 }
 
+/* ─── Enciclopedia y teoría sobre el simulador ───────────────────────── */
+
+[data-embedded] .standalone {
+    display: none;
+}
+
+.overlay {
+    width: min(1180px, 100vw - 48px);
+    height: calc(100dvh - 48px);
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+    color: var(--ink);
+}
+
+.overlay[open] {
+    display: flex;
+    flex-direction: column;
+}
+
+.overlay::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+.overlay header {
+    display: flex;
+    align-items: center;
+    padding: 0 8px 0 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.overlay header :is(a, button) {
+    padding: 13px 12px 11px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.overlay header :is(a, button):hover {
+    color: var(--ink);
+}
+
+.overlay header :is(a, button):focus-visible {
+    outline-offset: -3px;
+}
+
+.overlay nav {
+    display: flex;
+    margin-right: auto;
+}
+
+.overlay nav [aria-current] {
+    border-color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.overlay header button {
+    padding-block: 6px;
+    font-size: 26px;
+    line-height: 1;
+}
+
+#overlay-body {
+    flex: 1;
+    min-height: 0;
+}
+
+.overlay iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    outline: none;
+}
+
+.overlay iframe[hidden] {
+    display: none;
+}
+
+@media (min-width: 801px) and (max-width: 1000px) {
+    .topbar {
+        gap: 8px;
+        padding: 0 10px 0 16px;
+    }
+
+    .topbar :is(button, a) {
+        padding-inline: 8px;
+    }
+}
+
+/* ─── Altura en 4D ───────────────────────────────────────────────────── */
+
+.height-scale {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 12px;
+    background: linear-gradient(90deg, var(--height-below), var(--height-zero), var(--height-above))
+        top / 100% 8px no-repeat;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.height-scale[hidden] {
+    display: none;
+}
+
 @media (max-width: 800px) {
     .explainer {
         padding: 14px;
@@ -1124,6 +1239,13 @@ dl + .actions {
     .catalog {
         grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
     }
+
+    .overlay {
+        width: 100vw;
+        height: 100dvh;
+        border: 0;
+        border-radius: 0;
+    }
 }
 
 @media (max-width: 355px) {
@@ -1139,127 +1261,4 @@ dl + .actions {
         padding-inline: 4px;
         font-size: 13px;
     }
-}
-
-/* ─── Enciclopedia y teoría sobre el simulador ───────────────────────── */
-
-[data-embedded] .standalone {
-    display: none;
-}
-
-.overlay {
-    width: min(1180px, 100vw - 48px);
-    height: calc(100dvh - 48px);
-    max-width: none;
-    max-height: none;
-    padding: 0;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--panel);
-    color: var(--ink);
-}
-
-.overlay[open] {
-    display: flex;
-    flex-direction: column;
-}
-
-.overlay::backdrop {
-    background: rgb(0 0 0 / 45%);
-}
-
-.overlay header {
-    display: flex;
-    align-items: center;
-    padding: 0 8px 0 14px;
-    border-bottom: 1px solid var(--line);
-}
-
-.overlay header :is(a, button) {
-    padding: 13px 12px 11px;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    background: none;
-    color: var(--muted);
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-.overlay header :is(a, button):hover {
-    color: var(--ink);
-}
-
-.overlay header :is(a, button):focus-visible {
-    outline-offset: -3px;
-}
-
-.overlay nav {
-    display: flex;
-    margin-right: auto;
-}
-
-.overlay nav [aria-current] {
-    border-color: var(--accent);
-    color: var(--ink);
-    font-weight: 600;
-}
-
-.overlay header button {
-    padding-block: 6px;
-    font-size: 26px;
-    line-height: 1;
-}
-
-#overlay-body {
-    flex: 1;
-    min-height: 0;
-}
-
-.overlay iframe {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    outline: none;
-}
-
-.overlay iframe[hidden] {
-    display: none;
-}
-
-@media (min-width: 801px) and (max-width: 1000px) {
-    .topbar {
-        gap: 8px;
-        padding: 0 10px 0 16px;
-    }
-
-    .topbar :is(button, a) {
-        padding-inline: 8px;
-    }
-}
-
-@media (max-width: 800px) {
-    .overlay {
-        width: 100vw;
-        height: 100dvh;
-        border: 0;
-        border-radius: 0;
-    }
-}
-
-/* ─── Altura en 4D ───────────────────────────────────────────────────── */
-
-.height-scale {
-    display: flex;
-    justify-content: space-between;
-    padding-top: 12px;
-    background: linear-gradient(90deg, var(--height-below), var(--height-zero), var(--height-above)) top / 100% 8px no-repeat;
-    color: var(--muted);
-    font-size: 13px;
-}
-
-.height-scale[hidden] {
-    display: none;
 }

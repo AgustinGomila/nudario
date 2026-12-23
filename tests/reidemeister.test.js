@@ -11,7 +11,8 @@ const AXES = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 
 /** Mueve un nudo por las curvas shape(0) … shape(1) y devuelve lo que se detecta. */
 function follow(shape, frames) {
-    const curves = (s) => shape(s).map((point) => Array.from({length: 120}, (_, i) => point(2 * Math.PI * (i + 0.37) / 120)));
+    const curves = (s) => shape(s)
+        .map((point) => Array.from({length: 120}, (_, i) => point(2 * Math.PI * (i + 0.37) / 120)));
     const components = curves(0).map((curve, c) => ({start: 120 * c, count: curve.length}));
     const knot = new Knot(Float64Array.from(curves(0).flat(2)), components), tracker = new ReidemeisterTracker(VIEW);
     const moves = tracker.update(knot);
