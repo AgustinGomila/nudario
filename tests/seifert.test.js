@@ -3,11 +3,13 @@ import {test} from 'node:test';
 import {KnotSession} from '../src/app/knot-session.js';
 import {KnotSurface} from '../src/app/knot-surface.js';
 import {SolidAngle} from '../src/core/geometry/solid-angle.js';
-import {CATALOG} from '../src/core/knots/catalog.js';
+import {buildKnot, CATALOG} from '../src/core/knots/catalog.js';
 import {Knot} from '../src/core/knots/knot.js';
+import {RopeFinder} from '../src/core/topology/seifert-mesh.js';
 import {genusBound, seifertSurface} from '../src/core/topology/seifert-surface.js';
 import {farthestFirst} from '../src/render/surface-renderer.js';
 import {STRINGS} from '../src/ui/strings.js';
+import {random} from './helpers.js';
 
 /** Género de cada nudo del catálogo, de las tablas publicadas. */
 const GENUS = {
@@ -197,6 +199,24 @@ test('con tirones violentos la malla no se rompe en picos', () => {
                     p[3 * a + 2] - p[3 * b + 2]) > 3) stretched++;
             });
             assert.ok(stretched < 0.005 * triangles.length, `${id}, cuadro ${frame}: ${stretched} lados estirados`);
+        }
+    }
+});
+
+test('el punto más cercano de la cuerda es el mismo que mirándola toda', () => {
+    const next = random(7);
+    for (const entry of CATALOG) {
+        const knot = buildKnot(entry), {positions: p, vertexCount} = knot, finder = new RopeFinder(knot);
+        for (let k = 0; k < 200; k++) {
+            const point = [0, 1, 2].map(() => 30 * (next() - 0.5)), at = finder.nearest(...point);
+            const distance = (side, t) => Math.hypot(...point.map((v, c) =>
+                v - p[3 * side + c] - t * (p[3 * knot.next[side] + c] - p[3 * side + c])));
+            const found = distance(Math.floor(at), at % 1);
+            for (let side = 0; side < vertexCount; side++) {
+                for (const t of [0, 0.25, 0.5, 0.75]) {
+                    assert.ok(found <= distance(side, t) + 1e-9, `${entry.id}: ${at} contra ${side + t}`);
+                }
+            }
         }
     }
 });

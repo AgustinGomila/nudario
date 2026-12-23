@@ -13,7 +13,7 @@ import {smoothPoint} from '../geometry/curves.js';
 import {SolidAngle} from '../geometry/solid-angle.js';
 import {CELL_PARTS, CORNERS, cubeAt, nodePoint, sharedSides, shifted} from './seifert-grid.js';
 import {
-    mendSpikes, nearestOnRope, neighborsOf, pinToRope, ropeNormals, smooth, spreadBorder, surfaceShape, uniqueSides,
+    mendSpikes, neighborsOf, pinToRope, RopeFinder, ropeNormals, smooth, spreadBorder, surfaceShape, uniqueSides,
 } from './seifert-mesh.js';
 
 /**
@@ -45,6 +45,8 @@ const STEP = 0.7, MAX_STEPS = 3;
 const TOLERANCE = 0.08;
 /** Cuentas de ángulo sólido entre una pausa y la siguiente. */
 const BATCH = 64;
+/** Ídem, búsquedas del punto más cercano de la cuerda, que son mucho más rápidas. */
+const ANCHOR_BATCH = 512;
 
 /**
  * @typedef {Object} SeifertSurface
@@ -56,7 +58,8 @@ const BATCH = 64;
  * @property {number} ropeStart — desde este vértice, todos están sobre la cuerda
  * @property {Float64Array} ropeAt — de cada uno de esos, dónde: vértice del nudo + fracción
  * @property {{start: Uint32Array, list: Uint32Array}} neighbors — los de cada vértice que no está sobre la cuerda
- * @property {Float64Array} nearestAt — de cada uno de los otros, el punto más cercano de la cuerda
+ * @property {Float64Array|null} nearestAt — de cada uno de los otros, el punto más cercano de la cuerda; null: todavía
+ *   no se buscó
  */
 
 /**
@@ -66,29 +69,31 @@ const BATCH = 64;
  * @returns {Generator<void, SeifertSurface>}
  */
 export function* seifertSurface(knot, grid = Grid.AUTO) {
+    // La cuerda puede seguir moviéndose entre una pausa y la siguiente
+    const still = {...knot, positions: knot.positions.slice()};
     let surface;
     for (const cell of CELLS[grid]) {
-        surface = yield* traceSurface(knot, cell);
+        surface = yield* traceSurface(still, cell);
         surface.fine = cell === FINE_CELL;
         // Un borde por cuerda: si no, la grilla no llegó a separar dos hebras
         if (surface.shape.borders === knot.components.length) break;
     }
+    // La de apuro casi siempre se reemplaza en el cuadro siguiente: si no, los busca follow()
+    if (grid !== Grid.COARSE) yield* anchorAll(surface, still);
     return surface;
 }
 
 /**
  * Arma la superficie con una grilla de un tamaño dado. Cede el control seguido.
- * @param {import('../knots/knot.js').Knot} knot
+ * @param {import('../knots/knot.js').Knot} knot — quieto hasta terminar
  * @param {number} cell — lado de cada cubo
  * @returns {Generator<void, SeifertSurface>}
  */
 function* traceSurface(knot, cell) {
-    // La cuerda puede seguir moviéndose entre una pausa y la siguiente
-    const still = {...knot, positions: knot.positions.slice()};
-    const angle = new SolidAngle(still, TOLERANCE), cut = new GridCut(angle, cell);
-    yield* cut.walk(still.positions);
-    const surface = yield* buildMesh(cut, still);
-    yield* settleAll(surface, still, angle, cell);
+    const angle = new SolidAngle(knot, TOLERANCE), cut = new GridCut(angle, cell);
+    yield* cut.walk(knot.positions);
+    const surface = yield* buildMesh(cut, knot);
+    yield* settleAll(surface, angle, cell);
     ropeNormals(surface);
     return surface;
 }
@@ -106,16 +111,18 @@ class GridCut {
         /** Coseno y seno en cada nodo visitado, de halfFromLevel(). */
         this.values = [];
         this._edges = new Map();
-        /** Por vértice de la superficie: el cubo y las dos esquinas del lado que corta. */
+        /** Por vértice de la superficie: los dos nodos del lado que corta, y dónde empiezan sus `values`. */
         this.edgeNodes = [];
         this._faces = new Map();
-        /** Por punto de la cuerda: el cubo y las tres esquinas de la cara que atraviesa. */
+        /** Por punto de la cuerda: los tres nodos de la cara que atraviesa, uno detrás de otro. */
         this.faceNodes = [];
         /** Vértices de los triángulos, de a tres; los de la cuerda, como −1 − índice. */
         this.corners = [];
         this._queue = [];
         this._seen = new Set();
         this._pair = new Float64Array(2);
+        /** Del cubo en curso, dónde empiezan en `values` los de cada esquina. */
+        this._at = new Int32Array(CORNERS.length);
     }
 
     /**
@@ -161,7 +168,8 @@ class GridCut {
 
     /** @param {number} cube */
     _cutCube(cube) {
-        const {values} = this, at = CORNERS.map((corner) => this.valueAt(shifted(cube, corner)));
+        const {values, _at: at} = this;
+        for (const corner of CORNERS) at[corner] = this.valueAt(shifted(cube, corner));
         // El corte es donde el seno cambia de signo con coseno negativo: ω/2 pasa por el nivel
         const crosses = ({from, to}) => {
             const sa = values[at[from] + 1], sb = values[at[to] + 1];
@@ -169,9 +177,7 @@ class GridCut {
         };
         for (const {tetrahedron, cycles} of CELL_PARTS) {
             let mask = 0;
-            tetrahedron.forEach((corner, k) => {
-                if (values[at[corner] + 1] >= 0) mask |= 1 << k;
-            });
+            for (let k = 0; k < tetrahedron.length; k++) if (values[at[tetrahedron[k]] + 1] >= 0) mask |= 1 << k;
             if (cycles[mask].length > 0) this._cutTetrahedron(cube, cycles[mask], cycles[mask].map(crosses));
         }
     }
@@ -208,7 +214,13 @@ class GridCut {
      */
     _edgeVertex(cube, {from, to}) {
         const key = CORNERS.length * shifted(cube, from) + (to ^ from);
-        return numbered(this._edges, this.edgeNodes, key, cube, from, to);
+        let vertex = this._edges.get(key);
+        if (vertex === undefined) {
+            vertex = this._edges.size;
+            this._edges.set(key, vertex);
+            this.edgeNodes.push(shifted(cube, from), shifted(cube, to), this._at[from], this._at[to]);
+        }
+        return vertex;
     }
 
     /**
@@ -217,7 +229,13 @@ class GridCut {
      */
     _ropeVertex(cube, [a, b, c]) {
         const key = CORNERS.length * (CORNERS.length * shifted(cube, a) + (b ^ a)) + (c ^ a);
-        return -1 - numbered(this._faces, this.faceNodes, key, cube, a, b, c);
+        let point = this._faces.get(key);
+        if (point === undefined) {
+            point = this._faces.size;
+            this._faces.set(key, point);
+            this.faceNodes.push(shifted(cube, a), shifted(cube, b), shifted(cube, c));
+        }
+        return -1 - point;
     }
 }
 
@@ -229,26 +247,24 @@ class GridCut {
  */
 function* buildMesh(cut, knot) {
     const {cell, values, edgeNodes, faceNodes} = cut;
-    const ropeStart = edgeNodes.length, total = ropeStart + faceNodes.length;
+    const ropeStart = edgeNodes.length / 4, borderCount = faceNodes.length / 3, total = ropeStart + borderCount;
     const positions = new Float32Array(3 * total), normals = new Float32Array(3 * total);
-    const ropeAt = new Float64Array(faceNodes.length);
-    edgeNodes.forEach(([cube, a, b], v) => {
-        const from = shifted(cube, a), to = shifted(cube, b);
-        const point = onLevel(nodePoint(from, cell), nodePoint(to, cell), values, cut.valueAt(from), cut.valueAt(to));
-        positions.set(point, 3 * v);
-    });
-    for (let k = 0; k < faceNodes.length; k++) {
-        const [cube, ...face] = faceNodes[k], points = face.map((corner) => nodePoint(shifted(cube, corner), cell));
-        const middle = [0, 1, 2].map((c) => (points[0][c] + points[1][c] + points[2][c]) / 3);
-        ropeAt[k] = nearestOnRope(knot, knot.positions, middle);
-        if (k % BATCH === BATCH - 1) yield;
+    const ropeAt = new Float64Array(borderCount), finder = new RopeFinder(knot);
+    for (let v = 0; v < ropeStart; v++) {
+        const e = 4 * v, from = nodePoint(edgeNodes[e], cell), to = nodePoint(edgeNodes[e + 1], cell);
+        const t = levelBetween(values, edgeNodes[e + 2], edgeNodes[e + 3]);
+        for (let c = 0; c < 3; c++) positions[3 * v + c] = from[c] + t * (to[c] - from[c]);
+    }
+    for (let k = 0; k < borderCount; k++) {
+        const [a, b, c] = [0, 1, 2].map((corner) => nodePoint(faceNodes[3 * k + corner], cell));
+        ropeAt[k] = finder.nearest((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3);
+        if (k % ANCHOR_BATCH === ANCHOR_BATCH - 1) yield;
     }
     const triangles = Uint32Array.from(cut.corners, (corner) => (corner < 0 ? ropeStart - 1 - corner : corner));
-    const sides = uniqueSides(triangles);
+    const sides = uniqueSides(triangles, total);
     yield;
-    const nearestAt = new Float64Array(ropeStart), shape = surfaceShape(triangles, sides);
-    const surface = {positions, normals, triangles, ropeStart, ropeAt, nearestAt, shape,
-        neighbors: neighborsOf(sides, ropeStart)};
+    const shape = surfaceShape(triangles, sides, total), neighbors = neighborsOf(sides, ropeStart);
+    const surface = {positions, normals, triangles, ropeStart, ropeAt, nearestAt: null, shape, neighbors};
     // La grilla deja triángulos dados vuelta junto a la cuerda: se reparten antes de ajustarlos
     spreadBorder(surface, sides, knot);
     pinToRope(surface, knot);
@@ -259,20 +275,30 @@ function* buildMesh(cut, knot) {
 }
 
 /**
- * Lleva los vértices al nivel exacto, y anota qué punto de la cuerda tiene más cerca cada uno.
+ * Lleva los vértices al nivel exacto. Cede el control seguido.
  * @param {SeifertSurface} surface
- * @param {import('../knots/knot.js').Knot} knot
  * @param {SolidAngle} angle
  * @param {number} cell — lado de cada cubo
  */
-function* settleAll(surface, knot, angle, cell) {
-    const {positions, ropeStart, nearestAt} = surface, point = new Float64Array(3);
-    for (let v = 0; v < ropeStart; v++) {
+function* settleAll(surface, angle, cell) {
+    for (let v = 0; v < surface.ropeStart; v++) {
         settle(surface, v, angle, cell / 2, true);
-        for (let c = 0; c < 3; c++) point[c] = positions[3 * v + c];
-        nearestAt[v] = nearestOnRope(knot, knot.positions, point);
         if (v % BATCH === BATCH - 1) yield;
     }
+}
+
+/**
+ * Anota qué punto de la cuerda tiene más cerca cada vértice, para follow(). Cede el control seguido.
+ * @param {SeifertSurface} surface
+ * @param {import('../knots/knot.js').Knot} knot — la cuerda, donde estaba al armar la superficie
+ */
+function* anchorAll(surface, knot) {
+    const {positions: p, ropeStart} = surface, finder = new RopeFinder(knot), nearestAt = new Float64Array(ropeStart);
+    for (let v = 0; v < ropeStart; v++) {
+        nearestAt[v] = finder.nearest(p[3 * v], p[3 * v + 1], p[3 * v + 2]);
+        if (v % ANCHOR_BATCH === ANCHOR_BATCH - 1) yield;
+    }
+    surface.nearestAt = nearestAt;
 }
 
 /**
@@ -284,6 +310,7 @@ function* settleAll(surface, knot, angle, cell) {
  *   null: todos
  */
 export function follow(surface, knot, before, turn = null) {
+    if (!surface.nearestAt) for (const _ of anchorAll(surface, {...knot, positions: before})) ;
     // Un movimiento grande se hace en pasos: Newton necesita empezar cerca
     const steps = Math.min(MAX_STEPS, Math.max(1, Math.ceil(largestMove(knot.positions, before) / STEP)));
     let from = before;
@@ -334,37 +361,17 @@ export function genusBound(polynomial, components) {
     return Math.max(0, Math.ceil((polynomial.length - components) / 2));
 }
 
-/**
- * El número de `key`, y si es nuevo guarda sus datos.
- * @param {Map<number, number>} map — número de cada clave
- * @param {number[][]} list — datos de cada número
- * @param {number} key
- * @param {...number} data — los que se guardan
- */
-function numbered(map, list, key, ...data) {
-    let index = map.get(key);
-    if (index === undefined) {
-        index = list.length;
-        map.set(key, index);
-        list.push(data);
-    }
-    return index;
-}
-
 // ─── Vértices ─────────────────────────────────────────────────────────────
 
 /**
- * Punto del lado donde ω/2 pasa por el nivel, si creciera parejo.
- * @param {number[]} from — una punta del lado, xyz
- * @param {number[]} to — la otra
+ * En qué parte de un lado ω/2 pasa por el nivel, si creciera parejo.
  * @param {number[]} values — coseno y seno en cada nodo, de halfFromLevel()
- * @param {number} a — dónde empiezan los de `from` en `values`
- * @param {number} b — ídem, los de `to`
+ * @param {number} a — dónde empiezan los de una punta en `values`
+ * @param {number} b — ídem, los de la otra
  */
-function onLevel(from, to, values, a, b) {
+function levelBetween(values, a, b) {
     const before = Math.atan2(-values[a + 1], -values[a]), after = Math.atan2(-values[b + 1], -values[b]);
-    const t = before / (before - after);
-    return from.map((v, c) => v + t * (to[c] - v));
+    return before / (before - after);
 }
 
 /**

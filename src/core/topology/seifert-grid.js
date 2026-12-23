@@ -39,8 +39,11 @@ export function shifted(node, corner) {
  * @param {number} cell — lado de cada cubo
  */
 export function nodePoint(node, cell) {
-    return [node % SPAN, Math.floor(node / SPAN) % SPAN, Math.floor(node / STRIDE[2])]
-        .map((index, c) => (index - HALF + SHIFT[c]) * cell);
+    return [
+        (node % SPAN - HALF + SHIFT[0]) * cell,
+        (Math.floor(node / SPAN) % SPAN - HALF + SHIFT[1]) * cell,
+        (Math.floor(node / STRIDE[2]) - HALF + SHIFT[2]) * cell,
+    ];
 }
 
 /**
@@ -53,19 +56,18 @@ export function cubeAt(p, i, cell) {
     return STRIDE.reduce((sum, stride, c) => sum + stride * (Math.floor(p[i + c] / cell - SHIFT[c]) + HALF), 0);
 }
 
+/** Hacia qué cubos vecinos hay que seguir por cada lado, según sus dos esquinas. */
+const SHARED_SIDES = CORNERS.map((from) => CORNERS.map((to) => STRIDE.flatMap((stride, axis) => {
+    const bit = 1 << axis;
+    return (from & bit) === (to & bit) ? [from & bit ? stride : -stride] : [];
+})));
+
 /**
  * Hacia qué cubos vecinos hay que seguir si la superficie corta este lado.
  * @param {number} from — esquina del cubo, en bits x, y, z
  * @param {number} to — la otra punta del lado
  */
-export function sharedSides(from, to) {
-    const steps = [];
-    STRIDE.forEach((stride, axis) => {
-        const bit = 1 << axis;
-        if ((from & bit) === (to & bit)) steps.push(from & bit ? stride : -stride);
-    });
-    return steps;
-}
+export const sharedSides = (from, to) => SHARED_SIDES[from][to];
 
 /**
  * Lados de un tetraedro que unen esquinas de distinto signo, en ronda; `face`: la cara hacia el siguiente.

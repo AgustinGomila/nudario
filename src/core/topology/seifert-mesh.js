@@ -19,17 +19,22 @@ const MEND_ROUNDS = 12;
 const BORDER_JUMP = 3;
 /** La fracción de un lado no llega a 1: ese punto es ya el vértice siguiente. */
 const LAST_FRACTION = 0.999;
-/** Más que los vértices de cualquier malla: con él, dos índices entran en un solo número. */
-const INDEX_SPAN = 2 ** 26;
+/** Ningún elemento: los índices empiezan en 0. */
+const NONE = -1;
+/** Lados seguidos de la cuerda que RopeFinder descarta juntos. */
+const BLOCK = 8;
+/** Margen, por el redondeo, para no descartar al más cercano. */
+const SLACK = 1 + 1e-9;
 
 /**
  * Forma de una superficie, contando vértices, lados y caras.
  * @param {Uint32Array} triangles
  * @param {ReturnType<typeof uniqueSides>} sides
+ * @param {number} vertexCount
  * @returns {{pieces: number, borders: number, genus: number}} `genus`: sumado entre las piezas
  */
-export function surfaceShape(triangles, {ends, uses}) {
-    const pieces = new Groups(), borders = new Groups();
+export function surfaceShape(triangles, {ends, uses}, vertexCount) {
+    const pieces = new Groups(vertexCount), borders = new Groups(vertexCount);
     uses.forEach((count, side) => {
         const a = ends[2 * side], b = ends[2 * side + 1];
         pieces.join(a, b);
@@ -41,13 +46,12 @@ export function surfaceShape(triangles, {ends, uses}) {
 
 /** Conjuntos disjuntos: qué quedó unido con qué. */
 class Groups {
-    constructor() {
-        this._parent = new Map();
+    /** @param {number} capacity — los elementos van de 0 a capacity − 1 */
+    constructor(capacity) {
+        this._parent = new Int32Array(capacity).fill(NONE);
+        /** Elementos que aparecieron, y conjuntos que forman. */
+        this.size = 0;
         this.count = 0;
-    }
-
-    get size() {
-        return this._parent.size;
     }
 
     /**
@@ -58,7 +62,7 @@ class Groups {
     join(a, b) {
         const ra = this._root(a), rb = this._root(b);
         if (ra === rb) return;
-        this._parent.set(ra, rb);
+        this._parent[ra] = rb;
         this.count--;
     }
 
@@ -67,15 +71,17 @@ class Groups {
      * @param {number} a
      */
     _root(a) {
-        if (!this._parent.has(a)) {
-            this._parent.set(a, a);
+        const parent = this._parent;
+        if (parent[a] === NONE) {
+            parent[a] = a;
+            this.size++;
             this.count++;
         }
         let root = a;
-        while (this._parent.get(root) !== root) root = this._parent.get(root);
+        while (parent[root] !== root) root = parent[root];
         while (a !== root) {
-            const next = this._parent.get(a);
-            this._parent.set(a, root);
+            const next = parent[a];
+            parent[a] = root;
             a = next;
         }
         return root;
@@ -85,19 +91,27 @@ class Groups {
 /**
  * Lados de la malla, de a dos vértices, y cuántos triángulos usan cada uno.
  * @param {Uint32Array} triangles
+ * @param {number} vertexCount
+ * @returns {{ends: Uint32Array, uses: Uint32Array}}
  */
-export function uniqueSides(triangles) {
-    const index = new Map(), ends = [], uses = [];
+export function uniqueSides(triangles, vertexCount) {
+    const ends = new Uint32Array(2 * triangles.length), uses = new Uint32Array(triangles.length);
+    // Los lados que salen de cada vértice hacia uno mayor, encadenados: el último, y de cada lado, el anterior
+    const last = new Int32Array(vertexCount).fill(NONE), previous = new Int32Array(triangles.length);
+    let count = 0;
     for (let i = 0; i < triangles.length; i++) {
-        const a = triangles[i], b = triangles[i % 3 === 2 ? i - 2 : i + 1];
-        const key = Math.min(a, b) * INDEX_SPAN + Math.max(a, b), found = index.get(key);
-        if (found === undefined) {
-            index.set(key, uses.length);
-            ends.push(a, b);
-            uses.push(1);
-        } else uses[found]++;
+        const a = triangles[i], b = triangles[i % 3 === 2 ? i - 2 : i + 1], low = Math.min(a, b), both = a + b;
+        let side = last[low];
+        while (side !== NONE && ends[2 * side] + ends[2 * side + 1] !== both) side = previous[side];
+        if (side === NONE) {
+            ends[2 * count] = a;
+            ends[2 * count + 1] = b;
+            previous[count] = last[low];
+            last[low] = side = count++;
+        }
+        uses[side]++;
     }
-    return {ends, uses};
+    return {ends: ends.subarray(0, 2 * count), uses: uses.subarray(0, count)};
 }
 
 /**
@@ -156,13 +170,26 @@ export function smooth({positions: p, ropeStart}, {ends}) {
         sum.fill(0);
         for (let i = 0; i < ends.length; i += 2) {
             const a = ends[i], b = ends[i + 1];
-            for (let c = 0; c < 3; c++) {
-                if (a < ropeStart) sum[3 * a + c] += p[3 * b + c];
-                if (b < ropeStart) sum[3 * b + c] += p[3 * a + c];
-            }
+            if (a < ropeStart) addPoint(sum, 3 * a, p, 3 * b);
+            if (b < ropeStart) addPoint(sum, 3 * b, p, 3 * a);
         }
-        for (let i = 0; i < sum.length; i++) p[i] = (p[i] + 2 * sum[i] / count[Math.floor(i / 3)]) / 3;
+        for (let v = 0, i = 0; v < ropeStart; v++) {
+            for (const end = i + 3; i < end; i++) p[i] = (p[i] + 2 * sum[i] / count[v]) / 3;
+        }
     }
+}
+
+/**
+ * Suma un punto a otro.
+ * @param {Float64Array} to — xyz de cada punto
+ * @param {number} i — dónde empieza el que recibe
+ * @param {Float32Array} from — ídem
+ * @param {number} j — dónde empieza el que se suma
+ */
+function addPoint(to, i, from, j) {
+    to[i] += from[j];
+    to[i + 1] += from[j + 1];
+    to[i + 2] += from[j + 2];
 }
 
 /**
@@ -231,24 +258,79 @@ export function ropeNormals({normals: n, triangles, ropeStart}) {
     for (let v = ropeStart; v < n.length / 3; v++) n.set(unit(n.subarray(3 * v, 3 * v + 3)), 3 * v);
 }
 
-/**
- * @param {import('../knots/knot.js').Knot} knot — solo importa qué vértices se siguen
- * @param {Float64Array} p — xyz de cada vértice
- * @param {ArrayLike<number>} point — xyz
- * @returns {number} posición sobre la cuerda: vértice + fracción
- */
-export function nearestOnRope({next}, p, [x, y, z]) {
-    let best = Infinity, at = 0;
-    for (let i = 0; i < next.length; i++) {
-        const a = 3 * i, b = 3 * next[i];
-        const dx = p[b] - p[a], dy = p[b + 1] - p[a + 1], dz = p[b + 2] - p[a + 2];
-        const ex = x - p[a], ey = y - p[a + 1], ez = z - p[a + 2];
-        const t = Math.max(0, Math.min(LAST_FRACTION, (ex * dx + ey * dy + ez * dz) / (dx * dx + dy * dy + dz * dz)));
-        const distance = (ex - t * dx) ** 2 + (ey - t * dy) ** 2 + (ez - t * dz) ** 2;
-        if (distance < best) {
-            best = distance;
-            at = i + t;
-        }
+/** Busca el punto de la cuerda más cercano a otro. Los puntos que se piden seguidos conviene que estén cerca. */
+export class RopeFinder {
+    /** @param {import('../knots/knot.js').Knot} knot — quieto mientras se busca */
+    constructor({next, positions}) {
+        this._next = next;
+        this._positions = positions;
+        /** Una esfera por bloque de lados, que los contiene: centro y radio. */
+        this._spheres = new Float64Array(4 * Math.ceil(next.length / BLOCK));
+        for (let block = 0; 4 * block < this._spheres.length; block++) this._enclose(block);
+        this._last = 0;
     }
-    return at;
+
+    /**
+     * @param {number} x
+     * @param {number} y
+     * @param {number} z
+     * @returns {number} posición sobre la cuerda: vértice + fracción. Si hay empate, la primera
+     */
+    nearest(x, y, z) {
+        const spheres = this._spheres, count = this._next.length;
+        // El del punto anterior suele quedar cerca: con esa distancia ya se descarta casi todo
+        let best = this._distance(this._last, x, y, z) * SLACK + Number.MIN_VALUE, reach = Math.sqrt(best);
+        let at = 0;
+        for (let i = 0, s = 0; i < count; i += BLOCK, s += 4) {
+            const far = reach + spheres[s + 3];
+            const away = (x - spheres[s]) ** 2 + (y - spheres[s + 1]) ** 2 + (z - spheres[s + 2]) ** 2;
+            if (away > far * far * SLACK) continue;
+            for (let k = i, end = Math.min(count, i + BLOCK); k < end; k++) {
+                const distance = this._distance(k, x, y, z);
+                if (distance >= best) continue;
+                best = distance;
+                reach = Math.sqrt(best);
+                this._last = k;
+                at = k + this._fraction(k, x, y, z);
+            }
+        }
+        return at;
+    }
+
+    /** @param {number} block */
+    _enclose(block) {
+        const p = this._positions, from = BLOCK * block, to = Math.min(this._next.length, from + BLOCK);
+        const ends = [];
+        for (let i = from; i < to; i++) ends.push(3 * i, 3 * this._next[i]);
+        const center = [0, 1, 2].map((c) => ends.reduce((sum, o) => sum + p[o + c], 0) / ends.length);
+        const radius = Math.max(...ends.map((o) => Math.hypot(...center.map((v, c) => p[o + c] - v))));
+        this._spheres.set([...center, radius], 4 * block);
+    }
+
+    /**
+     * Qué parte del lado hay que avanzar para llegar a su punto más cercano.
+     * @param {number} side
+     * @param {number} x
+     * @param {number} y
+     * @param {number} z
+     */
+    _fraction(side, x, y, z) {
+        const p = this._positions, a = 3 * side, b = 3 * this._next[side];
+        const dx = p[b] - p[a], dy = p[b + 1] - p[a + 1], dz = p[b + 2] - p[a + 2];
+        const along = (x - p[a]) * dx + (y - p[a + 1]) * dy + (z - p[a + 2]) * dz;
+        return Math.max(0, Math.min(LAST_FRACTION, along / (dx * dx + dy * dy + dz * dz)));
+    }
+
+    /**
+     * Distancia al cuadrado hasta un lado.
+     * @param {number} side
+     * @param {number} x
+     * @param {number} y
+     * @param {number} z
+     */
+    _distance(side, x, y, z) {
+        const p = this._positions, a = 3 * side, b = 3 * this._next[side], t = this._fraction(side, x, y, z);
+        return (x - p[a] - t * (p[b] - p[a])) ** 2 + (y - p[a + 1] - t * (p[b + 1] - p[a + 1])) ** 2
+            + (z - p[a + 2] - t * (p[b + 2] - p[a + 2])) ** 2;
+    }
 }

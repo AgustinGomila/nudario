@@ -115,13 +115,16 @@ que sirve en cualquier posición y acompaña al nudo de manera continua.
   cayeron en el mismo cubo y se repite con una grilla más fina.
 - Para calcular, los lados casi alineados de la cuerda se unen: el error es mucho menor que su grosor y tarda la mitad.
 - Antes del ajuste final se empareja la malla: la grilla deja triángulos dados vuelta junto a la cuerda.
-- Es un generador: `KnotSurface` lo reparte entre cuadros (entre 10 y 30 ms en total). Mientras tanto, `follow` lleva la
+- Es un generador: `KnotSurface` lo reparte entre cuadros (entre 5 y 20 ms en total). Mientras tanto, `follow` lleva la
   malla anterior con la cuerda y la ajusta a la superficie exacta, media por cuadro. Mover solo el borde dejaba el
   interior atrasado, con pliegues, y daba un salto al llegar la malla nueva. Trabaja en los ejes propios del nudo, así
   que girarlo no obliga a recalcular.
 - Acompañar sirve si la cuerda se mueve poco. Al tirar con fuerza la superficie cambia de forma de golpe, y los vértices
   que quedaban atrás formaban picos. Con más de `TOO_FAR` lados por cuadro se arma una malla en el momento, solo con la
   grilla gruesa, que tarda casi lo mismo. Con menos, `mendSpikes` alisa al que se aparte demasiado de sus vecinos.
+- Buscar el punto de la cuerda más cercano a cada vértice era lo que más tardaba. `RopeFinder` descarta de a ocho lados
+  los que quedan lejos. En la malla de apuro no se busca hasta que `follow` lo pida, porque casi siempre se reemplaza
+  antes.
 - El género sale de contar vértices, lados y caras. No siempre es el mínimo: al moverse el nudo pueden aparecer agujeros
   de más. El grado del polinomio da una cota, y si coinciden, es el menor posible.
 
