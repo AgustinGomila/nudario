@@ -160,6 +160,19 @@ vértices, y con ellos los diagramas. Es un movimiento rígido: no lo deforma ni
 los diagramas y las tablas salen del catálogo, así que no pueden contradecir a la app. No usa la capa `app` ni WebGL.
 `ColoringBench` controla la regla de los tres colores en cada cruce, sobre el mismo `DiagramSvg` del polinomio paso a paso.
 
+## Enciclopedia
+
+`core/knots/encyclopedia.js` no guarda datos calculados: solo la notación de Conway de cada nudo o enlace, en el orden de
+las tablas de Rolfsen. Todo lo demás sale de ahí.
+
+- `conway()` arma la curva: ovillos racionales, reflejados y sumados. Los pocos que parten de un poliedro van como trenzas.
+- `invariantsOf()` calcula los invariantes. El de Jones separa a todos los de la lista entre sí, y así
+  `tests/encyclopedia.test.js` comprueba que no haya repetidos; los determinantes confirman la numeración.
+- La página relaja uno por cuadro antes de dibujarlo, con la misma relajación que la app.
+- `index.html#nudo-8-5` abre en la app el que se elija. `findEntry` busca en el catálogo y en la enciclopedia.
+
+Para agregar uno alcanza con su notación en `TABLE`, si su cantidad de cruces y de cuerdas ya tiene lugar.
+
 ## Tema
 
 `styles/main.css` define cada color una vez, con `light-dark()`. `readTheme` los resuelve para WebGL y las miniaturas,

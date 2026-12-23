@@ -4,6 +4,7 @@
 
 import {axisVector} from '../core/geometry/vectors.js';
 import {CATALOG} from '../core/knots/catalog.js';
+import {findEntry} from '../core/knots/encyclopedia.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
 import {AXES, ProjectionRoom} from '../render/projection-room.js';
@@ -11,7 +12,7 @@ import {AlexanderDialog} from '../ui/alexander-dialog.js';
 import {ControlPanel} from '../ui/control-panel.js';
 import {FloatingLabels} from '../ui/floating-labels.js';
 import {CssClass, ElementId, findElement} from '../ui/page.js';
-import {STRINGS} from '../ui/strings.js';
+import {knotText, STRINGS} from '../ui/strings.js';
 import {chooseTheme, readTheme} from '../ui/theme.js';
 import {DEFAULT_VIEW} from '../ui/view-options.js';
 import {FourSurface} from './four-surface.js';
@@ -53,13 +54,15 @@ export class App {
             session: this.session, view: this.view, theme: this.theme,
             onSelect: (id) => this.load(id),
             onRecenter: () => this.camera.recenter(),
-            onExplain: () => this.alexander.show(this.session.studiedKnot, STRINGS.knots[this.session.entry.id].name),
+            onExplain: () => this.alexander.show(this.session.studiedKnot, knotText(this.session.entry).name),
             onTheme: (choice) => {
                 chooseTheme(document, choice);
                 this._refreshTheme(document);
             },
         });
         matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => this._refreshTheme(document));
+        this._location = document.defaultView.location;
+        document.defaultView.addEventListener('hashchange', () => this._loadFromAddress());
         this._drawnKnot = null;
         this._lastFrame = 0;
         this._heldUntil = -Infinity;
@@ -69,13 +72,18 @@ export class App {
     }
 
     start() {
-        this.load(CATALOG[0].id);
+        this._loadFromAddress();
         requestAnimationFrame(this._frame);
+    }
+
+    /** El nudo que pide la dirección (index.html#nudo-8-5), o el primero del catálogo. */
+    _loadFromAddress() {
+        this.load((findEntry(this._location.hash.slice(1)) ?? CATALOG[0]).id);
     }
 
     /**
      * Cambia el nudo en pantalla.
-     * @param {string} id — del catálogo
+     * @param {string} id — del catálogo o de la enciclopedia
      */
     load(id) {
         this.session.load(id);

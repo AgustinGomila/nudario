@@ -10,7 +10,7 @@ import {MoveType} from '../core/topology/reidemeister.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {polynomialText} from './polynomial-text.js';
 import {CssClass, ElementId, findElement, MOVE_COUNTERS, optionsOf, OptionGroup} from './page.js';
-import {STRINGS} from './strings.js';
+import {knotText, STRINGS} from './strings.js';
 import {themeChoice} from './theme.js';
 
 const THUMBNAIL_SIZE = 128;
@@ -90,9 +90,9 @@ export class ControlPanel {
         document.addEventListener('keydown', (e) => this._onKey(e));
     }
 
-    /** @param {import('../core/knots/catalog.js').CatalogEntry} entry */
+    /** @param {Parameters<typeof knotText>[0]} entry */
     showEntry(entry) {
-        const {name, note} = STRINGS.knots[entry.id];
+        const {name, note} = knotText(entry);
         this._text(ElementId.KNOT_SYMBOL, entry.symbol);
         this._text(ElementId.KNOT_NAME, name);
         this._text(ElementId.KNOT_NOTE, note);

@@ -68,6 +68,20 @@ export const TheoryId = Object.freeze({
     CATALOG: 'theory-catalog',
 });
 
+/** @enum {string} — id de los elementos de enciclopedia.html que el código busca */
+export const EncyclopediaId = Object.freeze({
+    ERROR: 'encyclopedia-error',
+    GROUPING: 'encyclopedia-grouping',
+    EXPLANATION: 'encyclopedia-explanation',
+    GROUPS: 'encyclopedia-groups',
+    DETAIL: 'encyclopedia-detail',
+    DETAIL_TITLE: 'encyclopedia-detail-title',
+    DETAIL_CLOSE: 'encyclopedia-detail-close',
+    DETAIL_DRAWING: 'encyclopedia-detail-drawing',
+    DETAIL_DATA: 'encyclopedia-detail-data',
+    DETAIL_OPEN: 'encyclopedia-detail-open',
+});
+
 /** Por MoveType: el id de su contador. */
 export const MOVE_COUNTERS = Object.freeze({
     [MoveType.LOOP]: 'moves-1', [MoveType.PAIR]: 'moves-2', [MoveType.TRIANGLE]: 'moves-3',
@@ -76,12 +90,12 @@ export const MOVE_COUNTERS = Object.freeze({
 /** @enum {string} — name de cada grupo de opciones, de las que se elige una */
 export const OptionGroup = Object.freeze({
     REPULSION: 'repulsion', ROTATION_AXIS: 'rotation-axis', THEME: 'theme', ALEXANDER_STAGE: 'alexander-stage',
-    THEORY_KNOT: 'theory-knot',
+    THEORY_KNOT: 'theory-knot', ENCYCLOPEDIA_KIND: 'encyclopedia-kind',
 });
 
 /** @enum {string} — clases que pone el código */
 export const CssClass = Object.freeze({
-    CARD: 'card', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
+    CARD: 'card', CARDS: 'cards', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
     MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',
     CURRENT: 'is-current', FOCUSED: 'is-focused', STRUCK: 'is-struck', BROKEN: 'is-broken',
     DIAGRAM: 'diagram', PAINTABLE: 'paintable', HIT: 'hit', WRONG: 'is-wrong',
@@ -112,7 +126,7 @@ export function optionsOf(parent, group) {
 /**
  * Busca un elemento que tiene que estar en la página.
  * @param {Document} document
- * @param {string} id — ElementId o TheoryId
+ * @param {string} id — ElementId, TheoryId o EncyclopediaId
  * @returns {HTMLElement}
  */
 export function findElement(document, id) {

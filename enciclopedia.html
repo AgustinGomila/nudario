@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>Enciclopedia · Nudario</title>
+    <meta content="Los nudos de hasta ocho cruces y los enlaces de hasta siete, clasificados por sus invariantes."
+          name="description">
+    <link href="icono.svg" rel="icon" type="image/svg+xml">
+    <script>
+        // Antes de dibujar la página, para que no parpadee en el otro tema (ver src/ui/theme.js)
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem('nudario-theme') ?? 'auto';
+        } catch {
+        }
+    </script>
+    <link href="styles/main.css" rel="stylesheet">
+    <link href="styles/encyclopedia.css" rel="stylesheet">
+    <script src="src/encyclopedia.js" type="module"></script>
+</head>
+<body class="encyclopedia">
+<header>
+    <p><a href="index.html">← Volver a Nudario</a> · <a href="teoria.html">La teoría</a></p>
+    <h1>Enciclopedia de nudos y enlaces</h1>
+    <p>Todos los nudos primos de hasta ocho cruces y los enlaces primos de hasta siete. Primos son los que no se obtienen
+        atando otros dos, uno a continuación del otro. De cada uno y su imagen en el espejo figura uno solo.</p>
+</header>
+
+<main>
+    <p class="error" hidden id="encyclopedia-error" role="alert"></p>
+    <div class="filters">
+        <label><span>Clasificar por</span>
+            <select autocomplete="off" id="encyclopedia-grouping">
+                <option value="crossings">Cruces</option>
+                <option value="components">Cuerdas</option>
+                <option value="determinant">Determinante</option>
+                <option value="genus">Género</option>
+                <option value="bridges">Puentes</option>
+                <option value="colorings">Tres colores</option>
+                <option value="alternating">Alternantes o no</option>
+                <option value="mirror">Imagen en el espejo</option>
+            </select>
+        </label>
+        <fieldset class="segmented">
+            <legend class="visually-hidden">Mostrar</legend>
+            <label><input autocomplete="off" checked name="encyclopedia-kind" type="radio" value="all"><span>Todos</span></label>
+            <label><input autocomplete="off" name="encyclopedia-kind" type="radio" value="knots"><span>Nudos</span></label>
+            <label><input autocomplete="off" name="encyclopedia-kind" type="radio" value="links"><span>Enlaces</span></label>
+        </fieldset>
+    </div>
+    <p aria-live="polite" class="explanation" id="encyclopedia-explanation"></p>
+    <div id="encyclopedia-groups"></div>
+</main>
+
+<dialog aria-labelledby="encyclopedia-detail-title" class="detail" id="encyclopedia-detail">
+    <header>
+        <h2 id="encyclopedia-detail-title"></h2>
+        <button aria-label="Cerrar" id="encyclopedia-detail-close" type="button">×</button>
+    </header>
+    <div class="detail-content">
+        <canvas aria-label="Diagrama" id="encyclopedia-detail-drawing" role="img"></canvas>
+        <div>
+            <dl id="encyclopedia-detail-data"></dl>
+            <p><a class="open" id="encyclopedia-detail-open" href="index.html">Abrir en 3D</a></p>
+        </div>
+    </div>
+</dialog>
+</body>
+</html>

@@ -9,20 +9,23 @@ import {COLORS} from '../src/core/topology/coloring.js';
 import {MoveType} from '../src/core/topology/reidemeister.js';
 import {AXES} from '../src/render/projection-room.js';
 import {Stage} from '../src/ui/alexander-dialog.js';
-import {colorClass, CssClass, ElementId, MOVE_COUNTERS, OptionGroup, roleClass, TheoryId} from '../src/ui/page.js';
+import {Grouping, Kind} from '../src/ui/encyclopedia-page.js';
+import {colorClass, CssClass, ElementId, EncyclopediaId, MOVE_COUNTERS, OptionGroup, roleClass, TheoryId} from '../src/ui/page.js';
 import {STRINGS} from '../src/ui/strings.js';
 import {ColorProperty, STORAGE_KEY, ThemeChoice} from '../src/ui/theme.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const html = read('index.html'), theory = read('teoria.html');
-const mainCss = read('styles/main.css'), css = mainCss + read('styles/theory.css');
+const html = read('index.html'), theory = read('teoria.html'), encyclopedia = read('enciclopedia.html');
+const mainCss = read('styles/main.css'), css = mainCss + read('styles/theory.css') + read('styles/encyclopedia.css');
 
 test('cada id está una sola vez en la página', () => {
     const counters = Object.values(MoveType).map((type) => MOVE_COUNTERS[type]);
     for (const id of [...Object.values(ElementId), ...counters]) {
         assert.equal(html.split(` id="${id}"`).length - 1, 1, id);
     }
-    for (const id of Object.values(TheoryId)) assert.equal(theory.split(` id="${id}"`).length - 1, 1, id);
+    for (const [page, ids] of [[theory, TheoryId], [encyclopedia, EncyclopediaId]]) {
+        for (const id of Object.values(ids)) assert.equal(page.split(` id="${id}"`).length - 1, 1, id);
+    }
 });
 
 test('las opciones de la página son los valores del código', () => {
@@ -35,7 +38,7 @@ test('las opciones de la página son los valores del código', () => {
         const found = inputs.filter((tag) => tag.includes(`name="${group}"`)).map((tag) => /value="([^"]*)"/.exec(tag)[1]);
         assert.deepEqual(found.sort(), [...values[group]].sort(), group);
     }
-    for (const page of [html, theory]) {
+    for (const page of [html, theory, encyclopedia]) {
         assert.ok(page.includes(`localStorage.getItem('${STORAGE_KEY}') ?? '${ThemeChoice.AUTO}'`));
     }
     const knots = [...theory.matchAll(/<input name="([^"]*)" type="radio" value="([^"]*)">/g)];
@@ -43,6 +46,15 @@ test('las opciones de la página son los valores del código', () => {
     for (const [, group, id] of knots) {
         assert.equal(group, OptionGroup.THEORY_KNOT);
         assert.ok(CATALOG.some((entry) => entry.id === id), id);
+    }
+});
+
+test('las opciones de la enciclopedia son los valores del código, y cada clasificación tiene sus textos', () => {
+    const valuesOf = (pattern) => [...encyclopedia.matchAll(pattern)].map(([, value]) => value);
+    assert.deepEqual(valuesOf(/<option value="([^"]*)"/g).sort(), Object.values(Grouping).sort());
+    assert.deepEqual(valuesOf(/name="encyclopedia-kind" type="radio" value="([^"]*)"/g).sort(), Object.values(Kind).sort());
+    for (const grouping of Object.values(Grouping)) {
+        assert.ok(STRINGS.encyclopedia.explanations[grouping] && STRINGS.encyclopedia.groups[grouping](1), grouping);
     }
 });
 

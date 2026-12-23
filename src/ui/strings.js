@@ -1,4 +1,4 @@
-/** strings.js — Textos que arma el código. Los fijos están en index.html y teoria.html. */
+/** strings.js — Textos que arma el código. Los fijos están en cada página. */
 
 import {COLORS} from '../core/topology/coloring.js';
 
@@ -10,6 +10,20 @@ export const MINUS = '−';
  * @param {number} n
  */
 const signed = (n) => (n > 0 ? `+${n}` : String(n).replace('-', MINUS));
+
+/**
+ * Cantidad con su nombre.
+ * @param {number} n
+ * @param {string} one
+ * @param {string} many
+ */
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * Tres colores: el valor es la cantidad de coloreos, contando los de uno solo.
+ * @param {number} count
+ */
+const coloringsText = (count) => (count > COLORS ? `Sí, de ${count - COLORS} maneras` : 'No');
 
 export const STRINGS = Object.freeze({
     startError: 'No se pudo iniciar: hace falta un navegador con WebGL2.',
@@ -54,7 +68,7 @@ export const STRINGS = Object.freeze({
     /** Uno por par de cuerdas; un nudo no tiene. */
     linking: (numbers) => (numbers.length ? numbers.map(signed).join(', ') : '—'),
     /** Cuenta todos los coloreos; los tres de un solo color existen siempre. */
-    colorings: (count) => (count > COLORS ? `Sí, de ${count - COLORS} maneras` : 'No'),
+    colorings: coloringsText,
     /** La ventana del polinomio paso a paso. Los cruces se nombran con letras y los arcos con números. */
     alexander: Object.freeze({
         arcs: (arcs, crossings) => (crossings === 0
@@ -117,6 +131,63 @@ export const STRINGS = Object.freeze({
                 : '¡Se cumple, y con más de un color! Entonces no se puede deshacer.';
         },
     }),
+    /** Nombre y nota en la app de uno que está solo en la enciclopedia. */
+    unnamed: ({symbol, components, crossings}) => ({
+        name: `${components > 1 ? 'Enlace' : 'Nudo'} ${symbol}`,
+        note: `De la enciclopedia: ${plural(crossings, 'cruce', 'cruces')} como mínimo.`,
+    }),
+    encyclopedia: Object.freeze({
+        error: 'No se pudo armar la enciclopedia: hace falta un navegador más nuevo.',
+        /** Debajo del símbolo, en la ficha. */
+        shortName: ({known, crossings}) => (known ? STRINGS.knots[known].name : crossings === 0 ? 'Círculo' : ''),
+        title: (entry) => [entry.symbol, STRINGS.encyclopedia.shortName(entry)].filter(Boolean).join(' · '),
+        count: (items) => {
+            const links = items.filter(({entry}) => entry.components > 1).length, knots = items.length - links;
+            return [knots && plural(knots, 'nudo', 'nudos'), links && plural(links, 'enlace', 'enlaces')].filter(Boolean).join(' y ');
+        },
+        /** Por valor de Grouping (ui/encyclopedia-page.js): qué mide, y el título de cada grupo. */
+        explanations: Object.freeze({
+            crossings: 'La menor cantidad de cruces con que se lo puede dibujar. Es la clasificación clásica: el número grande '
+                + 'del símbolo.',
+            components: 'Cuántas cuerdas cerradas tiene. Con una sola es un nudo; con más, un enlace.',
+            determinant: 'El valor absoluto del polinomio de Alexander en t = −1. En un nudo es siempre impar; en un enlace '
+                + 'de estos, par.',
+            genus: 'La cantidad de agujeros de la superficie más simple que tiene a la cuerda como borde. En un enlace depende '
+                + 'del sentido de cada cuerda: acá, el que trae, y es la cota que da el polinomio de Alexander.',
+            bridges: 'Mirándolo de costado, la cuerda sube y baja: es la menor cantidad de máximos que se puede lograr.',
+            colorings: 'De cuántas maneras se pintan los arcos con más de un color, siguiendo la regla de los tres colores.',
+            alternating: 'Si tiene un diagrama en que la cuerda pasa, una vez por arriba y una por abajo, siempre alternando. '
+                + 'Los que no lo tienen recién aparecen con seis cruces en los enlaces, y con ocho en los nudos.',
+            mirror: 'Si se lo puede llevar a su imagen en el espejo moviendo la cuerda, sin mirar en qué sentido se la recorre.',
+        }),
+        groups: Object.freeze({
+            crossings: (n) => plural(n, 'cruce', 'cruces'),
+            components: (n) => plural(n, 'cuerda', 'cuerdas'),
+            determinant: (n) => `Determinante ${n}`,
+            genus: (n) => `Género ${n}`,
+            bridges: (n) => plural(n, 'puente', 'puentes'),
+            colorings: (n) => (n > COLORS ? `Se colorean de ${n - COLORS} maneras` : 'No se colorean'),
+            alternating: (value) => (value === 0 ? 'Alternantes' : 'No alternantes'),
+            mirror: (value) => (value === 0 ? 'Iguales a su imagen en el espejo' : 'Distintos de su imagen en el espejo'),
+        }),
+        /** Los datos de una ficha abierta: nombre y valor. */
+        details: ({entry, invariants, alexander, jones}) => [
+            ['Cruces', String(entry.crossings)],
+            ...(entry.components > 1 ? [
+                ['Cuerdas', String(entry.components)],
+                ['Número de enlace', invariants.linking.map(signed).join(', ')],
+            ] : []),
+            ['Notación de Conway', entry.notation.replaceAll('-', MINUS)],
+            ['Polinomio de Alexander', alexander],
+            ['Polinomio de Jones', jones],
+            ['Determinante', String(invariants.determinant)],
+            ['Género', String(invariants.genus)],
+            ['Puentes', String(entry.bridges)],
+            ['Se colorea con tres', coloringsText(invariants.colorings)],
+            ['Alternante', invariants.alternating ? 'Sí' : 'No'],
+            ['Igual a su espejo', invariants.mirrored ? 'Sí' : 'No'],
+        ],
+    }),
     pause: 'Pausar',
     relax: 'Relajar',
     intact: 'Sí',
@@ -124,3 +195,12 @@ export const STRINGS = Object.freeze({
     /** En lugar de `broken`, cuando se lo desató a propósito. */
     untangled: 'No: en 4D se desató',
 });
+
+/**
+ * Nombre y nota de un nudo del catálogo o de la enciclopedia.
+ * @param {import('../core/knots/catalog.js').CatalogEntry|import('../core/knots/encyclopedia.js').EncyclopediaEntry} entry
+ * @returns {{name: string, note: string}}
+ */
+export function knotText(entry) {
+    return STRINGS.knots[entry.id] ?? STRINGS.knots[entry.known] ?? STRINGS.unnamed(entry);
+}
