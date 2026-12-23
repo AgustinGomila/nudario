@@ -48,6 +48,7 @@
             <li><a href="#jones">El polinomio de Jones</a></li>
             <li><a href="#quiralidad">Quiralidad</a></li>
             <li><a href="#alternancia">Alternancia</a></li>
+            <li><a href="#arcos">Presentación de arcos</a></li>
             <li><a href="#seifert">Superficies de Seifert</a></li>
             <li><a href="#cuatro">La cuarta dimensión</a></li>
             <li><a href="#relajacion">Relajar sin cortar</a></li>
@@ -267,6 +268,32 @@
             Jones de un nudo primo es igual a su cantidad mínima de cruces si es alternante, y menor si no lo es. En el
             trébol, <i>t</i> + <i>t</i>³ − <i>t</i>⁴, es 4 − 1 = 3. En el 8₁₉ es 5, y necesita ocho cruces: así decide
             el <a href="enciclopedia.html">catálogo</a>, que se puede filtrar por alternancia.</p>
+    </section>
+
+    <section id="arcos">
+        <h2>Presentación de arcos</h2>
+        <p>Todo nudo se puede dibujar en una grilla cuadrada solo con tramos rectos: uno horizontal en cada fila y uno
+            vertical en cada columna, con los verticales siempre por arriba. Eso es una presentación de arcos. Acá cada
+            arco es un tramo vertical, y no lo que va de un corte al siguiente, como en un diagrama:</p>
+        <div class="figures arc-figures" id="theory-arcs"></div>
+        <p>Los números dicen qué columnas une cada fila, de abajo hacia arriba. Con ellos alcanza para rehacer el dibujo
+            entero, porque lo que pasa en los cruces ya se sabe. La app muestra la del nudo que se está viendo en
+            «Datos».</p>
+        <p>El nombre viene de otra manera de mirarla: un libro abierto en abanico. Cada fila se achica hasta ser un
+            punto del lomo, y cada columna se vuelve un arco sobre una página distinta, que une dos de esos puntos. Como
+            un libro abierto del todo no tiene primera página ni última, una columna puede pasar de una punta de la
+            grilla a la otra sin cambiar el nudo. Lo mismo vale para las filas.</p>
+        <h3>Cuántos arcos hacen falta</h3>
+        <p>Un nudo tiene infinitas presentaciones, pero la menor cantidad de arcos es un invariante: el índice de arcos.
+            El del círculo es 2 y el del trébol, 5. Yongju Bae y Chan-Young Park probaron en 2000 que nunca hacen falta
+            más que los cruces mínimos más dos, y en un nudo alternante es justo esa cantidad. En los primos que no son
+            alternantes alcanza con tantos arcos como cruces, o menos: el 8₁₉ necesita 7.</p>
+        <p>Para encontrar una con pocos, la app endereza la cuerda, la pasa a la grilla y la achica con cambios que no
+            alteran el nudo: pasar una columna de una punta a la otra, intercambiar dos columnas vecinas, si los
+            extremos de una no se entrelazan con los de la otra, y juntar dos vecinas unidas por una fila. Con las filas
+            es igual. Ivan Dynnikov probó en 2006 que así cualquier presentación del círculo se reduce a la de dos
+            arcos, sin agrandarla nunca. En otros nudos puede trabarse antes: por eso la app también prueba agrandarla
+            un poco, y no asegura que la que muestra sea la menor.</p>
     </section>
 
     <section id="seifert">

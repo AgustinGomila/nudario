@@ -40,6 +40,7 @@
             <li><a href="#jones">The Jones polynomial</a></li>
             <li><a href="#quiralidad">Chirality</a></li>
             <li><a href="#alternancia">Alternation</a></li>
+            <li><a href="#arcos">Arc presentations</a></li>
             <li><a href="#seifert">Seifert surfaces</a></li>
             <li><a href="#cuatro">The fourth dimension</a></li>
             <li><a href="#relajacion">Relaxing without cutting</a></li>
@@ -265,6 +266,33 @@
             is not. For the trefoil, <i>t</i> + <i>t</i>³ − <i>t</i>⁴, it is 4 − 1 = 3. For 8₁₉ it is 5, and it needs
             eight crossings: that is how the <a href="enciclopedia.html">catalog</a>, which can be filtered by
             alternation, decides.</p>
+    </section>
+
+    <section id="arcos">
+        <h2>Arc presentations</h2>
+        <p>Every knot can be drawn on a square grid with straight stretches only: a horizontal one in each row and a
+            vertical one in each column, with the vertical ones always on top. That is an arc presentation. Here each
+            arc is a vertical stretch, and not what goes from one gap to the next, as in a diagram:</p>
+        <div class="figures arc-figures" id="theory-arcs"></div>
+        <p>The numbers say which columns each row joins, from bottom to top. They are enough to redo the whole drawing,
+            because what happens at the crossings is already known. The app shows the one for the knot in view under
+            “Data”.</p>
+        <p>The name comes from another way of looking at it: a book fanned open. Each row shrinks to a point on the
+            spine, and each column becomes an arc on a different page, joining two of those points. Since a book opened
+            all the way has no first or last page, a column can go from one end of the grid to the other without
+            changing the knot. The same goes for the rows.</p>
+        <h3>How many arcs it takes</h3>
+        <p>A knot has infinitely many presentations, but the smallest number of arcs is an invariant: the arc index.
+            That of the circle is 2 and that of the trefoil, 5. Yongju Bae and Chan-Young Park proved in 2000 that it
+            never takes more than the smallest number of crossings plus two, and for an alternating knot it is exactly
+            that number. For prime knots that are not alternating, as many arcs as crossings are enough, or fewer: 8₁₉
+            needs 7.</p>
+        <p>To find one with few, the app straightens the rope, moves it to the grid and shrinks it with changes that do
+            not alter the knot: moving a column from one end to the other, swapping two neighboring columns, if the ends
+            of one do not interlace with those of the other, and merging two neighbors joined by a row. It is the same
+            with rows. Ivan Dynnikov proved in 2006 that this way any presentation of the circle can be reduced to the
+            one with two arcs, without ever making it larger. With other knots it can get stuck earlier: that is why the
+            app also tries making it a bit larger, and does not guarantee that the one it shows is the smallest.</p>
     </section>
 
     <section id="seifert">

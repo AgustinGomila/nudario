@@ -1,19 +1,22 @@
 /** TheoryPage — Las figuras y tablas de teoria.html, calculadas con el mismo código que la app. */
 
 import {buildKnot, CATALOG, catalogEntry} from '../core/knots/catalog.js';
+import {ENCYCLOPEDIA} from '../core/knots/encyclopedia.js';
 import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.js';
 import {alexanderSteps} from '../core/topology/alexander-steps.js';
+import {arcPresentation} from '../core/topology/arc-presentation.js';
 import {threeColorings} from '../core/topology/coloring.js';
 import {linkingNumbers, signedCrossings, simplestView} from '../core/topology/crossings.js';
 import {jonesPolynomial} from '../core/topology/jones.js';
 import {genusBound} from '../core/topology/seifert-surface.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {AlternationFigure} from './alternation-figure.js';
+import {arcPairs, drawArcs} from './arc-figure.js';
 import {CelticBench} from './celtic-bench.js';
 import {ChiralityBench} from './chirality-bench.js';
 import {ColoringBench} from './coloring-bench.js';
 import {createDiagram, DiagramSvg, outlineGap} from './diagram-svg.js';
-import {findElement, TheoryId} from './page.js';
+import {CssClass, findElement, TheoryId} from './page.js';
 import {PerkoBench} from './perko-bench.js';
 import {jonesText, polynomialText} from './polynomial-text.js';
 import {STRINGS} from './strings.js';
@@ -24,6 +27,8 @@ const VIEWS = Object.freeze([[0.02, -0.06, 1], [0.19, -0.63, 0.75], [0.96, -0.19
 const VIEWED_KNOT = 'trefoil';
 /** Los que se comparan con su imagen en el espejo: dos distintos de ella y dos iguales. */
 const MIRRORED_KNOTS = Object.freeze(['trefoil', 'cinquefoil', 'figureEight', 'sixThree']);
+/** De los que se muestra la presentación de arcos: dos alternantes y uno que no. */
+export const ARC_KNOTS = Object.freeze(['3₁', '4₁', '8₁₉']);
 /** Píxeles de lado de cada miniatura: el doble de lo que mide en la página. */
 const THUMBNAIL_SIZE = 72;
 
@@ -43,6 +48,7 @@ export class TheoryPage {
         this._showJones();
         this._chirality = new ChiralityBench(this._document);
         this._alternation = new AlternationFigure(this._document);
+        this._showArcs();
         new CelticBench(this._document);
         this._showCatalog();
         this._paintThumbnails();
@@ -57,6 +63,19 @@ export class TheoryPage {
             const svg = createDiagram(this._document, text);
             new DiagramSvg(svg).draw(knot, steps);
             caption.textContent = text;
+            figure.append(svg, caption);
+            return figure;
+        }));
+    }
+
+    _showArcs() {
+        findElement(this._document, TheoryId.ARCS).append(...ARC_KNOTS.map((symbol) => {
+            const arcs = arcPresentation(buildKnot(ENCYCLOPEDIA.find((entry) => entry.symbol === symbol)));
+            const figure = this._document.createElement('figure'), caption = this._document.createElement('figcaption');
+            const svg = createDiagram(this._document, '');
+            svg.setAttribute('class', CssClass.ARC_GRID);
+            drawArcs(svg, arcs);
+            caption.textContent = STRINGS.theory.arcs(symbol, STRINGS.arcs.count(arcs), arcPairs(arcs));
             figure.append(svg, caption);
             return figure;
         }));

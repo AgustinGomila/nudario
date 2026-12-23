@@ -81,6 +81,22 @@ depende de la pared; en un enlace, solo los de cuerdas distintas, y su suma es s
 (sumado entre todos los pares). Así las tres paredes muestran un número que no cambia. El signo depende del sentido en
 que se recorre cada cuerda: por eso las flechas aparecen junto con los signos.
 
+## Presentación de arcos
+
+El nudo dibujado en una grilla de *n* × *n*, con un tramo horizontal por fila y uno vertical por columna, siempre por
+arriba. Se arma en dos partes, y ninguna corta la cuerda:
+
+- `gridDrawing` pasa el nudo a tramos rectos. Endereza la cuerda sacando los vértices cuyo triángulo no atraviesa nada,
+  y cambia cada segmento por una escuadra, si en el triángulo del medio no hay nada. Donde el horizontal quedó por
+  arriba, gira el cruce un cuarto de vuelta.
+- `arcPresentation` achica la grilla: junta dos líneas unidas por un tramo cuando una puede correrse hasta la otra. Si
+  se traba, parte una línea en dos y mezcla. El azar tiene semilla: el mismo nudo da siempre la misma.
+
+La menor cantidad posible es el índice de arcos. En `tests/arc-presentation.test.js` se llega a él en todos los
+alternantes (cruces + 2) y tóricos (*p* + *q*) del catálogo, pero en general no se sabe si es la menor, y la página no
+lo afirma. `KnotSession` la calcula al cargar el nudo, unos 10 ms: relajarlo no lo cambia. Mientras se desata en 4D no
+se muestra, porque lo que se ve ya es otro.
+
 ## Movimientos de Reidemeister
 
 `ReidemeisterTracker` compara los cruces de un cuadro y el siguiente. Empareja los que se corrieron poco sobre la cuerda

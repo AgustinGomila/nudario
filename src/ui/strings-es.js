@@ -67,6 +67,11 @@ export const SPANISH = Object.freeze({
         return `Ahora: género ${genus}.${minimum === null ? '' : ` Ninguna puede tener menos de ${minimum}.`}`;
     },
     /** Uno por par de cuerdas; un nudo no tiene. */
+    /** `arcs`: ArcPresentation, o null si no es del nudo que se ve. */
+    arcs: Object.freeze({
+        count: (arcs) => (arcs ? plural(arcs.rows.length, 'arco', 'arcos') : '—'),
+        label: (count) => `Presentación con ${count} arcos: una grilla de ${count} filas y ${count} columnas`,
+    }),
     linking: (numbers) => (numbers.length ? numbers.map(signed).join(', ') : '—'),
     /** Cuenta todos los coloreos; los tres de un solo color existen siempre. */
     colorings: coloringsText,
@@ -263,6 +268,8 @@ export const SPANISH = Object.freeze({
         /** `repeats`: veces que la cuerda pasa por arriba dos veces seguidas. */
         alternation: (symbol, repeats) => (repeats === 0 ? `${symbol}: siempre alterna`
             : `${symbol}: ${plural(repeats, 'vez', 'veces')} pasa por arriba dos cruces seguidos`),
+        /** `count`: «5 arcos». `pairs`: qué columnas une cada fila. */
+        arcs: (symbol, count, pairs) => `${symbol}, con ${count}: ${pairs}`,
         celtic: Object.freeze({
             /** Por Layout: la cuenta de las cuerdas, sin muros. */
             plain: Object.freeze({

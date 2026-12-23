@@ -9,6 +9,7 @@ import {buildKnot, CATALOG, catalogEntry} from '../core/knots/catalog.js';
 import {MoveType} from '../core/topology/reidemeister.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {ActiveLayers, LAYERS} from './active-layers.js';
+import {arcPairs, drawArcs} from './arc-figure.js';
 import {knotText} from './knot-text.js';
 import {CssClass, ElementId, findElement, MOVE_COUNTERS, optionsOf, OptionGroup} from './page.js';
 import {polynomialText} from './polynomial-text.js';
@@ -64,6 +65,7 @@ const FOUR_CONTROLS = Object.freeze([ElementId.FOUR_PLAY, ElementId.FOUR_ANGLE, 
  * @property {ReturnType<typeof import('../core/topology/crossings.js').linkingNumbers>} linking
  * @property {boolean} intact — conserva el polinomio con el que empezó
  * @property {boolean} untangling — se lo desata en 4D: es normal que cambie
+ * @property {import('../core/topology/arc-presentation.js').ArcPresentation|null} arcs — null: no es del que se ve
  * @property {number} components
  * @property {number} length — de la cuerda, en lados
  */
@@ -93,6 +95,8 @@ export class ControlPanel {
         this._cards = new Map();
         /** Las casillas las está cambiando la app, y no quien la usa: no se guardan. */
         this._arranging = false;
+        /** @type {Measures['arcs']|undefined} — la que está dibujada; undefined: todavía nada */
+        this._arcs = undefined;
         this._tabs = new TopicTabs(this._element(ElementId.TOPICS), this._element(ElementId.PANEL),
             this._element(ElementId.PANEL_HIDE));
         this._layers = new ActiveLayers(document);
@@ -140,7 +144,7 @@ export class ControlPanel {
     }
 
     /** @param {Measures} measures */
-    showMeasures({polynomial, determinant, linking, colorings, intact, untangling, components}) {
+    showMeasures({polynomial, determinant, linking, colorings, intact, untangling, arcs, components}) {
         this._text(ElementId.MEASURE_COMPONENTS, String(components));
         this._text(ElementId.MEASURE_POLYNOMIAL, polynomialText(polynomial));
         this._text(ElementId.MEASURE_DETERMINANT, String(determinant));
@@ -148,6 +152,18 @@ export class ControlPanel {
         this._text(ElementId.MEASURE_COLORINGS, STRINGS.colorings(colorings));
         this._text(ElementId.MEASURE_INTACT, intact ? STRINGS.intact : untangling ? STRINGS.untangled : STRINGS.broken);
         this._element(ElementId.MEASURE_INTACT).classList.toggle(CssClass.BROKEN, !intact && !untangling);
+        this._showArcs(arcs);
+    }
+
+    /** @param {Measures['arcs']} arcs — la misma de antes no se dibuja de nuevo */
+    _showArcs(arcs) {
+        if (arcs === this._arcs) return;
+        this._arcs = arcs;
+        this._element(ElementId.ARCS).hidden = !arcs;
+        this._text(ElementId.MEASURE_ARCS, STRINGS.arcs.count(arcs));
+        if (!arcs) return;
+        drawArcs(this._element(ElementId.ARCS_DRAWING), arcs);
+        this._text(ElementId.ARCS_PAIRS, arcPairs(arcs));
     }
 
     /** @param {Object<number, number>} counts — movimientos de Reidemeister, por MoveType */

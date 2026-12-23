@@ -55,6 +55,8 @@ completa y funciona sin conexión.
 - Giro del nudo sobre el eje que se elija. Los dos giros tienen velocidad regulable.
 - El polinomio de Alexander paso a paso: arcos, una ecuación por cruce, matriz y determinante, sobre el nudo tal como
   está.
+- Presentación de arcos del nudo que se ve: el mismo nudo en una grilla, con tramos horizontales y verticales, y los
+  verticales siempre por arriba.
 - Un catálogo con los nudos primos de hasta diez cruces, los enlaces de hasta nueve y los tóricos. Se filtran por
   alternancia, tricoloridad, quiralidad y otros invariantes, y se agrupan por ellos. Cada uno se abre en 3D.
 - Dibujar un nudo a mano: la página dice cuál es, lo muestra en 3D y se puede compartir con su dirección.
@@ -78,7 +80,7 @@ src/
     geometry/  Curvas y distancia entre segmentos
     knots/     Nudo, generadores, catálogo; dibujos a mano, nudos célticos e identificación
     topology/  Cruces, diagramas, coloreos, número de enlace, polinomios de Alexander y de Jones,
-                 movimientos de Reidemeister, superficie de Seifert
+                 movimientos de Reidemeister, superficie de Seifert, presentación de arcos
     dynamics/  Relajación que conserva el nudo, y desatado en 4D
   render/      Cámara, tubo, paredes con diagramas, WebGL2, miniaturas, archivos STL y OBJ
   ui/          Barra de temas, panel, ventanas, recorridos, páginas de teoría y catálogo, textos por idioma y tema

@@ -54,6 +54,8 @@ screen and works offline.
   the fourth.
 - Rotation of the knot around the axis of your choice. Both rotations have adjustable speed.
 - The Alexander polynomial step by step: arcs, one equation per crossing, matrix and determinant, on the knot as it is.
+- Arc presentation of the knot in view: the same knot on a grid, with horizontal and vertical stretches, and the
+  vertical ones always on top.
 - A catalog with the prime knots with up to ten crossings, the prime links with up to nine and the torus knots. They can
   be filtered and grouped by alternation, three-colorability, chirality and other invariants. Each one opens in 3D.
 - Drawing a knot by hand: the page says which one it is, shows it in 3D, and it can be shared through its address.
@@ -77,7 +79,7 @@ src/
     geometry/  Curves and distance between segments
     knots/     Knot, generators, catalog; hand drawings, Celtic knots and identification
     topology/  Crossings, diagrams, colorings, linking number, Alexander and Jones polynomials,
-                 Reidemeister moves, Seifert surface
+                 Reidemeister moves, Seifert surface, arc presentation
     dynamics/  Relaxation that preserves the knot, and untying in 4D
   render/      Camera, tube, walls with diagrams, WebGL2, thumbnails, STL and OBJ files
   ui/          Topic bar, panel, windows, tours, theory and catalog pages, texts by language and theme

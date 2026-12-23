@@ -504,6 +504,60 @@
     ]
   },
   {
+    "seccion": "arcos",
+    "comienzo": "Todo nudo se puede dibujar",
+    "huella": "69314d6d1ff5",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://katlas.org/wiki/Arc_Presentations",
+      "tests/arc-presentation.test.js: una fila y una columna por lugar, y cada tramo de una sola cuerda"
+    ]
+  },
+  {
+    "seccion": "arcos",
+    "comienzo": "Los números dicen qué columnas",
+    "huella": "30471d0ae591",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://katlas.org/wiki/Arc_Presentations",
+      "src/ui/arc-figure.js"
+    ]
+  },
+  {
+    "seccion": "arcos",
+    "comienzo": "El nombre viene de otra",
+    "huella": "4fe195d467d1",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://arxiv.org/abs/1010.3005",
+      "https://katlas.org/wiki/Arc_Presentations"
+    ]
+  },
+  {
+    "seccion": "arcos",
+    "comienzo": "Un nudo tiene infinitas presentaciones,",
+    "huella": "d10b5d096251",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://arxiv.org/abs/1010.3005",
+      "https://arxiv.org/abs/1106.2723",
+      "https://arxiv.org/abs/1806.09719",
+      "https://knotinfo.org/descriptions/arc_index.html",
+      "tests/arc-presentation.test.js: tiene tantos arcos como el índice de arcos, donde se lo conoce"
+    ]
+  },
+  {
+    "seccion": "arcos",
+    "comienzo": "Para encontrar una con pocos,",
+    "huella": "2bbc6476e519",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "https://arxiv.org/abs/math/0208153",
+      "src/core/topology/arc-presentation.js",
+      "tests/arc-presentation.test.js: es el mismo nudo"
+    ]
+  },
+  {
     "seccion": "seifert",
     "comienzo": "Una película de jabón sobre",
     "huella": "3bd5bd165bb0",

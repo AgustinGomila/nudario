@@ -814,6 +814,33 @@ dd {
 
 /* ─── Polinomio paso a paso ──────────────────────────────────────────── */
 
+/* Una presentación de arcos, en casilleros de lado 1 */
+.arc-grid {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    max-height: 240px;
+    margin: 0 auto;
+}
+
+.arc-grid .strand {
+    fill: none;
+    stroke-width: 0.2;
+    stroke-linecap: round;
+}
+
+.arcs {
+    margin-top: 12px;
+}
+
+.arcs figcaption {
+    text-align: center;
+}
+
+.arcs + .actions {
+    margin-top: 14px;
+}
+
 dl + .actions {
     margin-top: 14px;
 }

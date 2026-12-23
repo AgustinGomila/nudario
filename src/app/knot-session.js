@@ -9,6 +9,7 @@ import {rotateVectors} from '../core/geometry/rotation.js';
 import {buildKnot} from '../core/knots/catalog.js';
 import {findEntry} from '../core/knots/entries.js';
 import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.js';
+import {arcPresentation} from '../core/topology/arc-presentation.js';
 import {threeColorings} from '../core/topology/coloring.js';
 import {linkingNumbers, simplestView} from '../core/topology/crossings.js';
 import {genusBound} from '../core/topology/seifert-surface.js';
@@ -28,6 +29,8 @@ export class KnotSession {
         this._relaxing = true;
         this._repulsion = Repulsion.NEAR;
         this._reference = [];
+        /** @type {import('../core/topology/arc-presentation.js').ArcPresentation|null} */
+        this._arcs = null;
     }
 
     /** Lo que está haciendo. @returns {import('./knot-modes.js').KnotMode|null} */
@@ -99,6 +102,8 @@ export class KnotSession {
         this._untangling = null;
         this._relaxation = new Relaxation(buildKnot(entry));
         this._reference = alexanderPolynomial(this.knot);
+        // Al relajarse sigue siendo el mismo nudo: alcanza con una, y así no cambia sola
+        this._arcs = arcPresentation(this.knot);
     }
 
     // ─── Arrastre ─────────────────────────────────────────────────────────
@@ -219,6 +224,7 @@ export class KnotSession {
             linking: linkingNumbers(crossings, knot.components.length),
             intact: polynomial.join() === this._reference.join(),
             untangling: this._untangling !== null,
+            arcs: this._untangling ? null : this._arcs,
             components: knot.components.length,
             length: knot.length(),
         };

@@ -53,6 +53,10 @@ export const ENGLISH = Object.freeze({
         if (genus === minimum) return `Now: genus ${genus}, the lowest possible.`;
         return `Now: genus ${genus}.${minimum === null ? '' : ` None can have less than ${minimum}.`}`;
     },
+    arcs: Object.freeze({
+        count: (arcs) => (arcs ? plural(arcs.rows.length, 'arc', 'arcs') : '—'),
+        label: (count) => `Presentation with ${count} arcs: a grid with ${count} rows and ${count} columns`,
+    }),
     linking: (numbers) => (numbers.length ? numbers.map(signed).join(', ') : '—'),
     colorings: coloringsText,
     alexander: Object.freeze({
@@ -228,6 +232,7 @@ export const ENGLISH = Object.freeze({
         }),
         alternation: (symbol, repeats) => (repeats === 0 ? `${symbol}: it always alternates`
             : `${symbol}: ${plural(repeats, 'time', 'times')} it goes over two crossings in a row`),
+        arcs: (symbol, count, pairs) => `${symbol}, with ${count}: ${pairs}`,
         celtic: Object.freeze({
             plain: Object.freeze({
                 panel: (columns, rows, ropes, summary) => `No walls, gcd(${columns}, ${rows}) = ${ropes}: ${summary}`,

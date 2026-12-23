@@ -109,6 +109,10 @@
     text-align: center;
 }
 
+.arc-figures figcaption {
+    margin-top: 8px;
+}
+
 .workbench {
     padding: 18px;
     border: 1px solid var(--line);
