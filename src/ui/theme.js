@@ -16,6 +16,7 @@ export const ColorProperty = Object.freeze({
     ARCS: Object.freeze(['--arc-1', '--arc-2', '--arc-3']),
     SIGNS: Object.freeze(['--sign-plus', '--sign-minus']),
     SEIFERT: Object.freeze(['--seifert-front', '--seifert-back']),
+    HEIGHTS: Object.freeze(['--height-below', '--height-zero', '--height-above']),
 });
 /** Valor máximo de cada componente en CSS. */
 const MAX_CHANNEL = 255;
@@ -39,7 +40,7 @@ export function chooseTheme(document, choice) {
  * Colores del tema en uso, RGB 0..1; `strandsCss`, como texto CSS.
  * @param {Document} document
  * @returns {{background: number[], strands: number[][], strandsCss: string[], arcs: number[][], signs: number[][],
- *   seifert: number[][], arrow: number[], wall: number[], grid: number[]}}
+ *   seifert: number[][], heights: number[][], arrow: number[], wall: number[], grid: number[]}}
  */
 export function readTheme(document) {
     // light-dark() se resuelve recién al usarse en una propiedad: hace falta un elemento
@@ -57,7 +58,7 @@ export function readTheme(document) {
         strands: strandsCss.map(parseRgb), strandsCss,
         arcs: ColorProperty.ARCS.map(rgb),
         signs: ColorProperty.SIGNS.map(rgb), arrow: rgb(ColorProperty.ARROW),
-        seifert: ColorProperty.SEIFERT.map(rgb),
+        seifert: ColorProperty.SEIFERT.map(rgb), heights: ColorProperty.HEIGHTS.map(rgb),
     };
     probe.remove();
     return theme;

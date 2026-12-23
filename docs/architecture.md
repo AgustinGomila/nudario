@@ -7,7 +7,7 @@
 
 | Capa     | Responsabilidad                                 | Pieza central                                               |
 |----------|-------------------------------------------------|-------------------------------------------------------------|
-| `core`   | Qué es un nudo, cómo se mueve, cómo se reconoce | `Knot`, `Relaxer`, `alexanderPolynomial`                    |
+| `core`   | Qué es un nudo, cómo se mueve, cómo se reconoce | `Knot`, `Relaxer`, `Untangler`, `alexanderPolynomial`       |
 | `render` | Dibujar un nudo que recibe                      | `KnotRenderer`, `TubeMesh`, `ProjectionRoom`, `OrbitCamera` |
 | `ui`     | Panel, carteles y textos                        | `ControlPanel`, `FloatingLabels`, `STRINGS`                 |
 | `app`    | Unir todo y decidir cuándo simular              | `App`, `KnotSession`, `PointerControls`                     |
@@ -129,6 +129,22 @@ con ángulo 0 y con 2π se ve exactamente el nudo en reposo.
 
 Se descartó la proyección estereográfica, que no deja que la cuerda se atraviese. Girando en un solo plano, los nudos que
 van sobre un toro se deslizan sobre sí mismos y parecen girar en 3D; y con el eje afuera el giro es casi uno común.
+
+## Desatar en 4D
+
+`Untangler` agrega a cada vértice una altura en w y mueve la cuerda en cuatro dimensiones. La garantía es la de la
+relajación: la franja entre dos lados también existe ahí, así que la cuerda nunca se toca. Lo que se ve es la proyección,
+sin w, donde los tramos sí se atraviesan.
+
+- Relajar sin más no alcanza: quedarse en w = 0 también es un equilibrio, y el trébol no salía de ahí. Por eso primero
+  sube: cada punto va a una altura propia, por una mitad de la cuerda hacia arriba y por la otra hacia abajo. A cada altura
+  quedan solo dos puntos, y nada impide que la cuerda se redondee.
+- Cada cuerda va hacia el círculo de su primer armónico. Con rigidez a distancia también se abría, pero se arrugaba.
+- Las cuerdas de un enlace se separan antes de bajar. Si bajaran una sobre otra, quedarían enganchadas de nuevo.
+- La subida tiene un movimiento máximo mucho menor: sin él, el nudo se deshace en menos de medio segundo.
+- El color va de `--height-below` a `--height-above`, y distingue más cerca de w = 0, que es donde los tramos se cruzan.
+- Trabaja sobre una copia: al apagarlo vuelve el nudo como estaba. Los datos y la superficie son de lo que se ve
+  (`KnotSession.studiedKnot`), porque interesa ver cómo el polinomio pasa a 1.
 
 ## Girar el nudo o la vista
 

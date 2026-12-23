@@ -20,6 +20,8 @@ export const ElementId = Object.freeze({
     CATALOG: 'catalog',
     RELAX_TOGGLE: 'relax-toggle',
     RESTART: 'restart',
+    UNTANGLE: 'untangle',
+    HEIGHT_SCALE: 'height-scale',
     SPEED: 'speed',
     RADIUS: 'radius',
     WALLS: 'walls',

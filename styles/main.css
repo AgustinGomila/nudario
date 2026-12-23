@@ -22,6 +22,10 @@
     --sign-minus: light-dark(#7a3aa8, #c08bf0);
     --seifert-front: light-dark(#e2b04a, #d9a83f);
     --seifert-back: light-dark(#9a86c9, #8d79c4);
+    /* altura en la cuarta dimensión */
+    --height-below: light-dark(#1c5fc4, #4c8dff);
+    --height-zero: light-dark(#a9a59b, #b9bcc2);
+    --height-above: light-dark(#d2432f, #ff6a4d);
     --error: light-dark(#b3261e, #f28b82);
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     color-scheme: light dark;
@@ -653,4 +657,19 @@ dl + .actions {
     .catalog {
         grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
     }
+}
+
+/* ─── Altura en 4D ───────────────────────────────────────────────────── */
+
+.height-scale {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 12px;
+    background: linear-gradient(90deg, var(--height-below), var(--height-zero), var(--height-above)) top / 100% 8px no-repeat;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.height-scale[hidden] {
+    display: none;
 }

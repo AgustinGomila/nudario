@@ -32,6 +32,8 @@ const LIGHT = Object.freeze([-0.35, 0.75, 0.56]);   // relativa a la cámara: de
  * @property {number[][]} seifertColors — ídem, uno por cara de la superficie
  * @property {number} seifertOpacity — 0..1
  * @property {{point: number[], radius: number}|null} highlight
+ * @property {Float64Array|null} heights — altura en w de cada vértice, −1..1, para colorear según ella; null: no se usa
+ * @property {number[][]} heightColors — RGB 0..1: abajo, en w = 0 y arriba
  */
 
 export class KnotRenderer {
@@ -85,7 +87,7 @@ export class KnotRenderer {
     render(camera, style, room = null, seifert = null) {
         const gl = this._gl, {program, uniforms: u} = this._tube;
         if (!this._mesh || gl.isContextLost()) return;
-        this._mesh.update(style.radius);
+        this._mesh.update(style.radius, style.heights);
 
         gl.viewport(0, 0, this.canvas.width, this.canvas.height);
         gl.clearColor(...style.background, 1);
@@ -105,6 +107,8 @@ export class KnotRenderer {
         gl.uniform3fv(u.uLight, light);
         gl.uniform3fv(u.uBackground, style.background);
         setStrandColor(gl, u, style);
+        gl.uniform1i(u.uByHeight, style.heights ? 1 : 0);
+        gl.uniform3fv(u.uHeightColors, style.heightColors.flat());
         gl.uniform4fv(u.uHighlight, style.highlight ? [...style.highlight.point, style.highlight.radius] : NO_HIGHLIGHT);
         const reach = this._knot.radius();
         gl.uniform2f(u.uDepthRange, camera.distance - VEIL_START * reach, camera.distance + reach);

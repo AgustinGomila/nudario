@@ -68,3 +68,35 @@ test('polinomio como texto', () => {
     assert.equal(polynomialText([1]), '1');
     assert.equal(polynomialText([]), '0');
 });
+
+test('desatar en 4D cambia lo que se ve, y al apagarlo vuelve el nudo de antes', () => {
+    const s = session();
+    s.advance(200, Infinity, () => 0);
+    s.relaxing = false;
+    s.setUntangling(true);
+    assert.equal(s.phase, Phase.UNTANGLING);
+    const {steps} = s, before = s.restingKnot.positions.slice();
+    assert.equal(steps, 0);
+    s.grab(0, [30, 0, 0]);
+    assert.equal(s.grabbedVertex, null, 'no se tira de una proyección');
+    s.advance(20000, Infinity, () => 0);
+    assert.equal(s.phase, Phase.UNTANGLED);
+    assert.equal(s.active, false);
+    assert.deepEqual([s.measure().polynomial, s.measure().intact, s.measure().untangling], [[1], false, true]);
+    s.setUntangling(false);
+    assert.deepEqual(s.knot.positions, before);
+    assert.equal(s.steps, 200);
+    assert.equal(s.measure().intact, true);
+});
+
+test('girar en 4D y desatar se excluyen', () => {
+    const s = session();
+    s.setFour(true);
+    s.setUntangling(true);
+    assert.equal(s.four, null);
+    s.setFour(true);
+    assert.equal(s.untangler, null);
+    s.setUntangling(true);
+    s.load('hopf');
+    assert.equal(s.untangler, null);
+});

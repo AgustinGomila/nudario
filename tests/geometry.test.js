@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {closedLength, resampleClosed, sampleClosed} from '../src/core/geometry/curves.js';
-import {segmentDistance} from '../src/core/geometry/segments.js';
+import {segmentDistance, segmentDistance4} from '../src/core/geometry/segments.js';
 import {random} from './helpers.js';
 
 const distance = (...points) => segmentDistance(Float64Array.from(points.flat()), 0, 1, 2, 3);
@@ -38,4 +38,12 @@ test('el remuestreo reparte los puntos a igual distancia y conserva el largo', (
     assert.equal(points.length, 100);
     assert.ok(Math.max(...gaps) / Math.min(...gaps) < 1.02);
     assert.ok(Math.abs(closedLength(points) / closedLength(ellipse) - 1) < 0.002);
+});
+
+test('en cuatro dimensiones, la altura separa a dos segmentos que se cruzan', () => {
+    const contact = new Float64Array(6);
+    const at = (w) => segmentDistance4(Float64Array.of(-1, 0, 0, 0, 1, 0, 0, 0, 0, -1, 0, w, 0, 1, 0, w), 0, 1, 2, 3, contact);
+    assert.equal(at(0), 0);
+    assert.equal(at(2), 2);
+    assert.deepEqual([...contact], [0.5, 0.5, 0, 0, 0, -2]);
 });

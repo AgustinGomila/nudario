@@ -53,7 +53,7 @@ export class App {
             session: this.session, view: this.view, theme: this.theme,
             onSelect: (id) => this.load(id),
             onRecenter: () => this.camera.recenter(),
-            onExplain: () => this.alexander.show(this.session.restingKnot, STRINGS.knots[this.session.entry.id].name),
+            onExplain: () => this.alexander.show(this.session.studiedKnot, STRINGS.knots[this.session.entry.id].name),
             onTheme: (choice) => {
                 chooseTheme(document, choice);
                 this._refreshTheme(document);
@@ -119,6 +119,7 @@ export class App {
             session.fourAngle = (session.fourAngle + view.fourSpeed * seconds) % (2 * Math.PI);
         }
         this.panel.showFour(session.four !== null, session.fourAngle);
+        this.panel.showUntangling(session.untangler !== null);
         if (session.knot !== this._drawnKnot) {
             this._drawnKnot = session.knot;
             this.renderer.setKnot(session.knot);
@@ -136,6 +137,7 @@ export class App {
             colors: this.theme.strands, arcColors: this.theme.arcs,
             seifertColors: this.theme.seifert, seifertOpacity: view.seifertOpacity,
             signColors: this.theme.signs, arrow: this.theme.arrow, background: this.theme.background,
+            heights: session.untangler?.heights ?? null, heightColors: this.theme.heights,
             wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
         }, view.walls ? this.room : null, this._updateSurface());
         this._showWallLabels();
@@ -148,7 +150,7 @@ export class App {
     /** La superficie para dibujar; null si no se pidió. */
     _updateSurface() {
         const {session, surface, view} = this;
-        if (view.seifert) surface.update(session.restingKnot, session.frame, performance.now() + SURFACE_BUDGET_MS);
+        if (view.seifert) surface.update(session.studiedKnot, session.frame, performance.now() + SURFACE_BUDGET_MS);
         else surface.forget();
         this.panel.showSurface(surface.surface?.shape ?? null, session.genusBound);
         if (!view.seifert) return null;
@@ -157,11 +159,11 @@ export class App {
     }
 
     /**
-     * Habitación y cámara siguen el tamaño del nudo; en 4D, el de toda la vuelta, para que no se muevan.
+     * Habitación y cámara siguen el tamaño del nudo; al girar en 4D, el de toda la vuelta, para que no se muevan.
      * @param {boolean} [immediate] — sin acercarse de a poco
      */
     _fitView(immediate = false) {
-        const radius = this.session.four?.radius ?? this.session.restingKnot.radius();
+        const radius = this.session.four?.radius ?? this.session.knot.radius();
         this.room.fit(radius, immediate);
         this.camera.follow(this.view.walls ? this.room.viewRadius : radius, immediate);
     }

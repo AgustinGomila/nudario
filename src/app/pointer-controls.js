@@ -118,7 +118,7 @@ export class PointerControls {
      * @param {PointerEvent} e
      */
     _pick(e) {
-        if (this._session.four) return null;   // en 4D el nudo está quieto: no hay de qué tirar
+        if (!this._session.graspable) return null;
         const {width, height} = this._canvas.getBoundingClientRect();
         const {x, y} = this._normalized(e);
         const max = PICK_DISTANCE[e.pointerType] ?? PICK_DISTANCE.mouse;

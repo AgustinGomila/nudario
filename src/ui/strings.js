@@ -31,7 +31,7 @@ export const STRINGS = Object.freeze({
     }),
     /** Por valor de Phase (app/knot-session.js). */
     phases: Object.freeze({relaxing: 'Relajando', settled: 'Acomodado', paused: 'En pausa', held: 'Frenado en un movimiento',
-        four: 'Girando en 4D, sin relajarse'}),
+        four: 'Girando en 4D, sin relajarse', untangling: 'Desatándose en 4D', untangled: 'Desatado en 4D'}),
     steps: (n) => `${n.toLocaleString('es')} pasos`,
     /**
      * Etiqueta de una pared. `uncolored`: se pidió colorearla y no se puede. `signSum`: suma de los signos,
@@ -97,4 +97,6 @@ export const STRINGS = Object.freeze({
     relax: 'Relajar',
     intact: 'Sí',
     broken: 'No: la cuerda se atravesó',
+    /** En lugar de `broken`, cuando se lo desató a propósito. */
+    untangled: 'No: en 4D se desató',
 });

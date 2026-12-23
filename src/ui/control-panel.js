@@ -47,6 +47,8 @@ const FOUR_CONTROLS = Object.freeze([ElementId.FOUR_PLAY, ElementId.FOUR_ANGLE, 
  * @property {Object|null} four — null: no está en 4D
  * @property {number} fourAngle — radianes
  * @property {(on: boolean) => void} setFour
+ * @property {Object|null} untangler — null: no se está desatando
+ * @property {(on: boolean) => void} setUntangling
  */
 
 /**
@@ -57,6 +59,7 @@ const FOUR_CONTROLS = Object.freeze([ElementId.FOUR_PLAY, ElementId.FOUR_ANGLE, 
  * @property {number} colorings — cuántos coloreos con tres colores
  * @property {ReturnType<typeof import('../core/topology/crossings.js').linkingNumbers>} linking
  * @property {boolean} intact — conserva el polinomio con el que empezó
+ * @property {boolean} untangling — se lo desata en 4D: es normal que cambie
  * @property {number} components
  * @property {number} length — de la cuerda, en lados
  */
@@ -118,14 +121,14 @@ export class ControlPanel {
     }
 
     /** @param {Measures} measures */
-    showMeasures({polynomial, determinant, linking, colorings, intact, components}) {
+    showMeasures({polynomial, determinant, linking, colorings, intact, untangling, components}) {
         this._text(ElementId.MEASURE_COMPONENTS, String(components));
         this._text(ElementId.MEASURE_POLYNOMIAL, polynomialText(polynomial));
         this._text(ElementId.MEASURE_DETERMINANT, String(determinant));
         this._text(ElementId.MEASURE_LINKING, STRINGS.linking(linking));
         this._text(ElementId.MEASURE_COLORINGS, STRINGS.colorings(colorings));
-        this._text(ElementId.MEASURE_INTACT, intact ? STRINGS.intact : STRINGS.broken);
-        this._element(ElementId.MEASURE_INTACT).classList.toggle(CssClass.BROKEN, !intact);
+        this._text(ElementId.MEASURE_INTACT, intact ? STRINGS.intact : untangling ? STRINGS.untangled : STRINGS.broken);
+        this._element(ElementId.MEASURE_INTACT).classList.toggle(CssClass.BROKEN, !intact && !untangling);
     }
 
     /** @param {Object<number, number>} counts — movimientos de Reidemeister, por MoveType */
@@ -146,6 +149,13 @@ export class ControlPanel {
         this._element(ElementId.RELAX_TOGGLE).disabled = on;
         const degrees = String(Math.round(angle / DEGREE));
         if (this._element(ElementId.FOUR_ANGLE).value !== degrees) this._element(ElementId.FOUR_ANGLE).value = degrees;
+    }
+
+    /** @param {boolean} on — se está desatando en 4D, o ya se desató */
+    showUntangling(on) {
+        this._element(ElementId.UNTANGLE).checked = on;
+        this._element(ElementId.HEIGHT_SCALE).hidden = !on;
+        for (const option of optionsOf(this._document, OptionGroup.REPULSION)) option.disabled = on;
     }
 
     _buildCatalog() {
@@ -181,6 +191,7 @@ export class ControlPanel {
         this._bindChoice(OptionGroup.ROTATION_AXIS, view.rotationAxis, (v) => this._setView('rotationAxis', v));
         this._enableControls();
 
+        this._bindCheck(ElementId.UNTANGLE, session.untangler !== null, (v) => session.setUntangling(v));
         this._bindCheck(ElementId.FOUR, session.four !== null, (v) => session.setFour(v));
         this._bindNumber(ElementId.FOUR_ANGLE, 0, (degrees) => {
             session.fourAngle = degrees * DEGREE;

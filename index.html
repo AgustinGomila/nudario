@@ -51,6 +51,11 @@
             <label><input name="repulsion" type="radio" value="far"><span>Lejana</span></label>
         </fieldset>
         <p class="hint">La cercana acomoda el nudo. La lejana lo abre más y ayuda a desenredar.</p>
+        <label class="check"><input id="untangle" type="checkbox"><span>Desatar en 4D</span></label>
+        <p class="hint">En cuatro dimensiones no hay nudos: dos tramos que acá chocarían pasan uno al lado del otro si están a
+            distinta altura en w. Acá parece que se atraviesan, pero no se tocan nunca. Al apagarlo vuelve el nudo de
+            antes.</p>
+        <p class="height-scale" hidden id="height-scale"><span>w &lt; 0</span><span>w = 0</span><span>w &gt; 0</span></p>
         <label class="field"><span>Velocidad</span><input id="speed" max="30" min="1" step="1" type="range"></label>
         <label class="field"><span>Grosor</span><input id="radius" max="0.8" min="0.1" step="0.02" type="range"></label>
     </section>

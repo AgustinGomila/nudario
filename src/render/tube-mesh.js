@@ -14,8 +14,8 @@ import {floatsOf} from './vertex-layout.js';
 const SUBDIVISIONS = 3;
 const SIDES = 16;
 
-/** Cada vértice: posición; normal; avance 0..1 sobre la curva y componente. En floats por atributo. */
-export const VERTEX_LAYOUT = Object.freeze([3, 3, 2]);
+/** Cada vértice: posición; normal; avance 0..1 sobre la curva, componente y altura en w. En floats por atributo. */
+export const VERTEX_LAYOUT = Object.freeze([3, 3, 3]);
 export const VERTEX_FLOATS = floatsOf(VERTEX_LAYOUT);
 /** Dos triángulos por cara. */
 const FACE_INDICES = 6;
@@ -38,13 +38,14 @@ export class TubeMesh {
     /**
      * Rehace los vértices con las posiciones actuales del nudo.
      * @param {number} radius — del tubo, en lados
+     * @param {Float64Array|null} [heights] — altura en w de cada vértice del nudo, −1..1; null: todas 0
      */
-    update(radius) {
+    update(radius, heights = null) {
         this._smooth();
         this._knot.components.forEach(({start, count}, c) => {
             const from = start * SUBDIVISIONS, rings = count * SUBDIVISIONS;
             this._transport(from, rings);
-            this._emit(from, rings, c, radius, this._closingTwist(from, rings));
+            this._emit(from, rings, c, radius, this._closingTwist(from, rings), heights);
         });
     }
 
@@ -99,13 +100,14 @@ export class TubeMesh {
      * @param {number} component
      * @param {number} radius — del tubo
      * @param {number} twist — lo que hay que torcerlo en total para que cierre, en radianes
+     * @param {Float64Array|null} heights — de update()
      */
-    _emit(from, rings, component, radius, twist) {
+    _emit(from, rings, component, radius, twist, heights) {
         const {_path: p, _tangent: t, _normal: n, vertices: out} = this;
         let v = (from + component) * SIDES * VERTEX_FLOATS;
         for (let k = 0; k <= rings; k++) {
             const closing = k === rings, o = 3 * (closing ? from : from + k);
-            const [bx, by, bz] = binormal(t, n, o);
+            const [bx, by, bz] = binormal(t, n, o), height = heights ? this._heightAt(heights, o / 3) : 0;
             for (let s = 0; s < SIDES; s++) {
                 const angle = 2 * Math.PI * s / SIDES + (closing ? 0 : twist * k / rings);
                 const cos = Math.cos(angle), sin = Math.sin(angle);
@@ -118,8 +120,19 @@ export class TubeMesh {
                 out[v++] = nz;
                 out[v++] = k / rings;
                 out[v++] = component;
+                out[v++] = height;
             }
         }
+    }
+
+    /**
+     * Altura de un anillo, entre las de los dos vértices del nudo que lo rodean.
+     * @param {Float64Array} heights
+     * @param {number} ring
+     */
+    _heightAt(heights, ring) {
+        const vertex = Math.floor(ring / SUBDIVISIONS), t = ring / SUBDIVISIONS - vertex;
+        return (1 - t) * heights[vertex] + t * heights[this._knot.next[vertex]];
     }
 }
 
