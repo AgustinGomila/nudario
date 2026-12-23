@@ -109,7 +109,10 @@ export class FourTurn {
     }
 }
 
-/** Centro de la caja que lo contiene, y distancia de ahí al punto más lejano. */
+/**
+ * Centro de la caja que lo contiene, y distancia de ahí al punto más lejano.
+ * @param {Float64Array} p — xyz de cada punto
+ */
 function box(p) {
     const low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
     for (let i = 0; i < p.length; i++) {

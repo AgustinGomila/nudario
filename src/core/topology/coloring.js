@@ -34,7 +34,11 @@ export function usesOneColor(coloring) {
     return coloring.every((c) => c === coloring[0]);
 }
 
-/** Base de las soluciones de rows · x = 0 módulo 3 (Gauss–Jordan). Modifica `rows`. */
+/**
+ * Base de las soluciones de rows · x = 0 módulo 3 (Gauss–Jordan). Modifica `rows`.
+ * @param {number[][]} rows — coeficientes 0..2
+ * @param {number} columns — cantidad de incógnitas
+ */
 function kernel(rows, columns) {
     const pivots = [], free = [];
     for (let column = 0; column < columns; column++) {

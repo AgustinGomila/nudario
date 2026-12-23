@@ -17,7 +17,10 @@ const DIRECTIONS = [
     [0.613, 0.571, 0.547], [-0.587, 0.631, 0.507], [0.523, -0.617, 0.589], [0.557, 0.601, -0.573],
 ];
 
-/** Dos vectores unitarios que con `direction` forman una base ortonormal derecha. */
+/**
+ * Dos vectores unitarios que con `direction` forman una base ortonormal derecha.
+ * @param {number[]} direction — hacia el observador; no hace falta que sea unitaria
+ */
 export function viewBasis(direction) {
     const norm = Math.hypot(...direction);
     const z = direction.map((v) => v / norm);
@@ -70,6 +73,7 @@ export function findCrossings(knot, direction) {
 
 /**
  * La vista con menos cruces entre las candidatas: para calcular invariantes, que no dependen de ella.
+ * @param {import('../knots/knot.js').Knot} knot
  * @returns {{direction: number[], crossings: Crossing[]}}
  */
 export function simplestView(knot) {
@@ -77,7 +81,12 @@ export function simplestView(knot) {
         .reduce((best, candidate) => (candidate.crossings.length < best.crossings.length ? candidate : best));
 }
 
-/** Número de enlace entre dos componentes: media suma de los signos de sus cruces. */
+/**
+ * Número de enlace entre dos componentes: media suma de los signos de sus cruces.
+ * @param {Crossing[]} crossings — de una misma vista
+ * @param {number} a — una componente
+ * @param {number} b — la otra
+ */
 export function linkingNumber(crossings, a, b) {
     let sum = 0;
     for (const {overComponent: o, underComponent: u, sign} of crossings) {
@@ -86,7 +95,11 @@ export function linkingNumber(crossings, a, b) {
     return sum / 2;
 }
 
-/** Los de todos los pares de componentes: 0 con 1, 0 con 2, 1 con 2… */
+/**
+ * Los de todos los pares de componentes: 0 con 1, 0 con 2, 1 con 2…
+ * @param {Crossing[]} crossings — de una misma vista
+ * @param {number} componentCount
+ */
 export function linkingNumbers(crossings, componentCount) {
     const numbers = [];
     for (let a = 0; a < componentCount; a++) {
@@ -98,6 +111,8 @@ export function linkingNumbers(crossings, componentCount) {
 /**
  * Cruces cuyo signo se muestra: en un enlace, solo los de cuerdas distintas. La suma de esos es el doble
  * del número de enlace; la de un nudo depende del diagrama.
+ * @param {Crossing[]} crossings
+ * @param {number} componentCount
  * @returns {{crossings: Crossing[], sum: number}}
  */
 export function signedCrossings(crossings, componentCount) {
@@ -105,12 +120,22 @@ export function signedCrossings(crossings, componentCount) {
     return {crossings: shown, sum: shown.reduce((sum, {sign}) => sum + sign, 0)};
 }
 
+/**
+ * Coordenadas de cada vértice en la base de la vista; `z` crece hacia el observador.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {ReturnType<typeof viewBasis>} basis
+ */
 function project({positions: p, vertexCount: n}, {right, up, toward}) {
     const along = (axis) => Float64Array.from({length: n}, (_, i) =>
         p[3 * i] * axis[0] + p[3 * i + 1] * axis[1] + p[3 * i + 2] * axis[2]);
     return {x: along(right), y: along(up), z: along(toward)};
 }
 
+/**
+ * Producto vectorial.
+ * @param {number[]} a
+ * @param {number[]} b
+ */
 function cross(a, b) {
     return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }

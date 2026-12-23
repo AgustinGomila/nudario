@@ -31,7 +31,12 @@ export function toFrame(vectors, frame) {
     return own;
 }
 
-/** La vuelta de toFrame, escrita en `out`. */
+/**
+ * La vuelta de toFrame, escrita en `out`.
+ * @param {Float64Array} own — xyz de cada vector, en los otros ejes
+ * @param {Float64Array} frame — esos ejes, uno detrás de otro, vistos desde la escena
+ * @param {Float64Array} out — recibe xyz en los ejes de la escena
+ */
 export function fromFrame(own, frame, out) {
     for (let i = 0; i < own.length; i += 3) {
         const [x, y, z] = [own[i], own[i + 1], own[i + 2]];

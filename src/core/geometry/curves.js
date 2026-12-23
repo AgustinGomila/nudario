@@ -7,7 +7,12 @@
 
 /** @typedef {[number, number, number]} Point */
 
-/** Muestrea una función de período 2π. @returns {Point[]} */
+/**
+ * Muestrea una función de período 2π.
+ * @param {(t: number) => Point} curve
+ * @param {number} count — cantidad de puntos
+ * @returns {Point[]}
+ */
 export function sampleClosed(curve, count) {
     return Array.from({length: count}, (_, i) => curve(2 * Math.PI * i / count));
 }
@@ -46,6 +51,11 @@ export function resampleClosed(points, count) {
     return result;
 }
 
+/**
+ * Resta de dos puntos.
+ * @param {Point} a
+ * @param {Point} b
+ */
 function difference(a, b) {
     return [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 }

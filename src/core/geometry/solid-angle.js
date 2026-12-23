@@ -101,7 +101,11 @@ export class SolidAngle {
     }
 }
 
-/** La misma curva sin los vértices que se apartan poco de la recta entre los que quedan. */
+/**
+ * La misma curva sin los vértices que se apartan poco de la recta entre los que quedan.
+ * @param {Float64Array} p — xyz de cada punto, con el primero repetido al final
+ * @param {number} tolerance — cuánto puede apartarse un vértice que se quita
+ */
 function simplified(p, tolerance) {
     const kept = [p[0], p[1], p[2]], last = p.length / 3 - 1;
     for (let from = 0; from < last;) {
@@ -113,6 +117,13 @@ function simplified(p, tolerance) {
     return Float64Array.from(kept);
 }
 
+/**
+ * Si los puntos intermedios están cerca de la recta entre dos puntos.
+ * @param {Float64Array} p — xyz de cada punto
+ * @param {number} from — índice del primero
+ * @param {number} to — índice del último
+ * @param {number} tolerance — distancia máxima a la recta
+ */
 function fits(p, from, to, tolerance) {
     const a = 3 * from, b = 3 * to, x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2];
     const square = x * x + y * y + z * z;

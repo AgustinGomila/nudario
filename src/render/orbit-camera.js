@@ -44,11 +44,20 @@ export class OrbitCamera {
         this._following = true;
     }
 
+    /**
+     * Gira alrededor del nudo.
+     * @param {number} dYaw — radianes, hacia los costados
+     * @param {number} dPitch — ídem, hacia arriba o abajo; no pasa de los polos
+     */
     rotate(dYaw, dPitch) {
         this.yaw += dYaw;
         this.pitch = Math.max(-MAX_PITCH, Math.min(MAX_PITCH, this.pitch + dPitch));
     }
 
+    /**
+     * Se acerca o se aleja, y deja de seguir el tamaño del nudo.
+     * @param {number} factor — de la distancia: menos de 1 acerca
+     */
     zoom(factor) {
         this._following = false;
         this.distance = Math.max(ZOOM_RANGE[0], Math.min(ZOOM_RANGE[1], this.distance * factor));
@@ -68,6 +77,7 @@ export class OrbitCamera {
 
     /**
      * Punto del espacio a coordenadas de pantalla normalizadas.
+     * @param {number[]} point — xyz
      * @returns {{x: number, y: number, depth: number}} x, y en −1..1 (y hacia arriba)
      */
     project(point) {
@@ -78,7 +88,12 @@ export class OrbitCamera {
         return {x: along(right) * scale / this.aspect, y: along(up) * scale, depth};
     }
 
-    /** Inversa de project(): el punto que se ve en (x, y) a esa profundidad. */
+    /**
+     * Inversa de project(): el punto que se ve en (x, y) a esa profundidad.
+     * @param {number} x — −1..1
+     * @param {number} y — −1..1, hacia arriba
+     * @param {number} depth — distancia a la cámara, según hacia dónde mira
+     */
     unproject(x, y, depth) {
         const {right, up, back} = this.basis;
         const h = depth * Math.tan(FOV / 2);

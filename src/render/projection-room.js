@@ -53,7 +53,11 @@ export class ProjectionRoom {
         return VIEW_RADIUS * this.halfSize;
     }
 
-    /** Ajusta el tamaño al nudo. */
+    /**
+     * Ajusta el tamaño al nudo.
+     * @param {number} knotRadius
+     * @param {boolean} [immediate] — de una vez, y no de a poco
+     */
     fit(knotRadius, immediate = false) {
         this.halfSize += (immediate ? 1 : FOLLOW) * (SIZE * knotRadius - this.halfSize);
         this.halfSize = Math.max(this.halfSize, MIN_SIZE * knotRadius);
@@ -91,7 +95,12 @@ export class ProjectionRoom {
         for (const tracker of this._trackers) tracker.forget();
     }
 
-    /** Lugar sobre una pared de un punto de la cuerda (vértice + fracción). */
+    /**
+     * Lugar sobre una pared de un punto de la cuerda (vértice + fracción).
+     * @param {ProjectionRoom['walls'][number]} wall
+     * @param {import('../core/knots/knot.js').Knot} knot
+     * @param {number} at
+     */
     wallPoint(wall, knot, at) {
         const point = [0, 0, 0], vertex = Math.floor(at);
         smoothPoint(knot, vertex, at - vertex, point);
@@ -99,7 +108,10 @@ export class ProjectionRoom {
         return point;
     }
 
-    /** Dónde va la etiqueta de una pared: la esquina que da hacia la cámara. */
+    /**
+     * Dónde va la etiqueta de una pared: la esquina que da hacia la cámara.
+     * @param {ProjectionRoom['walls'][number]} wall
+     */
     labelPoint(wall) {
         const point = this.walls.map(({side}) => side * LABEL_AT * this.halfSize);
         point[wall.axis] = -wall.side * this.halfSize;
@@ -107,6 +119,12 @@ export class ProjectionRoom {
     }
 }
 
+/**
+ * De 0 a 1 entre dos valores, con entrada y salida suaves.
+ * @param {number} from
+ * @param {number} to
+ * @param {number} v
+ */
 function smoothstep(from, to, v) {
     const t = Math.max(0, Math.min(1, (v - from) / (to - from)));
     return t * t * (3 - 2 * t);

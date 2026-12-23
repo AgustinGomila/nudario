@@ -20,7 +20,10 @@ const Stage = Object.freeze({
     ARCS: 'arcs', CROSSINGS: 'crossings', MATRIX: 'matrix', DETERMINANT: 'determinant', CHECK: 'check',
 });
 
-/** A, B… Z, A1, B1… */
+/**
+ * A, B… Z, A1, B1…
+ * @param {number} k — número del cruce, desde 0
+ */
 const crossingName = (k) => String.fromCharCode(65 + k % 26) + (k < 26 ? '' : Math.floor(k / 26));
 
 export class AlexanderDialog {
@@ -67,6 +70,10 @@ export class AlexanderDialog {
         this._dialog.showModal();
     }
 
+    /**
+     * Muestra un paso de la explicación.
+     * @param {number} index — en `_sequence`; si se pasa, queda en la punta
+     */
     _go(index) {
         this._current = Math.max(0, Math.min(this._sequence.length - 1, index));
         const {stage, crossing} = this._sequence[this._current];
@@ -96,6 +103,10 @@ export class AlexanderDialog {
         ];
     }
 
+    /**
+     * La ecuación de un cruce, y la matriz hasta él.
+     * @param {number|null} crossing — null: el diagrama no tiene
+     */
     _crossing(crossing) {
         if (crossing === null) return [this._paragraph(TEXT.noCrossings)];
         const relation = this._steps.relations[crossing], repeated = new Set(ROLES.map((r) => relation[r])).size < 3;
@@ -171,18 +182,30 @@ export class AlexanderDialog {
         return wrap;
     }
 
+    /**
+     * @param {string} text
+     * @param {string} [className]
+     */
     _paragraph(text, className = '') {
         const paragraph = this._create('p', className);
         paragraph.textContent = text;
         return paragraph;
     }
 
+    /**
+     * @param {'th'|'td'} name
+     * @param {string} text
+     */
     _cell(name, text) {
         const cell = this._document.createElement(name);
         cell.textContent = text;
         return cell;
     }
 
+    /**
+     * @param {string} name — etiqueta HTML
+     * @param {string} [className]
+     */
     _create(name, className) {
         const element = this._document.createElement(name);
         if (className) element.className = className;

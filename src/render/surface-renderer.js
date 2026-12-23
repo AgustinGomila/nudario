@@ -115,7 +115,12 @@ export class SurfaceRenderer {
         gl.bindVertexArray(null);
     }
 
-    /** Deja en `_depth` la profundidad de la capa de adelante. */
+    /**
+     * Deja en `_depth` la profundidad de la capa de adelante.
+     * @param {number} count — índices a dibujar, de los que ya están cargados
+     * @param {Float32Array} viewProjection
+     * @param {Float64Array} frame — los ejes en que está la superficie
+     */
     _drawDepth(count, viewProjection, frame) {
         const gl = this._gl, {program, uniforms: u} = this._depthProgram;
         const width = gl.drawingBufferWidth, height = gl.drawingBufferHeight, size = `${width}x${height}`;
@@ -140,7 +145,11 @@ export class SurfaceRenderer {
     }
 }
 
-/** Los triángulos ordenados del más lejano al más cercano: la transparencia depende del orden. */
+/**
+ * Los triángulos ordenados del más lejano al más cercano: la transparencia depende del orden.
+ * @param {{positions: Float32Array, triangles: Uint32Array}} surface
+ * @param {number[]} eye — en los ejes de la superficie
+ */
 export function farthestFirst({positions: p, triangles}, [ex, ey, ez]) {
     const count = triangles.length / 3, distance = new Float32Array(count);
     for (let t = 0; t < count; t++) {

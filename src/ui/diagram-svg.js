@@ -8,7 +8,10 @@ const LINE = 0.016, LABEL = 0.027, BESIDE = 0.055, MARGIN = 0.07, BARB = 0.036;
 /** Lugar de la flecha sobre su arco; el número va en la mitad. */
 const ARROW_AT = 0.78;
 
-/** Corte de los arcos para este dibujo, en unidades del nudo. */
+/**
+ * Corte de los arcos para este dibujo, en unidades del nudo.
+ * @param {import('../core/knots/knot.js').Knot} knot
+ */
 export const outlineGap = (knot) => 2 * knot.radius() * LINE * 2;
 
 export class DiagramSvg {
@@ -64,12 +67,23 @@ export class DiagramSvg {
         this._crossings.forEach((text, k) => text.classList.toggle('is-current', k === crossing));
     }
 
+    /**
+     * Un texto dentro de un círculo.
+     * @param {number[]} at — xy del centro
+     * @param {string} content
+     * @param {number} radius
+     */
     _label([x, y], content, radius) {
         const text = this._create('text', {x, y, 'font-size': (content.length > 1 ? 1.15 : 1.4) * radius});
         text.textContent = content;
         return [this._create('circle', {cx: x, cy: y, r: radius}), text];
     }
 
+    /**
+     * Crea un elemento SVG.
+     * @param {string} name
+     * @param {Object<string, string|number>} attributes
+     */
     _create(name, attributes) {
         const element = this._svg.ownerDocument.createElementNS(NAMESPACE, name);
         for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
@@ -77,10 +91,19 @@ export class DiagramSvg {
     }
 }
 
+/**
+ * Atributo `d` de una línea quebrada.
+ * @param {number[][]} points — xy de cada punto
+ */
 function path(points) {
     return points.map(([x, y], k) => `${k ? 'L' : 'M'}${x.toFixed(3)} ${y.toFixed(3)}`).join('');
 }
 
+/**
+ * Atributo `d` de la punta de flecha que marca el sentido de un arco.
+ * @param {number[][]} points — los del arco
+ * @param {number} size — largo de cada lado de la punta
+ */
 function arrow(points, size) {
     const k = Math.max(1, Math.round(ARROW_AT * (points.length - 1)));
     const [x, y] = points[k], angle = Math.atan2(y - points[k - 1][1], x - points[k - 1][0]);

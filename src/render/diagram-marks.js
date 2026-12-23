@@ -83,7 +83,12 @@ export function signStrokes(knot, crossings, axis, lineRadius, radius) {
     return {discs, glyphs};
 }
 
-/** Punto y dirección unitaria, sobre la pared, en una posición de la curva (vértice + fracción). */
+/**
+ * Punto y dirección unitaria, sobre la pared, en una posición de la curva (vértice + fracción).
+ * @param {import('../core/knots/knot.js').Knot} knot
+ * @param {number} position
+ * @param {number} axis — el de la pared: 0, 1 o 2
+ */
 function place(knot, position, axis) {
     const u = (axis + 1) % 3, v = (axis + 2) % 3, vertex = Math.floor(position);
     const point = [0, 0, 0], tangent = [0, 0, 0];

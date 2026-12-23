@@ -48,6 +48,12 @@ export function foxDeterminant(relations, arcCount) {
     return interpolate(values).map((c) => (c > PRIME / 2 ? c - PRIME : c));
 }
 
+/**
+ * Matriz de Fox evaluada en `t`, módulo PRIME, sin la última fila ni la última columna.
+ * @param {ReturnType<typeof arcRelations>['relations']} relations
+ * @param {number} size — filas y columnas
+ * @param {number} t
+ */
 function alexanderMatrix(relations, size, t) {
     const matrix = Array.from({length: size}, () => new Float64Array(size));
     const add = (row, column, value) => {
@@ -62,7 +68,11 @@ function alexanderMatrix(relations, size, t) {
     return matrix;
 }
 
-/** Eliminación gaussiana módulo PRIME. */
+/**
+ * Eliminación gaussiana módulo PRIME.
+ * @param {Float64Array[]} m — por filas; se modifica
+ * @param {number} size — filas y columnas
+ */
 function determinant(m, size) {
     let det = 1;
     for (let c = 0; c < size; c++) {
@@ -83,7 +93,10 @@ function determinant(m, size) {
     return det;
 }
 
-/** Coeficientes del polinomio que vale values[t] en t = 0, 1, 2… (Newton, módulo PRIME). */
+/**
+ * Coeficientes del polinomio que vale values[t] en t = 0, 1, 2… (Newton, módulo PRIME).
+ * @param {number[]} values — residuos módulo PRIME
+ */
 function interpolate(values) {
     const n = values.length, divided = values.slice();
     for (let order = 1; order < n; order++) {
@@ -111,11 +124,20 @@ export function normalize(coefficients) {
     return trimmed[0] < 0 ? trimmed.map((c) => 0 - c) : trimmed;
 }
 
+/**
+ * Resto no negativo módulo PRIME.
+ * @param {number} v
+ */
 function mod(v) {
     const r = v % PRIME;
     return r < 0 ? r + PRIME : r;
 }
 
+/**
+ * Potencia módulo PRIME.
+ * @param {number} base
+ * @param {number} exponent — entero, no negativo
+ */
 function power(base, exponent) {
     let result = 1;
     for (let b = base, e = exponent; e > 0; e = Math.floor(e / 2), b = b * b % PRIME) {

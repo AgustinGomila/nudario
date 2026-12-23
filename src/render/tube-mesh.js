@@ -30,7 +30,10 @@ export class TubeMesh {
         this._tangent = new Float64Array(3 * rings);
     }
 
-    /** Rehace los vértices con las posiciones actuales del nudo. */
+    /**
+     * Rehace los vértices con las posiciones actuales del nudo.
+     * @param {number} radius — del tubo, en lados
+     */
     update(radius) {
         this._smooth();
         this._knot.components.forEach(({start, count}, c) => {
@@ -52,6 +55,11 @@ export class TubeMesh {
         }
     }
 
+    /**
+     * Lleva la normal de un anillo al siguiente sin torcerla.
+     * @param {number} from — primer anillo de la componente
+     * @param {number} rings — cuántos tiene
+     */
     _transport(from, rings) {
         const {_tangent: t, _normal: n} = this;
         const first = 3 * from;
@@ -66,7 +74,11 @@ export class TubeMesh {
         }
     }
 
-    /** Ángulo entre el primer anillo y el último ya transportado hasta él. */
+    /**
+     * Ángulo entre el primer anillo y el último ya transportado hasta él.
+     * @param {number} from — primer anillo de la componente
+     * @param {number} rings — cuántos tiene
+     */
     _closingTwist(from, rings) {
         const {_tangent: t, _normal: n} = this;
         const first = 3 * from, last = first + 3 * (rings - 1), carried = [0, 0, 0];
@@ -77,6 +89,14 @@ export class TubeMesh {
         return -Math.atan2(y, x);
     }
 
+    /**
+     * Escribe los vértices de una componente.
+     * @param {number} from — primer anillo de la componente
+     * @param {number} rings — cuántos tiene
+     * @param {number} component
+     * @param {number} radius — del tubo
+     * @param {number} twist — lo que hay que torcerlo en total para que cierre, en radianes
+     */
     _emit(from, rings, component, radius, twist) {
         const {_path: p, _tangent: t, _normal: n, vertices: out} = this;
         let v = (from + component) * SIDES * VERTEX_FLOATS;
@@ -100,6 +120,11 @@ export class TubeMesh {
     }
 }
 
+/**
+ * Triángulos del tubo.
+ * @param {import('../core/knots/knot.js').Knot} knot
+ * @param {number} rings — en total
+ */
 function buildIndices(knot, rings) {
     const indices = new Uint32Array(rings * SIDES * 6);
     let o = 0;
@@ -117,7 +142,14 @@ function buildIndices(knot, rings) {
     return indices;
 }
 
-/** Escribe en out[o..] la parte unitaria de `v` perpendicular a la tangente t[at..]. */
+/**
+ * Escribe en out[o..] la parte unitaria de `v` perpendicular a la tangente t[at..].
+ * @param {ArrayLike<number>} v — xyz
+ * @param {ArrayLike<number>} t — tangentes unitarias, xyz de cada una
+ * @param {number} at — dónde empieza la tangente en `t`
+ * @param {number[]|Float64Array|Float32Array} out
+ * @param {number} o — dónde escribir en `out`
+ */
 function perpendicular(v, t, at, out, o) {
     const dot = v[0] * t[at] + v[1] * t[at + 1] + v[2] * t[at + 2];
     const x = v[0] - dot * t[at], y = v[1] - dot * t[at + 1], z = v[2] - dot * t[at + 2];
@@ -127,6 +159,12 @@ function perpendicular(v, t, at, out, o) {
     out[o + 2] = z / length;
 }
 
+/**
+ * Producto vectorial de la tangente y la normal de un anillo.
+ * @param {ArrayLike<number>} t — tangentes, xyz de cada una
+ * @param {ArrayLike<number>} n — normales, ídem
+ * @param {number} o — dónde empiezan las del anillo
+ */
 function binormal(t, n, o) {
     return [
         t[o + 1] * n[o + 2] - t[o + 2] * n[o + 1],

@@ -29,7 +29,10 @@ export class MoveHistory {
         }
     }
 
-    /** @returns {(import('../core/topology/reidemeister.js').Move & {axis: number, age: number})[]} `age`: 0..1 */
+    /**
+     * @param {number} time — milisegundos, del cuadro
+     * @returns {(import('../core/topology/reidemeister.js').Move & {axis: number, age: number})[]} `age`: 0..1
+     */
     recent(time) {
         this._recent = this._recent.filter((move) => time - move.time < VISIBLE_MS).slice(-MAX_VISIBLE);
         return this._recent.map((move) => ({...move, age: (time - move.time) / VISIBLE_MS}));

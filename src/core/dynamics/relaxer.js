@@ -115,7 +115,11 @@ export class Relaxer {
         this.lastMovement = Infinity;
     }
 
-    /** Gira el nudo sin interrumpir la relajación: la inercia gira con él. */
+    /**
+     * Gira el nudo sin interrumpir la relajación: la inercia gira con él.
+     * @param {number[]} axis — unitario
+     * @param {number} angle — radianes
+     */
     rotate(axis, angle) {
         this.knot.rotate(axis, angle);
         rotateVectors(this._velocity, axis, angle);
@@ -156,6 +160,11 @@ export class Relaxer {
         }
     }
 
+    /**
+     * Todos los vértices se rechazan, salvo los que están cerca sobre la misma curva.
+     * @param {number} strength
+     * @param {boolean} near — la fuerza cae como 1/d⁴; si no, como 1/d³
+     */
     _addRepulsion(strength, near) {
         const {positions: p, components, vertexCount: n, componentOf} = this.knot;
         const f = this._force;
@@ -190,6 +199,10 @@ export class Relaxer {
         }
     }
 
+    /**
+     * Tira de un vértice hacia su destino, y con menos fuerza de los que lo rodean.
+     * @param {Pull} pull
+     */
     _addPull({vertex, target}) {
         const {positions: p, components, componentOf} = this.knot;
         const {start, count} = components[componentOf[vertex]];
@@ -243,7 +256,14 @@ export class Relaxer {
         this.clearance = clearance;
     }
 
-    /** Separa dos lados por sus puntos más cercanos (en `_contact`), repartido entre sus puntas. */
+    /**
+     * Separa dos lados por sus puntos más cercanos (en `_contact`), repartido entre sus puntas.
+     * @param {number} i — primer vértice de un lado
+     * @param {number} i2 — el otro vértice de ese lado
+     * @param {number} j — primer vértice del otro lado
+     * @param {number} j2 — su otro vértice
+     * @param {number} d — distancia entre los dos
+     */
     _addContact(i, i2, j, j2, d) {
         const f = this._force, [s, t] = this._contact;
         for (let c = 0; c < 3; c++) {
@@ -255,7 +275,12 @@ export class Relaxer {
         }
     }
 
-    /** Tope para un vértice de un lado del par en `_contact`; `sign` orienta la normal hacia el otro. */
+    /**
+     * Tope para un vértice de un lado del par en `_contact`; `sign` orienta la normal hacia el otro.
+     * @param {number} vertex
+     * @param {number} d — distancia entre los dos lados
+     * @param {1|-1} sign
+     */
     _addLimit(vertex, d, sign) {
         // Los objetos se reusan de un paso al otro: son cientos por paso
         const limit = this._limits[this._limitCount++] ??= {at: 0, x: 0, y: 0, z: 0, rest: 0, safe: 0};

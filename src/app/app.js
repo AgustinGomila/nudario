@@ -84,6 +84,10 @@ export class App {
         requestAnimationFrame(this._frame);
     }
 
+    /**
+     * Cambia el nudo en pantalla.
+     * @param {string} id — del catálogo
+     */
     load(id) {
         this.session.load(id);
         this.pointer.reset();
@@ -96,11 +100,19 @@ export class App {
         this.panel.showEntry(this.session.entry);
     }
 
+    /**
+     * Vuelve a leer los colores del tema.
+     * @param {Document} document
+     */
     _refreshTheme(document) {
         this.theme = readTheme(document);
         this.panel.showTheme(this.theme);
     }
 
+    /**
+     * Un cuadro: simula, gira, dibuja y pide el siguiente.
+     * @param {number} time — milisegundos, de requestAnimationFrame
+     */
     _onFrame(time) {
         // Tras una pestaña oculta el salto de tiempo no debe girar la vista de golpe
         const seconds = Math.min(time - this._lastFrame, 100) / 1000;
@@ -156,7 +168,10 @@ export class App {
         return {surface: four ? this.fourSurface.at(resting, four) : resting, frame};
     }
 
-    /** Habitación y cámara siguen el tamaño del nudo; en 4D, el de toda la vuelta, para que no se muevan. */
+    /**
+     * Habitación y cámara siguen el tamaño del nudo; en 4D, el de toda la vuelta, para que no se muevan.
+     * @param {boolean} [immediate] — sin acercarse de a poco
+     */
     _fitView(immediate = false) {
         const radius = this.session.four?.radius ?? this.session.restingKnot.radius();
         this.room.fit(radius, immediate);
@@ -173,6 +188,10 @@ export class App {
         })));
     }
 
+    /**
+     * Marca los movimientos de Reidemeister y, si se pidió, frena el nudo.
+     * @param {number} time — milisegundos, del cuadro
+     */
     _showMoves(time) {
         const {view, room, moves, camera} = this, shown = view.walls && view.moves;
         if (!view.moves) moves.clear();
@@ -198,7 +217,12 @@ export class App {
         return {point: [p[3 * vertex], p[3 * vertex + 1], p[3 * vertex + 2]], radius: HIGHLIGHT_RADIUS};
     }
 
-    /** Medidas cada tanto mientras algo se mueve, y una última al detenerse. */
+    /**
+     * Medidas cada tanto mientras algo se mueve, y una última al detenerse.
+     * @param {number} time — milisegundos, del cuadro
+     * @param {boolean} active — en este cuadro se simuló
+     * @param {boolean} held — frenado en un movimiento de Reidemeister
+     */
     _report(time, active, held) {
         this.panel.showPhase(held && (active || this.session.four) ? 'held' : this.session.phase, this.session.steps);
         if (active) this._measured = false;

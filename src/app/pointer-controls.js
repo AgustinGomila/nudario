@@ -48,6 +48,10 @@ export class PointerControls {
         this._hover(null);
     }
 
+    /**
+     * Agarra la cuerda, o empieza a girar la vista o el nudo.
+     * @param {PointerEvent} e
+     */
     _down(e) {
         if (e.button !== 0) return;
         this._canvas.setPointerCapture(e.pointerId);
@@ -68,6 +72,7 @@ export class PointerControls {
         this._updateCursor();
     }
 
+    /** @param {PointerEvent} e */
     _move(e) {
         const last = this._pointers.get(e.pointerId);
         if (!last) {
@@ -87,20 +92,28 @@ export class PointerControls {
         this._pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
     }
 
+    /** @param {PointerEvent} e */
     _up(e) {
         if (!this._pointers.delete(e.pointerId)) return;
         if (this._session.grabbedVertex !== null) this._session.release();
         this._updateCursor();
     }
 
-    /** Gira el nudo sobre los ejes de la pantalla: lo que está adelante sigue al puntero. */
+    /**
+     * Gira el nudo sobre los ejes de la pantalla: lo que está adelante sigue al puntero.
+     * @param {number} turnX — radianes, por lo que se movió el puntero en horizontal
+     * @param {number} turnY — ídem, en vertical
+     */
     _turnKnot(turnX, turnY) {
         const {right, up} = this._camera.basis;
         this._session.rotate(up, turnX);
         this._session.rotate(right, turnY);
     }
 
-    /** Vértice más cercano al puntero en pantalla; entre los que están a mano, el de adelante. */
+    /**
+     * Vértice más cercano al puntero en pantalla; entre los que están a mano, el de adelante.
+     * @param {PointerEvent} e
+     */
     _pick(e) {
         if (this._session.four) return null;   // en 4D el nudo está quieto: no hay de qué tirar
         const {width, height} = this._canvas.getBoundingClientRect();
@@ -119,12 +132,19 @@ export class PointerControls {
         return best;
     }
 
-    /** Punto del espacio bajo el puntero, a la profundidad de donde se agarró. */
+    /**
+     * Punto del espacio bajo el puntero, a la profundidad de donde se agarró.
+     * @param {PointerEvent} e
+     */
     _pointAt(e) {
         const {x, y} = this._normalized(e);
         return this._camera.unproject(x, y, this._grabDepth);
     }
 
+    /**
+     * Lugar del puntero sobre el dibujo: x, y en −1..1, con y hacia arriba.
+     * @param {PointerEvent} e
+     */
     _normalized(e) {
         const {left, top, width, height} = this._canvas.getBoundingClientRect();
         return {x: 2 * (e.clientX - left) / width - 1, y: 1 - 2 * (e.clientY - top) / height};
@@ -135,6 +155,7 @@ export class PointerControls {
         return Math.hypot(a.x - b.x, a.y - b.y);
     }
 
+    /** @param {number|null} vertex — el que está bajo el puntero */
     _hover(vertex) {
         this.hoveredVertex = vertex;
         this._updateCursor();

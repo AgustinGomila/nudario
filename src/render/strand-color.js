@@ -12,7 +12,11 @@ vec3 strandColor(float advance, int component) {
     return uColors[component % ${MAX_COLORS}];
 }`;
 
-/** @param {{colors: number[][], colorAlong: boolean}} style */
+/**
+ * @param {WebGL2RenderingContext} gl
+ * @param {Object<string, WebGLUniformLocation>} uniforms — los de un programa que use STRAND_COLOR
+ * @param {{colors: number[][], colorAlong: boolean}} style
+ */
 export function setStrandColor(gl, uniforms, {colors, colorAlong}) {
     gl.uniform3fv(uniforms.uColors, Array.from({length: MAX_COLORS}, (_, i) => colors[i % colors.length]).flat());
     gl.uniform1i(uniforms.uAlong, colorAlong ? 1 : 0);

@@ -52,6 +52,10 @@ export function readTheme(document) {
     return theme;
 }
 
+/**
+ * Componentes 0..1 de un color.
+ * @param {string} css — `rgb(r, g, b)`
+ */
 function parseRgb(css) {
     const match = /^rgb\((\d+), (\d+), (\d+)\)$/.exec(css);
     if (!match) throw new Error(`Color inválido: "${css}" (se espera uno opaco)`);

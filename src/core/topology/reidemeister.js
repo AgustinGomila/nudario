@@ -60,6 +60,14 @@ export class ReidemeisterTracker {
         return moves;
     }
 
+    /**
+     * Explica la diferencia entre dos momentos; si no es un solo movimiento, parte el camino por la mitad.
+     * @param {Float64Array} from — posiciones en el primer momento
+     * @param {import('./crossings.js').Crossing[]} before — cruces en ese momento
+     * @param {Float64Array} to — posiciones en el segundo
+     * @param {import('./crossings.js').Crossing[]} after — cruces en ese otro
+     * @param {number} depth — cuántas veces más se puede partir
+     */
     _resolve(from, before, to, after, depth) {
         const moves = singleMove(this._knot, before, after);
         if (moves) return moves;
@@ -75,7 +83,12 @@ export class ReidemeisterTracker {
     }
 }
 
-/** @returns {Move[]|null} ninguno o uno; null si no alcanza con uno para explicar la diferencia */
+/**
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {import('./crossings.js').Crossing[]} before
+ * @param {import('./crossings.js').Crossing[]} after
+ * @returns {Move[]|null} ninguno o uno; null si no alcanza con uno para explicar la diferencia
+ */
 function singleMove(knot, before, after) {
     const {pairs, removed, added} = match(knot, before, after);
     const loose = [...removed, ...added], change = added.length - removed.length;
@@ -102,7 +115,12 @@ function singleMove(knot, before, after) {
     return together ? [{type: 2, change, sign: 0, at: a.over}] : null;
 }
 
-/** Empareja los cruces de los dos momentos, del más parecido al menos. */
+/**
+ * Empareja los cruces de los dos momentos, del más parecido al menos.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {import('./crossings.js').Crossing[]} before
+ * @param {import('./crossings.js').Crossing[]} after
+ */
 function match(knot, before, after) {
     const candidates = [];
     before.forEach((a, i) => after.forEach((b, j) => {
@@ -125,7 +143,11 @@ function match(knot, before, after) {
     };
 }
 
-/** Pares de cruces que cambiaron de orden sobre alguna cuerda, uno por cada vez. */
+/**
+ * Pares de cruces que cambiaron de orden sobre alguna cuerda, uno por cada vez.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {ReturnType<typeof match>['pairs']} pairs
+ */
 function swappedPairs(knot, pairs) {
     const swaps = [];
     knot.components.forEach((_, component) => {
@@ -144,7 +166,13 @@ function swappedPairs(knot, pairs) {
     return swaps;
 }
 
-/** Avance con signo de una posición a otra de la misma componente, por el camino corto. */
+/**
+ * Avance con signo de una posición a otra de la misma componente, por el camino corto.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {number} component
+ * @param {number} from — vértice + fracción
+ * @param {number} to — ídem
+ */
 function slide(knot, component, from, to) {
     const {count} = knot.components[component], d = to - from;
     return d - count * Math.round(d / count);

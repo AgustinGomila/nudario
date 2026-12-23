@@ -5,6 +5,10 @@
  * esto miles de veces por cuadro y no puede crear objetos.
  */
 
+/**
+ * Lleva un número al intervalo 0..1.
+ * @param {number} v
+ */
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
 
 /**

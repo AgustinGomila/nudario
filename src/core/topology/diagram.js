@@ -67,6 +67,14 @@ export function arcRelations(knot, crossings) {
     return {relations, arcCount};
 }
 
+/**
+ * Los arcos de una componente, cortados donde pasa por abajo.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {import('./crossings.js').Crossing[]} crossings — todos los de la vista
+ * @param {number} component
+ * @param {ReturnType<typeof viewBasis>} basis
+ * @param {number} gap — como en buildDiagram
+ */
 function componentArcs(knot, crossings, component, basis, gap) {
     const {start, count} = knot.components[component];
     const events = [];
@@ -96,13 +104,25 @@ function componentArcs(knot, crossings, component, basis, gap) {
     });
 }
 
+/**
+ * Cuánto hay que cortar desde el cruce hacia un lado para que la hebra de abajo se separe.
+ * @param {(offset: number) => boolean} clears — de clearanceTest()
+ * @param {1|-1} sign — hacia qué lado
+ * @param {number} limit — largo máximo, en vértices
+ */
 function cutLength(clears, sign, limit) {
     let length = 0;
     while (length < limit && !clears(sign * length)) length += CUT_STEP;
     return Math.min(length, limit);
 }
 
-/** Función que dice si la hebra de abajo, a `offset` del cruce, ya se separó de la de arriba. */
+/**
+ * Función que dice si la hebra de abajo, a `offset` del cruce, ya se separó de la de arriba.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {import('./crossings.js').Crossing} crossing
+ * @param {ReturnType<typeof viewBasis>} basis
+ * @param {number} gap — a qué distancia, en el plano, se la da por separada
+ */
 function clearanceTest(knot, {over, under, underComponent}, {right, up}, gap) {
     const {positions: p, next} = knot;
     const {start, count} = knot.components[underComponent];
@@ -122,6 +142,11 @@ function clearanceTest(knot, {over, under, underComponent}, {right, up}, gap) {
     };
 }
 
+/**
+ * Producto escalar.
+ * @param {number[]} a
+ * @param {number[]} b
+ */
 function dot(a, b) {
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }

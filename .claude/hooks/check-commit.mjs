@@ -2,7 +2,7 @@
  * Hook PreToolUse (Bash|PowerShell): revisa el repo antes de un `git commit` de Claude.
  *
  *   - mensaje con prefijo del proyecto y sin Co-Authored-By
- *   - sintaxis de los .js cambiados y capas: el hook de edición no ve lo que se cambia con scripts
+ *   - sintaxis de los .js cambiados, capas y JSDoc: el hook de edición no ve lo que se cambia con scripts
  *
  * Mira todo lo modificado o nuevo, no solo el índice, porque el `git add` suele venir en el
  * mismo comando. No corre todas las pruebas: tardan demasiado para un hook.
@@ -14,7 +14,7 @@
 import {spawnSync} from 'node:child_process';
 import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {layersProblem, ROOT, syntaxProblem} from './checks.mjs';
+import {rulesProblem, ROOT, syntaxProblem} from './checks.mjs';
 
 const PREFIXES = ['Perf', 'Fix', 'Feat', 'Docs', 'Cleanup', 'Chore'];
 
@@ -46,7 +46,7 @@ function changedFiles() {
 
 function review(commit) {
     const problems = changedFiles().filter((f) => /\.m?js$/.test(f)).map((f) => syntaxProblem(resolve(ROOT, f)));
-    problems.push(layersProblem());
+    problems.push(rulesProblem());
     const message = commitMessage(commit), subject = message?.trim().split('\n')[0].trim();
     if (/co-authored-by/i.test(message ?? commit)) {
         problems.push('El mensaje lleva Co-Authored-By: en este proyecto va sin esa línea');

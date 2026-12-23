@@ -34,6 +34,13 @@ export function drawThumbnail(canvas, knot, colors) {
     }
 }
 
+/**
+ * Una línea quebrada.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} width
+ * @param {string} color — CSS
+ * @param {number[][]} points — xy de cada punto
+ */
 function stroke(ctx, width, color, points) {
     ctx.lineWidth = width;
     ctx.strokeStyle = color;

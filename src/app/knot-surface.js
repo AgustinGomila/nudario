@@ -69,6 +69,11 @@ export class KnotSurface {
     }
 }
 
+/**
+ * Si algún vértice se movió más que TOLERANCE.
+ * @param {Float64Array} a — xyz por vértice
+ * @param {Float64Array} b — ídem, en el otro momento
+ */
 function moved(a, b) {
     return a.some((v, i) => Math.abs(v - b[i]) > TOLERANCE);
 }

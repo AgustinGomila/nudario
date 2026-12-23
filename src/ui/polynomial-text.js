@@ -13,6 +13,10 @@ export function polynomialText(coefficients) {
     }).join('');
 }
 
+/**
+ * La potencia de t, sin coeficiente.
+ * @param {number} exponent
+ */
 function variable(exponent) {
     if (exponent === 0) return '';
     return exponent === 1 ? 't' : `t${[...String(exponent)].map((d) => SUPERSCRIPTS[d]).join('')}`;

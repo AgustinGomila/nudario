@@ -61,7 +61,10 @@ export class Knot {
         return knot;
     }
 
-    /** El mismo nudo con `factor` vértices por cada uno, sobre la curva suave. */
+    /**
+     * El mismo nudo con `factor` vértices por cada uno, sobre la curva suave.
+     * @param {number} factor
+     */
     refined(factor) {
         const positions = new Float64Array(factor * this.positions.length);
         for (let i = 0; i < this.vertexCount; i++) {

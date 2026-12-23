@@ -95,6 +95,15 @@ export class RoomRenderer {
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, strokes.length / STROKE_FLOATS);
     }
 
+    /**
+     * Prepara un programa para dibujar sobre una pared.
+     * @param {ReturnType<typeof createProgram>} shader
+     * @param {import('./projection-room.js').ProjectionRoom} room
+     * @param {import('./projection-room.js').ProjectionRoom['walls'][number]} wall
+     * @param {Float32Array} viewProjection
+     * @param {number[]} color — RGB 0..1 de la pared
+     * @param {import('./knot-renderer.js').KnotStyle} style
+     */
     _useOnWall({program, uniforms}, room, {axis, side, fade}, viewProjection, color, style) {
         const gl = this._gl;
         const frame = new Float32Array(9);

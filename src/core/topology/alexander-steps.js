@@ -40,7 +40,11 @@ export function alexanderSteps(knot, gap, direction = simplestView(knot).directi
     };
 }
 
-/** (1 − t) · arriba + t · derecha − izquierda. Si un arco cumple dos papeles, se suman. */
+/**
+ * (1 − t) · arriba + t · derecha − izquierda. Si un arco cumple dos papeles, se suman.
+ * @param {{over: number, right: number, left: number}} relation — arcos del cruce
+ * @param {number} arcCount
+ */
 function matrixRow({over, right, left}, arcCount) {
     const row = Array.from({length: arcCount}, () => [0, 0]);
     for (const [arc, constant, linear] of [[over, 1, -1], [right, 0, 1], [left, -1, 0]]) {

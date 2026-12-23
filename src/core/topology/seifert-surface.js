@@ -76,6 +76,11 @@ export function* seifertSurface(knot, fine = false) {
     return surface;
 }
 
+/**
+ * Arma la superficie con una grilla de un tamaño dado. Cede el control seguido.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {number} cell — lado de cada cubo
+ */
 function* traceSurface(knot, cell) {
     const angle = new SolidAngle(knot, TOLERANCE), rope = knot.positions.slice();
     const nodes = new Map(), values = [], edges = new Map(), edgeNodes = [], faces = new Map(), faceNodes = [];
@@ -198,6 +203,13 @@ export function follow(surface, knot, before, turn = null) {
     ropeNormals(surface);
 }
 
+/**
+ * Un paso de follow(): lleva los vértices con la cuerda y los ajusta. No rehace las normales del borde.
+ * @param {SeifertSurface} surface
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {Float64Array} before — dónde estaba la cuerda
+ * @param {0|1|null} turn — qué mitad de los vértices ajustar; null: todos
+ */
 function followStep(surface, knot, before, turn) {
     const {positions: p, ropeStart, nearestAt} = surface, angle = new SolidAngle(knot, TOLERANCE);
     const old = {...knot, positions: before}, now = new Float64Array(3), then = new Float64Array(3);
@@ -228,7 +240,11 @@ export function genusBound(polynomial, components) {
     return Math.max(0, Math.ceil((polynomial.length - components) / 2));
 }
 
-/** Pone el borde sobre la cuerda tal como está ahora. */
+/**
+ * Pone el borde sobre la cuerda tal como está ahora.
+ * @param {Pick<SeifertSurface, 'positions'|'ropeStart'|'ropeAt'>} surface
+ * @param {import('../knots/knot.js').Knot} knot
+ */
 function pinToRope({positions, ropeStart, ropeAt}, knot) {
     for (let k = 0; k < ropeAt.length; k++) {
         const vertex = Math.floor(ropeAt[k]);
@@ -264,6 +280,11 @@ class Groups {
         return this._parent.size;
     }
 
+    /**
+     * Une los conjuntos de dos elementos.
+     * @param {number} a
+     * @param {number} b
+     */
     join(a, b) {
         const ra = this._root(a), rb = this._root(b);
         if (ra === rb) return;
@@ -271,6 +292,10 @@ class Groups {
         this.count--;
     }
 
+    /**
+     * El elemento que representa a su conjunto. Si es nuevo, empieza uno propio.
+     * @param {number} a
+     */
     _root(a) {
         if (!this._parent.has(a)) {
             this._parent.set(a, a);
@@ -289,21 +314,40 @@ class Groups {
 
 // ─── Grilla ───────────────────────────────────────────────────────────────
 
-/** El nodo o cubo corrido a una esquina: `corner` en bits x, y, z. */
+/**
+ * El nodo o cubo corrido a una esquina: `corner` en bits x, y, z.
+ * @param {number} node
+ * @param {number} corner
+ */
 function shifted(node, corner) {
     return node + (corner & 1) + (corner & 2 ? STRIDE[1] : 0) + (corner & 4 ? STRIDE[2] : 0);
 }
 
+/**
+ * Lugar de un nodo de la grilla.
+ * @param {number} node
+ * @param {number} cell — lado de cada cubo
+ */
 function nodePoint(node, cell) {
     return [node % SPAN, Math.floor(node / SPAN) % SPAN, Math.floor(node / STRIDE[2])]
         .map((index, c) => (index - HALF + SHIFT[c]) * cell);
 }
 
+/**
+ * El cubo que contiene un punto.
+ * @param {Float64Array} p — xyz de cada punto
+ * @param {number} i — dónde empieza el punto en `p`
+ * @param {number} cell — lado de cada cubo
+ */
 function cubeAt(p, i, cell) {
     return STRIDE.reduce((sum, stride, c) => sum + stride * (Math.floor(p[i + c] / cell - SHIFT[c]) + HALF), 0);
 }
 
-/** Hacia qué cubos vecinos hay que seguir si la superficie corta este lado. */
+/**
+ * Hacia qué cubos vecinos hay que seguir si la superficie corta este lado.
+ * @param {number} from — esquina del cubo, en bits x, y, z
+ * @param {number} to — la otra punta del lado
+ */
 function sharedSides(from, to) {
     const steps = [];
     STRIDE.forEach((stride, axis) => {
@@ -313,7 +357,13 @@ function sharedSides(from, to) {
     return steps;
 }
 
-/** El número de `key`, y si es nuevo guarda sus datos. */
+/**
+ * El número de `key`, y si es nuevo guarda sus datos.
+ * @param {Map<number, number>} map — número de cada clave
+ * @param {number[][]} list — datos de cada número
+ * @param {number} key
+ * @param {...number} data — los que se guardan
+ */
 function numbered(map, list, key, ...data) {
     let index = map.get(key);
     if (index === undefined) {
@@ -324,7 +374,11 @@ function numbered(map, list, key, ...data) {
     return index;
 }
 
-/** Lados de un tetraedro que unen esquinas de distinto signo, en ronda; `face`: la cara hacia el siguiente. */
+/**
+ * Lados de un tetraedro que unen esquinas de distinto signo, en ronda; `face`: la cara hacia el siguiente.
+ * @param {number[]} corners — las cuatro del tetraedro, en bits x, y, z
+ * @param {number} mask — un bit por esquina: si su signo es positivo
+ */
 function crossedCycle(corners, mask) {
     const plus = corners.filter((_, k) => mask >> k & 1), minus = corners.filter((_, k) => !(mask >> k & 1));
     if (plus.length === 0 || minus.length === 0) return [];
@@ -351,14 +405,28 @@ function crossedCycle(corners, mask) {
 
 // ─── Vértices ─────────────────────────────────────────────────────────────
 
-/** Punto del lado donde ω/2 pasa por el nivel, si creciera parejo. */
+/**
+ * Punto del lado donde ω/2 pasa por el nivel, si creciera parejo.
+ * @param {number[]} from — una punta del lado, xyz
+ * @param {number[]} to — la otra
+ * @param {number[]} values — coseno y seno en cada nodo, de halfFromLevel()
+ * @param {number} a — dónde empiezan los de `from` en `values`
+ * @param {number} b — ídem, los de `to`
+ */
 function onLevel(from, to, values, a, b) {
     const before = Math.atan2(-values[a + 1], -values[a]), after = Math.atan2(-values[b + 1], -values[b]);
     const t = before / (before - after);
     return from.map((v, c) => v + t * (to[c] - v));
 }
 
-/** (cos, sen) de la mitad del ángulo sólido, girados: en el nivel elegido valen (−1, 0). */
+/**
+ * (cos, sen) de la mitad del ángulo sólido, girados: en el nivel elegido valen (−1, 0).
+ * @param {SolidAngle} angle
+ * @param {number} x
+ * @param {number} y
+ * @param {number} z
+ * @param {Float64Array} out — recibe coseno y seno
+ */
 function halfFromLevel(angle, x, y, z, out) {
     angle.half(x, y, z, out);
     const [re, im] = out;
@@ -370,6 +438,9 @@ const measured = new Float64Array(5);
 
 /**
  * Un paso de Newton de un vértice hacia la superficie, y su normal.
+ * @param {Pick<SeifertSurface, 'positions'|'normals'>} surface
+ * @param {number} v — el vértice
+ * @param {SolidAngle} angle
  * @param {number} limit — largo máximo del paso
  * @param {boolean} clamp — si pide más: true, llegar hasta el límite; false, no moverlo
  */
@@ -390,6 +461,11 @@ function settle({positions: p, normals: n}, v, angle, limit, clamp) {
     n[o + 2] = gz / steep;
 }
 
+/**
+ * Lo que se movió el punto que más se movió.
+ * @param {Float64Array} p — xyz de cada punto
+ * @param {Float64Array} q — ídem, en el otro momento
+ */
 function largestMove(p, q) {
     let most = 0;
     for (let i = 0; i < p.length; i += 3) {
@@ -398,12 +474,19 @@ function largestMove(p, q) {
     return Math.sqrt(most);
 }
 
+/**
+ * El mismo vector con largo 1.
+ * @param {ArrayLike<number>} vector — xyz
+ */
 function unit([x, y, z]) {
     const length = Math.hypot(x, y, z) || 1;
     return [x / length, y / length, z / length];
 }
 
-/** Lados de la malla, de a dos vértices, y cuántos triángulos usan cada uno. */
+/**
+ * Lados de la malla, de a dos vértices, y cuántos triángulos usan cada uno.
+ * @param {Uint32Array} triangles
+ */
 function uniqueSides(triangles) {
     const index = new Map(), ends = [], uses = [];
     for (let i = 0; i < triangles.length; i++) {
@@ -418,7 +501,12 @@ function uniqueSides(triangles) {
     return {ends, uses};
 }
 
-/** Reparte los puntos del borde a lo largo de la cuerda: cada uno, al medio de sus dos vecinos. */
+/**
+ * Reparte los puntos del borde a lo largo de la cuerda: cada uno, al medio de sus dos vecinos.
+ * @param {Pick<SeifertSurface, 'ropeStart'|'ropeAt'>} surface
+ * @param {ReturnType<typeof uniqueSides>} sides
+ * @param {import('../knots/knot.js').Knot} knot
+ */
 function spreadBorder({ropeStart, ropeAt}, {ends, uses}, {components, componentOf}) {
     const neighbors = Array.from(ropeAt, () => []);
     uses.forEach((count, side) => {
@@ -443,7 +531,11 @@ function spreadBorder({ropeStart, ropeAt}, {ends, uses}, {components, componentO
     }
 }
 
-/** Lleva cada vértice interior hacia el promedio de sus vecinos. El borde no se mueve. */
+/**
+ * Lleva cada vértice interior hacia el promedio de sus vecinos. El borde no se mueve.
+ * @param {Pick<SeifertSurface, 'positions'|'ropeStart'>} surface
+ * @param {ReturnType<typeof uniqueSides>} sides
+ */
 function smooth({positions: p, ropeStart}, {ends}) {
     const sum = new Float64Array(3 * ropeStart), count = new Uint16Array(ropeStart);
     for (let i = 0; i < ends.length; i++) if (ends[i] < ropeStart) count[ends[i]]++;
@@ -460,7 +552,10 @@ function smooth({positions: p, ropeStart}, {ends}) {
     }
 }
 
-/** Sobre la cuerda el gradiente no está definido: se toma el promedio de los vértices vecinos. */
+/**
+ * Sobre la cuerda el gradiente no está definido: se toma el promedio de los vértices vecinos.
+ * @param {Pick<SeifertSurface, 'normals'|'triangles'|'ropeStart'>} surface
+ */
 function ropeNormals({normals: n, triangles, ropeStart}) {
     n.fill(0, 3 * ropeStart);
     for (let i = 0; i < triangles.length; i++) {
@@ -474,7 +569,12 @@ function ropeNormals({normals: n, triangles, ropeStart}) {
     for (let v = ropeStart; v < n.length / 3; v++) n.set(unit(n.subarray(3 * v, 3 * v + 3)), 3 * v);
 }
 
-/** @returns {number} posición sobre la cuerda: vértice + fracción */
+/**
+ * @param {import('../knots/knot.js').Knot} knot — solo importa qué vértices se siguen
+ * @param {Float64Array} p — xyz de cada vértice
+ * @param {ArrayLike<number>} point — xyz
+ * @returns {number} posición sobre la cuerda: vértice + fracción
+ */
 function nearestOnRope({next}, p, [x, y, z]) {
     let best = Infinity, at = 0;
     for (let i = 0; i < next.length; i++) {

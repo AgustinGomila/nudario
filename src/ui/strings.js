@@ -1,6 +1,9 @@
 /** strings.js — Textos que arma el código. Los fijos están en index.html. */
 
-/** Entero con su signo; el menos es el tipográfico. */
+/**
+ * Entero con su signo; el menos es el tipográfico.
+ * @param {number} n
+ */
 const signed = (n) => (n > 0 ? `+${n}` : String(n).replace('-', '−'));
 
 export const STRINGS = Object.freeze({

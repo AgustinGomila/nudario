@@ -44,6 +44,11 @@ export class ArcPainter {
     }
 }
 
+/**
+ * Vértices del nudo que quedan dentro de un arco.
+ * @param {import('../core/knots/knot.js').Knot} knot
+ * @param {import('../core/topology/diagram.js').Arc} arc
+ */
 function arcVertices(knot, {component, from, to}) {
     const {start, count} = knot.components[component], vertices = [];
     for (let at = Math.ceil(from); at <= to && vertices.length < count; at++) {

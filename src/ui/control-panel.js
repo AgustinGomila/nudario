@@ -49,13 +49,21 @@ export class ControlPanel {
         for (const [id, card] of this._cards) card.setAttribute('aria-pressed', String(id === entry.id));
     }
 
-    /** Las miniaturas se dibujan con los colores del tema. */
+    /**
+     * Las miniaturas se dibujan con los colores del tema.
+     * @param {{strandsCss: string[]}} theme
+     */
     showTheme({strandsCss}) {
         for (const [id, card] of this._cards) {
             drawThumbnail(card.querySelector('canvas'), buildKnot(catalogEntry(id)), strandsCss);
         }
     }
 
+    /**
+     * Estado de la relajación.
+     * @param {string} phase — Phase, o 'held' si está frenado en un movimiento de Reidemeister
+     * @param {number} steps — pasos simulados
+     */
     showPhase(phase, steps) {
         this._text('phase', STRINGS.phases[phase]);
         this._text('steps', STRINGS.steps(steps));
@@ -111,6 +119,10 @@ export class ControlPanel {
         }
     }
 
+    /**
+     * Une cada control con lo que cambia, y le pone su valor inicial.
+     * @param {() => void} onRecenter
+     */
     _bindControls(onRecenter) {
         const session = this._session, view = this._view;
         this._element('relax-toggle').addEventListener('click', () => this._toggleRelaxing());
@@ -188,12 +200,24 @@ export class ControlPanel {
         this._element('hold-moves').disabled = !walls || !moves;
     }
 
+    /**
+     * Une un control deslizante.
+     * @param {string} id
+     * @param {number} value — inicial
+     * @param {(value: number) => void} apply
+     */
     _bindNumber(id, value, apply) {
         const input = this._element(id);
         input.value = String(value);
         input.addEventListener('input', () => apply(input.valueAsNumber));
     }
 
+    /**
+     * Une un grupo de opciones, de las que se elige una.
+     * @param {string} name — el de los controles del grupo
+     * @param {string} value — la elegida al empezar
+     * @param {(value: string) => void} apply
+     */
     _bindChoice(name, value, apply) {
         for (const option of this._document.querySelectorAll(`input[name="${name}"]`)) {
             option.checked = option.value === value;
@@ -201,12 +225,22 @@ export class ControlPanel {
         }
     }
 
+    /**
+     * Une una casilla.
+     * @param {string} id
+     * @param {boolean} value — inicial
+     * @param {(checked: boolean) => void} apply
+     */
     _bindCheck(id, value, apply) {
         const input = this._element(id);
         input.checked = value;
         input.addEventListener('change', () => apply(input.checked));
     }
 
+    /**
+     * Atajos de teclado.
+     * @param {KeyboardEvent} e
+     */
     _onKey(e) {
         // En un control o en una ventana abierta, las teclas son de ahí
         if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, input, dialog')) return;
@@ -227,13 +261,21 @@ export class ControlPanel {
         this._onSelect(this._session.entry.id);
     }
 
+    /**
+     * Busca un elemento que tiene que estar en la página.
+     * @param {string} id
+     */
     _element(id) {
         const element = this._document.getElementById(id);
         if (!element) throw new Error(`Falta #${id} en la página`);
         return element;
     }
 
-    /** Escribe solo si cambió: se llama en cada cuadro. */
+    /**
+     * Escribe solo si cambió: se llama en cada cuadro.
+     * @param {string} id
+     * @param {string} text
+     */
     _text(id, text) {
         const element = this._element(id);
         if (element.textContent !== text) element.textContent = text;

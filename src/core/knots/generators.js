@@ -13,6 +13,9 @@ const SAMPLES = 1200;
 /**
  * Nudo tórico (p, q): da p vueltas alrededor del eje y q por el tubo. Con mcd(p, q) = d > 1
  * es un enlace de d componentes.
+ * @param {number} p — vueltas alrededor del eje
+ * @param {number} q — vueltas por el tubo
+ * @param {{major?: number, minor?: number}} [radii] — del toro: del eje al centro del tubo, y del tubo
  */
 export function torus(p, q, {major = 2, minor = 0.9} = {}) {
     const d = gcd(p, q);
@@ -31,7 +34,11 @@ export function figureEight() {
     }, SAMPLES)];
 }
 
-/** Nudo de Lissajous: un coseno por eje, con sus frecuencias y fases. */
+/**
+ * Nudo de Lissajous: un coseno por eje, con sus frecuencias y fases.
+ * @param {number[]} frequencies — una por eje
+ * @param {number[]} phases — ídem, en radianes
+ */
 export function lissajous(frequencies, phases) {
     return [sampleClosed((t) => frequencies.map((f, axis) => Math.cos(f * t + phases[axis])), SAMPLES)];
 }
@@ -79,6 +86,11 @@ export function closedBraid(strands, word) {
     return curves;
 }
 
+/**
+ * Máximo común divisor.
+ * @param {number} a
+ * @param {number} b
+ */
 function gcd(a, b) {
     return b === 0 ? a : gcd(b, a % b);
 }

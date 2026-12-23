@@ -52,6 +52,7 @@ export class KnotSession {
         return this._relaxing;
     }
 
+    /** @param {boolean} value */
     set relaxing(value) {
         this._relaxing = value;
         this._wake();
@@ -61,6 +62,7 @@ export class KnotSession {
         return this._repulsion;
     }
 
+    /** @param {string} value — Repulsion */
     set repulsion(value) {
         this._repulsion = value;
         this._wake();
@@ -77,7 +79,10 @@ export class KnotSession {
         return !this.four && (this._relaxer.pull !== null || (this._relaxing && !this._settled));
     }
 
-    /** Carga un nudo del catálogo desde su forma inicial. */
+    /**
+     * Carga un nudo del catálogo desde su forma inicial.
+     * @param {string} id
+     */
     load(id) {
         this.entry = catalogEntry(id);
         this.knot = this.restingKnot = buildKnot(this.entry);
@@ -89,6 +94,11 @@ export class KnotSession {
         this._settled = false;
     }
 
+    /**
+     * Empieza a tirar de un vértice, o cambia hacia dónde.
+     * @param {number} vertex
+     * @param {number[]} target — xyz
+     */
     grab(vertex, target) {
         if (this.four) return;
         this._relaxer.pull = {vertex, target};
@@ -104,7 +114,11 @@ export class KnotSession {
 
     // ─── Simulación ───────────────────────────────────────────────────────
 
-    /** Gira el nudo alrededor de su centro. Es rígido: si estaba acomodado, sigue acomodado. */
+    /**
+     * Gira el nudo alrededor de su centro. Es rígido: si estaba acomodado, sigue acomodado.
+     * @param {number[]} axis — unitario, en los ejes de la escena
+     * @param {number} angle — radianes
+     */
     rotate(axis, angle) {
         this._relaxer.rotate(axis, angle);
         rotateVectors(this.frame, axis, angle);
@@ -113,7 +127,10 @@ export class KnotSession {
 
     // ─── Cuatro dimensiones ───────────────────────────────────────────────
 
-    /** Entra en 4D con el nudo quieto como está, o vuelve a él. */
+    /**
+     * Entra en 4D con el nudo quieto como está, o vuelve a él.
+     * @param {boolean} on
+     */
     setFour(on) {
         if (on === (this.four !== null)) return;
         if (!on) {
@@ -132,6 +149,7 @@ export class KnotSession {
         return this._fourAngle;
     }
 
+    /** @param {number} angle */
     set fourAngle(angle) {
         this._fourAngle = angle;
         if (!this.four) return;

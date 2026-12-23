@@ -39,6 +39,10 @@ export function diagramOutline(knot, {direction, crossings, arcs}) {
     return {arcs: lines, crossings: marks};
 }
 
+/**
+ * El mismo vector con largo 1.
+ * @param {number[]} vector — xy
+ */
 function unit([x, y]) {
     const size = Math.hypot(x, y) || 1;
     return [x / size, y / size];

@@ -25,7 +25,12 @@ export class FourSurface {
     }
 }
 
-/** Normal de cada vértice: el promedio de sus triángulos, según su área. El dibujo las hace unitarias. */
+/**
+ * Normal de cada vértice: el promedio de sus triángulos, según su área. El dibujo las hace unitarias.
+ * @param {Float32Array} p — xyz por vértice
+ * @param {Uint32Array} triangles
+ * @param {Float32Array} normals — recibe xyz por vértice
+ */
 function meshNormals(p, triangles, normals) {
     normals.fill(0);
     for (let i = 0; i < triangles.length; i += 3) {
