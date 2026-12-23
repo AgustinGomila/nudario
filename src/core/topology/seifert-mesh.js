@@ -5,6 +5,15 @@ import {unit} from '../geometry/vectors.js';
 
 /** Vueltas para emparejar el borde y la malla. */
 const BORDER_ROUNDS = 20, SMOOTH_ROUNDS = 4;
+/** Un vértice más lejos que esto, en lados, del promedio de sus vecinos es un pico. En una malla recién hecha casi no hay. */
+const SPIKE = 1;
+/** Vueltas para repartir un pico entre los que lo rodean. */
+const MEND_ROUNDS = 12;
+/**
+ * Dos puntos seguidos del borde más lejos que esto sobre la cuerda, en lados, son de hebras distintas que la grilla no
+ * llegó a separar.
+ */
+const BORDER_JUMP = 3;
 /** La fracción de un lado no llega a 1: ese punto es ya el vértice siguiente. */
 const LAST_FRACTION = 0.999;
 /** Más que los vértices de cualquier malla: con él, dos índices entran en un solo número. */
@@ -101,7 +110,8 @@ export function pinToRope({positions, ropeStart, ropeAt}, knot) {
 }
 
 /**
- * Reparte los puntos del borde a lo largo de la cuerda: cada uno, al medio de sus dos vecinos.
+ * Reparte los puntos del borde a lo largo de la cuerda: cada uno, al medio de sus dos vecinos. Los de otra hebra no
+ * cuentan: lo arrastrarían lejos de su lugar.
  * @param {Pick<import('./seifert-surface.js').SeifertSurface, 'ropeStart'|'ropeAt'>} surface
  * @param {ReturnType<typeof uniqueSides>} sides
  * @param {import('../knots/knot.js').Knot} knot
@@ -120,7 +130,11 @@ export function spreadBorder({ropeStart, ropeAt}, {ends, uses}, {components, com
         neighbors.forEach((near, k) => {
             const {start, count} = components[componentOf[Math.floor(before[k])]];
             let move = 0;
-            for (const other of near) move += shortWay(before[other] - before[k], count);
+            for (const other of near) {
+                if (before[other] < start || before[other] >= start + count) continue;
+                const step = shortWay(before[other] - before[k], count);
+                if (Math.abs(step) < BORDER_JUMP) move += step;
+            }
             const at = wrap(before[k] - start + move / (2 * near.length || 1), count);
             ropeAt[k] = start + at;
         });
@@ -145,6 +159,55 @@ export function smooth({positions: p, ropeStart}, {ends}) {
             }
         }
         for (let i = 0; i < sum.length; i++) p[i] = (p[i] + 2 * sum[i] / count[Math.floor(i / 3)]) / 3;
+    }
+}
+
+/**
+ * Los vecinos de cada vértice interior, uno detrás de otro: los de `v` van de start[v] a start[v + 1].
+ * @param {ReturnType<typeof uniqueSides>} sides
+ * @param {number} ropeStart
+ * @returns {{start: Uint32Array, list: Uint32Array}}
+ */
+export function neighborsOf({ends}, ropeStart) {
+    const start = new Uint32Array(ropeStart + 1);
+    for (const v of ends) if (v < ropeStart) start[v + 1]++;
+    for (let v = 0; v < ropeStart; v++) start[v + 1] += start[v];
+    const list = new Uint32Array(start[ropeStart]), filled = start.slice();
+    for (let i = 0; i < ends.length; i++) if (ends[i] < ropeStart) list[filled[ends[i]]++] = ends[i ^ 1];
+    return {start, list};
+}
+
+/**
+ * Alisa los picos: lleva al promedio de sus vecinos a cada vértice que se apartó demasiado, y también su normal.
+ * @param {Pick<import('./seifert-surface.js').SeifertSurface, 'positions'|'normals'|'ropeStart'|'neighbors'>} surface
+ */
+export function mendSpikes({positions: p, normals: n, ropeStart, neighbors: {start, list}}) {
+    let mended = true;
+    for (let round = 0; round < MEND_ROUNDS && mended; round++) {
+        mended = false;
+        for (let v = 0; v < ropeStart; v++) {
+            let x = 0, y = 0, z = 0;
+            for (let k = start[v]; k < start[v + 1]; k++) {
+                const o = 3 * list[k];
+                x += p[o];
+                y += p[o + 1];
+                z += p[o + 2];
+            }
+            const count = start[v + 1] - start[v], a = 3 * v;
+            x /= count;
+            y /= count;
+            z /= count;
+            if ((p[a] - x) ** 2 + (p[a + 1] - y) ** 2 + (p[a + 2] - z) ** 2 <= SPIKE * SPIKE) continue;
+            mended = true;
+            p[a] = x;
+            p[a + 1] = y;
+            p[a + 2] = z;
+            for (let c = 0; c < 3; c++) {
+                let sum = 0;
+                for (let k = start[v]; k < start[v + 1]; k++) sum += n[3 * list[k] + c];
+                n[a + c] = sum / count;
+            }
+        }
     }
 }
 

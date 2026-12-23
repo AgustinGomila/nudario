@@ -152,7 +152,7 @@ export class App {
         const {session, surface, view} = this;
         if (view.seifert) surface.update(session.studiedKnot, session.frame, performance.now() + SURFACE_BUDGET_MS);
         else surface.forget();
-        this.panel.showSurface(surface.surface?.shape ?? null, session.genusBound);
+        this.panel.showSurface(surface.shape, session.genusBound);
         if (!view.seifert) return null;
         const {surface: resting} = surface, {four, frame} = session;
         return {surface: four ? this.fourSurface.at(resting, four) : resting, frame};

@@ -13,7 +13,7 @@ import {smoothPoint} from '../geometry/curves.js';
 import {SolidAngle} from '../geometry/solid-angle.js';
 import {CELL_PARTS, CORNERS, cubeAt, nodePoint, sharedSides, shifted} from './seifert-grid.js';
 import {
-    nearestOnRope, pinToRope, ropeNormals, smooth, spreadBorder, surfaceShape, uniqueSides,
+    mendSpikes, nearestOnRope, neighborsOf, pinToRope, ropeNormals, smooth, spreadBorder, surfaceShape, uniqueSides,
 } from './seifert-mesh.js';
 
 /**
@@ -23,8 +23,18 @@ import {
 const LEVEL = 2.6 * Math.PI;
 /** Se gira la mitad para que el nivel quede siempre en (−1, 0). */
 const TURN = Object.freeze([Math.cos(Math.PI - LEVEL / 2), Math.sin(Math.PI - LEVEL / 2)]);
-/** Lado de los cubos, en lados de la cuerda. Si dos hebras muy juntas confunden al primero, se usa el segundo. */
-const CELLS = Object.freeze([1.25, 0.8]);
+/** Lado de los cubos, en lados de la cuerda. */
+const COARSE_CELL = 1.25, FINE_CELL = 0.8;
+
+/**
+ * Con qué cubos se arma. AUTO: gruesos, y si dos hebras muy juntas los confunden, de nuevo con finos. COARSE tarda unas
+ * cuatro veces menos que FINE, pero puede quedar algún defecto entre esas hebras.
+ * @enum {string}
+ */
+export const Grid = Object.freeze({AUTO: 'auto', COARSE: 'coarse', FINE: 'fine'});
+const CELLS = Object.freeze({
+    [Grid.AUTO]: [COARSE_CELL, FINE_CELL], [Grid.COARSE]: [COARSE_CELL], [Grid.FINE]: [FINE_CELL],
+});
 /** Hasta qué distancia, en lados, la superficie va junto con la cuerda. */
 const REACH = 3;
 /** Un vértice que pide moverse más de tantas veces lo que la cuerda, y un margen en lados, se quedó sin superficie. */
@@ -45,20 +55,21 @@ const BATCH = 64;
  * @property {boolean} fine — hizo falta la grilla más fina
  * @property {number} ropeStart — desde este vértice, todos están sobre la cuerda
  * @property {Float64Array} ropeAt — de cada uno de esos, dónde: vértice del nudo + fracción
+ * @property {{start: Uint32Array, list: Uint32Array}} neighbors — los de cada vértice que no está sobre la cuerda
  * @property {Float64Array} nearestAt — de cada uno de los otros, el punto más cercano de la cuerda
  */
 
 /**
  * Calcula de a partes: cede el control seguido, para repartir el trabajo entre cuadros.
  * @param {import('../knots/knot.js').Knot} knot
- * @param {boolean} [fine] — empezar por la grilla más fina
+ * @param {string} [grid] — Grid
  * @returns {Generator<void, SeifertSurface>}
  */
-export function* seifertSurface(knot, fine = false) {
+export function* seifertSurface(knot, grid = Grid.AUTO) {
     let surface;
-    for (const cell of fine ? CELLS.slice(1) : CELLS) {
+    for (const cell of CELLS[grid]) {
         surface = yield* traceSurface(knot, cell);
-        surface.fine = cell !== CELLS[0];
+        surface.fine = cell === FINE_CELL;
         // Un borde por cuerda: si no, la grilla no llegó a separar dos hebras
         if (surface.shape.borders === knot.components.length) break;
     }
@@ -236,7 +247,7 @@ function* buildMesh(cut, knot) {
     const sides = uniqueSides(triangles);
     yield;
     const nearestAt = new Float64Array(ropeStart), shape = surfaceShape(triangles, sides);
-    const surface = {positions, normals, triangles, ropeStart, ropeAt, nearestAt, shape};
+    const surface = {positions, normals, triangles, ropeStart, ropeAt, nearestAt, shape, neighbors: neighborsOf(sides, ropeStart)};
     // La grilla deja triángulos dados vuelta junto a la cuerda: se reparten antes de ajustarlos
     spreadBorder(surface, sides, knot);
     pinToRope(surface, knot);
@@ -307,6 +318,7 @@ function followStep(surface, knot, before, turn) {
         if (turn === null || v % 2 === turn) settle(surface, v, angle, limit, false);
     }
     pinToRope(surface, knot);
+    mendSpikes(surface);
 }
 
 /**
@@ -400,7 +412,7 @@ function settle({positions: p, normals: n}, v, angle, limit, clamp) {
  * @param {Float64Array} p — xyz de cada punto
  * @param {Float64Array} q — ídem, en el otro momento
  */
-function largestMove(p, q) {
+export function largestMove(p, q) {
     let most = 0;
     for (let i = 0; i < p.length; i += 3) {
         most = Math.max(most, (p[i] - q[i]) ** 2 + (p[i + 1] - q[i + 1]) ** 2 + (p[i + 2] - q[i + 2]) ** 2);

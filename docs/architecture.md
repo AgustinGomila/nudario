@@ -108,6 +108,9 @@ sirve en cualquier posición y acompaña al nudo de manera continua.
   malla anterior con la cuerda y la ajusta a la superficie exacta, media por cuadro. Mover solo el borde dejaba el interior
   atrasado, con pliegues, y daba un salto al llegar la malla nueva. Trabaja en los ejes propios del nudo, así que girarlo
   no obliga a recalcular.
+- Acompañar sirve si la cuerda se mueve poco. Al tirar con fuerza la superficie cambia de forma de golpe, y los vértices que
+  quedaban atrás formaban picos. Con más de `TOO_FAR` lados por cuadro se arma una malla en el momento, solo con la grilla
+  gruesa, que tarda casi lo mismo. Con menos, `mendSpikes` alisa al que se aparte demasiado de sus vecinos.
 - El género sale de contar vértices, lados y caras. No siempre es el mínimo: al moverse el nudo pueden aparecer agujeros
   de más. El grado del polinomio da una cota, y si coinciden, es el menor posible.
 
