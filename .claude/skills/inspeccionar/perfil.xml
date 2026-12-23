@@ -1,0 +1,16 @@
+<profile version="1.0">
+    <option name="myName" value="nudario"/>
+    <!-- Los textos están en español, y esta instancia no tiene el diccionario -->
+    <inspection_tool class="SpellCheckingInspection" enabled="false" level="TYPO" enabled_by_default="false"/>
+    <inspection_tool class="GrazieInspection" enabled="false" level="GRAMMAR_ERROR" enabled_by_default="false"/>
+    <inspection_tool class="GrazieInspectionRunner" enabled="false" level="GRAMMAR_ERROR" enabled_by_default="false"/>
+    <!-- Las clases y las propiedades de los carteles las pone el código: tests/page.test.js comprueba que existan de los dos lados -->
+    <inspection_tool class="CssUnusedSymbol" enabled="false" level="WARNING" enabled_by_default="false"/>
+    <inspection_tool class="CssUnresolvedCustomProperty" enabled="false" level="WARNING" enabled_by_default="false"/>
+    <!-- No entiende varios @param en un renglón: lo comprueba tests/jsdoc.test.js -->
+    <inspection_tool class="JSCommentMatchesSignature" enabled="false" level="WARNING" enabled_by_default="false"/>
+    <!-- Acá no hay jQuery: $ es una ayuda de las pruebas -->
+    <inspection_tool class="JSJQueryEfficiency" enabled="false" level="WARNING" enabled_by_default="false"/>
+    <!-- No conoce los parámetros de las acciones de GitHub -->
+    <inspection_tool class="UndefinedParamsPresent" enabled="false" level="WARNING" enabled_by_default="false"/>
+</profile>
