@@ -138,6 +138,8 @@ export const SPANISH = Object.freeze({
         tooClose: 'Hay hebras demasiado juntas para armarlo en 3D. Probá con un dibujo más abierto.',
         flip: (name) => `Cruce ${name}: cambiar cuál pasa por arriba`,
     }),
+    /** Una trenza armada en la teoría, vista en 3D. */
+    braid: Object.freeze({name: 'Tu trenza cerrada'}),
     /** La ventana de los nudos célticos (ui/celtic-dialog.js), y la grilla de la teoría. */
     celtic: Object.freeze({
         name: 'Tu nudo céltico',
@@ -313,13 +315,14 @@ export const SPANISH = Object.freeze({
             prusik: {
                 name: 'Prusik',
                 note: 'Un cordín que rodea una cuerda más gruesa. Con carga se traba; sin carga, la mano lo corre. '
-                    + 'Acá la cuerda gruesa es rígida, y arriba la atraviesa una traba.',
+                    + 'Acá la cuerda gruesa es rígida, y la atraviesan dos trabas, una en cada extremo.',
             },
         }),
         /** Por Outcome (core/rope/trial.js). */
         outcomes: Object.freeze({
             rest: 'Sin carga', slips: 'Se corre…', held: 'Quieto', holds: 'Aguanta', loose: 'Se soltó',
             tied: 'Sigue atado', opens: 'Se abre', slides: 'Corre', blocked: 'Chocó con la traba',
+            stopped: 'Lo frena la traba',
         }),
         /** Ídem, qué hacer o qué significa. `tight`: el tope, mientras se tira de él. */
         details: Object.freeze({
@@ -349,8 +352,11 @@ export const SPANISH = Object.freeze({
                 holds: 'La carga aprieta las vueltas. Quitala para ver si se lo puede mover.',
                 slides: 'Sin carga, las vueltas se aflojan y la mano lo mueve. Volvé a cargarlo.',
                 blocked: 'La mano empuja, pero las vueltas no pasan la traba. Volvé a cargarlo.',
-                loose: 'Se salió por la punta. Probá con más fricción.',
             }),
+            /** `share`: qué parte de la carga sostiene la traba de abajo, de 0 a 1. */
+            stopped: (share) => (share >= 1 ? 'Resbaló hasta abajo, y la traba sostiene toda la carga.'
+                : `Resbaló hasta abajo: la traba sostiene cerca del ${Math.round(100 * share)} % de la carga, y la `
+                    + 'fricción, el resto.'),
         }),
     }),
     /** La página de teoría. */
@@ -392,6 +398,13 @@ export const SPANISH = Object.freeze({
         arcs: (symbol, count, pairs) => `${symbol}, con ${count}: ${pairs}`,
         /** `word`: los cruces, «σ₁σ₂⁻¹». */
         braid: (symbol, word, strands) => `${symbol}, con ${strands} hebras: ${word}`,
+        /** El banco de trenzas. `letter`: un cruce, como «σ₁⁻¹». */
+        braidBench: Object.freeze({
+            strands: (count) => `${count} hebras`,
+            add: (letter) => `Agregar ${letter}`,
+            flip: (number, letter) => `Cruce ${number}, ${letter}: invertirlo`,
+            empty: (strands) => `Sin cruces, al cerrarla quedan ${strands} círculos sueltos.`,
+        }),
         capstanColumn: 'Alrededor del poste',
         capstanRow: (turns) => (turns < 1 ? 'Media vuelta' : plural(turns, 'vuelta', 'vueltas')),
         times: (value) => value.toLocaleString('es', {maximumFractionDigits: value < 10 ? 1 : 0}),

@@ -14,7 +14,7 @@ const MOST_LISTED = 3;
  */
 export function knotText(entry) {
     if (entry.identity) {
-        const {name} = entry.pattern ? STRINGS.celtic : STRINGS.drawing;
+        const {name} = entry.pattern ? STRINGS.celtic : entry.braid ? STRINGS.braid : STRINGS.drawing;
         return {name, note: identityText(entry.identity)};
     }
     return STRINGS.knots[entry.id] ?? STRINGS.knots[entry.known] ?? STRINGS.unnamed(entry);

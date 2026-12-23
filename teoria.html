@@ -344,6 +344,22 @@
             pasar el último cruce al comienzo, y agregar al costado una hebra con un solo cruce, que es un rulo. Andréi
             Márkov hijo anunció en los años treinta que con eso alcanza para ir de una trenza a cualquier otra que
             cierre en el mismo nudo, recorrido en el mismo sentido.</p>
+        <h3>Armar una trenza</h3>
+        <p>Cada botón agrega un cruce al final, y tocar un cruce del dibujo lo invierte. La que se ve tiene los tres
+            primeros cruces del ocho: le falta σ₂⁻¹. También se puede probar que agregar σ₁σ₁⁻¹ no cambia el nudo.</p>
+        <div class="workbench">
+            <label class="field"><span id="theory-braid-strands-name">3 hebras</span>
+                <input autocomplete="off" id="theory-braid-strands" max="5" min="2" type="range" value="3"></label>
+            <div aria-label="Agregar un cruce" class="letters" id="theory-braid-letters" role="group"></div>
+            <svg aria-label="La trenza" id="theory-braid-board" role="group"></svg>
+            <p aria-live="polite" id="theory-braid-result"></p>
+            <div class="actions">
+                <button id="theory-braid-undo" type="button">Sacar el último</button>
+                <button id="theory-braid-clear" type="button">Vaciar</button>
+            </div>
+            <p class="open"><a href="index.html" id="theory-braid-open">Ver en 3D</a></p>
+        </div>
+        <h3>El índice de trenza</h3>
         <p>La menor cantidad de hebras que hacen falta es un invariante, el índice de trenza. El del círculo es 1, el
             del trébol, 2, y el del ocho, 3.</p>
         <p>Se la puede leer en los diagramas. Si en cada cruce se cortan las dos hebras y se las vuelve a unir sin que

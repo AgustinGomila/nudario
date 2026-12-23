@@ -58,7 +58,7 @@ const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
  */
 
 /**
- * Una barra que atraviesa el poste, y lo deja como una T.
+ * Una barra que atraviesa el poste cerca de un extremo: ahí queda como una T.
  * @typedef {Object} Crossbar
  * @property {number} radius
  * @property {number} height — sobre el eje z
@@ -70,14 +70,14 @@ export class Contacts {
     /**
      * @param {import('./rope.js').Rope} rope
      * @param {number} post — radio del poste, un cilindro sobre el eje z; 0: no hay
-     * @param {Crossbar|null} bar
+     * @param {readonly Crossbar[]} bars
      */
-    constructor(rope, post, bar) {
+    constructor(rope, post, bars) {
         this._rope = rope;
         this._post = post;
-        this._bar = bar;
-        /** Si algo toca la traba. */
-        this.onBar = false;
+        this._bars = bars;
+        /** Por traba: la fuerza con que frena a la cuerda a lo largo del poste; 0 si nada la toca. */
+        this.barForces = bars.map(() => 0);
         this._pairs = [];
         /** @type {Contact[]} */
         this._contacts = [];
@@ -104,7 +104,9 @@ export class Contacts {
         this._count = 0;
         this._pushStrands(dt);
         if (this._post > 0) this._pushPost(dt);
-        if (this._bar) this._pushBar(dt);
+        this._bars.forEach((bar, k) => {
+            this.barForces[k] = this._pushBar(bar, dt);
+        });
     }
 
     /**
@@ -196,19 +198,24 @@ export class Contacts {
         }
     }
 
-    /** Lo mismo con la traba, que además tiene puntas. @param {number} dt */
-    _pushBar(dt) {
-        const {count, positions: p} = this._rope, {radius, height, half, way} = this._bar, rest = radius + ROPE_RADIUS;
-        this.onBar = false;
+    /**
+     * Lo mismo con una traba, que además tiene puntas.
+     * @param {Crossbar} bar
+     * @param {number} dt
+     * @returns {number} con cuánta fuerza empuja a lo largo del poste
+     */
+    _pushBar({radius, height, half, way}, dt) {
+        const {count, positions: p} = this._rope, rest = radius + ROPE_RADIUS;
+        let along = 0;
         for (let i = 0; i < count; i++) {
             const z = p[3 * i + 2] - height;
             if (Math.abs(z) >= rest) continue;
-            const along = Math.max(-half, Math.min(half, p[3 * i] * way[0] + p[3 * i + 1] * way[1]));
-            const x = p[3 * i] - along * way[0], y = p[3 * i + 1] - along * way[1], distance = Math.hypot(x, y, z);
+            const near = Math.max(-half, Math.min(half, p[3 * i] * way[0] + p[3 * i + 1] * way[1]));
+            const x = p[3 * i] - near * way[0], y = p[3 * i + 1] - near * way[1], distance = Math.hypot(x, y, z);
             if (distance >= rest || distance === 0) continue;
-            this.onBar = true;
-            this._pushFixed(i, rest - distance, x / distance, y / distance, z / distance, dt);
+            along += z / distance * this._pushFixed(i, rest - distance, x / distance, y / distance, z / distance, dt);
         }
+        return Math.abs(along);
     }
 
     /**
@@ -219,6 +226,7 @@ export class Contacts {
      * @param {number} y
      * @param {number} z
      * @param {number} dt
+     * @returns {number} con cuánta fuerza
      */
     _pushFixed(i, depth, x, y, z, dt) {
         const {velocities: v, forces: f, isLast} = this._rope, contact = this._nextContact(), {normal} = contact;
@@ -234,6 +242,7 @@ export class Contacts {
         const force = this._press(contact, depth, v[a] * x + v[a + 1] * y + v[a + 2] * z, dt);
         for (let c = 0; c < 3; c++) f[a + c] += force * normal[c];
         this._prepare(contact, 1);
+        return force;
     }
 
     /**

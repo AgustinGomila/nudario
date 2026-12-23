@@ -33,9 +33,9 @@ export class RopeMesh {
             return {start, edges, rings: edges * SUBDIVISIONS + 1 + 2 * CAP_RINGS};
         });
         const rings = this._strands.reduce((sum, strand) => sum + strand.rings, 0), ropeVertices = rings * SIDES;
-        const {bar} = rope, [x, y, z] = center.map((v) => -v), fixed = [];
+        const [x, y, z] = center.map((v) => -v), fixed = [];
         if (post > 0) fixed.push(buildCylinder(post, POST_HALF_HEIGHT, [x, y, z], [0, 0, 1]));
-        if (bar) fixed.push(buildCylinder(bar.radius, bar.half, [x, y, z + bar.height], bar.way));
+        for (const bar of rope.bars) fixed.push(buildCylinder(bar.radius, bar.half, [x, y, z + bar.height], bar.way));
         const fixedVertices = fixed.flatMap(({vertices}) => vertices);
         this.vertices = new Float32Array(ropeVertices * VERTEX_FLOATS + fixedVertices.length);
         this.vertices.set(fixedVertices, ropeVertices * VERTEX_FLOATS);

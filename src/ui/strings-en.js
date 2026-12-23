@@ -116,6 +116,7 @@ export const ENGLISH = Object.freeze({
         tooClose: 'Some strands are too close together to build it in 3D. Try a more open drawing.',
         flip: (name) => `Crossing ${name}: change which strand passes over`,
     }),
+    braid: Object.freeze({name: 'Your closed braid'}),
     celtic: Object.freeze({
         name: 'Your Celtic knot',
         axes: Object.freeze({
@@ -278,12 +279,13 @@ export const ENGLISH = Object.freeze({
             prusik: {
                 name: 'Prusik',
                 note: 'A cord wrapped around a thicker rope. Loaded, it jams; unloaded, the hand slides it. Here the '
-                    + 'thick rope is rigid, with a crossbar at the top.',
+                    + 'thick rope is rigid, with a crossbar at each end.',
             },
         }),
         outcomes: Object.freeze({
             rest: 'No load', slips: 'Slipping…', held: 'Still', holds: 'It holds', loose: 'It came undone',
             tied: 'Still tied', opens: 'Opening', slides: 'It slides', blocked: 'It hit the crossbar',
+            stopped: 'The crossbar stops it',
         }),
         details: Object.freeze({
             rest: 'Raise the load to pull on the rope.',
@@ -308,8 +310,10 @@ export const ENGLISH = Object.freeze({
                 holds: 'The load tightens the wraps. Remove it to see if the knot can be moved.',
                 slides: 'Without a load, the wraps loosen and the hand moves it. Load it again.',
                 blocked: 'The hand pushes, but the wraps cannot get past the crossbar. Load it again.',
-                loose: 'It came off the end. Try more friction.',
             }),
+            stopped: (share) => (share >= 1 ? 'It slid to the bottom, and the crossbar carries the whole load.'
+                : `It slid to the bottom: the crossbar carries about ${Math.round(100 * share)}% of the load, and `
+                    + 'friction, the rest.'),
         }),
     }),
     theory: Object.freeze({
@@ -343,6 +347,12 @@ export const ENGLISH = Object.freeze({
             : `${symbol}: ${plural(repeats, 'time', 'times')} it goes over two crossings in a row`),
         arcs: (symbol, count, pairs) => `${symbol}, with ${count}: ${pairs}`,
         braid: (symbol, word, strands) => `${symbol}, with ${strands} strands: ${word}`,
+        braidBench: Object.freeze({
+            strands: (count) => `${count} strands`,
+            add: (letter) => `Add ${letter}`,
+            flip: (number, letter) => `Crossing ${number}, ${letter}: flip it`,
+            empty: (strands) => `With no crossings, closing it leaves ${strands} separate circles.`,
+        }),
         capstanColumn: 'Around the post',
         capstanRow: (turns) => (turns < 1 ? 'Half a turn' : plural(turns, 'turn', 'turns')),
         times: (value) => value.toLocaleString('en', {maximumFractionDigits: value < 10 ? 1 : 0}),

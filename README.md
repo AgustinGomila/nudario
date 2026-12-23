@@ -71,8 +71,8 @@ completa y funciona sin conexión.
 - «Anudar o no anudar» (*To Knot or Not to Knot*), un juego contra la máquina o entre dos personas en el mismo equipo:
   por turnos se decide qué hebra pasa por arriba en cada cruce; uno quiere un nudo, y el otro, que se desate.
 - Una página de teoría, con diagramas para colorear a mano, un trébol y su imagen en el espejo para girarlos y
-  compararlos, el par de Perko para ver que son el mismo nudo, trenzas que se cierran en un nudo, una grilla de nudos
-  célticos y tablas calculadas en el momento.
+  compararlos, el par de Perko para ver que son el mismo nudo, trenzas para armar y cerrar en un nudo, una grilla de
+  nudos célticos y tablas calculadas en el momento.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
 
 En español e inglés: la primera vez sigue al navegador, y se cambia en la barra de arriba. Tema claro y oscuro: sigue al

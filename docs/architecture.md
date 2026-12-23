@@ -256,13 +256,27 @@ que pase; acá la gracia es que pueda soltarse, y eso depende de fuerzas, veloci
 - El Prusik se traba y corre sin ninguna regla aparte: sin carga, una mano (`Rope.push`) lo empuja con la misma fuerza
   con que sostiene las colas. La cuerda gruesa es el poste, más fino. Se lo empuja solo hacia arriba: hacia abajo
   también corre, pero al cargarlo de nuevo resbala mucho, y con poca fricción se sale.
-- El poste no tiene puntas para la simulación. En el Prusik lo cierra una traba (`Crossbar`), con choque y fricción como
-  el poste: la mano empuja, y si contra ella el nudo ya no sube, `Trial` dice que no pasa (`Outcome.BLOCKED`).
+- El poste no tiene puntas para la simulación. En el Prusik lo cierran dos trabas (`Crossbar`), con choque y fricción
+  como el poste. La mano empuja, y si contra la de arriba el nudo ya no sube, `Trial` dice que no pasa
+  (`Outcome.BLOCKED`).
+- Con fricción de menos de 0,13, más o menos, el Prusik resbala con cualquier carga hasta la traba de abajo
+  (`Outcome.STOPPED`). `barShare` mide cuánto sostiene ella: sin fricción, todo. Con algo de fricción el valor cambia
+  bastante según cómo quede cruzada: por eso la página lo da redondeado.
 - El as de guía no enlaza a un nudo cerrado, porque depende de por dónde se unan las puntas: 6₃ u 8₂₀ (Wikipedia dice
   6₂, que acá sale con la cola afuera del lazo). Con la vuelta al revés salen otros, y no es un as de guía:
   `tests/practical.test.js` lo controla.
 - La página compara nudos y no da valores de resistencia: los umbrales son aproximados. Lo que dice de cada uno, con la
   cuerda del comienzo, lo comprueba `tests/practical.test.js`.
+
+## Trenzas
+
+`core/knots/braid.js` tiene las reglas: el id (`trenza-3-aBaB`, una letra por cruce), qué cuerdas quedan al cerrarla,
+sus cruces y sus curvas. `BraidBench` es el banco de la teoría, y `braidEntry` la abre en la app como a un dibujo,
+después de comprobar que la cuerda en 3D sea el mismo nudo.
+
+- Son hasta diez cruces, los del catálogo completo: a todo nudo que sale se lo puede nombrar, o queda entre dos.
+- En la figura la primera hebra es la de más afuera, y en `closedBraid` la de adentro. `braidCurves` da vuelta los
+  lugares para que el nudo en 3D no sea la imagen en el espejo del dibujo: lo comprueba `tests/braid.test.js`.
 
 ## El juego
 

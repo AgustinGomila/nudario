@@ -132,9 +132,9 @@ function assertClosed(mesh) {
     for (const count of edges.values()) assert.equal(count, 1, 'cada lado, una vez en cada sentido');
 }
 
-test('el poste del Prusik y su traba también son mallas cerradas', () => {
-    const {strands, post, bar} = buildPractical(PracticalKnot.PRUSIK);
-    const mesh = new RopeMesh(new Rope(strands, {post, bar}), post, [0, 0, 0]);
+test('el poste del Prusik y sus trabas también son mallas cerradas', () => {
+    const {strands, post, bars} = buildPractical(PracticalKnot.PRUSIK);
+    const mesh = new RopeMesh(new Rope(strands, {post, bars}), post, [0, 0, 0]);
     mesh.update(1);
     assertClosed(mesh);
 });

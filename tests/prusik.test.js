@@ -1,12 +1,12 @@
 /** El Prusik: se traba con carga y corre sin ella. Aparte de los demás nudos prácticos, para que corran a la vez. */
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {buildPractical, PracticalKnot} from '../src/core/rope/practical-knots.js';
+import {buildPractical, PracticalKnot, PrusikBar} from '../src/core/rope/practical-knots.js';
 import {Rope} from '../src/core/rope/rope.js';
 import {Outcome, Trial} from '../src/core/rope/trial.js';
 
 const GROUP = 70, LOAD = 20;
-const {bar: BAR} = buildPractical(PracticalKnot.PRUSIK);
+const {[PrusikBar.TOP]: BAR} = buildPractical(PracticalKnot.PRUSIK).bars;
 
 /** La altura del punto más alto de la cuerda. */
 const highest = ({positions}) => Math.max(...positions.filter((_, a) => a % 3 === 2));
@@ -61,10 +61,4 @@ test('sin la traba, la mano lo seguiría subiendo', () => {
         advance(trial, 250);
     }
     assert.ok(highest(trial.rope) > BAR.height + 2 && passesOver(trial.rope));
-});
-
-test('con una cuerda muy resbalosa, el Prusik se sale por abajo', () => {
-    const trial = new Trial(PracticalKnot.PRUSIK, {friction: 0.04, load: LOAD});
-    advance(trial, 480);
-    assert.equal(trial.outcome, Outcome.LOOSE);
 });

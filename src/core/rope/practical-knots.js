@@ -26,11 +26,16 @@ const SAMPLES = 40, STRAIGHT_PIECE = 3;
 const TURN = 2 * Math.PI;
 /** La cuerda en que se ata el Prusik, y las vueltas para cada lado. */
 const PRUSIK_ROPE = 1.7, PRUSIK_WRAPS = 2;
-/** Arriba, atravesada: el Prusik no la puede pasar. Va casi de frente a la vista con que se abre. */
-const PRUSIK_BAR = Object.freeze({
-    radius: PRUSIK_ROPE, height: POST_HALF_HEIGHT - PRUSIK_ROPE, half: 9,
-    way: Object.freeze([Math.cos(35 * DEGREE), Math.sin(35 * DEGREE), 0]),
-});
+/** @enum {number} — el lugar de cada traba del Prusik en `bars` */
+export const PrusikBar = Object.freeze({TOP: 0, BOTTOM: 1});
+/**
+ * Atravesadas, una en cada extremo: el Prusik no las puede pasar. La de arriba va casi de frente a la vista con que se
+ * abre; la de abajo, de costado a las dos puntas, que bajan sin tocarla.
+ */
+const PRUSIK_BARS = Object.freeze([[1, 35], [-1, 172]].map(([side, angle]) => Object.freeze({
+    radius: PRUSIK_ROPE, height: side * (POST_HALF_HEIGHT - PRUSIK_ROPE), half: 9,
+    way: Object.freeze([Math.cos(angle * DEGREE), Math.sin(angle * DEGREE), 0]),
+})));
 
 /**
  * Un nudo listo para probar.
@@ -39,7 +44,7 @@ const PRUSIK_BAR = Object.freeze({
  * @property {(number[]|null)[]} loads — por punta, hacia dónde tira la carga; null si no lleva
  * @property {(number[]|null)[]} tails — ídem, hacia dónde tira la mano que sostiene la cola
  * @property {number} post — radio del poste; 0: no hay
- * @property {import('./contacts.js').Crossbar} [bar] — la traba que lo atraviesa, si lleva
+ * @property {readonly import('./contacts.js').Crossbar[]} [bars] — las trabas que lo atraviesan, si lleva
  * @property {boolean} twists — si hace falta la torsión: ver docs/architecture.md
  */
 
@@ -253,7 +258,7 @@ function prusik() {
             ...down(radius + 7, 0).toReversed(), ...exit.toReversed(), ...half, ...bridge, at(out, 0.15, 0),
             ...bridge.toReversed().map(flip), ...half.toReversed().map(flip), ...exit.map(flip),
             ...down(radius + 4.6, -2)])],
-        loads: [[0, 0, -1], [0, 0, -1]], tails: [null, null], post: PRUSIK_ROPE, bar: PRUSIK_BAR,
+        loads: [[0, 0, -1], [0, 0, -1]], tails: [null, null], post: PRUSIK_ROPE, bars: PRUSIK_BARS,
         twists: false,
     };
 }

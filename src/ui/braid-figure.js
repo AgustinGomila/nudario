@@ -1,5 +1,6 @@
 /** braid-figure.js — Una trenza en SVG, de arriba hacia abajo, con las puntas unidas alrededor de un eje. */
 
+import {braidPlaces, braidRopes} from '../core/knots/braid.js';
 import {subscript} from '../core/knots/digits.js';
 import {CssClass} from './page.js';
 import {createSvg} from './strand-paths.js';
@@ -14,54 +15,22 @@ const HALF_STEPS = 8, MARGIN = 0.2;
 /** Decimales de las coordenadas. */
 const DIGITS = 3;
 
-/**
- * Una trenza: hebras que bajan, y sus cruces en orden, como en closedBraid() (core/knots/generators.js). Con +k, la
- * hebra en el lugar k pasa por encima de la que está a su derecha; con −k, por debajo.
- * @typedef {Object} Braid
- * @property {number} strands
- * @property {readonly number[]} word
- */
-
-/** Los cruces en letras: «σ₁σ₂⁻¹». @param {Braid} braid */
+/** Los cruces en letras: «σ₁σ₂⁻¹». @param {import('../core/knots/braid.js').Braid} braid */
 export const braidText = ({word}) => (
     word.map((letter) => `σ${subscript(Math.abs(letter))}${letter < 0 ? '⁻¹' : ''}`).join(''));
 
 /**
- * Por dónde baja cada hebra: su lugar antes de cada cruce, y al final.
- * @param {Braid} braid
- * @returns {number[][]} desde 0, por hebra
+ * Dónde queda cada cruce en el dibujo.
+ * @param {readonly number[]} word
+ * @returns {import('../core/knots/drawing.js').PlanePoint[]}
  */
-export function braidPlaces({strands, word}) {
-    return Array.from({length: strands}, (_, first) => {
-        const places = [first];
-        for (const letter of word) {
-            const left = Math.abs(letter) - 1, place = places.at(-1);
-            places.push(place === left ? left + 1 : place === left + 1 ? left : place);
-        }
-        return places;
-    });
-}
-
-/**
- * De qué cuerda es cada hebra, al cerrar la trenza.
- * @param {Braid} braid
- * @returns {number[]} desde 0
- */
-export function braidRopes(braid) {
-    const ends = braidPlaces(braid).map((places) => places.at(-1)), ropes = ends.map(() => -1);
-    let count = 0;
-    for (let first = 0; first < ends.length; first++) {
-        if (ropes[first] >= 0) continue;
-        for (let strand = first; ropes[strand] < 0; strand = ends[strand]) ropes[strand] = count;
-        count++;
-    }
-    return ropes;
-}
+export const crossingPlaces = (word) => word.map((letter, row) => [
+    Math.abs(letter) - 0.5, (row + 0.5) * CROSSING_HEIGHT]);
 
 /**
  * Reemplaza lo que haya en `svg` por el dibujo.
  * @param {SVGSVGElement} svg
- * @param {Braid} braid
+ * @param {import('../core/knots/braid.js').Braid} braid
  */
 export function drawBraid(svg, braid) {
     const {strands, word} = braid, ropes = braidRopes(braid), axis = strands - 1 + TO_AXIS;

@@ -344,6 +344,23 @@
             knot unchanged: moving the last crossing to the beginning, and adding a strand at the side with a single
             crossing, which is a twist. Andrey Markov Jr. announced in the nineteen-thirties that this is enough to go
             from one braid to any other that closes into the same knot, followed in the same direction.</p>
+        <h3>Making a braid</h3>
+        <p>Each button adds a crossing at the end, and tapping a crossing of the drawing flips it. The one shown has the
+            first three crossings of the figure eight: σ₂⁻¹ is missing. You can also check that adding σ₁σ₁⁻¹ does not
+            change the knot.</p>
+        <div class="workbench">
+            <label class="field"><span id="theory-braid-strands-name">3 strands</span>
+                <input autocomplete="off" id="theory-braid-strands" max="5" min="2" type="range" value="3"></label>
+            <div aria-label="Add a crossing" class="letters" id="theory-braid-letters" role="group"></div>
+            <svg aria-label="The braid" id="theory-braid-board" role="group"></svg>
+            <p aria-live="polite" id="theory-braid-result"></p>
+            <div class="actions">
+                <button id="theory-braid-undo" type="button">Remove the last one</button>
+                <button id="theory-braid-clear" type="button">Clear</button>
+            </div>
+            <p class="open"><a href="index.html" id="theory-braid-open">See in 3D</a></p>
+        </div>
+        <h3>The braid index</h3>
         <p>The smallest number of strands needed is an invariant, the braid index. That of the circle is 1, that of the
             trefoil, 2, and that of the figure eight, 3.</p>
         <p>It can be read from the diagrams. If both strands are cut at each crossing and joined again without crossing,

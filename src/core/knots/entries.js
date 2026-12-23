@@ -1,10 +1,12 @@
 /**
- * entries.js — Busca un nudo por su id, sea del catálogo, de la enciclopedia, dibujado a mano o de una trama céltica.
+ * entries.js — Busca un nudo por su id, sea del catálogo, de la enciclopedia, dibujado a mano, de una trama céltica o
+ * de una trenza.
  */
 
 import {alexanderOf} from '../topology/alexander.js';
 import {findCrossings, FRONT} from '../topology/crossings.js';
 import {jonesPolynomial} from '../topology/jones.js';
+import {braidCurves, braidCycles, braidId, braidTopology, readBraid} from './braid.js';
 import {buildKnot, CATALOG} from './catalog.js';
 import {celticDrawing, celticId, readCeltic} from './celtic.js';
 import {COMPOSITE_KNOTS} from './composite-knots.js';
@@ -19,6 +21,7 @@ import {TORUS_KNOTS} from './torus-knots.js';
  * @property {string} symbol — el del nudo que es, si es seguro; si no, vacío
  * @property {import('./drawing.js').Drawing} [drawing] — si es a mano, para seguirlo
  * @property {import('./celtic.js').CelticPattern} [pattern] — si es una trama, para seguirla
+ * @property {import('./braid.js').Braid} [braid] — si es una trenza cerrada
  * @property {import('./identify.js').Identity[]} identity — qué es cada pieza
  * @property {number} vertices — resolución
  * @property {() => import('../geometry/curves.js').Point[][]} curves
@@ -43,7 +46,8 @@ export function findEntry(id) {
     const known = [CATALOG, ENCYCLOPEDIA, COMPOSITE_KNOTS, TORUS_KNOTS].flat().find((entry) => entry.id === id);
     if (known) return known;
     if (lastDrawn?.id === id) return lastDrawn;
-    const pattern = readCeltic(id), drawing = readDrawing(id);
+    const pattern = readCeltic(id), braid = readBraid(id), drawing = readDrawing(id);
+    if (braid) return braidEntry(braid);
     return pattern ? celticEntry(pattern) : drawing && drawnEntry(drawing);
 }
 
@@ -53,7 +57,7 @@ export function findEntry(id) {
  * @returns {DrawnEntry|null} null si las hebras están tan juntas que la cuerda no sale igual al dibujo
  */
 export function drawnEntry(drawing) {
-    return raise(drawingId(drawing), drawing, {drawing});
+    return raise(drawingId(drawing), planOf(drawing), {drawing});
 }
 
 /**
@@ -62,28 +66,53 @@ export function drawnEntry(drawing) {
  * @returns {DrawnEntry|null} como en drawnEntry()
  */
 export function celticEntry(pattern) {
-    return raise(celticId(pattern), celticDrawing(pattern), {pattern});
+    return raise(celticId(pattern), planOf(celticDrawing(pattern)), {pattern});
 }
 
 /**
- * Pasa un dibujo a 3D y comprueba que siga siendo el mismo nudo.
+ * Una trenza cerrada como nudo para la app.
+ * @param {import('./braid.js').Braid} braid — con algún cruce
+ * @returns {DrawnEntry|null} como en drawnEntry()
+ */
+export function braidEntry(braid) {
+    const plan = {
+        count: braidCycles(braid).length, crossings: braidTopology(braid), curves: () => braidCurves(braid),
+    };
+    return raise(braidId(braid), plan, {braid});
+}
+
+/**
+ * Lo que hace falta para armar un nudo en 3D, y comprobar que salió ese.
+ * @typedef {Object} Plan
+ * @property {number} count — de cuerdas
+ * @property {import('../topology/crossings.js').Crossing[]} crossings — visto de frente
+ * @property {(vertices: number) => import('../geometry/curves.js').Point[][]} curves
+ */
+
+/** @param {import('./drawing.js').Drawing} drawing @returns {Plan} */
+const planOf = (drawing) => ({
+    count: drawing.curves.length, crossings: topologyOf(drawing), curves: (vertices) => liftDrawing(drawing, vertices),
+});
+
+/**
+ * Pasa un diagrama a 3D y comprueba que siga siendo el mismo nudo.
  * @param {string} id
- * @param {import('./drawing.js').Drawing} drawing
- * @param {Pick<DrawnEntry, 'drawing'|'pattern'>} source — de dónde salió
+ * @param {Plan} plan
+ * @param {Pick<DrawnEntry, 'drawing'|'pattern'|'braid'>} source — de dónde salió
  * @returns {DrawnEntry|null}
  */
-function raise(id, drawing, source) {
+function raise(id, {count, crossings, curves}, source) {
     if (lastDrawn?.id === id) return lastDrawn;
-    const crossings = topologyOf(drawing), knot = {components: drawing.curves};
+    const knot = {components: Array.from({length: count})};
     const alexander = alexanderOf(knot, crossings).join(), jones = jonesPolynomial(knot, crossings);
     for (const resolution of RESOLUTIONS) {
         const vertices = Math.round(resolution * (BASE_VERTICES + VERTICES_PER_CROSSING * crossings.length));
-        const entry = {id, symbol: '', ...source, vertices, curves: () => liftDrawing(drawing, vertices)};
+        const entry = {id, symbol: '', ...source, vertices, curves: () => curves(vertices)};
         const built = buildKnot(entry), seen = findCrossings(built, FRONT);
         // Al repartir los vértices las curvas se corren un poco: tiene que seguir siendo el mismo
         if (seen.length === crossings.length && alexanderOf(built, seen).join() === alexander
             && sameJones(jonesPolynomial(built, seen), jones)) {
-            const identity = identify(drawing.curves.length, crossings), [{certain, entries}] = identity;
+            const identity = identify(count, crossings), [{certain, entries}] = identity;
             const symbol = identity.length === 1 && certain ? entries.map((known) => known.symbol).join(' + ') : '';
             lastDrawn = Object.freeze({...entry, symbol, identity});
             return lastDrawn;

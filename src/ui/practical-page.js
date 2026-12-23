@@ -24,6 +24,8 @@ const MAX_FRAME_MS = 34;
 const ROTATE_SPEED = 0.008, WHEEL_SPEED = 0.0012;
 /** Radianes por cada flecha. */
 const KEY_TURN = 5 * DEGREE;
+/** Lo que sostiene la traba se redondea a esto: es aproximado, y el texto se lee en voz alta cada vez que cambia. */
+const SHARE_STEP = 0.1;
 
 /** Las uniones y el tope, acostados, se ven desde arriba; lo que rodea un poste, desde el costado. */
 const FROM_ABOVE = Object.freeze({yaw: 0, pitch: 78 * DEGREE, radius: 13, center: [0, 0, 0]});
@@ -49,6 +51,9 @@ export const CLOSED = Object.freeze({
     [PracticalKnot.REEF]: 'suma-3-1-3-1e', [PracticalKnot.GRANNY]: 'suma-3-1-3-1', [PracticalKnot.OVERHAND]: 'trefoil',
     [PracticalKnot.EIGHT]: 'figureEight',
 });
+
+/** Qué parte de la carga sostiene la traba de abajo, redondeada. @param {Trial} trial */
+const shareOf = ({barShare}) => Math.round(barShare / SHARE_STEP) * SHARE_STEP;
 
 export class PracticalPage {
     /** @param {Document} document — nudos-practicos.html */
@@ -155,7 +160,7 @@ export class PracticalPage {
     /** Escribe solo si algo cambió: el estado se lee en voz alta. */
     _showState() {
         const {trial} = this, {outcome, load, held, isStopper, isGrip} = trial, texts = STRINGS.practical;
-        const shown = [outcome, load, held].join();
+        const shown = [outcome, load, held, outcome === Outcome.STOPPED ? shareOf(trial) : 0].join();
         if (shown === this._shown) return;
         this._shown = shown;
         this._outcome.textContent = texts.outcomes[outcome];
@@ -168,8 +173,9 @@ export class PracticalPage {
     }
 
     /** Qué hacer ahora, o qué significa lo que se ve. @param {Trial} trial */
-    _detailOf({outcome, load, held, isStopper, isGrip}) {
-        const {details, grip, pulling} = STRINGS.practical;
+    _detailOf(trial) {
+        const {details, grip, pulling} = STRINGS.practical, {outcome, load, held, isStopper, isGrip} = trial;
+        if (outcome === Outcome.STOPPED) return grip.stopped(shareOf(trial));
         if (isGrip) return grip.details[outcome === Outcome.REST && !held ? 'pushed' : outcome];
         if (outcome !== Outcome.HELD) return details[outcome];
         return isStopper ? details.tight : pulling(load / Math.min(HAND, load));

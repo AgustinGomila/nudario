@@ -5,7 +5,7 @@
  */
 
 import {dot} from '../geometry/vectors.js';
-import {buildPractical, POST_HALF_HEIGHT, PracticalKnot} from './practical-knots.js';
+import {buildPractical, PracticalKnot, PrusikBar} from './practical-knots.js';
 import {Rope, TIME_STEP} from './rope.js';
 
 /** @enum {string} — lo que le pasa al nudo */
@@ -24,8 +24,10 @@ export const Outcome = Object.freeze({
     TIED: 'tied', OPENS: 'opens',
     /** El Prusik, sin carga: la mano lo corre. */
     SLIDES: 'slides',
-    /** Ídem, pero contra la traba: no pasa. */
+    /** Ídem, pero contra la traba de arriba: no pasa. */
     BLOCKED: 'blocked',
+    /** El Prusik, con carga: resbaló hasta la traba de abajo, y ella lo sostiene. */
+    STOPPED: 'stopped',
 });
 
 /** Fuerza de la mano, que sostiene la cola o empuja el nudo, y la mayor carga que se ofrece. */
@@ -42,6 +44,8 @@ const OPEN_KNOT = 48;
 const PUSH_STRIDE = 8, MOVED = 1;
 /** Contra la traba: si en este tiempo no sube esto, no pasa. */
 const BLOCKED_TIME = 40, BLOCKED_RISE = 0.3;
+/** Parte de la carga desde la que se dice que la sostiene la traba: menos es una punta que la roza. */
+const LEAST_SHARE = 0.05;
 
 export class Trial {
     /**
@@ -49,10 +53,10 @@ export class Trial {
      * @param {{friction: number, load: number}} options
      */
     constructor(knot, {friction, load}) {
-        const {strands, loads, tails, post, bar, twists} = buildPractical(knot);
+        const {strands, loads, tails, post, bars, twists} = buildPractical(knot);
         this.knot = knot;
         this.post = post;
-        this.rope = new Rope(strands, {post, bar, friction, twists});
+        this.rope = new Rope(strands, {post, bars, friction, twists});
         this.load = load;
         /** Si alguien sostiene la cola; en el tope, si se sigue tirando; en el Prusik, si está la carga puesta. */
         this.held = true;
@@ -63,7 +67,7 @@ export class Trial {
         this._speed = 0;
         this._advance = this._loadAdvance();
         this._loose = false;
-        /** Del Prusik, mientras se lo empuja: desde qué altura, si ya se movió, si llegó, y si lo frenó la traba. */
+        /** Del Prusik, mientras se lo empuja: desde dónde, si ya se movió, si llegó, y si lo frenó la de arriba. */
         this._pushed = null;
     }
 
@@ -91,7 +95,14 @@ export class Trial {
         }
         if (this.load === 0) return Outcome.REST;
         if (Math.abs(this._speed) > SLOW) return Outcome.SLIPS;
-        return this.held && !this.isGrip ? Outcome.HELD : Outcome.HOLDS;
+        if (this.isGrip) return this.barShare > LEAST_SHARE ? Outcome.STOPPED : Outcome.HOLDS;
+        return this.held ? Outcome.HELD : Outcome.HOLDS;
+    }
+
+    /** Del Prusik: qué parte de la carga sostiene la traba de abajo, de 0 a 1. Lo demás lo hace la fricción. */
+    get barShare() {
+        const pull = this._pulls.reduce((sum, force) => sum + force, 0);
+        return this.isGrip && pull > 0 ? Math.min(1, this.rope.barForces[PrusikBar.BOTTOM] / pull) : 0;
     }
 
     /** @param {number} steps */
@@ -108,8 +119,9 @@ export class Trial {
         // Con signo: si la punta vibra sin avanzar, el promedio da cero
         this._speed += (1 - Math.exp(-time / AVERAGE_TIME)) * ((advance - this._advance) / time - this._speed);
         this._advance = advance;
-        this._loose = this.isGrip ? Math.abs(this.rope.heightAtPost) > POST_HALF_HEIGHT
-            : !this.isStopper && this._loads.some((way, k) => way && dot(this.rope.tip(k), way) > this._reach);
+        // El Prusik no se sale: lo frenan las trabas
+        this._loose = !this.isStopper && !this.isGrip
+            && this._loads.some((way, k) => way && dot(this.rope.tip(k), way) > this._reach);
     }
 
     /**
@@ -123,7 +135,7 @@ export class Trial {
             this._pushed = null;
             return;
         }
-        const height = this.rope.heightAtPost;
+        const height = this.rope.heightAtPost, isTouching = this.rope.barForces[PrusikBar.TOP] > 0;
         this._pushed ??= {from: height, moved: false, arrived: false, blocked: false, top: height, still: 0};
         const pushed = this._pushed;
         if (pushed.arrived) return;
@@ -131,13 +143,13 @@ export class Trial {
         // La carga se quita de a poco, y recién después se empuja
         if (this._pulls.some((pull) => pull > 0)) return;
         this.rope.push = HAND;
-        if (height > pushed.top + BLOCKED_RISE || !this.rope.touchesBar) {
+        if (height > pushed.top + BLOCKED_RISE || !isTouching) {
             pushed.top = height;
             pushed.still = 0;
         } else pushed.still += time;
         pushed.blocked = pushed.still > BLOCKED_TIME;
         // Tocando la traba no alcanza con el tramo: sigue empujando hasta ver si pasa
-        pushed.arrived = pushed.blocked || (!this.rope.touchesBar && height > pushed.from + PUSH_STRIDE);
+        pushed.arrived = pushed.blocked || (!isTouching && height > pushed.from + PUSH_STRIDE);
     }
 
     /** Lleva la fuerza de cada punta hacia la que corresponde. */

@@ -70,9 +70,9 @@ screen and works offline.
   which ones jam and which ones slip. It is a model to understand and compare them, not to trust with a load.
 - *To Knot or Not to Knot*, a game against the computer or between two people on the same device: players take turns
   deciding which strand goes over at each crossing; one wants a knot, and the other wants it to come undone.
-- A theory page, with diagrams to color by hand, a trefoil and its mirror image to rotate and compare, the Perko pair to
-  see that they are the same knot, braids that close into a knot, a grid for Celtic knots, and tables calculated on the
-  spot.
+- A theory page, with diagrams to color by hand, a trefoil and its mirror image to rotate and compare, the Perko pair
+  to see that they are the same knot, braids to make and close into a knot, a grid for Celtic knots, and tables
+  calculated on the spot.
 - Alexander polynomial and determinant, calculated from the current position of the rope.
 
 In Spanish and English: the first time it follows the browser, and it can be changed in the top bar. Light and dark

@@ -659,6 +659,27 @@
   },
   {
     "seccion": "trenzas",
+    "comienzo": "Cada botón agrega un cruce",
+    "huella": "c33df4c29d61",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "tests/braid.test.js: la trenza con que empieza el banco es el ocho sin su último cruce, como dice la página",
+      "tests/braid.test.js: los cambios que cuenta la teoría no cambian el nudo",
+      "src/ui/braid-bench.js"
+    ]
+  },
+  {
+    "seccion": "trenzas",
+    "comienzo": "Ver en 3D",
+    "huella": "389cfdc009b8",
+    "revisado": "2026-12-23",
+    "respaldo": [
+      "src/ui/braid-bench.js",
+      "tests/braid.test.js: la trenza en 3D, vista de frente, tiene los cruces de la figura, con su mano y sus colores"
+    ]
+  },
+  {
+    "seccion": "trenzas",
     "comienzo": "La menor cantidad de hebras",
     "huella": "9e0dfd025ab8",
     "revisado": "2026-12-23",

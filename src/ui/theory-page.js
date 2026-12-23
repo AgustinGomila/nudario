@@ -12,6 +12,7 @@ import {genusBound} from '../core/topology/seifert-surface.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {AlternationFigure} from './alternation-figure.js';
 import {arcPairs, drawArcs} from './arc-figure.js';
+import {BraidBench} from './braid-bench.js';
 import {braidText, drawBraid} from './braid-figure.js';
 import {CelticBench} from './celtic-bench.js';
 import {ChiralityBench} from './chirality-bench.js';
@@ -59,6 +60,7 @@ export class TheoryPage {
         this._alternation = new AlternationFigure(this._document);
         this._showArcs();
         this._showBraids();
+        new BraidBench(this._document);
         this._showCapstan();
         new CelticBench(this._document);
         this._showCatalog();
