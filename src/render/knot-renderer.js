@@ -4,21 +4,19 @@
  * No conoce la simulación ni la interfaz: recibe el nudo, la cámara y un estilo por cuadro.
  */
 
-import {createProgram, describeAttributes} from './gl-program.js';
+import {createProgram, describeAttributes, fitCanvas, lightOf} from './gl-program.js';
 import {RoomRenderer} from './room-renderer.js';
 import {setStrandColor} from './strand-color.js';
 import {SurfaceRenderer} from './surface-renderer.js';
 import {TubeMesh, VERTEX_LAYOUT} from './tube-mesh.js';
 import {FRAGMENT_SHADER, VERTEX_SHADER} from './tube-shaders.js';
 
-const MAX_PIXEL_RATIO = 2;
 /**
  * Lo de atrás se funde con el fondo: desde dónde, en radios del nudo hacia la cámara. Termina a un radio del centro.
  */
 const VEIL_START = 0.3;
 /** Centro y radio de lo señalado. */
 const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
-const LIGHT = Object.freeze([-0.35, 0.75, 0.56]);   // relativa a la cámara: derecha, arriba, atrás
 
 /**
  * @typedef {Object} KnotStyle
@@ -69,14 +67,7 @@ export class KnotRenderer {
 
     /** Ajusta el lienzo a su tamaño en pantalla. @returns {number} proporción ancho / alto */
     resize() {
-        const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
-        const width = Math.max(1, Math.round(this.canvas.clientWidth * ratio));
-        const height = Math.max(1, Math.round(this.canvas.clientHeight * ratio));
-        if (this.canvas.width !== width || this.canvas.height !== height) {
-            this.canvas.width = width;
-            this.canvas.height = height;
-        }
-        return width / height;
+        return fitCanvas(this.canvas);
     }
 
     /**
@@ -102,8 +93,7 @@ export class KnotRenderer {
         gl.bindBuffer(gl.ARRAY_BUFFER, this._vertexBuffer);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._mesh.vertices);
 
-        const {right, up, back} = camera.basis;
-        const light = [0, 1, 2].map((c) => LIGHT[0] * right[c] + LIGHT[1] * up[c] + LIGHT[2] * back[c]);
+        const light = lightOf(camera);
         gl.uniformMatrix4fv(u.uViewProjection, false, viewProjection);
         gl.uniform3fv(u.uEye, camera.eye);
         gl.uniform3fv(u.uLight, light);

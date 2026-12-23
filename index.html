@@ -33,20 +33,28 @@
     <h1>Nudario</h1>
     <nav aria-label="Temas" id="topics" role="tablist">
         <button aria-controls="topic-knots" aria-selected="true" id="topic-knots-tab" role="tab"
-                type="button">Nudos</button>
+                type="button">Nudos
+        </button>
         <button aria-controls="topic-shape" aria-selected="false" id="topic-shape-tab" role="tab"
-                type="button">Forma</button>
+                type="button">Forma
+        </button>
         <button aria-controls="topic-diagrams" aria-selected="false" id="topic-diagrams-tab" role="tab"
-                type="button">Diagramas</button>
+                type="button">Diagramas
+        </button>
         <button aria-controls="topic-surface" aria-selected="false" id="topic-surface-tab" role="tab"
-                type="button">Superficie</button>
+                type="button">Superficie
+        </button>
         <button aria-controls="topic-four" aria-selected="false" id="topic-four-tab" role="tab"
-                type="button">4D</button>
+                type="button">4D
+        </button>
         <button aria-controls="topic-data" aria-selected="false" id="topic-data-tab" role="tab"
-                type="button">Datos</button>
+                type="button">Datos
+        </button>
     </nav>
     <div class="topbar-end">
         <a href="enciclopedia.html">Catálogo</a>
+        <a class="wide-only" href="nudos-practicos.html"><span class="full-label">Nudos prácticos</span>
+            <span class="short-label">Prácticos</span></a>
         <a href="teoria.html">Teoría</a>
         <button popovertarget="help" type="button">Ayuda</button>
         <button popovertarget="theme-choice" type="button">Tema</button>
@@ -58,13 +66,34 @@
 <div aria-label="Ayuda" class="popup" id="help" popover>
     <h2>Cómo se usa</h2>
     <dl>
-        <div><dt>Tirar de la cuerda</dt><dd>arrastrarla</dd></div>
-        <div><dt>Girar la vista</dt><dd>arrastrar el fondo</dd></div>
-        <div><dt>Girar el nudo</dt><dd><kbd>Alt</kbd> y arrastrar</dd></div>
-        <div><dt>Acercar</dt><dd>la rueda, o dos dedos</dd></div>
-        <div><dt>Pausar o relajar</dt><dd><kbd>Espacio</kbd></dd></div>
-        <div><dt>Reiniciar</dt><dd><kbd>R</kbd></dd></div>
-        <div><dt>Recentrar</dt><dd><kbd>C</kbd></dd></div>
+        <div>
+            <dt>Tirar de la cuerda</dt>
+            <dd>arrastrarla</dd>
+        </div>
+        <div>
+            <dt>Girar la vista</dt>
+            <dd>arrastrar el fondo</dd>
+        </div>
+        <div>
+            <dt>Girar el nudo</dt>
+            <dd><kbd>Alt</kbd> y arrastrar</dd>
+        </div>
+        <div>
+            <dt>Acercar</dt>
+            <dd>la rueda, o dos dedos</dd>
+        </div>
+        <div>
+            <dt>Pausar o relajar</dt>
+            <dd><kbd>Espacio</kbd></dd>
+        </div>
+        <div>
+            <dt>Reiniciar</dt>
+            <dd><kbd>R</kbd></dd>
+        </div>
+        <div>
+            <dt>Recentrar</dt>
+            <dd><kbd>C</kbd></dd>
+        </div>
     </dl>
     <section class="install" hidden id="install">
         <h2>Instalar Nudario</h2>
@@ -77,14 +106,38 @@
     <section class="keys-help">
         <h2>Con el teclado, sobre el nudo</h2>
         <dl>
-            <div><dt>Llegar al nudo</dt><dd><kbd>Tab</kbd></dd></div>
-            <div><dt>Girar la vista</dt><dd>flechas</dd></div>
-            <div><dt>Girar el nudo</dt><dd><kbd>Alt</kbd> y flechas</dd></div>
-            <div><dt>Recorrer la cuerda</dt><dd><kbd>Mayús</kbd>, <kbd>←</kbd> y <kbd>→</kbd></dd></div>
-            <div><dt>Pasar a otra cuerda</dt><dd><kbd>Mayús</kbd>, <kbd>↑</kbd> y <kbd>↓</kbd></dd></div>
-            <div><dt>Tomarla o soltarla</dt><dd><kbd>Enter</kbd></dd></div>
-            <div><dt>Tirar de ella</dt><dd>flechas</dd></div>
-            <div><dt>Acercar o alejar</dt><dd><kbd>+</kbd> y <kbd>−</kbd></dd></div>
+            <div>
+                <dt>Llegar al nudo</dt>
+                <dd><kbd>Tab</kbd></dd>
+            </div>
+            <div>
+                <dt>Girar la vista</dt>
+                <dd>flechas</dd>
+            </div>
+            <div>
+                <dt>Girar el nudo</dt>
+                <dd><kbd>Alt</kbd> y flechas</dd>
+            </div>
+            <div>
+                <dt>Recorrer la cuerda</dt>
+                <dd><kbd>Mayús</kbd>, <kbd>←</kbd> y <kbd>→</kbd></dd>
+            </div>
+            <div>
+                <dt>Pasar a otra cuerda</dt>
+                <dd><kbd>Mayús</kbd>, <kbd>↑</kbd> y <kbd>↓</kbd></dd>
+            </div>
+            <div>
+                <dt>Tomarla o soltarla</dt>
+                <dd><kbd>Enter</kbd></dd>
+            </div>
+            <div>
+                <dt>Tirar de ella</dt>
+                <dd>flechas</dd>
+            </div>
+            <div>
+                <dt>Acercar o alejar</dt>
+                <dd><kbd>+</kbd> y <kbd>−</kbd></dd>
+            </div>
         </dl>
     </section>
 </div>
@@ -167,6 +220,7 @@
         <div class="tours" id="tours"></div>
         <h3>Más nudos</h3>
         <p class="more"><a href="enciclopedia.html">Ver el catálogo</a></p>
+        <p class="more"><a href="nudos-practicos.html">Nudos prácticos: cuáles se traban y cuáles se corren</a></p>
         <p class="hint">Todos los nudos de hasta diez cruces, los enlaces de hasta nueve y los tóricos.</p>
     </section>
 
@@ -183,7 +237,7 @@
             <summary>Saber más</summary>
             <p>Las partes de la cuerda se empujan entre sí. En ningún paso avanzan tanto como
                 para atravesarse: por eso el nudo es siempre el mismo. <a href="teoria.html#relajacion">En la
-                teoría</a></p>
+                    teoría</a></p>
         </details>
         <label class="field"><span>Velocidad</span><input id="speed" max="30" min="1" step="1" type="range"></label>
         <label class="field"><span>Grosor</span><input id="radius" max="1.5" min="0.1" step="0.02" type="range"></label>
@@ -222,7 +276,7 @@
                 <summary>Saber más</summary>
                 <p>Cada pared muestra el nudo aplastado sobre un eje, con la hebra de abajo cortada
                     en cada cruce. Cambia el dibujo, pero no el nudo ni su polinomio. <a href="teoria.html#diagramas">En
-                    la teoría</a></p>
+                        la teoría</a></p>
             </details>
             <div class="dependent">
                 <div class="option">
@@ -268,7 +322,9 @@
                                     <path class="halo" d="M72 50C72 10 92 10 92 50"/>
                                     <path d="M72 50C72 10 92 10 92 50"/>
                                 </svg>
-                                <figcaption>R1: <output id="moves-1">0</output></figcaption>
+                                <figcaption>R1:
+                                    <output id="moves-1">0</output>
+                                </figcaption>
                             </figure>
                             <figure>
                                 <svg aria-hidden="true" viewBox="0 0 108 56">
@@ -282,7 +338,9 @@
                                     <path class="halo" d="M96 6C82 18 82 38 96 50"/>
                                     <path d="M96 6C82 18 82 38 96 50"/>
                                 </svg>
-                                <figcaption>R2: <output id="moves-2">0</output></figcaption>
+                                <figcaption>R2:
+                                    <output id="moves-2">0</output>
+                                </figcaption>
                             </figure>
                             <figure>
                                 <svg aria-hidden="true" viewBox="0 0 108 56">
@@ -300,7 +358,9 @@
                                     <path class="halo" d="M60 40H104"/>
                                     <path d="M60 40H104"/>
                                 </svg>
-                                <figcaption>R3: <output id="moves-3">0</output></figcaption>
+                                <figcaption>R3:
+                                    <output id="moves-3">0</output>
+                                </figcaption>
                             </figure>
                         </div>
                         <label class="check"><input id="hold-moves" type="checkbox">
@@ -337,7 +397,7 @@
             <label class="check"><input id="four" type="checkbox"><span>Girar en 4D</span></label>
             <div class="dependent">
                 <label class="field"><span>Ángulo</span><input id="four-angle" max="360" min="0" step="1"
-                        type="range"></label>
+                                                               type="range"></label>
                 <label class="field"><span>Velocidad</span>
                     <input aria-label="Velocidad del giro en 4D" id="four-speed" max="4" min="0.1" step="0.1"
                            type="range"></label>
@@ -362,7 +422,7 @@
                 <summary>Saber más</summary>
                 <p>Dos tramos que acá chocarían pasan uno al lado del otro si están a distinta altura
                     en w, la cuarta dimensión. El color muestra esa altura. <a href="teoria.html#cuatro">En la
-                    teoría</a></p>
+                        teoría</a></p>
             </details>
         </div>
     </section>
@@ -407,10 +467,11 @@
     </section>
 </aside>
 
-<dialog aria-label="Catálogo y teoría" class="overlay" id="overlay">
+<dialog aria-label="Catálogo, nudos prácticos y teoría" class="overlay" id="overlay">
     <header>
         <nav aria-label="Páginas">
             <a href="enciclopedia.html">Catálogo</a>
+            <a href="nudos-practicos.html">Nudos prácticos</a>
             <a href="teoria.html">Teoría</a>
         </nav>
         <a href="enciclopedia.html" id="overlay-apart" target="_blank">Abrir aparte</a>
@@ -494,15 +555,15 @@
     <fieldset class="segmented">
         <legend class="visually-hidden">Etapa</legend>
         <label><input name="alexander-stage" type="radio" value="arcs">
-                <span><span class="number">1. </span>Arcos</span></label>
+            <span><span class="number">1. </span>Arcos</span></label>
         <label><input name="alexander-stage" type="radio" value="crossings">
-                <span><span class="number">2. </span>Cruces</span></label>
+            <span><span class="number">2. </span>Cruces</span></label>
         <label><input name="alexander-stage" type="radio" value="matrix">
-                <span><span class="number">3. </span>Matriz</span></label>
+            <span><span class="number">3. </span>Matriz</span></label>
         <label><input name="alexander-stage" type="radio" value="determinant">
-                <span><span class="number">4. </span>Determinante</span></label>
+            <span><span class="number">4. </span>Determinante</span></label>
         <label><input name="alexander-stage" type="radio" value="check">
-                <span><span class="number">5. </span>Comprobar</span></label>
+            <span><span class="number">5. </span>Comprobar</span></label>
     </fieldset>
     <div class="explainer-content">
         <svg aria-label="Diagrama con los arcos numerados" class="diagram" id="alexander-diagram" role="img"></svg>

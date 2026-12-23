@@ -1,6 +1,33 @@
-/** gl-program.js — Compila un programa WebGL2, ubica sus uniforms y describe sus atributos. */
+/** gl-program.js — Prepara WebGL2: tamaño del lienzo, luz, programas con sus uniforms, y atributos. */
 
 import {floatsOf} from './vertex-layout.js';
+
+const MAX_PIXEL_RATIO = 2;
+const LIGHT = Object.freeze([-0.35, 0.75, 0.56]);   // relativa a la cámara: derecha, arriba, atrás
+
+/**
+ * Ajusta el lienzo a su tamaño en pantalla.
+ * @param {HTMLCanvasElement} canvas
+ * @returns {number} proporción ancho / alto
+ */
+export function fitCanvas(canvas) {
+    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+    const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+    if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+    }
+    return width / height;
+}
+
+/**
+ * Hacia dónde está la luz, que acompaña a la cámara.
+ * @param {import('./orbit-camera.js').OrbitCamera} camera
+ */
+export function lightOf({basis: {right, up, back}}) {
+    return [0, 1, 2].map((c) => LIGHT[0] * right[c] + LIGHT[1] * up[c] + LIGHT[2] * back[c]);
+}
 
 /**
  * @param {WebGL2RenderingContext} gl

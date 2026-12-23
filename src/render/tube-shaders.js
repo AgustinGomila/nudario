@@ -5,6 +5,17 @@
 
 import {STRAND_COLOR} from './strand-color.js';
 
+/** GLSL: vec3 shade(color, normal, hacia el ojo, hacia la luz), todos unitarios. */
+export const SHADE = `
+vec3 shade(vec3 base, vec3 n, vec3 v, vec3 light) {
+    // Difusa envolvente: el lado en sombra conserva forma y color
+    float diffuse = 0.5 + 0.5 * dot(n, light);
+    float specular = pow(max(dot(n, normalize(light + v)), 0.0), 48.0);
+    vec3 color = base * mix(0.32, 1.08, diffuse * diffuse) + 0.28 * specular;
+    // Borde oscuro: separa las hebras en los cruces
+    return color * mix(0.55, 1.0, smoothstep(0.0, 0.45, dot(n, v)));
+}`;
+
 export const VERTEX_SHADER = `#version 300 es
 layout(location = 0) in vec3 aPosition;
 layout(location = 1) in vec3 aNormal;
@@ -42,6 +53,7 @@ uniform vec3 uHeightColors[3];   // abajo, en w = 0 y arriba
 out vec4 outColor;
 
 ${STRAND_COLOR}
+${SHADE}
 
 vec3 heightColor(float height) {
     return mix(uHeightColors[1], height < 0.0 ? uHeightColors[0] : uHeightColors[2], abs(height));
@@ -51,12 +63,7 @@ void main() {
     vec3 n = normalize(vNormal);
     vec3 v = normalize(uEye - vPosition);
     vec3 base = uByHeight ? heightColor(vHeight) : strandColor(vAdvance, vComponent);
-    // Difusa envolvente: el lado en sombra conserva forma y color
-    float diffuse = 0.5 + 0.5 * dot(n, uLight);
-    float specular = pow(max(dot(n, normalize(uLight + v)), 0.0), 48.0);
-    vec3 color = base * mix(0.32, 1.08, diffuse * diffuse) + 0.28 * specular;
-    // Borde oscuro: separa las hebras en los cruces
-    color *= mix(0.55, 1.0, smoothstep(0.0, 0.45, dot(n, v)));
+    vec3 color = shade(base, n, v, uLight);
     if (uHighlight.w > 0.0) {
         float near = 1.0 - smoothstep(0.4 * uHighlight.w, uHighlight.w, distance(vPosition, uHighlight.xyz));
         color = mix(color, vec3(1.0), 0.45 * near);

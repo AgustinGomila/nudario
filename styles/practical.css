@@ -1,0 +1,186 @@
+/* Los nudos prácticos. Los colores y los controles vienen de main.css */
+
+.practical {
+    display: block;
+    height: auto;
+    padding: 32px 20px 72px;
+    background: var(--panel);
+}
+
+.practical > :is(header, main) {
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.practical > header p, .practical section {
+    max-width: 700px;
+}
+
+.practical > header p {
+    margin-top: 12px;
+    font-size: 16px;
+}
+
+.practical h1 {
+    margin-top: 20px;
+    font: 40px/1.15 var(--serif);
+    text-wrap: balance;
+}
+
+.practical a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+}
+
+.practical .warning {
+    padding-left: 12px;
+    border-left: 3px solid var(--accent);
+    color: var(--muted);
+}
+
+.practical .error {
+    position: static;
+    margin-top: 16px;
+}
+
+.knot-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    margin-top: 10px;
+}
+
+.knot-choice .segmented {
+    flex: 1 1 auto;
+}
+
+.knot-choice legend {
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* ─── El dibujo y sus controles ──────────────────────────────────────── */
+
+.trial {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    margin-top: 18px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+
+.trial canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 420px;
+    background: var(--stage);
+    cursor: move;
+    /* Un dedo hacia los costados gira la vista; hacia arriba o abajo, desplaza la página */
+    touch-action: pan-y;
+}
+
+.trial-panel {
+    padding: 18px;
+    border-left: 1px solid var(--line);
+}
+
+.practical h2 {
+    font: 24px/1.2 var(--serif);
+}
+
+.trial-panel h2 + p {
+    margin-top: 6px;
+}
+
+/* Con lugar para el texto más largo, para que los botones no se muevan */
+.outcome {
+    min-height: 104px;
+    margin-top: 14px;
+}
+
+.outcome strong {
+    font-size: 19px;
+}
+
+.outcome :is([data-outcome="holds"], [data-outcome="tied"]) {
+    color: var(--sign-plus);
+}
+
+.outcome :is([data-outcome="loose"], [data-outcome="opens"]) {
+    color: var(--error);
+}
+
+.range-ends {
+    display: flex;
+    justify-content: space-between;
+    padding-left: 80px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.tension-scale {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 12px;
+    background: linear-gradient(90deg, var(--tension-low), var(--tension-middle), var(--tension-high)) top / 100% 8px no-repeat;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.practical :is(a, canvas):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* ─── Las explicaciones ──────────────────────────────────────────────── */
+
+.practical section {
+    margin-top: 40px;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.practical section :is(p, ul) {
+    margin-top: 12px;
+}
+
+.practical h3 {
+    margin: 20px 0 0;
+    font-size: 16px;
+}
+
+.practical section ul {
+    padding-left: 22px;
+}
+
+@media (max-width: 800px) {
+    .practical {
+        padding-top: 20px;
+    }
+
+    .practical h1 {
+        font-size: 32px;
+    }
+
+    .trial {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .trial canvas {
+        height: 46dvh;
+        min-height: 260px;
+    }
+
+    .trial-panel {
+        border-top: 1px solid var(--line);
+        border-left: 0;
+    }
+
+    .outcome {
+        min-height: 78px;
+    }
+}

@@ -65,6 +65,9 @@ completa y funciona sin conexión.
   muestra en 3D y se comparten con su dirección.
 - Exportar el nudo como se ve, a STL para imprimirlo en 3D o a OBJ para otro programa, con sus medidas en milímetros.
 - Recorridos de pocos pasos para empezar, como «¿Por qué el trébol no se desata?».
+- Nudos prácticos, con puntas y fricción: el llano, el de la abuela, el ballestrinque, dos vueltas a un poste, el lazo
+  corredizo y el nudo simple. Se los carga, se suelta la cola y se ve cuál se traba y cuál se corre. Es un modelo para
+  entenderlos y compararlos, no para confiarle una carga.
 - Una página de teoría, con diagramas para colorear a mano, un trébol y su imagen en el espejo para girarlos y
   compararlos, el par de Perko para ver que son el mismo nudo, una grilla de nudos célticos y tablas calculadas en el
   momento.
@@ -83,10 +86,12 @@ src/
     topology/  Cruces, diagramas, coloreos, número de enlace, polinomios de Alexander y de Jones,
                  movimientos de Reidemeister, superficie de Seifert, presentación de arcos
     dynamics/  Relajación que conserva el nudo, y desatado en 4D
+    rope/      Nudos prácticos: cuerda abierta con tensión, torsión y fricción
   render/      Cámara, tubo, paredes con diagramas, WebGL2, miniaturas, archivos STL y OBJ
-  ui/          Barra de temas, panel, ventanas, recorridos, páginas de teoría y catálogo, textos por idioma y tema
+  ui/          Barra de temas, panel, ventanas, recorridos, páginas de teoría, catálogo y nudos prácticos,
+                 textos por idioma y tema
   app/         Sesión, puntero, dirección de la página y bucle de cuadros
-en/            Las tres páginas en inglés; las de español están en la raíz
+en/            Las cuatro páginas en inglés; las de español están en la raíz
 iconos/        Los íconos de la app instalada
 sw.js          La copia para abrirla sin conexión
 tests/         Pruebas de cada capa y de la arquitectura

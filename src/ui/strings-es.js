@@ -235,7 +235,70 @@ export const SPANISH = Object.freeze({
     tourEnd: 'Terminar',
     turnOff: (name) => `Apagar: ${name}`,
     /** Por OverlayPage: el nombre de la página, para quien no la ve. */
-    overlay: Object.freeze({enciclopedia: 'Catálogo de nudos y enlaces', teoria: 'La teoría detrás de los nudos'}),
+    overlay: Object.freeze({
+        enciclopedia: 'Catálogo de nudos y enlaces', 'nudos-practicos': 'Nudos prácticos',
+        teoria: 'La teoría detrás de los nudos',
+    }),
+    /** La página de nudos prácticos. */
+    practical: Object.freeze({
+        error: 'No se pudo mostrar el nudo: hace falta un navegador con WebGL2.',
+        /** Por PracticalKnot (core/rope/practical-knots.js). */
+        knots: Object.freeze({
+            llano: {
+                name: 'Nudo llano',
+                note: 'Dos medios nudos, el segundo al revés que el primero. Las dos puntas de cada cuerda '
+                    + 'salen juntas, del mismo lado.',
+            },
+            abuela: {
+                name: 'Nudo de la abuela',
+                note: 'Un llano mal hecho: los dos medios nudos van para el mismo lado. Se parecen mucho. '
+                    + 'Compará cuánto aguanta cada uno.',
+            },
+            ballestrinque: {
+                name: 'Ballestrinque',
+                note: 'Dos vueltas al poste que se cruzan por encima. La diagonal aprieta las dos partes de la '
+                    + 'cuerda.',
+            },
+            vueltas: {
+                name: 'Dos vueltas al poste',
+                note: 'No es un nudo: la cuerda solo rodea el poste. Compará con el ballestrinque, que también '
+                    + 'da dos vueltas.',
+            },
+            corredizo: {
+                name: 'Lazo corredizo',
+                note: 'La punta se ata con un nudo simple alrededor de la propia cuerda, que pasa por adentro. Al '
+                    + 'soltar la cola, el lazo corre hasta cerrarse sobre el poste.',
+            },
+            simple: {
+                name: 'Nudo simple',
+                note: 'El más básico, y un tope para que la cuerda no se escape de un agujero. Se aprieta '
+                    + 'tirando de las dos puntas.',
+            },
+        }),
+        /** Por Outcome (core/rope/trial.js). */
+        outcomes: Object.freeze({
+            rest: 'Sin carga', slips: 'Se corre…', held: 'Quieto', holds: 'Aguanta', loose: 'Se soltó',
+            tied: 'Sigue atado', opens: 'Se abre',
+        }),
+        /** Ídem, qué hacer o qué significa. `tight`: el tope, mientras se tira de él. */
+        details: Object.freeze({
+            rest: 'Subí la carga para tirar de la cuerda.',
+            slips: 'La fricción no alcanza a frenar la cuerda.',
+            holds: 'Nadie sostiene la cola: alcanza con la fricción.',
+            loose: 'La fricción no alcanzó. Probá con más, o con otro nudo.',
+            tight: 'Soltá las puntas para ver si queda atado.',
+            tied: 'Nadie tira, y la fricción no lo deja abrirse.',
+            opens: 'Sin suficiente fricción, la cuerda se endereza y el nudo se afloja.',
+        }),
+        /** Con la cola sostenida. @param {number} times — la carga sobre lo que hace la mano */
+        pulling: (times) => (times > 1
+            ? `La carga es ${times.toLocaleString('es', {maximumFractionDigits: 1})} veces la fuerza de la mano que `
+            + 'sostiene la cola. Soltala.'
+            : 'La mano que sostiene la cola hace tanta fuerza como la carga.'),
+        tail: Object.freeze({release: 'Soltar la cola', hold: 'Sostener la cola'}),
+        tails: Object.freeze({release: 'Soltar las colas', hold: 'Sostener las colas'}),
+        stopper: Object.freeze({release: 'Soltar las puntas', hold: 'Tirar de las puntas'}),
+    }),
     /** La página de teoría. */
     theory: Object.freeze({
         error: 'No se pudieron calcular los diagramas y las tablas. El texto está completo.',

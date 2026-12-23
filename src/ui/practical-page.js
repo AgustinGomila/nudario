@@ -1,0 +1,198 @@
+/**
+ * PracticalPage — La página de los nudos que se atan de verdad: se carga uno, se suelta la cola, y se ve si aguanta.
+ *
+ * Usa su propia simulación (core/rope), porque acá la cuerda está abierta y todo depende de la fricción.
+ */
+
+import {DEGREE} from '../core/geometry/rotation.js';
+import {PracticalKnot} from '../core/rope/practical-knots.js';
+import {HAND, Outcome, Trial} from '../core/rope/trial.js';
+import {OrbitCamera} from '../render/orbit-camera.js';
+import {RopeRenderer} from '../render/rope-renderer.js';
+import {arrowOf} from './keys.js';
+import {findElement, OptionGroup, optionsOf, PracticalId} from './page.js';
+import {STRINGS} from './strings.js';
+import {readTheme, watchTheme} from './theme.js';
+
+/** Pasos por segundo, y en grupos de a cuántos se dan. */
+const STEPS_PER_SECOND = 4200, STEP_GROUP = 10;
+/** En un equipo lento la cuerda va más despacio, pero la página responde. */
+const FRAME_BUDGET_MS = 11;
+/** Un cuadro que tardó más que esto no se recupera: al volver a la pestaña, la cuerda daría un salto. */
+const MAX_FRAME_MS = 34;
+/** Radianes por píxel, y zoom por unidad de rueda: como en la app. */
+const ROTATE_SPEED = 0.008, WHEEL_SPEED = 0.0012;
+/** Radianes por cada flecha. */
+const KEY_TURN = 5 * DEGREE;
+
+/** Las uniones y el tope, acostados, se ven desde arriba; lo que rodea un poste, desde el costado. */
+const FROM_ABOVE = Object.freeze({yaw: 0, pitch: 78 * DEGREE, radius: 13, center: [0, 0, 0]});
+const AT_POST = Object.freeze({yaw: 66 * DEGREE, pitch: 20 * DEGREE, radius: 13, center: [0, 0, 0]});
+/**
+ * Desde dónde se mira cada uno, y cuánto entra: el radio alrededor de `center`.
+ * @type {Readonly<Record<string, {yaw: number, pitch: number, radius: number, center: number[]}>>}
+ */
+export const VIEWS = Object.freeze({
+    [PracticalKnot.REEF]: FROM_ABOVE, [PracticalKnot.GRANNY]: FROM_ABOVE, [PracticalKnot.OVERHAND]: FROM_ABOVE,
+    [PracticalKnot.CLOVE]: AT_POST, [PracticalKnot.TURNS]: AT_POST,
+    [PracticalKnot.NOOSE]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 21, center: [-14, 2, 0]}),
+});
+
+/** El nudo cerrado que queda al unir las puntas: su id en la app. En los que rodean un poste no hay uno. */
+export const CLOSED = Object.freeze({
+    [PracticalKnot.REEF]: 'suma-3-1-3-1e', [PracticalKnot.GRANNY]: 'suma-3-1-3-1', [PracticalKnot.OVERHAND]: 'trefoil',
+});
+
+export class PracticalPage {
+    /** @param {Document} document — nudos-practicos.html */
+    constructor(document) {
+        this._document = document;
+        this._window = document.defaultView;
+        const find = (id) => findElement(document, id);
+        this._canvas = find(PracticalId.CANVAS);
+        this._outcome = find(PracticalId.OUTCOME);
+        this._detail = find(PracticalId.DETAIL);
+        this._tail = find(PracticalId.TAIL);
+        this._friction = find(PracticalId.FRICTION);
+        this._load = find(PracticalId.LOAD);
+        this._options = optionsOf(document, OptionGroup.PRACTICAL_KNOT);
+        this._camera = new OrbitCamera();
+        this._pointers = new Map();
+        this._lastFrame = 0;
+    }
+
+    start() {
+        this._renderer = new RopeRenderer(this._canvas);
+        this._paint();
+        watchTheme(this._document, () => this._paint());
+        for (const option of this._options) option.addEventListener('change', () => this._begin());
+        findElement(this._document, PracticalId.RESTART).addEventListener('click', () => this._begin());
+        this._tail.addEventListener('click', () => {
+            this.trial.held = !this.trial.held;
+            this._showState();
+        });
+        this._friction.addEventListener('input', () => {
+            this.trial.friction = this._friction.valueAsNumber;
+        });
+        this._load.addEventListener('input', () => {
+            this.trial.load = this._load.valueAsNumber;
+        });
+        this._connectCamera();
+        this._begin();
+        this._window.requestAnimationFrame((time) => this._onFrame(time));
+    }
+
+    /** Ata de nuevo el nudo elegido, flojo. La vista solo cambia con el nudo. */
+    _begin() {
+        const knot = this._options.find(({checked}) => checked).value, changed = knot !== this.trial?.knot;
+        this.trial = new Trial(knot, {friction: this._friction.valueAsNumber, load: this._load.valueAsNumber});
+        const {yaw, pitch, radius, center} = VIEWS[knot];
+        this._renderer.setRope(this.trial.rope, this.trial.post, center);
+        if (changed) {
+            this._camera.recenter();
+            this._camera.yaw = yaw;
+            this._camera.pitch = pitch;
+            this._describe(knot);
+        }
+        this._radius = radius;
+        this._shown = null;
+        this._showState();
+    }
+
+    /** @param {string} knot — PracticalKnot */
+    _describe(knot) {
+        const find = (id) => findElement(this._document, id), {name, note} = STRINGS.practical.knots[knot];
+        find(PracticalId.NAME).textContent = name;
+        find(PracticalId.NOTE).textContent = note;
+        this._canvas.ariaLabel = name;
+        find(PracticalId.STRIPE).hidden = !this.trial.rope.twists;
+        const closed = CLOSED[knot], link = find(PracticalId.CLOSED_LINK);
+        find(PracticalId.CLOSED).hidden = !closed;
+        if (!closed) return;
+        link.hash = closed;
+        link.textContent = STRINGS.knots[closed].name;
+    }
+
+    /** @param {number} time — milisegundos */
+    _onFrame(time) {
+        this._window.requestAnimationFrame((next) => this._onFrame(next));
+        const elapsed = Math.min(MAX_FRAME_MS, time - this._lastFrame);
+        this._lastFrame = time;
+        // En la ventana de la app, la página queda cargada aunque no se vea
+        if (this._canvas.clientWidth === 0) return;
+        const start = performance.now();
+        for (let left = elapsed * STEPS_PER_SECOND / 1000; left > 0; left -= STEP_GROUP) {
+            this.trial.advance(STEP_GROUP);
+            if (performance.now() - start > FRAME_BUDGET_MS) break;
+        }
+        this.draw();
+    }
+
+    /** Muestra la prueba como está ahora. */
+    draw() {
+        this._showState();
+        this._renderer.render(this._fitted(), {...this._theme, fullTension: Math.max(HAND, this.trial.load)});
+    }
+
+    /** La cámara, a la distancia en que entra el nudo; salvo que se haya acercado a mano. */
+    _fitted() {
+        this._camera.aspect = this._canvas.clientWidth / Math.max(1, this._canvas.clientHeight);
+        this._camera.follow(this._radius, true);
+        return this._camera;
+    }
+
+    _paint() {
+        this._theme = readTheme(this._document);
+    }
+
+    /** Escribe solo si algo cambió: el estado se lee en voz alta. */
+    _showState() {
+        const {trial} = this, {outcome, load, held, isStopper} = trial, texts = STRINGS.practical;
+        const shown = [outcome, load, held].join();
+        if (shown === this._shown) return;
+        this._shown = shown;
+        this._outcome.textContent = texts.outcomes[outcome];
+        this._outcome.dataset.outcome = outcome;
+        this._detail.textContent = outcome === Outcome.HELD && !isStopper ? texts.pulling(load / Math.min(HAND, load))
+            : texts.details[isStopper && outcome === Outcome.HELD ? 'tight' : outcome];
+        const labels = isStopper ? texts.stopper : trial.rope.marks.length > 1 ? texts.tails : texts.tail;
+        this._tail.textContent = labels[held ? 'release' : 'hold'];
+        this._tail.disabled = outcome === Outcome.LOOSE;
+    }
+
+    /** Arrastrar gira, la rueda o dos dedos acercan, y las flechas también giran. */
+    _connectCamera() {
+        const canvas = this._canvas, camera = this._camera, pointers = this._pointers;
+        const spread = () => {
+            const [a, b] = [...pointers.values()];
+            return Math.max(1, Math.hypot(a.x - b.x, a.y - b.y));
+        };
+        canvas.addEventListener('pointerdown', (e) => {
+            canvas.setPointerCapture(e.pointerId);
+            pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            const last = pointers.get(e.pointerId);
+            if (!last) return;
+            const before = pointers.size > 1 ? spread() : 0;
+            pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+            if (before) camera.zoom(before / spread());
+            else camera.rotate(-(e.clientX - last.x) * ROTATE_SPEED, (e.clientY - last.y) * ROTATE_SPEED);
+        });
+        for (const type of ['pointerup', 'pointercancel']) {
+            canvas.addEventListener(type, (e) => pointers.delete(e.pointerId));
+        }
+        canvas.addEventListener('wheel', (e) => {
+            // Sin Ctrl desplaza la página, que sigue debajo del dibujo; pellizcar en un panel táctil llega con Ctrl
+            if (!e.ctrlKey) return;
+            e.preventDefault();
+            camera.zoom(Math.exp(e.deltaY * WHEEL_SPEED));
+        }, {passive: false});
+        canvas.addEventListener('keydown', (e) => {
+            const arrow = arrowOf(e.key);
+            if (!arrow) return;
+            e.preventDefault();
+            camera.rotate(arrow[0] * KEY_TURN, arrow[1] * KEY_TURN);
+        });
+    }
+}

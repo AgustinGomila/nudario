@@ -121,7 +121,9 @@ export const Topic = Object.freeze({
 });
 
 /** @enum {string} — páginas que se abren sobre el simulador: el nombre del archivo, y de la dirección */
-export const OverlayPage = Object.freeze({ENCYCLOPEDIA: 'enciclopedia', THEORY: 'teoria'});
+export const OverlayPage = Object.freeze({
+    ENCYCLOPEDIA: 'enciclopedia', PRACTICAL: 'nudos-practicos', THEORY: 'teoria',
+});
 
 /** @enum {string} — id de los elementos de teoria.html que el código busca */
 export const TheoryId = Object.freeze({
@@ -169,6 +171,23 @@ export const EncyclopediaId = Object.freeze({
     DETAIL_OPEN: 'encyclopedia-detail-open',
 });
 
+/** @enum {string} — id de los elementos de nudos-practicos.html que el código busca */
+export const PracticalId = Object.freeze({
+    ERROR: 'practical-error',
+    CANVAS: 'practical-canvas',
+    OUTCOME: 'practical-outcome',
+    DETAIL: 'practical-detail',
+    TAIL: 'practical-tail',
+    RESTART: 'practical-restart',
+    FRICTION: 'practical-friction',
+    LOAD: 'practical-load',
+    NAME: 'practical-name',
+    NOTE: 'practical-note',
+    CLOSED: 'practical-closed',
+    CLOSED_LINK: 'practical-closed-link',
+    STRIPE: 'practical-stripe',
+});
+
 /** Por MoveType: el id de su contador. */
 export const MOVE_COUNTERS = Object.freeze({
     [MoveType.LOOP]: 'moves-1', [MoveType.PAIR]: 'moves-2', [MoveType.TRIANGLE]: 'moves-3',
@@ -178,7 +197,7 @@ export const MOVE_COUNTERS = Object.freeze({
 export const OptionGroup = Object.freeze({
     REPULSION: 'repulsion', ROTATION_AXIS: 'rotation-axis', THEME: 'theme', ALEXANDER_STAGE: 'alexander-stage',
     THEORY_KNOT: 'theory-knot', ENCYCLOPEDIA_KIND: 'encyclopedia-kind', CELTIC_LAYOUT: 'celtic-layout',
-    THEORY_CELTIC_LAYOUT: 'theory-celtic-layout',
+    THEORY_CELTIC_LAYOUT: 'theory-celtic-layout', PRACTICAL_KNOT: 'practical-knot',
 });
 
 /** @enum {string} — clases que pone el código */
@@ -216,7 +235,7 @@ export function optionsOf(parent, group) {
 /**
  * Busca un elemento que tiene que estar en la página.
  * @param {Document} document
- * @param {string} id — ElementId, TheoryId o EncyclopediaId
+ * @param {string} id — ElementId, TheoryId, EncyclopediaId o PracticalId
  * @returns {HTMLElement}
  */
 export function findElement(document, id) {

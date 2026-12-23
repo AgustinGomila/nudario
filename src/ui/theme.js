@@ -18,6 +18,8 @@ export const ColorProperty = Object.freeze({
     SIGNS: Object.freeze(['--sign-plus', '--sign-minus']),
     SEIFERT: Object.freeze(['--seifert-front', '--seifert-back']),
     HEIGHTS: Object.freeze(['--height-below', '--height-zero', '--height-above']),
+    TENSIONS: Object.freeze(['--tension-low', '--tension-middle', '--tension-high']),
+    STRIPE: '--stripe', POST: '--post',
 });
 /** El color de la barra del celular, arriba de la página. */
 const BAR_COLOR = 'meta[name="theme-color"]';
@@ -57,7 +59,8 @@ export function watchTheme(document, onChange) {
  * Colores del tema en uso, RGB 0..1; `strandsCss` y `panelCss`, como texto CSS.
  * @param {Document} document
  * @returns {{background: number[], strands: number[][], strandsCss: string[], arcs: number[][], signs: number[][],
- *   seifert: number[][], heights: number[][], arrow: number[], wall: number[], grid: number[], panelCss: string}}
+ *   seifert: number[][], heights: number[][], tensions: number[][], stripe: number[], post: number[], arrow: number[],
+ *   wall: number[], grid: number[], panelCss: string}}
  */
 export function readTheme(document) {
     // light-dark() se resuelve recién al usarse en una propiedad: hace falta un elemento
@@ -76,6 +79,7 @@ export function readTheme(document) {
         arcs: ColorProperty.ARCS.map(rgb),
         signs: ColorProperty.SIGNS.map(rgb), arrow: rgb(ColorProperty.ARROW),
         seifert: ColorProperty.SEIFERT.map(rgb), heights: ColorProperty.HEIGHTS.map(rgb),
+        tensions: ColorProperty.TENSIONS.map(rgb), stripe: rgb(ColorProperty.STRIPE), post: rgb(ColorProperty.POST),
         panelCss: css(ColorProperty.PANEL),
     };
     probe.remove();

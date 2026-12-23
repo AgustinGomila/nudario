@@ -26,6 +26,12 @@
     --height-below: light-dark(#1c5fc4, #4c8dff);
     --height-zero: light-dark(#a9a59b, #b9bcc2);
     --height-above: light-dark(#d2432f, #ff6a4d);
+    /* la cuerda de los nudos prácticos: floja, a medias y tirante; la línea pintada, y el poste */
+    --tension-low: light-dark(#2f72a8, #5a9fd4);
+    --tension-middle: light-dark(#d9a92f, #e6bb4a);
+    --tension-high: light-dark(#c8402c, #ee6a50);
+    --stripe: light-dark(#ffffff, #ffffff);
+    --post: light-dark(#b89a72, #9a8262);
     --error: light-dark(#b3261e, #f28b82);
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     color-scheme: light dark;
@@ -660,6 +666,10 @@ h1, h2, p, dl, dd, fieldset, figure {
     border-radius: 0 8px 8px 0;
 }
 
+.segmented label:only-of-type span {
+    border-radius: 8px;
+}
+
 .segmented input:checked + span {
     background: var(--accent);
     border-color: var(--accent);
@@ -1225,14 +1235,20 @@ dl + .actions {
     }
 }
 
+/* No entra en la barra: queda el enlace del panel */
+@media (max-width: 480px), (min-width: 801px) and (max-width: 940px) {
+    .topbar-end .wide-only {
+        display: none;
+    }
+}
+
 /* ─── Altura en 4D ───────────────────────────────────────────────────── */
 
 .height-scale {
     display: flex;
     justify-content: space-between;
     padding-top: 12px;
-    background: linear-gradient(90deg, var(--height-below), var(--height-zero), var(--height-above))
-        top / 100% 8px no-repeat;
+    background: linear-gradient(90deg, var(--height-below), var(--height-zero), var(--height-above)) top / 100% 8px no-repeat;
     color: var(--muted);
     font-size: 13px;
 }

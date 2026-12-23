@@ -7,13 +7,14 @@
 
 | Capa     | Responsabilidad                                     | Pieza central                                               |
 |----------|-----------------------------------------------------|-------------------------------------------------------------|
-| `core`   | Qué es un nudo, cómo se mueve, cómo se reconoce     | `Knot`, `Relaxer`, `Untangler`, `ENCYCLOPEDIA`, `identify`  |
+| `core`   | Qué es un nudo, cómo se mueve, cómo se reconoce     | `Knot`, `Relaxer`, `Untangler`, `Rope`, `identify`          |
 | `render` | Dibujar un nudo que recibe, o llevarlo a un archivo | `KnotRenderer`, `ProjectionRoom`, `OrbitCamera`, `solid.js` |
 | `ui`     | Panel, ventanas, páginas, recorridos y textos       | `ControlPanel`, `PageOverlay`, `TourGuide`, `STRINGS`       |
 | `app`    | Unir todo, decidir cuándo simular y la dirección    | `App`, `KnotSession`, `PointerControls`, `Navigation`       |
 
-Cada ventana tiene su clase en `ui`: `AlexanderDialog`, `DrawingDialog` y `ExportDialog`. Las páginas `teoria.html` y
-`enciclopedia.html` arrancan con `src/theory.js` y `src/encyclopedia.js`, y no usan la capa `app`.
+Cada ventana tiene su clase en `ui`: `AlexanderDialog`, `DrawingDialog` y `ExportDialog`. Las páginas `teoria.html`,
+`enciclopedia.html` y `nudos-practicos.html` arrancan con `src/theory.js`, `src/encyclopedia.js` y `src/practical.js`,
+y no usan la capa `app`.
 
 `KnotSession` concentra las reglas de uso sin DOM ni WebGL, para poder probarlas en Node. Lo que el nudo está haciendo
 es un modo, uno por vez (`app/knot-modes.js`): `Relaxation`, `FourTurning` o `Untangling`. Para sumar otro alcanza con
@@ -226,13 +227,34 @@ recorrido, el nudo y las opciones que hacen falta; los textos están en `STRINGS
 
 ## Páginas sobre el simulador
 
-El catálogo y la teoría son páginas completas, que se pueden abrir solas. Desde la app, `PageOverlay` las muestra en
-un marco dentro de una ventana, y sigue los enlaces entre ellas sin salir. Mientras tanto no se simula ni se dibuja, así
-que el nudo queda como estaba. `Navigation` mantiene la dirección: `#nudo-8-5`, `#enciclopedia`, `#teoria/colores`.
+El catálogo, los nudos prácticos y la teoría son páginas completas, que se pueden abrir solas. Desde la app,
+`PageOverlay` las muestra en un marco dentro de una ventana, y sigue los enlaces entre ellas sin salir. Mientras tanto
+la app no simula ni dibuja, así que el nudo queda como estaba. `Navigation` mantiene la dirección: `#nudo-8-5`,
+`#enciclopedia`, `#teoria/colores`.
 
 - Abrir la ventana suma un paso al historial, y «Atrás» la cierra. Moverse adentro no suma otros.
 - Volver a la dirección del nudo que ya está no lo carga de nuevo: perdería su forma.
 - El tema elegido llega a las páginas abiertas con el evento `storage` (`watchTheme`).
+
+## Nudos prácticos
+
+`nudos-practicos.html` muestra nudos con puntas, de los que se atan para sujetar algo: `PracticalPage` dibuja con
+`RopeRenderer` lo que simula `core/rope`. No comparte nada con `core/dynamics`. La relajación conserva el nudo pase lo
+que pase; acá la gracia es que pueda soltarse, y eso depende de fuerzas, velocidad y fricción.
+
+- `Rope` es una cadena de lados que se estira apenas y resiste doblarse. `Contacts` empuja lo que se toca, y frena lo
+  que se desliza con un impulso de hasta μ · N: por eso la fricción también es estática.
+- `Trial` hace la prueba: carga con la cola sostenida, la suelta, y dice qué pasó (`Outcome`). Las fuerzas cambian de a
+  poco, porque un tirón de golpe suelta nudos que aguantarían.
+- Con torsión (`Rope.twists`) cada lado gira sobre su eje y una hebra hace rodar a otra. Sin ella, el llano y el de la
+  abuela aguantan casi con la misma fricción; con ella, el llano aguanta con bastante menos, como en los experimentos
+  de Patil y otros (*Science*, 2020).
+- La torsión se usa solo en las uniones. En el ballestrinque sube la fricción necesaria de 0,23 a entre 0,28 y 0,49, y
+  lo aleja de la fórmula de Bayman (0,17 para ese poste).
+- La resistencia a rodar (`ROLLING`) es una suposición, sin fuente. Entre 0,05 y 0,2 el llano siempre le gana al de la
+  abuela, pero el nudo del ladrón cambia de lugar: por eso no está en la página.
+- La página compara nudos y no da valores de resistencia: los umbrales son aproximados. Lo que dice de cada uno, con la
+  cuerda del comienzo, lo comprueba `tests/practical.test.js`.
 
 ## Página de teoría
 

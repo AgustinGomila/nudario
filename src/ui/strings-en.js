@@ -204,7 +204,63 @@ export const ENGLISH = Object.freeze({
     tourNext: 'Next',
     tourEnd: 'Finish',
     turnOff: (name) => `Turn off: ${name}`,
-    overlay: Object.freeze({enciclopedia: 'Catalog of knots and links', teoria: 'The theory behind knots'}),
+    overlay: Object.freeze({
+        enciclopedia: 'Catalog of knots and links', 'nudos-practicos': 'Practical knots',
+        teoria: 'The theory behind knots',
+    }),
+    practical: Object.freeze({
+        error: 'The knot could not be shown: a browser with WebGL2 is needed.',
+        knots: Object.freeze({
+            llano: {
+                name: 'Reef knot',
+                note: 'Two half knots, the second tied the other way round. Both ends of each rope come out '
+                    + 'together, on the same side.',
+            },
+            abuela: {
+                name: 'Granny knot',
+                note: 'A reef knot gone wrong: both half knots go the same way. They look very much alike. '
+                    + 'Compare how well each one holds.',
+            },
+            ballestrinque: {
+                name: 'Clove hitch',
+                note: 'Two turns around the post that cross on top. The diagonal presses both parts of the '
+                    + 'rope.',
+            },
+            vueltas: {
+                name: 'Two turns around the post',
+                note: 'Not a knot: the rope just goes around the post. Compare it with the clove hitch, which '
+                    + 'also makes two turns.',
+            },
+            corredizo: {
+                name: 'Running loop',
+                note: 'The end is tied with an overhand knot around the rope itself, which passes inside. When the '
+                    + 'tail is let go, the loop runs until it closes on the post.',
+            },
+            simple: {
+                name: 'Overhand knot',
+                note: 'The most basic one, and a stopper that keeps the rope from slipping out of a hole. It '
+                    + 'tightens when both ends are pulled.',
+            },
+        }),
+        outcomes: Object.freeze({
+            rest: 'No load', slips: 'Slipping…', held: 'Still', holds: 'It holds', loose: 'It came undone',
+            tied: 'Still tied', opens: 'Opening',
+        }),
+        details: Object.freeze({
+            rest: 'Raise the load to pull on the rope.',
+            slips: 'Friction is not enough to stop the rope.',
+            holds: 'Nobody holds the tail: friction is enough.',
+            loose: 'There was not enough friction. Try more, or another knot.',
+            tight: 'Let go of the ends to see if it stays tied.',
+            tied: 'Nobody pulls, and friction keeps it from opening.',
+            opens: 'Without enough friction, the rope straightens and the knot loosens.',
+        }),
+        pulling: (times) => (times > 1 ? `The load is ${times.toLocaleString('en', {maximumFractionDigits: 1})} times `
+            + 'the pull of the hand on the tail. Let go of it.' : 'The hand on the tail pulls as hard as the load.'),
+        tail: Object.freeze({release: 'Let go of the tail', hold: 'Hold the tail'}),
+        tails: Object.freeze({release: 'Let go of the tails', hold: 'Hold the tails'}),
+        stopper: Object.freeze({release: 'Let go of the ends', hold: 'Pull the ends'}),
+    }),
     theory: Object.freeze({
         error: 'The diagrams and tables could not be calculated. The text is complete.',
         view: (crossings) => plural(crossings, 'crossing', 'crossings'),

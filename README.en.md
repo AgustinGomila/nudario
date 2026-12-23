@@ -19,15 +19,15 @@ npm test           # tests, with the Node test runner (22 or later)
 
 It needs a browser with WebGL2 from 2024 onwards: Chrome or Edge 123, Firefox 125, Safari 17.5.
 
-| Action             | How                     |
-|--------------------|-------------------------|
-| Pull the rope      | Drag it                 |
-| Rotate the view    | Drag the background     |
-| Rotate the knot    | <kbd>Alt</kbd> and drag |
-| Zoom               | Wheel, or two fingers   |
-| Pause or relax     | <kbd>Space</kbd>        |
-| Restart the knot   | <kbd>R</kbd>            |
-| Recenter           | <kbd>C</kbd>            |
+| Action           | How                     |
+|------------------|-------------------------|
+| Pull the rope    | Drag it                 |
+| Rotate the view  | Drag the background     |
+| Rotate the knot  | <kbd>Alt</kbd> and drag |
+| Zoom             | Wheel, or two fingers   |
+| Pause or relax   | <kbd>Space</kbd>        |
+| Restart the knot | <kbd>R</kbd>            |
+| Recenter         | <kbd>C</kbd>            |
 
 You can also pull the rope, rotate and draw using only the keyboard: the keys are listed under “Help”.
 
@@ -65,6 +65,9 @@ screen and works offline.
 - Exporting the knot as it looks, to STL for 3D printing or to OBJ for another program, with its measurements in
   millimeters.
 - Short tours to get started, such as “Why can’t the trefoil be untied?”.
+- Practical knots, with ends and friction: the reef knot, the granny, the clove hitch, two turns around a post, the
+  running loop and the overhand knot. Load one, let go of the tail and see which ones jam and which ones slip. It is a
+  model to understand and compare them, not to trust with a load.
 - A theory page, with diagrams to color by hand, a trefoil and its mirror image to rotate and compare, the Perko pair to
   see that they are the same knot, a grid for Celtic knots, and tables calculated on the spot.
 - Alexander polynomial and determinant, calculated from the current position of the rope.
@@ -82,10 +85,12 @@ src/
     topology/  Crossings, diagrams, colorings, linking number, Alexander and Jones polynomials,
                  Reidemeister moves, Seifert surface, arc presentation
     dynamics/  Relaxation that preserves the knot, and untying in 4D
+    rope/      Practical knots: open rope with tension, twist and friction
   render/      Camera, tube, walls with diagrams, WebGL2, thumbnails, STL and OBJ files
-  ui/          Topic bar, panel, windows, tours, theory and catalog pages, texts by language and theme
+  ui/          Topic bar, panel, windows, tours, theory, catalog and practical knots pages, texts by
+                 language and theme
   app/         Session, pointer, page address and frame loop
-en/            The three pages in English; the Spanish ones are in the root
+en/            The four pages in English; the Spanish ones are in the root
 iconos/        The icons of the installed app
 sw.js          The copy that opens it offline
 tests/         Tests for each layer and for the architecture

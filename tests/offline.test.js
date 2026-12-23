@@ -107,7 +107,7 @@ test('cada página lleva a su manifiesto, y los colores son los de los estilos',
     const colors = (name) => new RegExp(`${name}: light-dark\\((#\\w+), (#\\w+)\\)`).exec(css).slice(1);
     const [light, dark] = colors('--panel');
     for (const folder of ['', 'en/']) {
-        for (const page of ['index.html', 'teoria.html', 'enciclopedia.html']) {
+        for (const page of ['index.html', 'teoria.html', 'enciclopedia.html', 'nudos-practicos.html']) {
             assert.ok(read(folder + page).includes('<link href="manifest.webmanifest" rel="manifest">'), folder + page);
         }
         const html = read(`${folder}index.html`), manifest = JSON.parse(read(`${folder}manifest.webmanifest`));

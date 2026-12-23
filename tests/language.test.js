@@ -6,7 +6,7 @@ import {Language, LANGUAGE_KEY, pageLanguage} from '../src/ui/language.js';
 import {STRINGS, TRANSLATIONS} from '../src/ui/strings.js';
 
 const ROOT = new URL('../', import.meta.url);
-const PAGES = ['index.html', 'teoria.html', 'enciclopedia.html'];
+const PAGES = ['index.html', 'teoria.html', 'enciclopedia.html', 'nudos-practicos.html'];
 const read = (path) => readFileSync(new URL(path, ROOT), 'utf8');
 /** Letras y signos que el inglés no usa; «Español» es el nombre del enlace. */
 const SPANISH_ONLY = /[áéíóúñ¿¡«»]/i;
@@ -73,7 +73,7 @@ test('cada página enlaza a la del otro idioma, y la de español recuerda la ele
 
 test('los archivos que piden las páginas en inglés existen', () => {
     for (const page of PAGES) {
-        for (const [, path] of read(`en/${page}`).matchAll(/(?:href|src)="([^"#]+)/g)) {
+        for (const [, path] of read(`en/${page}`).matchAll(/(?:href|src)="(?!https:)([^"#]+)/g)) {
             assert.ok(existsSync(new URL(path, new URL('en/', ROOT))), `${page}: ${path}`);
         }
     }

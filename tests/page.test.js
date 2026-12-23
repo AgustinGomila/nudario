@@ -7,6 +7,8 @@ import {ArcRole} from '../src/core/topology/alexander-steps.js';
 import {CATALOG} from '../src/core/knots/catalog.js';
 import {findEntry} from '../src/core/knots/entries.js';
 import {COLORS} from '../src/core/topology/coloring.js';
+import {PracticalKnot} from '../src/core/rope/practical-knots.js';
+import {MAX_LOAD, Outcome} from '../src/core/rope/trial.js';
 import {MoveType} from '../src/core/topology/reidemeister.js';
 import {AXES} from '../src/render/projection-room.js';
 import {LAYERS} from '../src/ui/active-layers.js';
@@ -14,23 +16,35 @@ import {Stage} from '../src/ui/alexander-dialog.js';
 import {Layout} from '../src/core/knots/celtic.js';
 import {Grouping, Kind} from '../src/ui/encyclopedia-page.js';
 import {
-    colorClass, CssClass, ElementId, EncyclopediaId, MOVE_COUNTERS, OptionGroup, OverlayPage, roleClass, TheoryId,
+    colorClass,
+    CssClass,
+    ElementId,
+    EncyclopediaId,
+    MOVE_COUNTERS,
+    OptionGroup,
+    OverlayPage,
+    PracticalId,
+    roleClass,
+    TheoryId,
     Topic,
 } from '../src/ui/page.js';
+import {CLOSED, VIEWS} from '../src/ui/practical-page.js';
 import {STRINGS} from '../src/ui/strings.js';
 import {ColorProperty, STORAGE_KEY, ThemeChoice} from '../src/ui/theme.js';
 import {TourId, TOURS} from '../src/ui/tours.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const html = read('index.html'), theory = read('teoria.html'), encyclopedia = read('enciclopedia.html');
-const mainCss = read('styles/main.css'), css = mainCss + read('styles/theory.css') + read('styles/encyclopedia.css');
+const practical = read('nudos-practicos.html');
+const mainCss = read('styles/main.css');
+const css = mainCss + ['theory', 'encyclopedia', 'practical'].map((name) => read(`styles/${name}.css`)).join('');
 
 test('cada id está una sola vez en la página', () => {
     const counters = Object.values(MoveType).map((type) => MOVE_COUNTERS[type]);
     for (const id of [...Object.values(ElementId), ...counters]) {
         assert.equal(html.split(` id="${id}"`).length - 1, 1, id);
     }
-    for (const [page, ids] of [[theory, TheoryId], [encyclopedia, EncyclopediaId]]) {
+    for (const [page, ids] of [[theory, TheoryId], [encyclopedia, EncyclopediaId], [practical, PracticalId]]) {
         for (const id of Object.values(ids)) assert.equal(page.split(` id="${id}"`).length - 1, 1, id);
     }
 });
@@ -80,7 +94,7 @@ test('las opciones de la página son los valores del código', () => {
             .map((tag) => /value="([^"]*)"/.exec(tag)[1]);
         assert.deepEqual(found.sort(), [...values[group]].sort(), group);
     }
-    for (const page of [html, theory, encyclopedia]) {
+    for (const page of [html, theory, encyclopedia, practical]) {
         assert.ok(page.includes(`localStorage.getItem('${STORAGE_KEY}') ?? '${ThemeChoice.AUTO}'`));
     }
     for (const [page, group] of [
@@ -105,6 +119,17 @@ test('las opciones de la enciclopedia son los valores del código, y cada clasif
     for (const grouping of Object.values(Grouping)) {
         assert.ok(STRINGS.encyclopedia.explanations[grouping] && STRINGS.encyclopedia.groups[grouping](1), grouping);
     }
+});
+
+test('cada nudo práctico tiene su opción, sus textos, su vista y, si se puede cerrar, un nudo en la app', () => {
+    const knots = Object.values(PracticalKnot);
+    const values = [...practical.matchAll(/name="practical-knot" type="radio"\s+value="([^"]*)"/g)];
+    assert.deepEqual(values.map(([, value]) => value).sort(), [...knots].sort());
+    assert.deepEqual(Object.keys(STRINGS.practical.knots).sort(), [...knots].sort());
+    assert.deepEqual(Object.keys(VIEWS).sort(), [...knots].sort());
+    for (const id of Object.values(CLOSED)) assert.ok(findEntry(id) && STRINGS.knots[id].name, id);
+    assert.match(practical, new RegExp(`id="practical-load" max="${MAX_LOAD}"`));
+    assert.deepEqual(Object.keys(STRINGS.practical.outcomes).sort(), Object.values(Outcome).sort());
 });
 
 test('los enlaces de la página de teoría llevan a una sección que existe', () => {
