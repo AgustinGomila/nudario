@@ -1224,7 +1224,7 @@ dl + .actions {
     display: none;
 }
 
-@media (min-width: 801px) and (max-width: 1000px) {
+@media (min-width: 801px) and (max-width: 1180px) {
     .topbar {
         gap: 8px;
         padding: 0 10px 0 16px;

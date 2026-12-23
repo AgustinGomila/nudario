@@ -68,6 +68,8 @@ screen and works offline.
 - Practical knots, with ends and friction: the reef knot, the granny, the clove hitch, two turns around a post, the
   running loop, the bowline, the overhand knot, the figure eight and the Prusik. Load one, let go of the tail and see
   which ones jam and which ones slip. It is a model to understand and compare them, not to trust with a load.
+- *To Knot or Not to Knot*, a game against the computer or between two people on the same device: players take turns
+  deciding which strand goes over at each crossing; one wants a knot, and the other wants it to come undone.
 - A theory page, with diagrams to color by hand, a trefoil and its mirror image to rotate and compare, the Perko pair to
   see that they are the same knot, braids that close into a knot, a grid for Celtic knots, and tables calculated on the
   spot.
@@ -87,11 +89,12 @@ src/
                  Reidemeister moves, Seifert surface, arc presentation
     dynamics/  Relaxation that preserves the knot, and untying in 4D
     rope/      Practical knots: open rope with tension, twist and friction
+    games/     To Knot or Not to Knot: rules, winner and computer moves
   render/      Camera, tube, walls with diagrams, WebGL2, thumbnails, STL and OBJ files
-  ui/          Topic bar, panel, windows, tours, theory, catalog and practical knots pages, texts by
+  ui/          Topic bar, panel, windows, tours, theory, catalog, practical knots and game pages, texts by
                  language and theme
   app/         Session, pointer, page address and frame loop
-en/            The four pages in English; the Spanish ones are in the root
+en/            The five pages in English; the Spanish ones are in the root
 iconos/        The icons of the installed app
 sw.js          The copy that opens it offline
 tests/         Tests for each layer and for the architecture

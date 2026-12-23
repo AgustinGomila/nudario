@@ -1,0 +1,160 @@
+/* «Anudar o no anudar». La página y los controles vienen de practical.css y main.css */
+
+/* Sin elección contra otra persona */
+.game .segmented:disabled {
+    opacity: 0.45;
+}
+
+.game-boards {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    border: 0;
+}
+
+.game-boards legend {
+    margin-bottom: 4px;
+    padding: 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.game-boards label {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    padding: 6px 4px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 13px;
+    text-align: center;
+    cursor: pointer;
+}
+
+.game-boards input {
+    position: absolute;
+    opacity: 0;
+}
+
+.game-boards label:has(input:checked) {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.game-boards label:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.game-boards .crossings {
+    color: var(--muted);
+}
+
+.sample {
+    width: 100%;
+    max-width: 84px;
+    aspect-ratio: 1;
+}
+
+.sample .strand {
+    fill: none;
+    stroke-linejoin: round;
+}
+
+.game .trial .sketch {
+    width: 100%;
+    /* Que entre entero en la pantalla, con el turno a la vista */
+    max-height: min(640px, 82dvh);
+    aspect-ratio: 1;
+    background: var(--stage);
+    outline: none;
+}
+
+/* Un cruce sin decidir */
+.sketch .switch.is-open {
+    stroke: var(--muted);
+    stroke-width: 4;
+    stroke-dasharray: 12 10;
+}
+
+.sketch .switch.is-last {
+    stroke: var(--sign-minus);
+    stroke-width: 5;
+}
+
+.sketch .switch.is-chosen {
+    stroke: var(--accent);
+    stroke-width: 8;
+    stroke-dasharray: none;
+}
+
+.sketch .switch.is-open:not([aria-disabled="true"]):is(:hover, :focus-visible) {
+    stroke: var(--accent);
+    stroke-width: 8;
+}
+
+.sketch .switch[aria-disabled="true"] {
+    cursor: default;
+}
+
+.sketch .switch[aria-disabled="true"]:not(.is-open, .is-last):hover {
+    stroke: none;
+}
+
+.game .outcome {
+    margin-top: 0;
+}
+
+.game .outcome strong:not([data-winner=""]) {
+    color: var(--accent);
+}
+
+/* «Jugar», arriba de los otros dos */
+.game .actions {
+    flex-wrap: wrap;
+}
+
+.game .actions .primary {
+    flex-basis: 100%;
+}
+
+.game .more {
+    margin-top: 14px;
+}
+
+.game .check {
+    margin-top: 18px;
+}
+
+/* Con su lugar, para que lo de abajo no salte */
+.game .advantage {
+    min-height: 2lh;
+    margin-top: 4px;
+}
+
+.game table {
+    margin-top: 16px;
+    border-collapse: collapse;
+}
+
+.game caption {
+    padding-bottom: 6px;
+    color: var(--muted);
+    font-size: 14px;
+    text-align: left;
+}
+
+.game :is(th, td) {
+    padding: 6px 16px 6px 0;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+}
+
+@media (max-width: 800px) {
+    .game-boards {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}

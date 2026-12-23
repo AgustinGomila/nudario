@@ -122,7 +122,7 @@ export const Topic = Object.freeze({
 
 /** @enum {string} — páginas que se abren sobre el simulador: el nombre del archivo, y de la dirección */
 export const OverlayPage = Object.freeze({
-    ENCYCLOPEDIA: 'enciclopedia', PRACTICAL: 'nudos-practicos', THEORY: 'teoria',
+    ENCYCLOPEDIA: 'enciclopedia', PRACTICAL: 'nudos-practicos', GAME: 'juego', THEORY: 'teoria',
 });
 
 /** @enum {string} — id de los elementos de teoria.html que el código busca */
@@ -190,6 +190,25 @@ export const PracticalId = Object.freeze({
     STRIPE: 'practical-stripe',
 });
 
+/** @enum {string} — id de los elementos de juego.html que el código busca */
+export const GameId = Object.freeze({
+    ERROR: 'game-error',
+    ROLE: 'game-role',
+    LEVEL: 'game-level',
+    BOARDS: 'game-boards',
+    BOARD: 'game-board',
+    STATUS: 'game-status',
+    DETAIL: 'game-detail',
+    PLAY: 'game-play',
+    UNDO: 'game-undo',
+    RESTART: 'game-restart',
+    FINAL: 'game-final',
+    FINAL_LINK: 'game-final-link',
+    HINT: 'game-hint',
+    HINT_TEXT: 'game-hint-text',
+    FAVORITES: 'game-favorites',
+});
+
 /** Por MoveType: el id de su contador. */
 export const MOVE_COUNTERS = Object.freeze({
     [MoveType.LOOP]: 'moves-1', [MoveType.PAIR]: 'moves-2', [MoveType.TRIANGLE]: 'moves-3',
@@ -200,6 +219,8 @@ export const OptionGroup = Object.freeze({
     REPULSION: 'repulsion', ROTATION_AXIS: 'rotation-axis', THEME: 'theme', ALEXANDER_STAGE: 'alexander-stage',
     THEORY_KNOT: 'theory-knot', ENCYCLOPEDIA_KIND: 'encyclopedia-kind', CELTIC_LAYOUT: 'celtic-layout',
     THEORY_CELTIC_LAYOUT: 'theory-celtic-layout', PRACTICAL_KNOT: 'practical-knot',
+    GAME_BOARD: 'game-board', GAME_RIVAL: 'game-rival', GAME_ROLE: 'game-role', GAME_FIRST: 'game-first',
+    GAME_LEVEL: 'game-level',
 });
 
 /** @enum {string} — clases que pone el código */
@@ -210,6 +231,7 @@ export const CssClass = Object.freeze({
     STRAND: 'strand', SWITCH: 'switch', PREVIEW: 'preview', PEN: 'pen', WALL: 'wall', DIAGRAM: 'diagram',
     ARC_GRID: 'arc-grid', BRAID: 'braid', CLOSING: 'closing',
     PAINTABLE: 'paintable', HIT: 'hit', CONTOUR: 'contour', WRONG: 'is-wrong',
+    SAMPLE: 'sample', CROSSINGS: 'crossings', OPEN: 'is-open', CHOSEN: 'is-chosen', LAST: 'is-last',
 });
 
 /**
@@ -237,7 +259,7 @@ export function optionsOf(parent, group) {
 /**
  * Busca un elemento que tiene que estar en la página.
  * @param {Document} document
- * @param {string} id — ElementId, TheoryId, EncyclopediaId o PracticalId
+ * @param {string} id — ElementId, TheoryId, EncyclopediaId, PracticalId o GameId
  * @returns {HTMLElement}
  */
 export function findElement(document, id) {

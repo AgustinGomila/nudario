@@ -13,8 +13,8 @@
 | `app`    | Unir todo, decidir cuándo simular y la dirección    | `App`, `KnotSession`, `PointerControls`, `Navigation`       |
 
 Cada ventana tiene su clase en `ui`: `AlexanderDialog`, `DrawingDialog` y `ExportDialog`. Las páginas `teoria.html`,
-`enciclopedia.html` y `nudos-practicos.html` arrancan con `src/theory.js`, `src/encyclopedia.js` y `src/practical.js`,
-y no usan la capa `app`.
+`enciclopedia.html`, `nudos-practicos.html` y `juego.html` arrancan con `src/theory.js`, `src/encyclopedia.js`,
+`src/practical.js` y `src/game.js`, y no usan la capa `app`.
 
 `KnotSession` concentra las reglas de uso sin DOM ni WebGL, para poder probarlas en Node. Lo que el nudo está haciendo
 es un modo, uno por vez (`app/knot-modes.js`): `Relaxation`, `FourTurning` o `Untangling`. Para sumar otro alcanza con
@@ -227,7 +227,7 @@ recorrido, el nudo y las opciones que hacen falta; los textos están en `STRINGS
 
 ## Páginas sobre el simulador
 
-El catálogo, los nudos prácticos y la teoría son páginas completas, que se pueden abrir solas. Desde la app,
+El catálogo, los nudos prácticos, el juego y la teoría son páginas completas, que se pueden abrir solas. Desde la app,
 `PageOverlay` las muestra en un marco dentro de una ventana, y sigue los enlaces entre ellas sin salir. Mientras tanto
 la app no simula ni dibuja, así que el nudo queda como estaba. `Navigation` mantiene la dirección: `#nudo-8-5`,
 `#enciclopedia`, `#teoria/colores`.
@@ -263,6 +263,23 @@ que pase; acá la gracia es que pueda soltarse, y eso depende de fuerzas, veloci
   `tests/practical.test.js` lo controla.
 - La página compara nudos y no da valores de resistencia: los umbrales son aproximados. Lo que dice de cada uno, con la
   cuerda del comienzo, lo comprueba `tests/practical.test.js`.
+
+## El juego
+
+`juego.html` es «Anudar o no anudar» (*To Knot or Not to Knot*, de Henrich y otros, 2010). Las reglas y la máquina están
+en `core/games/knotting-game.js`, sin DOM; `GamePage` dibuja y junta los toques.
+
+- Una posición es un número en base 3, con una cifra por cruce: sin decidir, o resuelto de una de dos maneras. `solve`
+  las recorre todas desde el final (6561 con ocho cruces) y anota quién gana según quién juegue. Tarda unos 40 ms.
+- Quién ganó lo dice el polinomio de Jones, que con tan pocos cruces solo es 1 en el círculo. Es el único cálculo caro:
+  el diagrama con todos los cruces al revés es el espejo, y se calcula uno de los dos.
+- La partida termina apenas ningún cruce que falte cambia el resultado, como en el artículo.
+- La máquina no tiene reglas propias: elige entre las jugadas que ganan. Si no hay, la que deja más finales a favor. Los
+  niveles solo cambian con qué frecuencia piensa (`CARE`).
+- Los tableros son dibujos (`drawing.js`) hechos con el código de cada nudo, así que el final se abre en la app con su
+  dirección, como cualquier dibujo.
+- `tests/game.test.js` compara el resultado con los teoremas de Henrich y otros y de Johnson, y el del 8₁₈ también con
+  el determinante, sin usar el polinomio de Jones.
 
 ## Página de teoría
 

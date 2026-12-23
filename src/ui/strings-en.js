@@ -206,7 +206,32 @@ export const ENGLISH = Object.freeze({
     turnOff: (name) => `Turn off: ${name}`,
     overlay: Object.freeze({
         enciclopedia: 'Catalog of knots and links', 'nudos-practicos': 'Practical knots',
-        teoria: 'The theory behind knots',
+        juego: 'To Knot or Not to Knot, a game', teoria: 'The theory behind knots',
+    }),
+    game: Object.freeze({
+        error: 'The game could not be shown in this browser.',
+        crossings: (count) => `${count} crossings`,
+        role: Object.freeze({knot: 'The knotter', unknot: 'The unknotter'}),
+        turn: Object.freeze({knot: 'The knotter plays', unknot: 'The unknotter plays'}),
+        yourTurn: 'Your turn',
+        thinking: 'The computer is playing…',
+        goal: Object.freeze({
+            knot: 'Make sure there is a knot at the end. Choose a crossing.',
+            unknot: 'Make sure it can be untied at the end. Choose a crossing.',
+        }),
+        chosen: 'This is how it would look. Tap the crossing again to flip it.',
+        over: Object.freeze({won: 'You won!', lost: 'The computer won'}),
+        wins: Object.freeze({knot: 'The knotter won', unknot: 'The unknotter won'}),
+        settled: Object.freeze({
+            knot: 'It is knotted: the crossings that are left cannot change that.',
+            unknot: 'It can be untied: the crossings that are left cannot change that.',
+        }),
+        favorite: Object.freeze({
+            knot: 'If nobody makes a mistake, the knotter wins.',
+            unknot: 'If nobody makes a mistake, the unknotter wins.',
+        }),
+        crossing: (number, level, isChosen) => `Crossing ${number}, ${['undecided',
+            'the first pass goes over', 'the first pass goes under'][level]}${isChosen ? ', chosen' : ''}`,
     }),
     practical: Object.freeze({
         error: 'The knot could not be shown: a browser with WebGL2 is needed.',

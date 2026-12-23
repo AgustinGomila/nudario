@@ -68,6 +68,8 @@ completa y funciona sin conexión.
 - Nudos prácticos, con puntas y fricción: el llano, el de la abuela, el ballestrinque, dos vueltas a un poste, el lazo
   corredizo, el as de guía, el nudo simple, el ocho y el Prusik. Se los carga, se suelta la cola y se ve cuál se traba
   y cuál se corre. Es un modelo para entenderlos y compararlos, no para confiarle una carga.
+- «Anudar o no anudar» (*To Knot or Not to Knot*), un juego contra la máquina o entre dos personas en el mismo equipo:
+  por turnos se decide qué hebra pasa por arriba en cada cruce; uno quiere un nudo, y el otro, que se desate.
 - Una página de teoría, con diagramas para colorear a mano, un trébol y su imagen en el espejo para girarlos y
   compararlos, el par de Perko para ver que son el mismo nudo, trenzas que se cierran en un nudo, una grilla de nudos
   célticos y tablas calculadas en el momento.
@@ -87,11 +89,12 @@ src/
                  movimientos de Reidemeister, superficie de Seifert, presentación de arcos
     dynamics/  Relajación que conserva el nudo, y desatado en 4D
     rope/      Nudos prácticos: cuerda abierta con tensión, torsión y fricción
+    games/     «Anudar o no anudar»: reglas, ganador y jugadas de la máquina
   render/      Cámara, tubo, paredes con diagramas, WebGL2, miniaturas, archivos STL y OBJ
-  ui/          Barra de temas, panel, ventanas, recorridos, páginas de teoría, catálogo y nudos prácticos,
-                 textos por idioma y tema
+  ui/          Barra de temas, panel, ventanas, recorridos, páginas de teoría, catálogo, nudos prácticos y
+                 juego, textos por idioma y tema
   app/         Sesión, puntero, dirección de la página y bucle de cuadros
-en/            Las cuatro páginas en inglés; las de español están en la raíz
+en/            Las cinco páginas en inglés; las de español están en la raíz
 iconos/        Los íconos de la app instalada
 sw.js          La copia para abrirla sin conexión
 tests/         Pruebas de cada capa y de la arquitectura

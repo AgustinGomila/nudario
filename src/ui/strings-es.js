@@ -237,7 +237,34 @@ export const SPANISH = Object.freeze({
     /** Por OverlayPage: el nombre de la página, para quien no la ve. */
     overlay: Object.freeze({
         enciclopedia: 'Catálogo de nudos y enlaces', 'nudos-practicos': 'Nudos prácticos',
-        teoria: 'La teoría detrás de los nudos',
+        juego: 'Anudar o no anudar, un juego', teoria: 'La teoría detrás de los nudos',
+    }),
+    /** El juego «Anudar o no anudar». `knot` y `unknot` son Role (core/games/knotting-game.js). */
+    game: Object.freeze({
+        error: 'No se pudo mostrar el juego en este navegador.',
+        crossings: (count) => `${count} cruces`,
+        role: Object.freeze({knot: 'Quien anuda', unknot: 'Quien desanuda'}),
+        turn: Object.freeze({knot: 'Juega quien anuda', unknot: 'Juega quien desanuda'}),
+        yourTurn: 'Te toca',
+        thinking: 'Juega la máquina…',
+        goal: Object.freeze({
+            knot: 'Que al final quede un nudo. Hay que elegir un cruce.',
+            unknot: 'Que al final se pueda desatar. Hay que elegir un cruce.',
+        }),
+        chosen: 'Así quedaría. Tocar el cruce de nuevo lo da vuelta.',
+        over: Object.freeze({won: '¡Ganaste!', lost: 'Ganó la máquina'}),
+        wins: Object.freeze({knot: 'Ganó quien anuda', unknot: 'Ganó quien desanuda'}),
+        /** Cuando la partida termina antes del último cruce. */
+        settled: Object.freeze({
+            knot: 'Quedó anudado: los cruces que faltan ya no lo cambian.',
+            unknot: 'Se puede desatar: los cruces que faltan ya no lo cambian.',
+        }),
+        favorite: Object.freeze({
+            knot: 'Si nadie se equivoca, gana quien anuda.', unknot: 'Si nadie se equivoca, gana quien desanuda.',
+        }),
+        /** `level` es Level; la primera pasada es la que viene antes al recorrer la cuerda. */
+        crossing: (number, level, isChosen) => `Cruce ${number}, ${['sin decidir',
+            'la primera pasada va por arriba', 'la primera pasada va por abajo'][level]}${isChosen ? ', elegido' : ''}`,
     }),
     /** La página de nudos prácticos. */
     practical: Object.freeze({
