@@ -239,7 +239,8 @@ de las tablas de Rolfsen. Todo lo demás sale de ahí.
 - `invariantsOf()` calcula los invariantes. El de Jones separa a todos los de la lista entre sí, y así
   `tests/encyclopedia.test.js` comprueba que no haya repetidos; los determinantes confirman la numeración.
 - La página relaja uno por cuadro antes de dibujarlo, con la misma relajación que la app.
-- `findEntry` (`core/knots/entries.js`) busca en los del panel, en el catálogo y entre los dibujos.
+- `findEntry` (`core/knots/entries.js`) busca en los del panel, en el catálogo, y si no, lee el id como un dibujo o una
+  trama céltica.
 
 Para agregar uno alcanza con su notación en `TABLE`, si su cantidad de cruces y de cuerdas ya tiene lugar.
 
@@ -258,6 +259,18 @@ cuerdas que no se cruza con el resto se identifica aparte.
 - Que sea un círculo es seguro hasta 22 cruces, por el resultado de Tuzun y Sikora; se aceptan 20.
 - Al agregar una cuerda, los cruces que ya estaban no cambian.
 - El de Jones se calcula agregando un cruce por vez y juntando los estados iguales, no recorriendo los 2ⁿ.
+
+## Nudos célticos
+
+`core/knots/celtic.js` arma una trama: sobre una grilla, recta o en rueda, cada lugar es un cruce, un muro parado o uno
+acostado. Sigue las hebras en diagonal hasta que se cierran y da un `Drawing`, el mismo de los dibujos a mano, que
+`entries.js` pasa a 3D e identifica igual. La trama entera va en su id: `celtico-<grilla>-<columnas>x<filas>-<lugares>`.
+
+- Qué hebra va por arriba sale de la fila del lugar y no de recorrer la cuerda: por eso siempre alterna.
+- `LIMITS` pone el tamaño máximo, 38 cruces. Con 40, los coeficientes de Alexander ya no entran en su módulo y el
+  determinante sería falso: lo comprueba `tests/celtic.test.js`.
+- `CelticEditor` es la grilla que se toca. La usan la ventana de la app (`CelticDialog`) y la teoría (`CelticBench`).
+- `strand-paths.js` dibuja las cuerdas cortadas en los cruces, también las de los dibujos a mano.
 
 ## Exportar
 

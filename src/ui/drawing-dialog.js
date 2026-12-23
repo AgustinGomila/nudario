@@ -7,15 +7,15 @@
 
 import {planeDistance} from '../core/geometry/vectors.js';
 import {
-    BOARD, closeStroke, createDrawing, flipCrossing, MAX_CROSSINGS, pointAt, visitsOf,
+    BOARD, closeStroke, createDrawing, flipCrossing, MAX_CROSSINGS, pointAt,
 } from '../core/knots/drawing.js';
 import {drawnEntry} from '../core/knots/entries.js';
-import {crossingName, NAMESPACE, PRESS_KEYS} from './diagram-svg.js';
+import {crossingName, PRESS_KEYS} from './diagram-svg.js';
 import {KeyboardPen, MIN_POINTS} from './keyboard-pen.js';
 import {identityText} from './knot-text.js';
 import {CssClass, ElementId, findElement} from './page.js';
+import {createSvg, createSwitch, pathOf, strandPaths} from './strand-paths.js';
 import {STRINGS} from './strings.js';
-import {ColorProperty} from './theme.js';
 
 /**
  * Distancias en el cuadro (BOARD): hasta dónde un toque es en un cruce, y cuánto se mueve un toque sin ser un trazo.
@@ -26,8 +26,6 @@ const TOUCH = 45, STILL = 15;
  * tope.
  */
 const CUT = 2.8, MAX_CUT = 9;
-/** Puntos por unidad de recorrido con que se dibuja un arco. */
-const DENSITY = 2;
 
 const TEXT = STRINGS.drawing;
 
@@ -52,7 +50,7 @@ export class DrawingDialog {
         this._entry = null;
         /** El trazo en curso. @type {import('../core/knots/drawing.js').PlanePoint[]|null} */
         this._stroke = null;
-        this._preview = this._create('path', CssClass.PREVIEW);
+        this._preview = createSvg(document, 'path', CssClass.PREVIEW);
         this._pen = new KeyboardPen(this._board, {
             onChange: (count) => {
                 this._status.textContent = count ? TEXT.marking(count, count >= MIN_POINTS) : this._describe();
@@ -176,19 +174,10 @@ export class DrawingDialog {
     _draw() {
         // Al redibujar se pierde el foco: vuelve al mismo cruce
         const focused = this._switches?.findIndex((element) => element.matches(':focus')) ?? -1;
-        const {smooth, crossings} = this._drawing ?? {smooth: [], crossings: []};
-        const arcs = smooth.flatMap((curve, c) => this._arcsOf(c).map(({from, to}) => {
-            const path = this._create('path', CssClass.STRAND), steps = Math.max(1, Math.ceil((to - from) * DENSITY));
-            path.style.stroke = `var(${ColorProperty.STRANDS[c % ColorProperty.STRANDS.length]})`;
-            path.setAttribute('d', pathOf(
-                Array.from({length: steps + 1}, (_, k) => pointAt(curve, from + k * (to - from) / steps))));
-            return path;
-        }));
-        this._switches = crossings.map(({point: [x, y]}, k) => {
-            const circle = this._create('circle', CssClass.SWITCH);
-            for (const [name, value] of Object.entries({
-                cx: x, cy: y, r: TOUCH / 2, tabindex: 0, role: 'button', 'aria-label': TEXT.flip(crossingName(k)),
-            })) circle.setAttribute(name, String(value));
+        const arcs = this._drawing ? strandPaths(this._document, this._drawing,
+            (k) => CUT / Math.max(this._sine(k), CUT / MAX_CUT)) : [];
+        this._switches = (this._drawing?.crossings ?? []).map(({point}, k) => {
+            const circle = createSwitch(this._document, point, TOUCH / 2, TEXT.flip(crossingName(k)));
             circle.addEventListener('keydown', (e) => {
                 if (!PRESS_KEYS.includes(e.key)) return;
                 e.preventDefault();
@@ -198,25 +187,6 @@ export class DrawingDialog {
         });
         this._board.replaceChildren(...arcs, ...this._switches, this._pen.element);
         this._switches[focused]?.focus();
-    }
-
-    /**
-     * Los tramos de una cuerda entre un paso por abajo y el siguiente.
-     * @param {number} c — índice de la curva
-     * @returns {{from: number, to: number}[]} como en pointAt()
-     */
-    _arcsOf(c) {
-        const {smooth, crossings} = this._drawing, {length} = smooth[c], visits = visitsOf(crossings, c);
-        const cuts = visits.flatMap(({at, k, over}, i) => {
-            if (over) return [];
-            // Hasta la mitad del camino al cruce vecino: más allá se cortaría otro
-            const before = at - (visits[i - 1]?.at ?? visits.at(-1).at - length);
-            const after = (visits[i + 1]?.at ?? visits[0].at + length) - at;
-            const cut = CUT / Math.max(this._sine(k), CUT / MAX_CUT);
-            return [{from: at - Math.min(cut, before / 2), to: at + Math.min(cut, after / 2)}];
-        });
-        if (cuts.length === 0) return [{from: 0, to: length}];
-        return cuts.map(({to}, i) => ({from: to, to: cuts[i + 1]?.from ?? cuts[0].from + length}));
     }
 
     /** Seno del ángulo con que se cruzan las dos hebras. @param {number} k — índice del cruce */
@@ -229,21 +199,4 @@ export class DrawingDialog {
         });
         return Math.abs(ax * by - ay * bx);
     }
-
-    /**
-     * @param {string} name — etiqueta de SVG
-     * @param {string} className
-     */
-    _create(name, className) {
-        const element = this._document.createElementNS(NAMESPACE, name);
-        element.setAttribute('class', className);
-        return element;
-    }
-}
-
-/**
- * @param {import('../core/knots/drawing.js').PlanePoint[]} points
- */
-function pathOf(points) {
-    return `M${points.map((point) => point.map((v) => v.toFixed(1)).join(' ')).join('L')}`;
 }

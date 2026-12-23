@@ -57,11 +57,13 @@ screen and works offline.
 - A catalog with the prime knots with up to eight crossings and the prime links with up to seven, classified by
   crossings, determinant, genus and other invariants. Each one opens in 3D.
 - Drawing a knot by hand: the page says which one it is, shows it in 3D, and it can be shared through its address.
+- Building Celtic knots on a regular or circular grid, replacing crossings with walls. It also says which knot they are,
+  shows them in 3D, and they can be shared through their address.
 - Exporting the knot as it looks, to STL for 3D printing or to OBJ for another program, with its measurements in
   millimeters.
 - Short tours to get started, such as “Why can’t the trefoil be untied?”.
-- A theory page, with diagrams to color by hand, a trefoil and its mirror image to rotate and compare, and tables
-  calculated on the spot.
+- A theory page, with diagrams to color by hand, a trefoil and its mirror image to rotate and compare, a grid for
+  Celtic knots, and tables calculated on the spot.
 - Alexander polynomial and determinant, calculated from the current position of the rope.
 
 In Spanish and English: the first time it follows the browser, and it can be changed in the top bar. Light and dark
@@ -73,7 +75,7 @@ theme: it follows the system, or is chosen in the same bar. The panel options ar
 src/
   core/        Pure mathematics, no browser
     geometry/  Curves and distance between segments
-    knots/     Knot, generators, catalog; hand drawings and identification
+    knots/     Knot, generators, catalog; hand drawings, Celtic knots and identification
     topology/  Crossings, diagrams, colorings, linking number, Alexander and Jones polynomials,
                  Reidemeister moves, Seifert surface
     dynamics/  Relaxation that preserves the knot, and untying in 4D

@@ -160,6 +160,7 @@
         <p class="hint">Elegí uno para verlo en 3D y tirar de la cuerda.</p>
         <div class="actions">
             <button id="drawing-open" type="button">Dibujar un nudo</button>
+            <button id="celtic-open" type="button">Nudo céltico</button>
         </div>
         <div class="catalog" id="catalog"></div>
         <h3>Recorridos</h3>
@@ -412,8 +413,8 @@
         <button aria-label="Cerrar" id="drawing-close" type="button">×</button>
     </header>
     <div class="board">
-        <svg aria-describedby="drawing-keys" aria-label="Cuadro para dibujar" id="drawing-board" role="group"
-             tabindex="0"></svg>
+        <svg aria-describedby="drawing-keys" aria-label="Cuadro para dibujar" class="sketch" id="drawing-board"
+             role="group" tabindex="0"></svg>
     </div>
     <p aria-live="polite" id="drawing-status"></p>
     <p class="hint">Tocá un cruce para cambiar qué hebra pasa por arriba.</p>
@@ -423,6 +424,37 @@
         <button id="drawing-undo" type="button">Deshacer</button>
         <button id="drawing-clear" type="button">Borrar</button>
         <button class="primary" id="drawing-show" type="button">Ver en 3D</button>
+    </div>
+</dialog>
+
+<dialog aria-labelledby="celtic-title" class="explainer is-narrow" id="celtic">
+    <header>
+        <h2 id="celtic-title">Nudo céltico</h2>
+        <button aria-label="Cerrar" id="celtic-close" type="button">×</button>
+    </header>
+    <fieldset class="segmented">
+        <legend>Grilla</legend>
+        <label><input autocomplete="off" checked name="celtic-layout" type="radio" value="panel">
+            <span>Regular</span></label>
+        <label><input autocomplete="off" name="celtic-layout" type="radio" value="rueda">
+            <span>Circular</span></label>
+    </fieldset>
+    <div class="grid-size">
+        <label><span id="celtic-columns-name">Columnas</span>
+            <input autocomplete="off" id="celtic-columns" max="6" min="2" type="range" value="4"></label>
+        <label><span id="celtic-rows-name">Filas</span>
+            <input autocomplete="off" id="celtic-rows" max="4" min="1" type="range" value="3"></label>
+    </div>
+    <div class="board">
+        <svg aria-label="Grilla del nudo" class="sketch" id="celtic-board" role="group"></svg>
+    </div>
+    <p aria-live="polite" id="celtic-status"></p>
+    <p class="hint">Tocá un cruce para poner un muro donde las hebras rebotan. Otro toque lo gira, y otro lo saca.</p>
+    <label class="check"><input autocomplete="off" checked id="celtic-symmetric" type="checkbox">
+        <span>Repetir cada muro en los lugares simétricos</span></label>
+    <div class="actions">
+        <button id="celtic-clear" type="button">Sacar los muros</button>
+        <button class="primary" id="celtic-show" type="button">Ver en 3D</button>
     </div>
 </dialog>
 

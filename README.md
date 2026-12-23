@@ -58,10 +58,12 @@ completa y funciona sin conexión.
 - Un catálogo con los nudos primos de hasta ocho cruces y los enlaces de hasta siete, clasificados por cruces,
   determinante, género y otros invariantes. Cada uno se abre en 3D.
 - Dibujar un nudo a mano: la página dice cuál es, lo muestra en 3D y se puede compartir con su dirección.
+- Armar nudos célticos en una grilla regular o circular, cambiando cruces por muros. También dice qué nudo son, los
+  muestra en 3D y se comparten con su dirección.
 - Exportar el nudo como se ve, a STL para imprimirlo en 3D o a OBJ para otro programa, con sus medidas en milímetros.
 - Recorridos de pocos pasos para empezar, como «¿Por qué el trébol no se desata?».
 - Una página de teoría, con diagramas para colorear a mano, un trébol y su imagen en el espejo para girarlos y
-  compararlos, y tablas calculadas en el momento.
+  compararlos, una grilla de nudos célticos y tablas calculadas en el momento.
 - Polinomio de Alexander y determinante, calculados desde la posición actual de la cuerda.
 
 En español e inglés: la primera vez sigue al navegador, y se cambia en la barra de arriba. Tema claro y oscuro: sigue al
@@ -73,7 +75,7 @@ sistema, o se elige en la misma barra. Las opciones del panel quedan guardadas e
 src/
   core/        Matemática pura, sin navegador
     geometry/  Curvas y distancia entre segmentos
-    knots/     Nudo, generadores, catálogo; dibujos a mano e identificación
+    knots/     Nudo, generadores, catálogo; dibujos a mano, nudos célticos e identificación
     topology/  Cruces, diagramas, coloreos, número de enlace, polinomios de Alexander y de Jones,
                  movimientos de Reidemeister, superficie de Seifert
     dynamics/  Relajación que conserva el nudo, y desatado en 4D

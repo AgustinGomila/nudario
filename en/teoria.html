@@ -43,6 +43,7 @@
             <li><a href="#relajacion">Relaxing without cutting</a></li>
             <li><a href="#clasificar">Classifying knots</a></li>
             <li><a href="#identificar">Identifying a drawing</a></li>
+            <li><a href="#celticos">Celtic knots</a></li>
             <li><a href="#tabla">The knots in the panel</a></li>
             <li><a href="#lecturas">Further reading</a></li>
         </ol>
@@ -332,6 +333,53 @@
                 number are compared, ignoring the sign, and the answer is never given as certain.</li>
         </ul>
         <p>If it matches none, that is indeed a proof: it is none of them.</p>
+    </section>
+
+    <section id="celticos">
+        <h2>Celtic knots</h2>
+        <p>The interlaced patterns that fill the pages of the Book of Kells, from around the year 800, can be built on a
+            grid. The strands run diagonally, bounce off the edges, and at each crossing they go over one time and under
+            the next. The result is a closed plait, with no loose ends.</p>
+        <p>The number of ropes is known without following them: in a grid of <i>c</i> columns and <i>r</i> rows it is
+            the greatest common divisor of <i>c</i> and <i>r</i>. With 4 and 3 there is only one; with 4 and 4,
+            four.</p>
+        <p>Freer designs come from replacing some crossings with walls, where both strands bounce instead of crossing.
+            Tap a crossing to put up an upright wall, then a flat one, and then go back to the crossing:</p>
+        <div class="workbench">
+            <fieldset class="segmented">
+                <legend>Grid</legend>
+                <label><input autocomplete="off" checked name="theory-celtic-layout" type="radio" value="panel">
+                    <span>Regular</span></label>
+                <label><input autocomplete="off" name="theory-celtic-layout" type="radio" value="rueda">
+                    <span>Circular</span></label>
+            </fieldset>
+            <div class="grid-size">
+                <label><span id="theory-celtic-columns-name">Columns</span>
+                    <input autocomplete="off" id="theory-celtic-columns" max="6" min="2" type="range" value="4"></label>
+                <label><span id="theory-celtic-rows-name">Rows</span>
+                    <input autocomplete="off" id="theory-celtic-rows" max="4" min="1" type="range" value="3"></label>
+            </div>
+            <svg aria-label="Grid of the knot" class="sketch" id="theory-celtic-board" role="group"></svg>
+            <p aria-live="polite" id="theory-celtic-result"></p>
+            <div class="actions">
+                <button id="theory-celtic-clear" type="button">Remove walls</button>
+            </div>
+            <p class="open"><a href="index.html" id="theory-celtic-open">View in 3D</a></p>
+        </div>
+        <p>Each wall can join two ropes into one, split one into two or leave the same number. They are the two ways of
+            opening a crossing that are used to calculate the Jones polynomial.</p>
+        <h3>On a wheel</h3>
+        <p>Bending the grid until its two sides meet gives a ring. With <i>s</i> sectors and <i>a</i> rings, the number
+            of ropes is the greatest common divisor of <i>s</i> and 2<i>a</i>. A single ring gives familiar ones: three
+            sectors make the trefoil, four make Solomon’s knot and five make 5₁.</p>
+        <h3>Always alternating</h3>
+        <p>A diagram where each rope keeps alternating over and under is called alternating, and all of these are. It
+            also works the other way: Jonathan Gross and Thomas Tucker proved that every alternating link can be drawn
+            like this, on a large enough grid and with the right walls. Those that are not alternating, such as 8₁₉,
+            never come out.</p>
+        <p>Also, an alternating diagram has no crossings to spare, except those that split it into two pieces joined
+            only by that crossing. Peter Tait assumed it in the 19th century, and in 1987 Louis Kauffman, Kunio Murasugi
+            and Morwen Thistlethwaite proved it, all three with the Jones polynomial.</p>
     </section>
 
     <section id="tabla">

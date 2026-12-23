@@ -51,6 +51,7 @@
             <li><a href="#relajacion">Relajar sin cortar</a></li>
             <li><a href="#clasificar">Clasificar nudos</a></li>
             <li><a href="#identificar">Identificar un dibujo</a></li>
+            <li><a href="#celticos">Nudos célticos</a></li>
             <li><a href="#tabla">Los nudos del panel</a></li>
             <li><a href="#lecturas">Para seguir leyendo</a></li>
         </ol>
@@ -334,6 +335,52 @@
                 de enlace, sin signo, y nunca se da por seguro.</li>
         </ul>
         <p>Si no coincide con ninguno, eso sí es una prueba: no es ninguno de ellos.</p>
+    </section>
+
+    <section id="celticos">
+        <h2>Nudos célticos</h2>
+        <p>Los entrelazados que llenan las páginas del Libro de Kells, de alrededor del año 800, se pueden armar sobre
+            una grilla. Las hebras van en diagonal, rebotan en los bordes, y en cada cruce van una vez por arriba y la
+            siguiente por abajo. Así sale una trenza cerrada, sin puntas sueltas.</p>
+        <p>Cuántas cuerdas tiene se sabe sin seguirlas: en una grilla de <i>c</i> columnas y <i>f</i> filas son el
+            máximo común divisor de <i>c</i> y <i>f</i>. Con 4 y 3 es una sola; con 4 y 4, cuatro.</p>
+        <p>Los dibujos más libres salen de cambiar algunos cruces por muros, donde las dos hebras rebotan en vez de
+            cruzarse. Tocá un cruce para poner un muro parado, después uno acostado, y volver al cruce:</p>
+        <div class="workbench">
+            <fieldset class="segmented">
+                <legend>Grilla</legend>
+                <label><input autocomplete="off" checked name="theory-celtic-layout" type="radio" value="panel">
+                    <span>Regular</span></label>
+                <label><input autocomplete="off" name="theory-celtic-layout" type="radio" value="rueda">
+                    <span>Circular</span></label>
+            </fieldset>
+            <div class="grid-size">
+                <label><span id="theory-celtic-columns-name">Columnas</span>
+                    <input autocomplete="off" id="theory-celtic-columns" max="6" min="2" type="range" value="4"></label>
+                <label><span id="theory-celtic-rows-name">Filas</span>
+                    <input autocomplete="off" id="theory-celtic-rows" max="4" min="1" type="range" value="3"></label>
+            </div>
+            <svg aria-label="Grilla del nudo" class="sketch" id="theory-celtic-board" role="group"></svg>
+            <p aria-live="polite" id="theory-celtic-result"></p>
+            <div class="actions">
+                <button id="theory-celtic-clear" type="button">Sacar los muros</button>
+            </div>
+            <p class="open"><a href="index.html" id="theory-celtic-open">Ver en 3D</a></p>
+        </div>
+        <p>Cada muro puede unir dos cuerdas en una, partir una en dos o dejar la misma cantidad. Son las dos maneras de
+            abrir un cruce con las que se calcula el polinomio de Jones.</p>
+        <h3>En una rueda</h3>
+        <p>Si se curva la grilla hasta unir sus dos costados, queda un anillo. Con <i>s</i> sectores y <i>a</i> anillos,
+            las cuerdas son el máximo común divisor de <i>s</i> y 2<i>a</i>. Con un solo anillo salen conocidos: tres
+            sectores dan el trébol, cuatro el nudo de Salomón y cinco el 5₁.</p>
+        <h3>Siempre alternantes</h3>
+        <p>Un diagrama donde cada cuerda va alternando arriba y abajo se llama alternante, y estos lo son todos. También
+            al revés: Jonathan Gross y Thomas Tucker probaron que todo enlace alternante se puede dibujar así, en una
+            grilla bastante grande y con los muros adecuados. Los que no son alternantes, como el 8₁₉, no salen
+            nunca.</p>
+        <p>Además, en un diagrama alternante no sobran cruces, salvo los que lo parten en dos piezas unidas solo por él.
+            Peter Tait lo supuso en el siglo XIX, y lo probaron en 1987 Louis Kauffman, Kunio Murasugi y Morwen
+            Thistlethwaite, los tres con el polinomio de Jones.</p>
     </section>
 
     <section id="tabla">

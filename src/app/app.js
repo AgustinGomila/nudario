@@ -7,6 +7,7 @@ import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
 import {AXES, ProjectionRoom} from '../render/projection-room.js';
 import {AlexanderDialog} from '../ui/alexander-dialog.js';
+import {CelticDialog} from '../ui/celtic-dialog.js';
 import {ControlPanel} from '../ui/control-panel.js';
 import {DrawingDialog} from '../ui/drawing-dialog.js';
 import {ExportDialog} from '../ui/export-dialog.js';
@@ -66,11 +67,13 @@ export class App {
         this.alexander = new AlexanderDialog(document);
         this.exporter = new ExportDialog(document);
         this.drawing = new DrawingDialog(document, (id) => this.load(id));
+        this.celtic = new CelticDialog(document, (id) => this.load(id));
         this.panel = new ControlPanel(document, {
             session: this.session, view: this.view, theme: this.theme,
             onSelect: (id) => this.load(id),
             onRecenter: () => this.camera.recenter(),
             onDraw: () => this.drawing.open(this.session.entry.drawing ?? null),
+            onCeltic: () => this.celtic.open(this.session.entry.pattern ?? null),
             onExport: () => this.exporter.open(this.session.knot, this.view.radius, knotText(this.session.entry).name),
             onExplain: () => this.alexander.show(this.session.studiedKnot, knotText(this.session.entry).name),
             onTheme: (choice) => {

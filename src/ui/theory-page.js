@@ -8,6 +8,7 @@ import {linkingNumbers, signedCrossings, simplestView} from '../core/topology/cr
 import {jonesPolynomial} from '../core/topology/jones.js';
 import {genusBound} from '../core/topology/seifert-surface.js';
 import {drawThumbnail} from '../render/thumbnail.js';
+import {CelticBench} from './celtic-bench.js';
 import {ChiralityBench} from './chirality-bench.js';
 import {ColoringBench} from './coloring-bench.js';
 import {createDiagram, DiagramSvg, outlineGap} from './diagram-svg.js';
@@ -38,6 +39,7 @@ export class TheoryPage {
         this._showLinking();
         this._showJones();
         this._chirality = new ChiralityBench(this._document);
+        new CelticBench(this._document);
         this._showCatalog();
         this._paintThumbnails();
         watchTheme(this._document, () => this._paintThumbnails());

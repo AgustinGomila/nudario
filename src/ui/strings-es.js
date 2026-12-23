@@ -130,6 +130,20 @@ export const SPANISH = Object.freeze({
         tooClose: 'Hay hebras demasiado juntas para armarlo en 3D. Probá con un dibujo más abierto.',
         flip: (name) => `Cruce ${name}: cambiar cuál pasa por arriba`,
     }),
+    /** La ventana de los nudos célticos (ui/celtic-dialog.js), y la grilla de la teoría. */
+    celtic: Object.freeze({
+        name: 'Tu nudo céltico',
+        /** Por Layout: columnas y filas. */
+        axes: Object.freeze({
+            panel: [(n) => plural(n, 'columna', 'columnas'), (n) => plural(n, 'fila', 'filas')],
+            rueda: [(n) => plural(n, 'sector', 'sectores'), (n) => plural(n, 'anillo', 'anillos')],
+        }),
+        /** `mark`: Mark (core/knots/celtic.js). */
+        spot: (number, mark) => `Lugar ${number}: ${['cruce', 'muro parado', 'muro acostado'][mark]}`,
+        summary: (ropes, crossings) => `${plural(ropes, 'cuerda', 'cuerdas')}, ${
+            plural(crossings, 'cruce', 'cruces')}.`,
+        tooClose: 'Hay hebras demasiado juntas para armarlo en 3D. Probá con otros muros.',
+    }),
     /** Qué es cada pieza de un dibujo (ui/knot-text.js elige cuál corresponde). */
     identity: Object.freeze({
         unlinked: 'Sus polinomios son los de cuerdas sueltas: es probable que se puedan separar.',
@@ -142,6 +156,7 @@ export const SPANISH = Object.freeze({
         certain: (names) => `Es este: ${names}.`,
         likelyKnot: (names) => `Tiene los mismos polinomios que ${names}. ${NO_PROOF}`,
         likelyLink: (names) => `Tiene el mismo polinomio de Jones y número de enlace que ${names}. ${NO_PROOF}`,
+        manyPieces: (count) => `Son ${count} piezas sueltas.`,
         pieces: (texts) => `Son ${texts.length} piezas sueltas. ${texts.map((text, k) => `${k + 1}: ${text}`)
             .join(' ')}`,
     }),
@@ -229,6 +244,17 @@ export const SPANISH = Object.freeze({
                     + 'hebra.',
                 done: 'Volvió a su lugar, y en ningún momento fue igual al de al lado.',
             }),
+        }),
+        celtic: Object.freeze({
+            /** Por Layout: la cuenta de las cuerdas, sin muros. */
+            plain: Object.freeze({
+                panel: (columns, rows, ropes, summary) => `Sin muros, mcd(${columns}, ${rows}) = ${ropes}: ${summary}`,
+                rueda: (sectors, rings, ropes, summary) => `Sin muros, mcd(${sectors}, 2 · ${rings}) = ${ropes}: ${
+                    summary}`,
+            }),
+            /** `before`: cuántas cuerdas había sin muros. */
+            walls: (count, before, summary) => `Con ${plural(count, 'muro', 'muros')}: ${summary} Sin muros ${
+                before === 1 ? 'era una sola cuerda' : `eran ${before}`}.`,
         }),
         catalogColumns: Object.freeze(
             ['Nudo', 'Símbolo', 'Polinomio', 'Determinante', 'Se colorea con tres', 'Género mínimo']),

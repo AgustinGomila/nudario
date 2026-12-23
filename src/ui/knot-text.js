@@ -4,6 +4,8 @@ import {COMPLETE_CROSSINGS} from '../core/knots/identify.js';
 import {STRINGS} from './strings.js';
 
 const TEXT = STRINGS.identity;
+/** Con más piezas sueltas no se dice qué es cada una. */
+const MOST_LISTED = 3;
 
 /**
  * Nombre y nota de un nudo.
@@ -11,7 +13,10 @@ const TEXT = STRINGS.identity;
  * @returns {{name: string, note: string}}
  */
 export function knotText(entry) {
-    if (entry.identity) return {name: STRINGS.drawing.name, note: identityText(entry.identity)};
+    if (entry.identity) {
+        const {name} = entry.pattern ? STRINGS.celtic : STRINGS.drawing;
+        return {name, note: identityText(entry.identity)};
+    }
     return STRINGS.knots[entry.id] ?? STRINGS.knots[entry.known] ?? STRINGS.unnamed(entry);
 }
 
@@ -20,6 +25,7 @@ export function knotText(entry) {
  * @param {import('../core/knots/identify.js').Identity[]} pieces
  */
 export function identityText(pieces) {
+    if (pieces.length > MOST_LISTED) return TEXT.manyPieces(pieces.length);
     return pieces.length === 1 ? pieceText(pieces[0]) : TEXT.pieces(pieces.map(pieceText));
 }
 

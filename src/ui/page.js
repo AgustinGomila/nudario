@@ -53,6 +53,18 @@ export const ElementId = Object.freeze({
     DRAWING_UNDO: 'drawing-undo',
     DRAWING_CLEAR: 'drawing-clear',
     DRAWING_SHOW: 'drawing-show',
+    CELTIC_OPEN: 'celtic-open',
+    CELTIC: 'celtic',
+    CELTIC_CLOSE: 'celtic-close',
+    CELTIC_BOARD: 'celtic-board',
+    CELTIC_COLUMNS: 'celtic-columns',
+    CELTIC_COLUMNS_NAME: 'celtic-columns-name',
+    CELTIC_ROWS: 'celtic-rows',
+    CELTIC_ROWS_NAME: 'celtic-rows-name',
+    CELTIC_CLEAR: 'celtic-clear',
+    CELTIC_SYMMETRIC: 'celtic-symmetric',
+    CELTIC_STATUS: 'celtic-status',
+    CELTIC_SHOW: 'celtic-show',
     EXPORT_OPEN: 'export-open',
     EXPORT: 'export',
     EXPORT_CLOSE: 'export-close',
@@ -119,6 +131,14 @@ export const TheoryId = Object.freeze({
     JONES: 'theory-jones',
     CHIRALITY: 'theory-chirality',
     CHIRALITY_RESULT: 'theory-chirality-result',
+    CELTIC_BOARD: 'theory-celtic-board',
+    CELTIC_COLUMNS: 'theory-celtic-columns',
+    CELTIC_COLUMNS_NAME: 'theory-celtic-columns-name',
+    CELTIC_ROWS: 'theory-celtic-rows',
+    CELTIC_ROWS_NAME: 'theory-celtic-rows-name',
+    CELTIC_CLEAR: 'theory-celtic-clear',
+    CELTIC_RESULT: 'theory-celtic-result',
+    CELTIC_OPEN: 'theory-celtic-open',
     CATALOG: 'theory-catalog',
 });
 
@@ -144,7 +164,8 @@ export const MOVE_COUNTERS = Object.freeze({
 /** @enum {string} — name de cada grupo de opciones, de las que se elige una */
 export const OptionGroup = Object.freeze({
     REPULSION: 'repulsion', ROTATION_AXIS: 'rotation-axis', THEME: 'theme', ALEXANDER_STAGE: 'alexander-stage',
-    THEORY_KNOT: 'theory-knot', ENCYCLOPEDIA_KIND: 'encyclopedia-kind',
+    THEORY_KNOT: 'theory-knot', ENCYCLOPEDIA_KIND: 'encyclopedia-kind', CELTIC_LAYOUT: 'celtic-layout',
+    THEORY_CELTIC_LAYOUT: 'theory-celtic-layout',
 });
 
 /** @enum {string} — clases que pone el código */
@@ -152,8 +173,8 @@ export const CssClass = Object.freeze({
     CARD: 'card', CARDS: 'cards', CHIP: 'chip', COLLAPSED: 'is-collapsed', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
     MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',
     CURRENT: 'is-current', FOCUSED: 'is-focused', STRUCK: 'is-struck', BROKEN: 'is-broken',
-    STRAND: 'strand', SWITCH: 'switch', PREVIEW: 'preview', PEN: 'pen', DIAGRAM: 'diagram', PAINTABLE: 'paintable',
-    HIT: 'hit', CONTOUR: 'contour', WRONG: 'is-wrong',
+    STRAND: 'strand', SWITCH: 'switch', PREVIEW: 'preview', PEN: 'pen', WALL: 'wall', DIAGRAM: 'diagram',
+    PAINTABLE: 'paintable', HIT: 'hit', CONTOUR: 'contour', WRONG: 'is-wrong',
 });
 
 /**

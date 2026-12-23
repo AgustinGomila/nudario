@@ -11,6 +11,7 @@ import {MoveType} from '../src/core/topology/reidemeister.js';
 import {AXES} from '../src/render/projection-room.js';
 import {LAYERS} from '../src/ui/active-layers.js';
 import {Stage} from '../src/ui/alexander-dialog.js';
+import {Layout} from '../src/core/knots/celtic.js';
 import {Grouping, Kind} from '../src/ui/encyclopedia-page.js';
 import {
     colorClass, CssClass, ElementId, EncyclopediaId, MOVE_COUNTERS, OptionGroup, OverlayPage, roleClass, TheoryId,
@@ -81,6 +82,12 @@ test('las opciones de la página son los valores del código', () => {
     }
     for (const page of [html, theory, encyclopedia]) {
         assert.ok(page.includes(`localStorage.getItem('${STORAGE_KEY}') ?? '${ThemeChoice.AUTO}'`));
+    }
+    for (const [page, group] of [
+        [html, OptionGroup.CELTIC_LAYOUT], [theory, OptionGroup.THEORY_CELTIC_LAYOUT],
+    ]) {
+        const found = [...page.matchAll(new RegExp(`name="${group}" type="radio" value="([^"]*)"`, 'g'))];
+        assert.deepEqual(found.map(([, value]) => value), Object.values(Layout), group);
     }
     const knots = [...theory.matchAll(/<input name="([^"]*)" type="radio" value="([^"]*)">/g)];
     assert.ok(knots.length > 1);

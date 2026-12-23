@@ -110,6 +110,17 @@ export const ENGLISH = Object.freeze({
         tooClose: 'Some strands are too close together to build it in 3D. Try a more open drawing.',
         flip: (name) => `Crossing ${name}: change which strand passes over`,
     }),
+    celtic: Object.freeze({
+        name: 'Your Celtic knot',
+        axes: Object.freeze({
+            panel: [(n) => plural(n, 'column', 'columns'), (n) => plural(n, 'row', 'rows')],
+            rueda: [(n) => plural(n, 'sector', 'sectors'), (n) => plural(n, 'ring', 'rings')],
+        }),
+        spot: (number, mark) => `Spot ${number}: ${['crossing', 'upright wall', 'flat wall'][mark]}`,
+        summary: (ropes, crossings) => `${plural(ropes, 'rope', 'ropes')}, ${
+            plural(crossings, 'crossing', 'crossings')}.`,
+        tooClose: 'Some strands are too close together to build it in 3D. Try other walls.',
+    }),
     identity: Object.freeze({
         unlinked: 'Its polynomials are those of loose ropes: they can probably be separated.',
         unknownLink: 'It is a link that is not in the catalog.',
@@ -120,6 +131,7 @@ export const ENGLISH = Object.freeze({
         certain: (names) => `This is it: ${names}.`,
         likelyKnot: (names) => `It has the same polynomials as ${names}. ${NO_PROOF}`,
         likelyLink: (names) => `It has the same Jones polynomial and linking number as ${names}. ${NO_PROOF}`,
+        manyPieces: (count) => `It is ${count} separate pieces.`,
         pieces: (texts) => `There are ${texts.length} loose pieces. ${texts.map((text, k) => `${k + 1}: ${text}`)
             .join(' ')}`,
     }),
@@ -200,6 +212,15 @@ export const ENGLISH = Object.freeze({
                 half: 'Half a turn: now both outlines are the same, but at each crossing the other strand is on top.',
                 done: 'It is back in place, and at no point was it the same as the one next to it.',
             }),
+        }),
+        celtic: Object.freeze({
+            plain: Object.freeze({
+                panel: (columns, rows, ropes, summary) => `No walls, gcd(${columns}, ${rows}) = ${ropes}: ${summary}`,
+                rueda: (sectors, rings, ropes, summary) => `No walls, gcd(${sectors}, 2 · ${rings}) = ${ropes}: ${
+                    summary}`,
+            }),
+            walls: (count, before, summary) => `With ${plural(count, 'wall', 'walls')}: ${
+                summary} Without walls it was ${plural(before, 'rope', 'ropes')}.`,
         }),
         catalogColumns: Object.freeze(
             ['Knot', 'Symbol', 'Polynomial', 'Determinant', 'Three-colorable', 'Minimum genus']),

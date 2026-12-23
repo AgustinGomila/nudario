@@ -153,6 +153,7 @@
         <p class="hint">Choose one to see it in 3D and pull the rope.</p>
         <div class="actions">
             <button id="drawing-open" type="button">Draw a knot</button>
+            <button id="celtic-open" type="button">Celtic knot</button>
         </div>
         <div class="catalog" id="catalog"></div>
         <h3>Tours</h3>
@@ -405,8 +406,8 @@
         <button aria-label="Close" id="drawing-close" type="button">×</button>
     </header>
     <div class="board">
-        <svg aria-describedby="drawing-keys" aria-label="Drawing board" id="drawing-board" role="group"
-             tabindex="0"></svg>
+        <svg aria-describedby="drawing-keys" aria-label="Drawing board" class="sketch" id="drawing-board"
+             role="group" tabindex="0"></svg>
     </div>
     <p aria-live="polite" id="drawing-status"></p>
     <p class="hint">Tap a crossing to change which strand passes over.</p>
@@ -416,6 +417,38 @@
         <button id="drawing-undo" type="button">Undo</button>
         <button id="drawing-clear" type="button">Clear</button>
         <button class="primary" id="drawing-show" type="button">View in 3D</button>
+    </div>
+</dialog>
+
+<dialog aria-labelledby="celtic-title" class="explainer is-narrow" id="celtic">
+    <header>
+        <h2 id="celtic-title">Celtic knot</h2>
+        <button aria-label="Close" id="celtic-close" type="button">×</button>
+    </header>
+    <fieldset class="segmented">
+        <legend>Grid</legend>
+        <label><input autocomplete="off" checked name="celtic-layout" type="radio" value="panel">
+            <span>Regular</span></label>
+        <label><input autocomplete="off" name="celtic-layout" type="radio" value="rueda">
+            <span>Circular</span></label>
+    </fieldset>
+    <div class="grid-size">
+        <label><span id="celtic-columns-name">Columns</span>
+            <input autocomplete="off" id="celtic-columns" max="6" min="2" type="range" value="4"></label>
+        <label><span id="celtic-rows-name">Rows</span>
+            <input autocomplete="off" id="celtic-rows" max="4" min="1" type="range" value="3"></label>
+    </div>
+    <div class="board">
+        <svg aria-label="Grid of the knot" class="sketch" id="celtic-board" role="group"></svg>
+    </div>
+    <p aria-live="polite" id="celtic-status"></p>
+    <p class="hint">Tap a crossing to put up a wall that strands bounce off. One more
+        tap turns it, and one more removes it.</p>
+    <label class="check"><input autocomplete="off" checked id="celtic-symmetric" type="checkbox">
+        <span>Repeat each wall in the symmetric spots</span></label>
+    <div class="actions">
+        <button id="celtic-clear" type="button">Remove walls</button>
+        <button class="primary" id="celtic-show" type="button">View in 3D</button>
     </div>
 </dialog>
 
