@@ -41,12 +41,13 @@ completa y funciona sin conexión.
 
 ## Qué trae
 
-- Once nudos y enlaces, todos generados por fórmulas o trenzas: del trébol a los anillos borromeos, más un círculo
-  enredado que parece un nudo y no lo es.
+- Doce nudos y enlaces, todos armados con curvas propias: del trébol a los anillos borromeos y una cadena de cuatro
+  cuerdas, más un círculo enredado que parece un nudo y no lo es.
 - Relajación con dos repulsiones: *cercana*, que da formas compactas, y *lejana*, que ayuda a desenredar. Se
   puede cambiar su intensidad y la inercia de la cuerda, y también agitarla.
 - Tres paredes detrás del nudo, una por eje, con el diagrama plano que se ve desde cada una y su cantidad de cruces.
 - Cambiar cruces en las paredes: la hebra atraviesa a la otra, y la app dice qué nudo queda.
+- Quitar una cuerda de un enlace, y ver si las demás se sueltan, como en los anillos borromeos.
 - Un desafío: desanudar diez nudos con la menor cantidad de cambios.
 - Un gráfico en vivo de cómo se acomoda: los cruces promedio y la curvatura total, con su mínimo teórico.
 - La cuerda coloreada según cuánto se dobla, como cuentas y varillas, o con flechas que muestran su orientación.

@@ -8,6 +8,8 @@ import {MoveType} from '../core/topology/reidemeister.js';
 
 /** @enum {string} — dónde va un cartel sobre el dibujo: el CSS decide si lo corre para que no se corte */
 export const PlaceProperty = Object.freeze({X: '--x', Y: '--y'});
+/** Propiedad CSS con el color de la cuerda de un botón. */
+export const ROPE_COLOR = '--rope';
 
 /** @enum {string} — id de los elementos de index.html que el código busca */
 export const ElementId = Object.freeze({
@@ -97,6 +99,7 @@ export const ElementId = Object.freeze({
     SIGNS: 'signs',
     CHANGE_CROSSINGS: 'change-crossings',
     CROSSING_BUTTONS: 'crossing-buttons',
+    ROPES: 'ropes',
     MOVES: 'moves',
     HOLD_MOVES: 'hold-moves',
     SEIFERT: 'seifert',
@@ -261,7 +264,8 @@ export const OptionGroup = Object.freeze({
 
 /** @enum {string} — clases que pone el código */
 export const CssClass = Object.freeze({
-    CROSSING_BUTTON: 'crossing-button', LEVEL: 'level-chip', SHAPE_CHART: 'shape-chart', SHAPE_VALUE: 'shape-value',
+    CROSSING_BUTTON: 'crossing-button', LEVEL: 'level-chip', ROPE: 'rope-button',
+    SHAPE_CHART: 'shape-chart', SHAPE_VALUE: 'shape-value',
     SHAPE_LINE: 'shape-line', SHAPE_DOT: 'shape-dot', SHAPE_FLOOR: 'shape-floor', SHAPE_POINTER: 'shape-pointer',
     CARD: 'card', CARDS: 'cards', CHIP: 'chip', COLLAPSED: 'is-collapsed', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
     MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',

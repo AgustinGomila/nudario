@@ -38,7 +38,7 @@ garantía viene del límite, no de las fuerzas:
 - Solo se limita el acercamiento. Limitar todo el movimiento también conserva el nudo, pero deja pegadas para siempre a
   dos hebras que se tocan: no podrían separarse ni deslizarse.
 - El margen (`MIN_CLEARANCE`) evita que un tirón sostenido acerque dos hebras hasta el límite de precisión. Sin él,
-  cinco de los once nudos del catálogo se cortaban.
+  cinco de los once nudos que tenía el catálogo se cortaban.
 - Otro tope igual, a una distancia mayor, le da cuerpo a la cuerda: las hebras se apoyan en lugar de atravesarse a la
   vista. Sigue al grosor elegido (`Relaxer.diameter`). Con una cuerda gruesa, los lados que siguen en la misma vuelta
   quedan más cerca que eso sin estar apoyados: a esos no se los separa.
@@ -406,6 +406,17 @@ el dibujo no cambia, y alcanza con buscar de nuevo los cruces para comprobar que
   Recién cambiado puede tener más cruces de los que cubre la tabla: `identifyAgain` lo vuelve a mirar cuando le quedan
   menos.
 - `entry.changes` dice de qué nudo salió: «Reiniciar» vuelve a ese.
+
+### Quitar una cuerda
+
+`KnotSession.removeRope` sigue con las demás cuerdas donde estaban, y `redraw` dice qué enlace queda, igual que al
+cambiar un cruce. `session.ropes` recuerda cuál era cada una, para que no cambie de color.
+
+- Que sus polinomios sean los de cuerdas sueltas no las separa: con la repulsión cercana, la cadena brunniana queda
+  trabada. Por eso, mientras quedan piezas así, se relaja con `LOOSENING`. Termina cuando ya no se cruzan, o a los
+  `LOOSENING_STEPS`. Los pasos siguen siendo los de siempre: ninguna cuerda atraviesa a otra.
+- Los colores solos no alcanzan para distinguirlas: al señalar un botón, las otras cuerdas se apagan.
+- `brunnianChain` arma la cadena del catálogo. No está en las tablas, así que no tiene símbolo.
 
 ### El desafío de desanudar
 

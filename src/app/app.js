@@ -4,6 +4,7 @@
 
 import {curvatureScale} from '../core/geometry/curvature.js';
 import {axisVector} from '../core/geometry/vectors.js';
+import {originOf} from '../core/games/unknotting.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
 import {AXES, ProjectionRoom} from '../render/projection-room.js';
@@ -17,6 +18,7 @@ import {FloatingLabels} from '../ui/floating-labels.js';
 import {knotText} from '../ui/knot-text.js';
 import {PageOverlay} from '../ui/page-overlay.js';
 import {CssClass, ElementId, findElement, Topic} from '../ui/page.js';
+import {RopeButtons} from '../ui/rope-buttons.js';
 import {savedSettings} from '../ui/settings.js';
 import {STRINGS} from '../ui/strings.js';
 import {chooseTheme, paintBar, readTheme, watchTheme} from '../ui/theme.js';
@@ -48,6 +50,8 @@ const HOLD_MS = 1000;
 const HIGHLIGHT_RADIUS = 2.2;
 /** Desde qué opacidad de una pared se pueden tocar sus cruces: de canto quedarían amontonados. */
 const CLEAR_FADE = 0.6;
+/** Cuánto se acercan al fondo las cuerdas que no se señalan. */
+const FADED = 0.75;
 /** Cuánto dura un aviso. */
 const NOTICE_MS = 5000;
 
@@ -61,6 +65,7 @@ export class App {
         this.moves = new MoveHistory();
         this.crossingButtons = new CrossingButtons(findElement(document, ElementId.CROSSING_BUTTONS),
             (place) => this._changeCrossing(place));
+        this.ropeButtons = new RopeButtons(document, (index) => this._removeRope(index));
         /** Aviso en el lugar de la ayuda del teclado. @type {{text: string, until: number}|null} */
         this._notice = null;
         /** El último que se mostró en el panel. */
@@ -166,7 +171,7 @@ export class App {
     /** El nudo pasó a ser otro sin cargarlo: se cambió un cruce, o ahora se sabe mejor cuál es. */
     _showChangedEntry() {
         const {session, panel} = this, {entry} = session;
-        const isNew = entry.changes.count !== (this._shownEntry.changes?.count ?? 0);
+        const isNew = entry.changes !== this._shownEntry.changes;
         this._shownEntry = entry;
         this._lastMeasure = -Infinity;
         this._measured = false;
@@ -177,7 +182,7 @@ export class App {
         } else panel.showShapeFloors(session.shapeFloors);
         panel.showEntry(entry);
         this.navigation.update();
-        this.tour.knotChanged(entry.id);
+        this.tour.knotChanged(originOf(entry).id);
         this.unknotting.knotChanged(entry);
     }
 
@@ -195,7 +200,34 @@ export class App {
     _changeCrossing({wall, crossing}) {
         const {axis, side} = this.room.walls[wall];
         const changed = this.session.changeCrossing(axisVector(axis, side), crossing);
-        this._notice = changed ? null : {text: STRINGS.changed.refused, until: performance.now() + NOTICE_MS};
+        this._notify(changed ? null : STRINGS.changed.refused);
+    }
+
+    /** Un botón por cuerda, si hay más de una y se la puede quitar. */
+    _showRopes() {
+        const {session, theme} = this, {length} = session.knot.components;
+        this.ropeButtons.show(length < 2 || !session.graspable ? []
+            : session.ropes.map((rope) => theme.strandsCss[rope % theme.strandsCss.length]));
+    }
+
+    /** @param {number} index */
+    _removeRope(index) {
+        this._notify(this.session.removeRope(index) ? null : STRINGS.removal.refused);
+    }
+
+    /** Un aviso por unos segundos; null: ninguno. @param {string|null} text */
+    _notify(text) {
+        this._notice = text === null ? null : {text, until: performance.now() + NOTICE_MS};
+    }
+
+    /** RGB 0..1 por cuerda: el que tenía al cargarla. Si se señala el botón de una, las demás se apagan. */
+    _ropeColors() {
+        const {theme: {strands, background}, ropeButtons: {pointed}} = this;
+        return this.session.ropes.map((rope, k) => {
+            const color = strands[rope % strands.length];
+            return pointed === null || pointed === k ? color
+                : color.map((v, c) => v + FADED * (background[c] - v));
+        });
     }
 
     /** Terminó un recorrido o el desafío. */
@@ -279,7 +311,7 @@ export class App {
         else this.room.forgetMoves();
         this.renderer.render(camera, {
             radius: view.radius, colorAlong: view.colorAlong,
-            colors: this.theme.strands, arcColors: this.theme.arcs,
+            colors: this._ropeColors(), arcColors: this.theme.arcs,
             seifertColors: this.theme.seifert, seifertOpacity: view.seifertOpacity,
             signColors: this.theme.signs, arrow: this.theme.arrow, background: this.theme.background,
             scale: this._colorScale(), beads: view.beads, orientation: view.orientation,
@@ -287,6 +319,7 @@ export class App {
         }, view.walls ? this.room : null, this._updateSurface());
         this._showWallLabels();
         this._showCrossings();
+        this._showRopes();
         this._showMoves(time);
 
         this._report(time, active, held);

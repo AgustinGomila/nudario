@@ -28,7 +28,7 @@ import {TORUS_KNOTS} from './torus-knots.js';
  */
 
 /**
- * Un nudo que salió de otro cambiando cruces.
+ * Un nudo que salió de otro cambiando cruces o quitando cuerdas.
  * @typedef {DrawnEntry & {changes: KnotChanges}} ChangedEntry
  */
 
@@ -36,6 +36,7 @@ import {TORUS_KNOTS} from './torus-knots.js';
  * @typedef {Object} KnotChanges
  * @property {NonNullable<ReturnType<typeof findEntry>>} from — con cuál empezó
  * @property {number} count — cuántos cruces se cambiaron
+ * @property {number} removed — cuántas cuerdas se quitaron
  */
 
 /** Con hebras muy juntas hacen falta más vértices: se prueba con estos múltiplos. */

@@ -142,6 +142,7 @@ const FILES = [
     'src/ui/perko-bench.js',
     'src/ui/polynomial-text.js',
     'src/ui/practical-page.js',
+    'src/ui/rope-buttons.js',
     'src/ui/settings.js',
     'src/ui/strand-paths.js',
     'src/ui/string-parts.js',

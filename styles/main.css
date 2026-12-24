@@ -13,6 +13,7 @@
     --strand-1: light-dark(#1f6f9f, #4fa3d8);
     --strand-2: light-dark(#d1603d, #ea7f5b);
     --strand-3: light-dark(#6f9a3d, #97c45f);
+    --strand-4: light-dark(#8a5fb0, #b592dd);
     --arc-1: light-dark(#2b4c9b, #6d92f0);
     --arc-2: light-dark(#e3a21a, #f0b93a);
     --arc-3: light-dark(#c9407a, #ec6a9f);
@@ -347,6 +348,38 @@ h1, h2, p, dl, dd, fieldset, figure {
     color: var(--error);
 }
 
+#ropes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    color: var(--muted);
+}
+
+#ropes[hidden] {
+    display: none;
+}
+
+.rope-button {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 2px solid var(--panel);
+    border-radius: 50%;
+    background: var(--rope);
+    outline: 1px solid var(--line);
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.rope-button:is(:hover, :focus-visible) {
+    outline: 2px solid var(--accent);
+}
+
+.rope-button[hidden] {
+    display: none;
+}
+
 #layers {
     display: flex;
     flex-wrap: wrap;
@@ -487,7 +520,7 @@ h1, h2, p, dl, dd, fieldset, figure {
     margin-top: 10px;
 }
 
-.tours button {
+.panel .tours :is(button, a) {
     padding: 8px 12px;
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -495,10 +528,11 @@ h1, h2, p, dl, dd, fieldset, figure {
     color: inherit;
     font: inherit;
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
 }
 
-.tours button:hover {
+.panel .tours :is(button, a):hover {
     border-color: var(--accent);
 }
 
@@ -1543,6 +1577,22 @@ dl + .actions {
 
     .caption h2 {
         font-size: 20px;
+    }
+
+    /* Al lado del nombre, para no sacarle un renglón al nudo */
+    #ropes {
+        gap: 6px;
+        margin: 0 0 0 auto;
+        font-size: 13px;
+    }
+
+    .rope-button {
+        width: 22px;
+        height: 22px;
+    }
+
+    #ropes-label > span {
+        display: none;
     }
 
     /* En varios renglones, y corridos para que el borde no los corte. Para no tapar el nudo, los de arriba crecen

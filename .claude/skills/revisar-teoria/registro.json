@@ -183,7 +183,7 @@
     "revisado": "2026-12-23",
     "respaldo": [
       "https://en.wikipedia.org/wiki/Tricolorability",
-      "tests/coloring.test.js: solo se colorean el trébol, el estibador y el 8₁₉, desde cualquier lado"
+      "tests/coloring.test.js: solo se colorean el trébol, el estibador, el 8₁₉ y la cadena brunniana, desde cualquier lado"
     ]
   },
   {
@@ -193,7 +193,7 @@
     "revisado": "2026-12-23",
     "respaldo": [
       "https://en.wikipedia.org/wiki/Tricolorability",
-      "tests/coloring.test.js: solo se colorean el trébol, el estibador y el 8₁₉, desde cualquier lado"
+      "tests/coloring.test.js: solo se colorean el trébol, el estibador, el 8₁₉ y la cadena brunniana, desde cualquier lado"
     ]
   },
   {
@@ -242,6 +242,40 @@
     "respaldo": [
       "https://en.wikipedia.org/wiki/Whitehead_link",
       "tests/topology.test.js: número de enlace: 1 en Hopf y 0 en Whitehead y Borromeo, desde cualquier lado"
+    ]
+  },
+  {
+    "seccion": "brunnianos",
+    "comienzo": "Un enlace de tres cuerdas",
+    "huella": "483e87ddb8b5",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Brunnian_link",
+      "https://mathworld.wolfram.com/BrunnianLink.html",
+      "tests/brunnian.test.js: no se separan, aunque ningún par está enganchado"
+    ]
+  },
+  {
+    "seccion": "brunnianos",
+    "comienzo": "Los hay con cualquier cantidad",
+    "huella": "b9dcea0b747b",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Brunnian_link",
+      "tests/brunnian.test.js: con tres cuerdas, la cadena son los anillos borromeos",
+      "tests/brunnian.test.js: no se separan, aunque ningún par está enganchado",
+      "src/core/knots/generators.js"
+    ]
+  },
+  {
+    "seccion": "brunnianos",
+    "comienzo": "Para probarlo, tocá un color",
+    "huella": "e05f56b35029",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "src/app/knot-session.js",
+      "tests/brunnian.test.js: quitar de a una hasta que queda un círculo, y volver a empezar",
+      "razón: en tests/brunnian.test.js hay además una prueba por cuerda, que la quita y comprueba que las demás se separan"
     ]
   },
   {
@@ -1236,10 +1270,11 @@
   {
     "seccion": "tabla",
     "comienzo": "El género mínimo es la",
-    "huella": "d05bf20da397",
-    "revisado": "2026-12-23",
+    "huella": "4c943adff53d",
+    "revisado": "2026-12-24",
     "respaldo": [
-      "tests/seifert.test.js: la cota del polinomio da el género publicado, y el nudo relajado lo alcanza"
+      "tests/seifert.test.js: la cota del polinomio da el género publicado, y el nudo relajado lo alcanza",
+      "src/ui/theory-page.js"
     ]
   },
   {

@@ -79,7 +79,7 @@ test('la sesión pasa la hebra de a poco, y al terminar sigue con el nudo nuevo'
     assert.equal(session.entry, original);
     finish(session);
     assert.equal(session.phase, Phase.PAUSED, 'sigue en pausa');
-    assert.deepEqual([session.entry.symbol, session.entry.changes], ['0₁', {from: original, count: 1}]);
+    assert.deepEqual([session.entry.symbol, session.entry.changes], ['0₁', {from: original, count: 1, removed: 0}]);
     assert.ok(session.measure().intact, 'los datos hablan del nudo nuevo');
     const {name, note} = knotText(session.entry);
     assert.equal(name, STRINGS.changed.circle);

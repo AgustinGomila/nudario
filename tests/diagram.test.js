@@ -40,7 +40,8 @@ test('un arco por paso por abajo, y cada corte rodea solo su cruce', () => {
 test('una pared nunca muestra menos cruces que el mínimo del nudo', () => {
     const minimum = {
         trefoil: 3, figureEight: 4, cinquefoil: 5, threeTwist: 5, stevedore: 6, sixThree: 6,
-        torus34: 8, hopf: 2, whitehead: 5, borromean: 6, tangledCircle: 0
+        torus34: 8, hopf: 2, whitehead: 5, borromean: 6, tangledCircle: 0,
+        brunnianChain: 0,   // no está en las tablas
     };
     for (const entry of CATALOG) {
         const knot = relaxed(entry);

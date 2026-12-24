@@ -7,12 +7,12 @@
  */
 
 import {Knot} from './knot.js';
-import {closedBraid, figureEight, lissajous, torus} from './generators.js';
+import {brunnianChain, closedBraid, figureEight, lissajous, torus} from './generators.js';
 
 /**
  * @typedef {Object} CatalogEntry
  * @property {string} id
- * @property {string} symbol — notación de Alexander–Briggs / Rolfsen
+ * @property {string} symbol — notación de Alexander–Briggs / Rolfsen; vacío si no está en esas tablas
  * @property {number} vertices — resolución: crece con la cantidad de cruces
  * @property {() => import('../geometry/curves.js').Point[][]} curves
  * @property {number[]} alexander
@@ -56,6 +56,7 @@ export const CATALOG = Object.freeze([
         id: 'borromean', symbol: '6³₂', vertices: 180,
         curves: () => closedBraid(3, [1, -2, 1, -2, 1, -2]), alexander: [1, -4, 6, -4, 1],
     },
+    {id: 'brunnianChain', symbol: '', vertices: 200, curves: () => brunnianChain(4), alexander: []},
     {
         // Un círculo disfrazado: w·σ₁σ₂·w⁻¹ tiene la misma clausura que σ₁σ₂
         id: 'tangledCircle', symbol: '0₁', vertices: 180,

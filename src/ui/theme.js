@@ -13,7 +13,7 @@ export const ThemeChoice = Object.freeze({AUTO: 'auto', LIGHT: 'light', DARK: 'd
 export const ColorProperty = Object.freeze({
     BACKGROUND: '--stage', WALL: '--wall', GRID: '--wall-grid', ARROW: '--arrow',
     PANEL: '--panel',
-    STRANDS: Object.freeze(['--strand-1', '--strand-2', '--strand-3']),
+    STRANDS: Object.freeze(['--strand-1', '--strand-2', '--strand-3', '--strand-4']),
     ARCS: Object.freeze(['--arc-1', '--arc-2', '--arc-3']),
     SIGNS: Object.freeze(['--sign-plus', '--sign-minus']),
     SEIFERT: Object.freeze(['--seifert-front', '--seifert-back']),

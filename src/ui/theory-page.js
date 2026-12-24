@@ -137,7 +137,8 @@ export class TheoryPage {
     }
 
     _showCatalog() {
-        this._fill(TheoryId.CATALOG, STRINGS.theory.catalogColumns, CATALOG.map((entry) => {
+        const listed = CATALOG.filter(({symbol}) => symbol);
+        this._fill(TheoryId.CATALOG, STRINGS.theory.catalogColumns, listed.map((entry) => {
             const knot = buildKnot(entry), polynomial = alexanderPolynomial(knot);
             const colorings = threeColorings(knot, simplestView(knot).crossings).length;
             return [

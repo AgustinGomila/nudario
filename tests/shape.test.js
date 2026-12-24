@@ -39,7 +39,7 @@ test('ninguna medida pasa por debajo de su mínimo, ni al empezar ni al acomodar
         const session = new KnotSession();
         session.load(id);
         const {crossings, turns, knotted} = session.shapeFloors;
-        assert.notEqual(crossings, null, id);
+        assert.equal(crossings === null, id === 'brunnianChain', id);   // no está en las tablas
         for (let round = 0; round < 3; round++) {
             const shape = session.shape;
             assert.ok(shape.crossings >= crossings - 1e-9, `${id}: ${shape.crossings} < ${crossings}`);

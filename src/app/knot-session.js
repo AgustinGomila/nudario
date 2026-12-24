@@ -17,7 +17,14 @@ import {threeColorings} from '../core/topology/coloring.js';
 import {changeCrossing} from '../core/topology/crossing-change.js';
 import {linkingNumbers, simplestView} from '../core/topology/crossings.js';
 import {genusBound} from '../core/topology/seifert-surface.js';
-import {CrossingChange, FourTurning, Relaxation, Untangling} from './knot-modes.js';
+import {CrossingChange, FourTurning, Phase, Relaxation, Untangling} from './knot-modes.js';
+
+/**
+ * Para que se separen las cuerdas que quedaron sueltas: con la repulsión cercana, una banda doblada sigue abrazando a
+ * otra aunque ya nada la sostenga. Los pasos son los máximos: las del catálogo tardan menos de la mitad.
+ */
+const LOOSENING = Object.freeze({repulsion: Repulsion.FAR, repulsionStrength: 4, inertia: 0.98, shake: 0.05});
+const LOOSENING_STEPS = 4000;
 
 export class KnotSession {
     constructor() {
@@ -34,6 +41,10 @@ export class KnotSession {
         this._change = null;
         /** El que va a quedar cuando termine. @type {import('../core/knots/entries.js').ChangedEntry|null} */
         this._nextEntry = null;
+        /** Hay cuerdas sueltas que todavía no se separaron. */
+        this._loosening = false;
+        /** Por cuerda, cuál era en el nudo que se cargó: así conserva su color. @type {number[]} */
+        this.ropes = [];
         this._relaxing = true;
         /** @type {import('./knot-modes.js').Rope} */
         this._rope = {
@@ -67,7 +78,8 @@ export class KnotSession {
     }
 
     get phase() {
-        return this._mode.phase(this._relaxing);
+        const phase = this._mode.phase(this._relaxing);
+        return this._loosening && this.graspable && phase === Phase.RELAXING ? Phase.LOOSENING : phase;
     }
 
     /** Hay algo que simular. */
@@ -132,11 +144,13 @@ export class KnotSession {
         this._four = null;
         this._untangling = null;
         this._start(buildKnot(entry));
+        this.ropes = this.knot.components.map((_, c) => c);
     }
 
     /** Empieza a relajar un nudo. @param {import('../core/knots/knot.js').Knot} knot */
     _start(knot) {
         this._change = null;
+        this._loosening = false;
         this._relaxation = new Relaxation(knot);
         this._reference = alexanderPolynomial(knot);
         // Al relajarse sigue siendo el mismo nudo: alcanza con una, y así no cambia sola
@@ -166,10 +180,15 @@ export class KnotSession {
         changed.center();
         const next = redraw(changed);
         if (!next) return false;
-        const {from = this.entry, count = 0} = this.entry.changes ?? {};
-        this._nextEntry = {...next, changes: {from, count: count + 1}};
+        const {from, count, removed} = this._changes;
+        this._nextEntry = {...next, changes: {from, count: count + 1, removed}};
         this._change = new CrossingChange(knot, changed);
         return true;
+    }
+
+    /** Lo que se le hizo al nudo desde que se cargó. @returns {import('../core/knots/entries.js').KnotChanges} */
+    get _changes() {
+        return this.entry.changes ?? {from: this.entry, count: 0, removed: 0};
     }
 
     /** El cruce ya cambió: sigue desde ahí con el nudo nuevo. */
@@ -189,7 +208,37 @@ export class KnotSession {
         const {length} = simplestView(this.restingKnot).crossings;
         if (length >= this.entry.drawing.crossings.length) return;
         const next = redraw(this.restingKnot);
-        if (next) this.entry = {...next, changes};
+        if (!next) return;
+        this.entry = {...next, changes};
+        if (this._loosening && !hasLoose(next)) this._stopLoosening();
+    }
+
+    // ─── Quitar una cuerda ────────────────────────────────────────────────
+
+    /**
+     * Las demás quedan donde estaban y, si están sueltas, empiezan a separarse.
+     * @param {number} index — de la cuerda
+     * @returns {boolean} false si es la única, o si quedaría tan enredado que no se sabría qué enlace es
+     */
+    removeRope(index) {
+        if (!this.graspable || this.knot.components.length < 2) return false;
+        this.release();
+        const rest = this.restingKnot.without(index);
+        rest.center();
+        const next = redraw(rest);
+        if (!next) return false;
+        const {from, count, removed} = this._changes;
+        this.entry = {...next, changes: {from, count, removed: removed + 1}};
+        this.ropes = this.ropes.filter((_, c) => c !== index);
+        this._start(rest);
+        this._loosening = hasLoose(next);
+        this._relaxing = true;
+        return true;
+    }
+
+    _stopLoosening() {
+        this._loosening = false;
+        this._relaxation.wake();
     }
 
     // ─── Arrastre ─────────────────────────────────────────────────────────
@@ -236,7 +285,10 @@ export class KnotSession {
      * @param {() => number} [now]
      */
     advance(maxSteps, deadline, now = () => performance.now()) {
-        if (this.active) this._mode.advance({maxSteps, deadline, now}, this._relaxing, this._rope);
+        const loosening = this._loosening && this.graspable;
+        const rope = loosening ? {...this._rope, ...LOOSENING} : this._rope;
+        if (this.active) this._mode.advance({maxSteps, deadline, now}, this._relaxing, rope);
+        if (loosening && this.steps >= LOOSENING_STEPS) this._stopLoosening();
         if (this._change?.done) this._finishChange();
     }
 
@@ -336,5 +388,11 @@ export class KnotSession {
         };
     }
 }
+
+/**
+ * Tiene cuerdas que, según sus polinomios, están sueltas, pero que en el dibujo todavía se cruzan.
+ * @param {import('../core/knots/entries.js').DrawnEntry} entry
+ */
+const hasLoose = ({identity: pieces}) => pieces.some(({unlinked}) => unlinked);
 
 const identity = () => Float64Array.of(1, 0, 0, 0, 1, 0, 0, 0, 1);

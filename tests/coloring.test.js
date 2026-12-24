@@ -9,15 +9,16 @@ import {arcRelations, buildDiagram} from '../src/core/topology/diagram.js';
 import {ArcPainter} from '../src/render/arc-painter.js';
 
 const DIRECTIONS = [[1, 0, 0], [0, 1, 0], [0, 0, 1], [-0.4, 0.8, 0.5]];
-const COLORABLE = ['trefoil', 'stevedore', 'torus34'];
+/** Cuántos coloreos tienen los que se pueden colorear; los demás, solo los tres de un color. */
+const COLORABLE = {trefoil: 9, stevedore: 9, torus34: 9, brunnianChain: 9};
 
 /** Si la posición `at` cae dentro de un arco. */
 const covers = ({from, to}, at, count) => [at - count, at, at + count].some((v) => v >= from && v <= to);
 
-test('solo se colorean el trébol, el estibador y el 8₁₉, desde cualquier lado', () => {
+test('solo se colorean el trébol, el estibador, el 8₁₉ y la cadena brunniana, desde cualquier lado', () => {
     for (const entry of CATALOG) {
         const knot = buildKnot(entry);
-        const expected = COLORABLE.includes(entry.id) ? 9 : 3;
+        const expected = COLORABLE[entry.id] ?? 3;
         assert.equal(knotDeterminant(alexanderPolynomial(knot)) % 3 === 0, expected > 3, entry.id);
         for (const direction of DIRECTIONS) {
             const {crossings} = buildDiagram(knot, direction, 1);
@@ -61,7 +62,7 @@ test('dos anillos sueltos se colorean cada uno a gusto', () => {
 });
 
 test('los colores no saltan mientras el nudo se mueve', () => {
-    for (const id of COLORABLE) {
+    for (const id of Object.keys(COLORABLE)) {
         const knot = buildKnot(catalogEntry(id)), relaxer = new Relaxer(knot);
         const painters = DIRECTIONS.map(() => new ArcPainter()), previous = [];
         for (let k = 0; k < 400; k++) {

@@ -30,6 +30,9 @@ export const SPANISH = Object.freeze({
         hopf: {name: 'Enlace de Hopf', note: 'Dos anillos enganchados: el enlace más simple.'},
         whitehead: {name: 'Enlace de Whitehead', note: 'Número de enlace cero, pero los anillos no se sueltan.'},
         borromean: {name: 'Anillos borromeos', note: 'Los tres están unidos, aunque ningún par está enganchado.'},
+        brunnianChain: {
+            name: 'Cadena brunniana', note: 'Como una pulsera de gomitas: si se saca una cualquiera, se sueltan todas.',
+        },
         tangledCircle: {
             name: 'Círculo enredado',
             note: 'Parece un nudo y no lo es. Con repulsión lejana se deshace solo.'
@@ -42,7 +45,7 @@ export const SPANISH = Object.freeze({
     phases: Object.freeze({
         relaxing: 'Relajando', settled: 'Acomodado', paused: 'En pausa', held: 'Frenado en un movimiento',
         four: 'Girando en 4D, sin relajarse', untangling: 'Desatándose en 4D', untangled: 'Desatado en 4D',
-        changing: 'Cambiando un cruce',
+        changing: 'Cambiando un cruce', loosening: 'Separándose',
     }),
     /** Por KeyMode (app/keyboard-controls.js): lo que se puede hacer con el teclado sobre el nudo. */
     keys: Object.freeze({
@@ -190,13 +193,23 @@ export const SPANISH = Object.freeze({
         pieces: (texts) => `Son ${texts.length} piezas sueltas. ${texts.map((text, k) => `${k + 1}: ${text}`)
             .join(' ')}`,
     }),
-    /** Un nudo con cruces cambiados. */
+    /** Quitar una cuerda de un enlace. */
+    removal: Object.freeze({
+        button: (number) => `Quitar la cuerda ${number}`,
+        refused: 'Así como está, quedaría demasiado enredado. Probá con otra cuerda, o cuando se acomode.',
+    }),
+    /** Un nudo con cruces cambiados o cuerdas quitadas. */
     changed: Object.freeze({
         button: (wall) => `Cambiar este cruce, en la pared ${'xyz'[wall]}`,
         refused: 'Acá no hay lugar para que pase la cuerda. Probá con otro cruce, o cuando se acomode.',
         circle: 'Círculo',
         other: (components) => (components > 1 ? 'Otro enlace' : 'Otro nudo'),
-        note: (from, count) => `Era «${from}», con ${plural(count, 'cruce cambiado', 'cruces cambiados')}.`,
+        loose: 'Cuerdas sueltas',
+        circles: (total) => `Quedaron ${total} círculos, separados.`,
+        note: (from, count, removed) => [
+            `Era «${from}»`, count && `con ${plural(count, 'cruce cambiado', 'cruces cambiados')}`,
+            removed && `sin ${plural(removed, 'cuerda', 'cuerdas')}`,
+        ].filter(Boolean).join(', ') + '.',
     }),
     /** La ventana para exportar. Todo en milímetros; `gap`: entre hebras. */
     export: Object.freeze({
@@ -242,7 +255,7 @@ export const SPANISH = Object.freeze({
                 'En el enlace de Whitehead la suma da cero, y sin embargo tampoco se sueltan. Que dé cero no prueba '
                 + 'nada: hay que mirar otro invariante.',
                 'En los anillos borromeos, ningún par está enganchado. Si se saca uno cualquiera, los otros dos quedan '
-                + 'sueltos. Los tres juntos no se separan.',
+                + 'sueltos: probalo con los colores de «Quitar una cuerda». Los tres juntos no se separan.',
             ],
         },
         four: {

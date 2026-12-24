@@ -27,6 +27,9 @@ export const ENGLISH = Object.freeze({
         hopf: {name: 'Hopf link', note: 'Two linked rings: the simplest link.'},
         whitehead: {name: 'Whitehead link', note: 'Its linking number is zero, yet the rings do not come apart.'},
         borromean: {name: 'Borromean rings', note: 'All three are held together, although no two are linked.'},
+        brunnianChain: {
+            name: 'Brunnian chain', note: 'Like a rubber band bracelet: remove any one and they all come apart.',
+        },
         tangledCircle: {
             name: 'Tangled circle',
             note: 'It looks like a knot, but it is not. With far repulsion it comes undone by itself.',
@@ -37,7 +40,7 @@ export const ENGLISH = Object.freeze({
     phases: Object.freeze({
         relaxing: 'Relaxing', settled: 'Settled', paused: 'Paused', held: 'Held at a move',
         four: 'Rotating in 4D, not relaxing', untangling: 'Untying in 4D', untangled: 'Untied in 4D',
-        changing: 'Changing a crossing',
+        changing: 'Changing a crossing', loosening: 'Coming apart',
     }),
     keys: Object.freeze({
         choose: 'Arrows: rotate the view · With Alt: rotate the knot · With Shift: move along the rope · Enter: grab '
@@ -160,12 +163,21 @@ export const ENGLISH = Object.freeze({
         pieces: (texts) => `There are ${texts.length} loose pieces. ${texts.map((text, k) => `${k + 1}: ${text}`)
             .join(' ')}`,
     }),
+    removal: Object.freeze({
+        button: (number) => `Remove rope ${number}`,
+        refused: 'As it is, it would be left too tangled. Try another rope, or wait until it settles.',
+    }),
     changed: Object.freeze({
         button: (wall) => `Change this crossing, on wall ${'xyz'[wall]}`,
         refused: 'There is no room here for the rope to pass. Try another crossing, or wait until it settles.',
         circle: 'Circle',
         other: (components) => (components > 1 ? 'Another link' : 'Another knot'),
-        note: (from, count) => `It was “${from}”, with ${plural(count, 'crossing changed', 'crossings changed')}.`,
+        loose: 'Loose ropes',
+        circles: (total) => `${total} separate circles are left.`,
+        note: (from, count, removed) => [
+            `It was “${from}”`, count && `with ${plural(count, 'crossing changed', 'crossings changed')}`,
+            removed && `without ${plural(removed, 'rope', 'ropes')}`,
+        ].filter(Boolean).join(', ') + '.',
     }),
     export: Object.freeze({
         sizes: ({size, thickness, gap}) => [
@@ -208,8 +220,8 @@ export const ENGLISH = Object.freeze({
                 + 'not to zero: that is why they cannot be separated.',
                 'In the Whitehead link the sum is zero, and yet the rings do not come apart either. A zero proves '
                 + 'nothing: we have to look at another invariant.',
-                'In the Borromean rings, no two are linked. Take any one away and the other two are free. The three '
-                + 'together cannot be separated.',
+                'In the Borromean rings, no two are linked. Take any one away and the other two are free: try it with '
+                + 'the colors in “Remove a rope”. The three together cannot be separated.',
             ],
         },
         four: {

@@ -262,7 +262,9 @@ test('los del catálogo son los mismos que en la enciclopedia', () => {
         const {alexander} = CATALOG.find(({id}) => id === entry.known);
         assert.deepEqual(normalize(invariants.alexander), alexander, entry.symbol);
     }
-    assert.equal(items.filter(({entry}) => entry.known).length, CATALOG.length - 1);
+    // Faltan el círculo enredado, que es otra forma del círculo, y la cadena brunniana, que no está en las tablas
+    const listed = CATALOG.filter(({id, symbol}) => symbol && id !== 'tangledCircle');
+    assert.equal(items.filter(({entry}) => entry.known).length, listed.length);
 });
 
 test('relajarlos para dibujarlos no los cambia ni les agrega cruces', () => {

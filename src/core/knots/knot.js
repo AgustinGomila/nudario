@@ -78,6 +78,22 @@ export class Knot {
         return new Knot(this.positions.slice(), this.components);
     }
 
+    /**
+     * Las demás cuerdas, donde están.
+     * @param {number} component — la que se quita
+     */
+    without(component) {
+        const kept = this.components.filter((_, c) => c !== component), components = [];
+        const positions = new Float64Array(3 * kept.reduce((sum, {count}) => sum + count, 0));
+        let first = 0;
+        for (const {start, count} of kept) {
+            positions.set(this.positions.subarray(3 * start, 3 * (start + count)), 3 * first);
+            components.push({start: first, count});
+            first += count;
+        }
+        return new Knot(positions, components);
+    }
+
     /** Su imagen en el espejo. */
     mirrored() {
         return new Knot(this.positions.map((v, i) => (i % 3 === 0 ? -v : v)), this.components);
