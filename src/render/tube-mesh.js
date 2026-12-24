@@ -35,6 +35,7 @@ const FACE_INDICES = 6;
  * fija.
  * @typedef {Object} Face
  * @property {number} reach — hasta dónde se puede pintar a cada lado de su medio, en lados
+ * @property {number} strips — en cuántas tiras se corta a lo ancho para seguir su forma
  * @property {number[]} [eye] — en el tubo, desde dónde se mira
  * @property {number[]} [center] — en la cinta, el medio de la cara, en radios sobre la sección
  * @property {number[]} [normal] — ídem, hacia dónde mira
@@ -42,6 +43,10 @@ const FACE_INDICES = 6;
 
 /** Lo que se ve bien de frente en un tubo, hacia cada lado: en radianes. */
 const FRONT = 1;
+/** Tiras con que se pinta ese ancho. */
+const FRONT_STRIPS = 6;
+/** Más cerca de un anillo que esto, en anillos, está sobre él: es el margen del redondeo. */
+const ON_RING = 1e-9;
 
 /** @type {Section} */
 const ROUND = Object.freeze({
@@ -84,7 +89,7 @@ export class TubeMesh {
      * @returns {Face[]}
      */
     faces(eye) {
-        return [{eye, reach: FRONT * this._radius}];
+        return [{eye, reach: FRONT * this._radius, strips: FRONT_STRIPS}];
     }
 
     /**
@@ -98,11 +103,15 @@ export class TubeMesh {
      */
     on(component, advance, face, across, lift) {
         const {start, count} = this._knot.components[component], rings = count * SUBDIVISIONS;
-        const ring = Math.floor(advance * SUBDIVISIONS), t = advance * SUBDIVISIONS - ring;
-        const [from, to] = [ring, ring + 1].map((k) => {
+        const ring = Math.floor(advance * SUBDIVISIONS + ON_RING), t = advance * SUBDIVISIONS - ring;
+        const onRing = (k) => {
             const lap = Math.floor(k / rings);
             return this._onRing(3 * (start * SUBDIVISIONS + k - lap * rings), lap, face, across, lift);
-        });
+        };
+        const from = onRing(ring);
+        // Lo pintado se corta en los anillos: casi siempre alcanza con uno
+        if (t < ON_RING) return from;
+        const to = onRing(ring + 1);
         return from.map((v, c) => (1 - t) * v + t * to[c]);
     }
 

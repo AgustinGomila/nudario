@@ -516,6 +516,8 @@ El tubo sale de `TubeMesh`. Las cuentas, las varillas y los puntos fijos son for
 - `render/paint.js` arma lo que se ve pintado: triángulos apoyados en la superficie, cortados en los mismos anillos que
   la malla. `TubeMesh.on` dice dónde queda cada punto. Una cinta tiene caras fijas, y la flecha va en todas; el tubo es
   igual de todos lados, así que va en el que mira a la cámara. Las cuentas no tienen dónde: ahí son conos.
+- Una cinta torcida se dibuja con triángulos que se apartan de su forma justa y taparían lo pintado a rayas. Por eso el
+  sombreado lo compara como si estuviera un poco más cerca del ojo (`PAINT_FORWARD`), sin moverlo de lugar.
 
 ## Cinta
 

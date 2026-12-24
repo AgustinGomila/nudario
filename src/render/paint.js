@@ -9,8 +9,11 @@ import {SUBDIVISIONS} from './tube-mesh.js';
 
 /** Lo que se separa de la superficie para no mezclarse con ella, en lados. */
 export const PAINT_LIFT = 0.03;
-/** Tramos a lo ancho: el tubo es redondo. */
-const ACROSS = 6;
+/**
+ * Ídem, pero solo al decidir qué tapa a qué, y respecto del radio. Cada tramo de una cinta torcida son dos triángulos,
+ * que se apartan de su forma justa y taparían lo pintado a rayas. Es menos que su espesor: no se ve del otro lado.
+ */
+export const PAINT_FORWARD = 0.08;
 /** Cada cuánto hay una flecha, en lados. */
 const ARROW_SPACING = 15;
 /** Medio ancho y largo de la punta, respecto del largo de la flecha; y medio ancho del palo, respecto de la punta. */
@@ -34,11 +37,12 @@ const HEAD_WIDTH = 0.27, HEAD_LENGTH = 0.5, SHAFT_WIDTH = 0.36;
  * @param {Slice[]} slices — en orden
  */
 export function paintBand(out, mesh, component, face, lift, slices) {
-    const rows = slices.map(({at, half, strength}) => Array.from({length: ACROSS + 1}, (_, k) => (
-        [...mesh.on(component, at, face, half * (2 * k / ACROSS - 1), lift), 0, component, strength])));
+    const {strips} = face;
+    const rows = slices.map(({at, half, strength}) => Array.from({length: strips + 1}, (_, k) => (
+        [...mesh.on(component, at, face, half * (2 * k / strips - 1), lift), 0, component, strength])));
     for (let i = 1; i < rows.length; i++) {
         const [a, b] = [rows[i - 1], rows[i]];
-        for (let k = 0; k < ACROSS; k++) out.push(...a[k], ...a[k + 1], ...b[k], ...b[k], ...a[k + 1], ...b[k + 1]);
+        for (let k = 0; k < strips; k++) out.push(...a[k], ...a[k + 1], ...b[k], ...b[k], ...a[k + 1], ...b[k + 1]);
     }
 }
 
@@ -77,5 +81,5 @@ export function paintedArrows(mesh, size, eye) {
             }
         }
     });
-    return Float32Array.from(out);
+    return new Float32Array(out);
 }

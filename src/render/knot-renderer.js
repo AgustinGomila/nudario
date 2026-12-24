@@ -7,7 +7,7 @@
 import {createProgram, describeAttributes, fitCanvas, lightOf} from './gl-program.js';
 import {arrowPieces, beadPieces, PieceShape, pinPieces, stickPieces} from './knot-pieces.js';
 import {marblePieces, paintedTrail} from './marble.js';
-import {paintedArrows} from './paint.js';
+import {PAINT_FORWARD, paintedArrows} from './paint.js';
 import {PieceRenderer} from './piece-renderer.js';
 import {RibbonMesh} from './ribbon-mesh.js';
 import {RoomRenderer} from './room-renderer.js';
@@ -182,9 +182,10 @@ export class KnotRenderer {
      * @param {number[]} color — RGB 0..1
      */
     _drawPaint(camera, style, vertices, color) {
-        const gl = this._gl, {uniforms} = this._tube;
+        const gl = this._gl, {uniforms} = this._tube, {ribbon, radius} = style;
         this._use(this._tube, camera, {...style, colors: [color], colorAlong: false, scale: null});
         gl.uniform1i(uniforms.uPainted, 1);
+        gl.uniform1f(uniforms.uForward, PAINT_FORWARD * (ribbon ? ribbon.width / 2 : radius));
         gl.bindVertexArray(this._paintArray);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._paintBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STREAM_DRAW);
@@ -195,6 +196,7 @@ export class KnotRenderer {
         gl.depthMask(true);
         gl.disable(gl.BLEND);
         gl.uniform1i(uniforms.uPainted, 0);
+        gl.uniform1f(uniforms.uForward, 0);
     }
 
     /**

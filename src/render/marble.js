@@ -50,7 +50,7 @@ export function paintedTrail(mesh, width, travelled) {
         }));
         paintBand(out, mesh, component, mesh.track, lift, slices);
     });
-    return Float32Array.from(out);
+    return new Float32Array(out);
 }
 
 /**

@@ -42,6 +42,8 @@ const SECTIONS = Object.freeze({
     [RibbonPlane.CROSS]: outline(PLUS),
 });
 
+/** Las caras son rectas a lo ancho: se pintan de una vez. */
+const STRIPS = 1;
 /** Lo que queda sin pintar en cada borde, respecto de lo que mide la cara. */
 const EDGE = 0.15;
 
@@ -119,12 +121,13 @@ export class RibbonMesh extends TubeMesh {
 
     /** Por dónde rueda la canica. @returns {import('./tube-mesh.js').Face} */
     get track() {
-        return {...TRACKS[this.plane], reach: this._radius};
+        return {...TRACKS[this.plane], reach: this._radius, strips: STRIPS};
     }
 
     /** Las dos caras, o las ocho de una cruz: no dependen de desde dónde se mire. */
     faces() {
-        return FACES[this.plane].map(({half, ...face}) => ({...face, reach: (1 - EDGE) * half * this._radius}));
+        return FACES[this.plane].map(({half, ...face}) => (
+            {...face, reach: (1 - EDGE) * half * this._radius, strips: STRIPS}));
     }
 
     /**

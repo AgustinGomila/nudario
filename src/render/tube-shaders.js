@@ -21,6 +21,8 @@ layout(location = 0) in vec3 aPosition;
 layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec3 aCurve;   // avance 0..1, componente, valor −1..1 para la escala de color
 uniform mat4 uViewProjection;
+uniform vec3 uEye;
+uniform float uForward;     // lo pintado se compara como si estuviera más cerca del ojo, en lados: ver paint.js
 out vec3 vPosition;
 out vec3 vNormal;
 out float vAdvance;
@@ -33,6 +35,10 @@ void main() {
     vValue = aCurve.z;
     vComponent = int(aCurve.y);
     gl_Position = uViewProjection * vec4(aPosition, 1.0);
+    if (uForward > 0.0) {
+        vec4 closer = uViewProjection * vec4(aPosition + uForward * normalize(uEye - aPosition), 1.0);
+        gl_Position.z = closer.z / closer.w * gl_Position.w;
+    }
 }`;
 
 export const FRAGMENT_SHADER = `#version 300 es
