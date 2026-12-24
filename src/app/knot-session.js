@@ -54,6 +54,7 @@ export class KnotSession {
         this._pinning = false;
         /** @type {number|null} */
         this._floor = null;
+        this._bounds = Infinity;
         /** Desde dónde se empezó a tirar, y si ya se llevó la cuerda a otro lado. */
         this._pullStart = null;
         this._dragged = false;
@@ -156,6 +157,7 @@ export class KnotSession {
         this._four = null;
         this._untangling = null;
         this._floor = null;
+        this._bounds = Infinity;
         this._start(buildKnot(entry));
         this.ropes = this.knot.components.map((_, c) => c);
     }
@@ -170,6 +172,7 @@ export class KnotSession {
         this._loosening = false;
         this._relaxation = new Relaxation(knot, pins);
         this._relaxation.floor = this._floor;
+        this._relaxation.bounds = this._bounds;
         this._reference = alexanderPolynomial(knot);
         // Al relajarse sigue siendo el mismo nudo: alcanza con una, y así no cambia sola
         this._arcs = arcPresentation(knot);
@@ -331,6 +334,16 @@ export class KnotSession {
     }
 
     // ─── Movimiento ───────────────────────────────────────────────────────
+
+    /**
+     * Distancia del centro a las paredes: la cuerda no las pasa.
+     * @param {number} distance — cada nudo empieza sin ellas
+     */
+    set bounds(distance) {
+        if (distance === this._bounds) return;
+        this._bounds = distance;
+        this._relaxation.bounds = distance;
+    }
 
     /** Altura del piso, hacia el que cae el nudo; null si flota. */
     get floor() {

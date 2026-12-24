@@ -8,6 +8,7 @@ export default async (p) => {
     p.exigir(p.$('gravity-strength').disabled, 'sin gravedad no hay fuerza que elegir');
     p.cargar('figureEight');
     p.cuadros(60);
+    const tamano = room.halfSize, lejos = camera.distance;
     p.cambiar('gravity', true);
     p.exigir(!p.$('gravity-strength').disabled, 'con gravedad, sí');
     p.cuadros(250);
@@ -42,6 +43,9 @@ export default async (p) => {
     p.cambiar('gravity', true);
     p.cuadros(200);
     p.exigir(lugar(fijo).join() === clavo.join(), 'el punto fijo no se mueve al prender ni al apagar la gravedad');
+
+    p.exigir(Math.abs(room.halfSize - tamano) < 1e-9 && Math.abs(camera.distance - lejos) < 1e-6,
+        'la habitación y la cámara no cambiaron nunca');
 
     p.cambiar('four', true);
     p.cuadros(5);

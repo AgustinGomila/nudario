@@ -423,9 +423,9 @@
         <p>In the app the rope is a chain of vertices, and its unit of measurement is the length of an edge. At each
             step a few forces are added up: a spring that keeps the length of the edges, a stiffness that avoids sharp
             corners, a repulsion between vertices that are not neighbors, and a push between strands that almost
-            touch. At a distance <i>d</i>, near repulsion falls off as 1/<i>d</i>⁴ and far repulsion as 1/<i>d</i>³.
-            Under “Motion” you can change how much repulsion weighs and how much inertia the rope has, shake it at
-            random, or let it fall onto a floor.</p>
+            touch. There is also a limit, so that the rope hardly stretches. At a distance <i>d</i>, near repulsion
+            falls off as 1/<i>d</i>⁴ and far repulsion as 1/<i>d</i>³. Under “Motion” you can change how much
+            repulsion weighs and how much inertia the rope has, shake it at random, or let it fall onto a floor.</p>
         <p>Forces, whatever they are, guarantee nothing: a strong pull could push one strand through another. The
             guarantee is geometric. Between two edges separated by a distance <i>d</i> there fits a strip of that
             width, with one edge on each side. If in one step no vertex moves towards the other edge by more than a

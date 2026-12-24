@@ -32,6 +32,8 @@ export default async (p) => {
     p.exigir(session.knot.positions.some((v, i) => Math.abs(v - antes[i]) > 1), 'con Alt gira el nudo');
     salida.nudoGirado = p.foto();
 
+    // Que termine de volver al centro: si no, se corre además de girar
+    for (let k = 0; session.gliding && k < 200; k++) p.cuadros(1);
     const quieta = camera.yaw, previas = session.knot.positions.slice();
     p.tecla(' ');
     p.cambiar('auto-rotate', true);

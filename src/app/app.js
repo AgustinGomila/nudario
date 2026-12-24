@@ -157,6 +157,7 @@ export class App {
         this._heldUntil = -Infinity;
         this.camera.aspect = this.renderer.resize();
         this.camera.recenter();
+        this.room.measure(this.session.knot, this.session.shapeFloors.crossings === 0);
         this._fitView(true);
         this._lastMeasure = -Infinity;
         this._lastShape = {time: -Infinity, step: -1};
@@ -173,6 +174,7 @@ export class App {
         const {session, panel} = this, {entry} = session;
         const isNew = entry.changes !== this._shownEntry.changes;
         this._shownEntry = entry;
+        this.room.measure(session.restingKnot, session.shapeFloors.crossings === 0, this.room.size);
         this._lastMeasure = -Infinity;
         this._measured = false;
         if (isNew) {
@@ -346,20 +348,18 @@ export class App {
     }
 
     /**
-     * Habitación y cámara siguen el tamaño del nudo; al girar en 4D, el de toda la vuelta, para que no se muevan.
+     * Pone la habitación y la cámara. Son siempre las mismas para cada nudo: si siguieran su forma, no se sabría si
+     * cambia el nudo o el lugar. Solo en 4D, si hace falta, se agrandan.
      * @param {boolean} [immediate] — sin acercarse de a poco
      */
     _fitView(immediate = false) {
-        const {session, room, view} = this, {knot} = session;
-        // Mientras vuelve al centro, desde el origen parecería más grande
-        const radius = session.four?.radius ?? knot.radius(session.gliding ? knot.middle : undefined);
-        const held = session.grabbedVertex !== null, stands = view.gravity && (session.graspable || session.changing);
-        // Recién puesto el piso, el nudo todavía está en el centro. Mientras cambia un cruce, queda todo quieto
-        if (!stands || session.floor === null) room.fit(radius, immediate);
-        else if (!session.changing) room.fitStanding(knot, !held, session.pins.size > 0);
+        const {session, room, view} = this, flat = session.graspable || session.changing;
+        const stands = view.gravity && flat;
+        room.fit(flat ? 0 : session.four?.radius ?? session.knot.radius(), immediate);
+        session.bounds = room.halfSize;
         session.floor = stands ? -room.halfSize : null;
         // Con la cuerda en la mano, mover la cámara cambiaría el punto que se arrastra
-        if (!held) this.camera.follow(view.walls || stands ? room.viewRadius : radius, immediate);
+        if (session.grabbedVertex === null) this.camera.follow(room.viewRadius(view.walls || stands), immediate);
     }
 
     _showWallLabels() {

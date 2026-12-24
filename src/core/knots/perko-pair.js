@@ -97,6 +97,8 @@ export function* perkoPath() {
  */
 function* relaxation({code, steps}) {
     const knot = perkoKnot(code), relaxer = new Relaxer(knot), keys = [knot.positions.slice()];
+    // El recorrido, con sus pocos movimientos, se eligió con la cuerda elástica
+    relaxer.maxEdge = Infinity;
     for (let k = 1; k <= steps; k++) {
         relaxer.step();
         if (k % STEPS_PER_KEY === 0) {

@@ -1,21 +1,22 @@
 /** Intensidad de la repulsión, inercia y agitación: qué hacen, cómo se apagan, y que un recorrido las devuelve. */
 export default async (p) => {
     const {session, view} = p.app, salida = {};
-    const alto = () => session.knot.length();
+    const mide = () => session.knot.length();
     p.cargar('trefoil');
     p.cuadros(400);
     p.exigir(session.phase === 'settled', 'se acomoda');
-    const largo = alto();
+    const largo = mide();
 
     p.cambiar('repulsion-strength', 4);
     p.cuadros(2);
     p.exigir(session.phase === 'relaxing', 'al cambiar la intensidad vuelve a moverse');
     p.cuadros(400);
-    p.exigir(alto() > 1.05 * largo && session.phase === 'settled', 'con más repulsión se estira, y se acomoda');
+    p.exigir(Math.abs(mide() / largo - 1) < 0.02 && session.phase === 'settled',
+        'con más repulsión no se estira, y se acomoda');
     p.cambiar('repulsion-strength', 1);
     p.cambiar('inertia', 0.98);
     p.cuadros(400);
-    p.exigir(Math.abs(alto() / largo - 1) < 0.02, 'vuelve a medir lo mismo');
+    p.exigir(Math.abs(mide() / largo - 1) < 0.02, 'vuelve a medir lo mismo');
 
     p.exigir(p.$('shake-strength').disabled, 'sin agitar no hay fuerza que elegir');
     p.cambiar('shake', true);

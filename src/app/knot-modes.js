@@ -118,6 +118,7 @@ export class Relaxation {
     release() {
         this._relaxer.pull = null;
         // También en pausa: los giros son alrededor del origen
+        this._gliding = this.pins.size === 0;
         this._center();
         this.wake();
     }
@@ -155,6 +156,13 @@ export class Relaxation {
     arrive() {
         this._gliding = false;
         this._center();
+    }
+
+    /** Distancia del centro a las paredes. @param {number} distance */
+    set bounds(distance) {
+        // Si se acercan, puede haber quedado algo afuera
+        if (distance < this._relaxer.bounds) this._settled = false;
+        this._relaxer.bounds = distance;
     }
 
     /** Altura del piso; null: no hay, ni tampoco gravedad. */
@@ -198,6 +206,8 @@ export class Relaxation {
     rotate(axis, angle) {
         if (this.floor === null && !this._gliding) {
             this._relaxer.rotate(axis, angle);
+            // Una punta larga pudo haber pasado de una pared
+            if (this.knot.radius() > this._relaxer.bounds) this._settled = false;
             return;
         }
         const {middle} = this.knot;

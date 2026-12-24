@@ -97,6 +97,7 @@ test('tras tirar de la cuerda en pausa, el nudo vuelve a su centro y gira alrede
     const {positions, next} = session.knot;
     assert.ok(Math.hypot(...ropeCenter(positions, next)) > 0.1);
     session.release();
+    while (session.active) session.advance(1, Infinity, still);
     session.rotate([0, 1, 0], 2);
     assert.ok(Math.hypot(...ropeCenter(positions, next)) < 1e-9);
 });

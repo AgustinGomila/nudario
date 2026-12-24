@@ -9,7 +9,9 @@
  *     puntos más próximos, como si tuviera cuerpo;
  *   - tirón opcional de un vértice hacia un punto (arrastre con el puntero);
  *   - agitación opcional: un empujón al azar en cada vértice, distinto en cada paso.
- *   - gravedad opcional, y un piso del que la cuerda no pasa.
+ *   - gravedad opcional.
+ * La cuerda se dobla, pero casi no se estira, y no pasa del piso ni de las paredes: son topes sobre el movimiento, no
+ * fuerzas.
  * Los vértices fijos no se mueven, sea cual sea la fuerza.
  * Se integra con inercia, que acorta la relajación varias veces.
  *
@@ -44,7 +46,7 @@ const CLEARANCE = 0.74;
 const AIR = 0.02;
 
 /** Vueltas para acomodar el movimiento de un vértice a todos sus apoyos. */
-const PROJECTION_PASSES = 4;
+const PROJECTION_PASSES = 6;
 
 /** Cuánto antes de apoyarse empiezan a empujarse dos hebras, y con cuánta fuerza. */
 const CONTACT_MARGIN = 0.06;
@@ -53,12 +55,17 @@ const CONTACT_STRENGTH = 0.5;
 /** Movimiento máximo por paso, en lados: acota la inercia aun lejos de otras hebras. */
 const MAX_STEP = 0.4;
 
+/** Largo máximo de un lado: la cuerda se dobla, pero no se estira. Es apenas más de 1 para no trabarse. */
+const MAX_EDGE = 1.01;
+/** Idas y vueltas por la cuerda, en cada una de las vueltas anteriores, para repartir lo que sobra de largo. */
+const LENGTH_SWEEPS = 2;
+
 /** A más que esto de apoyarse, ningún tope manda. */
 const GUARD_RANGE = MAX_STEP / SAFETY;
 
 /**
  * Caída de la repulsión con la distancia. Medido con el catálogo (6000 pasos):
- *   NEAR, 1/d⁴: todos llegan a una forma compacta y estable, sin estirar la cuerda (≤ 6 %).
+ *   NEAR, 1/d⁴: todos llegan a una forma compacta y estable.
  *   FAR, 1/d³: alcanza más lejos y desenreda el círculo disfrazado, que con NEAR tarda mucho más
  *   (unos 17 000 pasos hasta quedar sin cruces); a cambio tiende a apretar los nudos de verdad en una parte chica de la
  *   cuerda.
@@ -86,7 +93,9 @@ const PULL_STRENGTH = 0.12;
 const MAX_PULL = 0.5;
 
 /** Roce con el piso: lo que frena de costado, por cada unidad que se apoya. Sin él, no termina de quedarse quieta. */
-const FRICTION = 0.5;
+const FRICTION = 1;
+/** Más cerca del piso que esto, en lados, está apoyado: es el margen del redondeo. */
+const TOUCHING = 1e-9;
 
 /**
  * @typedef {Object} Pull
@@ -110,6 +119,10 @@ export class Relaxer {
         this.gravity = 0;
         /** Altura del piso, en el eje y; null: no hay. @type {number|null} */
         this.floor = null;
+        /** Las paredes están a esta distancia del origen, en los tres ejes: la cuerda no las pasa. */
+        this.bounds = Infinity;
+        /** Largo máximo de un lado; Infinity: la cuerda es elástica. */
+        this.maxEdge = MAX_EDGE;
         /** Para poder repetir una prueba. @type {() => number} — de 0 a 1 */
         this.random = Math.random;
         /** @type {Pull|null} */
@@ -132,6 +145,10 @@ export class Relaxer {
         this._halfLength = new Float64Array(n);
         this._contact = new Float64Array(5);
         this._scale = new Float64Array(n);
+        /** 0 en los vértices fijos; 1 en los demás. */
+        this._yields = new Float64Array(n);
+        /** Lo que puede frenar el roce de cada vértice con el piso, en este paso. */
+        this._grip = new Float64Array(n);
     }
 
     /** Grosor de la cuerda, en lados: sus hebras se apoyan en lugar de meterse una en la otra. */
@@ -145,9 +162,10 @@ export class Relaxer {
         this._rest = Math.max(CLEARANCE, value + AIR);
         /**
          * Hasta cuántos lados más allá, un tramo está cerca de otro solo por ser su continuación: la media vuelta
-         * más cerrada que puede dar una cuerda de ese grosor.
+         * más cerrada que puede dar una cuerda de ese grosor. Entre dos lados que están a g hay g − 1: de ahí el 1. Sin
+         * él, dos lados casi seguidos se apoyarían más lejos de lo que mide el que los une, y la cuerda sería rígida.
          */
-        this._bend = Math.floor(Math.PI / 2 * this._rest);
+        this._bend = Math.floor(Math.PI / 2 * this._rest) + 1;
     }
 
     /** Olvida la inercia: el próximo paso arranca en reposo. */
@@ -364,8 +382,10 @@ export class Relaxer {
             v[a + 1] = k * vy;
             v[a + 2] = k * vz;
         }
-        // Quitar lo que se pasa de un tope nunca alarga el movimiento: sigue valiendo MAX_STEP
+        this._stopPinned();
+        this._grip.fill(0);
         for (let pass = 0; pass < PROJECTION_PASSES; pass++) {
+            this._holdLength();
             for (let k = 0; k < limitCount; k++) {
                 const {at, x, y, z, rest} = limits[k];
                 const excess = v[at] * x + v[at + 1] * y + v[at + 2] * z - rest;
@@ -374,11 +394,16 @@ export class Relaxer {
                 v[at + 1] -= excess * y;
                 v[at + 2] -= excess * z;
             }
+            this._keepInside(this.bounds - this._diameter / 2);
             if (this.floor !== null) this._standOn(this.floor + this._diameter / 2);
         }
         // Quedarse quieto cumple cualquier tope: fijar un vértice no puede romper el nudo
-        for (const i of this.pinned) if (i !== this.pull?.vertex) v.fill(0, 3 * i, 3 * i + 3);
-        scale.fill(1);
+        this._stopPinned();
+        // Sostener el largo, o volver adentro, puede alargar un movimiento, y _guard() cuenta con MAX_STEP
+        for (let i = 0; i < n; i++) {
+            const size = Math.hypot(v[3 * i], v[3 * i + 1], v[3 * i + 2]);
+            scale[i] = size > MAX_STEP ? MAX_STEP / size : 1;
+        }
         for (let k = 0; k < limitCount; k++) {
             const {at, x, y, z, safe} = limits[k];
             const approach = v[at] * x + v[at + 1] * y + v[at + 2] * z;
@@ -393,21 +418,75 @@ export class Relaxer {
         this.lastMovement = max;
     }
 
+    _stopPinned() {
+        this._yields.fill(1);
+        for (const i of this.pinned) {
+            if (i === this.pull?.vertex) continue;
+            this._yields[i] = 0;
+            this._velocity.fill(0, 3 * i, 3 * i + 3);
+        }
+    }
+
+    /**
+     * Corrige el movimiento para que ningún lado termine más largo que `maxEdge`. Va y vuelve por la cuerda: así un
+     * tirón llega lejos en un solo paso.
+     */
+    _holdLength() {
+        const {vertexCount: n, next} = this.knot;
+        if (this.maxEdge === Infinity) return;
+        for (let sweep = 0; sweep < LENGTH_SWEEPS; sweep++) {
+            for (let i = 0; i < n; i++) this._holdEdge(i, next[i]);
+            for (let i = n - 1; i >= 0; i--) this._holdEdge(i, next[i]);
+        }
+    }
+
+    /**
+     * @param {number} i — una punta del lado
+     * @param {number} j — la otra
+     */
+    _holdEdge(i, j) {
+        const p = this.knot.positions, v = this._velocity, a = 3 * i, b = 3 * j;
+        const dx = p[b] + v[b] - p[a] - v[a], dy = p[b + 1] + v[b + 1] - p[a + 1] - v[a + 1];
+        const dz = p[b + 2] + v[b + 2] - p[a + 2] - v[a + 2], square = dx * dx + dy * dy + dz * dz;
+        if (square <= this.maxEdge * this.maxEdge) return;
+        // Un vértice fijo no cede: lo pone todo el otro
+        const wa = this._yields[i], wb = this._yields[j];
+        if (wa + wb === 0) return;
+        const k = (1 - this.maxEdge / Math.sqrt(square)) / (wa + wb);
+        v[a] += wa * k * dx;
+        v[a + 1] += wa * k * dy;
+        v[a + 2] += wa * k * dz;
+        v[b] -= wb * k * dx;
+        v[b + 1] -= wb * k * dy;
+        v[b + 2] -= wb * k * dz;
+    }
+
+    /**
+     * Quita del movimiento lo que pasaría de una pared.
+     * @param {number} reach — hasta dónde llega el eje de la cuerda
+     */
+    _keepInside(reach) {
+        const {positions: p} = this.knot, v = this._velocity;
+        if (reach === Infinity) return;
+        for (let a = 0; a < p.length; a++) v[a] = Math.max(-reach - p[a], Math.min(reach - p[a], v[a]));
+    }
+
     /**
      * Quita del movimiento lo que pasaría del piso y, de costado, lo que frena el roce, según cuánto se apoya.
-     * Lo que ya está más abajo sube derecho. Ninguna de las dos cosas lo alarga más que MAX_STEP.
+     * Lo que ya está más abajo sube derecho.
      * @param {number} ground — hasta dónde baja el eje de la cuerda
      */
     _standOn(ground) {
         const {positions: p} = this.knot, v = this._velocity;
         for (let a = 1; a < p.length; a += 3) {
             const room = ground - p[a];
-            if (v[a] >= room) continue;
-            const slide = Math.hypot(v[a - 1], v[a + 1]), grip = FRICTION * (room - v[a]);
-            const kept = room > 0 || slide <= grip ? 0 : 1 - grip / slide;
+            if (v[a] > room + TOUCHING) continue;
+            const slide = Math.hypot(v[a - 1], v[a + 1]), grip = FRICTION * Math.max(0, room - v[a]), i = (a - 1) / 3;
+            this._grip[i] += grip;
+            const kept = room > TOUCHING || slide <= this._grip[i] ? 0 : 1 - grip / slide;
             v[a - 1] *= kept;
             v[a + 1] *= kept;
-            v[a] = Math.min(room, MAX_STEP);
+            v[a] = room;
         }
     }
 }

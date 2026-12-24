@@ -18,13 +18,19 @@ export const Axis = Object.freeze({X: 'x', Y: 'y', Z: 'z'});
 /** En el orden de las coordenadas. */
 export const AXES = Object.freeze(Object.values(Axis));
 
-/** Media habitación, en radios del nudo, y cuánto del camino hacia ese tamaño hace por cuadro. */
+/** Media habitación, en radios del nudo recién cargado. */
 const SIZE = 1.55;
-const FOLLOW = 0.08;
-/** El nudo nunca toca una pared, aunque crezca de golpe. */
+/**
+ * También según la cuerda, en radios del círculo que se puede armar con ella. Un nudo de verdad, ya acomodado, mide
+ * cerca de la mitad de ese círculo; lo que se puede deshacer tiene que entrar abierto.
+ */
+const KNOTTED = 0.5 * SIZE, UNKNOTTED = 1.05;
+/** En 4D no hay paredes que lo frenen: media habitación, como mínimo, en radios de lo que se ve. */
 const MIN_SIZE = 1.1;
-/** Media habitación → radio a encuadrar para que se vean las paredes. */
-const VIEW_RADIUS = 1.65;
+/** Cuánto del camino hacia otro tamaño hace por cuadro. */
+const FOLLOW = 0.08;
+/** Media habitación → radio a encuadrar para que se vean las paredes, y para que se vea solo el nudo. */
+const VIEW_RADIUS = 1.65, KNOT_VIEW_RADIUS = 0.77;
 /** Una pared vista casi de canto se desvanece: ahí es donde cambia de lado. */
 const FADE_RANGE = Object.freeze([0.03, 0.2]);
 /** Posición de las etiquetas, en medias habitaciones. */
@@ -39,6 +45,7 @@ const LINE = 0.011, GAP = 0.014;
 export class ProjectionRoom {
     constructor() {
         this.halfSize = 1;
+        this._size = 1;
         /**
          * `coloring`: color de cada arco, 0..2; null si no se pidió o no hay ninguno con más de un color.
          * `signs`: los cruces a marcar y su suma; null si no se pidieron.
@@ -58,43 +65,37 @@ export class ProjectionRoom {
         return LINE * this.halfSize;
     }
 
-    /** Radio que tiene que encuadrar la cámara. */
-    get viewRadius() {
-        return VIEW_RADIUS * this.halfSize;
+    /** Radio que tiene que encuadrar la cámara. @param {boolean} walls — se ven las paredes, o el piso */
+    viewRadius(walls) {
+        return (walls ? VIEW_RADIUS : KNOT_VIEW_RADIUS) * this.halfSize;
     }
 
     /**
-     * Ajusta el tamaño al nudo.
-     * @param {number} knotRadius
+     * Elige el tamaño para un nudo. No depende de la forma que tome después: es la referencia para ver que lo que
+     * cambia es el nudo, y no el lugar.
+     * @param {import('../core/knots/knot.js').Knot} knot — recién cargado, o recién cambiado
+     * @param {boolean} unknotted — sus cuerdas pueden quedar como círculos
+     * @param {number} [least] — lo mínimo: el tamaño que ya tenía, si el nudo sale de otro
+     */
+    measure(knot, unknotted, least = 0) {
+        const round = Math.max(...knot.components.map(({count}) => count)) / (2 * Math.PI);
+        this._size = Math.max(least, SIZE * knot.radius(knot.middle), (unknotted ? UNKNOTTED : KNOTTED) * round);
+    }
+
+    /** El elegido por measure(). */
+    get size() {
+        return this._size;
+    }
+
+    /**
+     * Va hacia el tamaño elegido, o hacia uno mayor si lo que se ve en 4D no entra.
+     * @param {number} shownRadius — en 4D, el de lo que se ve; si no, 0
      * @param {boolean} [immediate] — de una vez, y no de a poco
      */
-    fit(knotRadius, immediate = false) {
-        this.halfSize += (immediate ? 1 : FOLLOW) * (SIZE * knotRadius - this.halfSize);
-        this.halfSize = Math.max(this.halfSize, MIN_SIZE * knotRadius);
-    }
-
-    /**
-     * Ajusta el tamaño a un nudo que está sobre el piso, y no en el centro. El piso es la pared de abajo.
-     * @param {import('../core/knots/knot.js').Knot} knot
-     * @param {boolean} follow — si no, solo crece cuando el nudo llega a una pared
-     * @param {boolean} [anchored] — tiene puntos fijos: no sube ni baja con el piso, que entonces queda quieto
-     */
-    fitStanding(knot, follow, anchored = false) {
-        const {positions: p} = knot;
-        let across = 0, top = -Infinity, bottom = Infinity;
-        for (let a = 0; a < p.length; a += 3) {
-            across = Math.max(across, Math.abs(p[a]), Math.abs(p[a + 2]));
-            top = Math.max(top, p[a + 1]);
-            bottom = Math.min(bottom, p[a + 1]);
-        }
-        if (anchored) {
-            this.halfSize = Math.max(this.halfSize, MIN_SIZE * across, MIN_SIZE * top, -bottom);
-            return;
-        }
-        // El nudo sube y baja con el piso: lo que no cambia es su altura sobre él
-        const height = top + this.halfSize;
-        if (follow) this.halfSize += FOLLOW * (SIZE * knot.radius(knot.middle) - this.halfSize);
-        this.halfSize = Math.max(this.halfSize, MIN_SIZE * across, height / (1 + 1 / MIN_SIZE));
+    fit(shownRadius, immediate = false) {
+        const least = MIN_SIZE * shownRadius;
+        this.halfSize += (immediate ? 1 : FOLLOW) * (Math.max(this._size, least) - this.halfSize);
+        this.halfSize = Math.max(this.halfSize, least);
     }
 
     /**

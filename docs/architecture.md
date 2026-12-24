@@ -403,21 +403,30 @@ un movimiento siempre cumple los topes, así que el nudo sigue intacto.
 - Cerca de un punto fijo se toma ese punto, para poder correrlo o liberarlo.
 - Con alguno fijo, el nudo no se recentra: lo movería.
 
+## La cuerda y el lugar no cambian de tamaño
+
+Si la habitación y la cámara siguieran la forma del nudo, al tirar de él no se sabría qué está cambiando. Y si la
+cuerda se estirara, tampoco. Por eso hay tres cosas fijas:
+
+- **El lugar.** `ProjectionRoom.measure` elige el tamaño una vez, al cargar el nudo, según su forma inicial y el largo
+  de su cuerda. Solo crece si el nudo pasa a ser otro que no entraría abierto (cambiar un cruce), o en 4D, donde no
+  hay paredes que lo frenen. La cámara encuadra la habitación, y no el nudo.
+- **Las paredes.** La cuerda no las pasa (`Relaxer.bounds`): por más que se tire, se apoya en ellas.
+- **El largo.** Un resorte solo cede: tirando con fuerza la cuerda medía hasta un 40 % más. `Relaxer._holdLength`
+  corrige el movimiento para que ningún lado pase de `MAX_EDGE`, y queda dentro del 2 %, o del 5 % si está tirante
+  contra un punto fijo. El recorrido del par de Perko se eligió con la cuerda elástica, y la conserva.
+
+Los tres son topes sobre el movimiento, antes del exacto, que solo achica: el nudo sigue intacto.
+
 ## Gravedad y piso
 
-`Relaxer.gravity` empuja hacia abajo y `Relaxer.floor` es la altura del piso. Al movimiento ya acomodado se le quita lo
-que pasaría de ahí. Va antes del tope exacto, que solo achica: el nudo sigue intacto. El roce frena lo que se apoya, y
-sin él la cuerda no termina de quedarse quieta.
+`Relaxer.gravity` empuja hacia abajo y `Relaxer.floor` es la altura del piso, la pared de abajo. El roce frena lo que se
+apoya: sin él la cuerda no termina de quedarse quieta.
 
-- El piso es la pared de abajo de `ProjectionRoom`, que sigue el tamaño del nudo: `App._fitView` le pasa su altura a la
-  sesión. Cuando cambia, el nudo entero sube o baja con él; si no, cada ajuste lo despertaría.
-- Ese tamaño se mide desde el centro del nudo (`fitStanding`). Desde el origen, cuanto más baja el piso más lejos queda
-  el nudo, y la habitación crecería sin parar.
-- Con puntos fijos el nudo no se mueve con el piso: un clavo no baja. Entonces la habitación queda quieta, y solo crece
-  si el nudo llega a una pared.
+- Si el piso baja porque la habitación creció, el nudo baja con él, salvo que tenga puntos fijos: un clavo no baja.
 - Con piso, el nudo se recentra solo de costado, y gira alrededor de su centro.
-- Al apagar la gravedad, o al liberar el último punto fijo, vuelve al centro de a poco (`Relaxation.gliding`), también
-  en pausa.
+- Al apagar la gravedad, al soltar la cuerda o al liberar el último punto fijo, vuelve al centro de a poco
+  (`Relaxation.gliding`), también en pausa.
 - En 4D no hay piso: el giro es alrededor del origen. Al volver, cae de nuevo.
 
 ## Cambiar un cruce

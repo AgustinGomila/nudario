@@ -32,7 +32,11 @@ test('en pausa no se mueve, pero se puede tirar de la cuerda', () => {
     s.advance(10, Infinity, () => 0);
     assert.notDeepEqual(s.knot.positions, before);
     s.release();
+    // Solo vuelve al centro, sin dar pasos
+    const {steps} = s;
+    for (let k = 0; s.active && k < 200; k++) s.advance(10, Infinity, () => 0);
     assert.equal(s.active, false);
+    assert.equal(s.steps, steps);
 });
 
 test('soltar la cuerda o cambiar la repulsión reanuda la relajación', () => {

@@ -24,14 +24,12 @@ const fall = (id, gravity = DEFAULT_VIEW.gravityStrength) => {
     const session = new KnotSession(), room = new ProjectionRoom();
     session.load(id);
     session.adjustRope({diameter: DIAMETER, gravity});
-    room.fit(session.knot.radius(), true);
+    room.measure(session.knot, false);
+    room.fit(0, true);
+    session.bounds = room.halfSize;
     session.floor = -room.halfSize;
     const run = (frames) => {
-        for (let k = 0; k < frames; k++) {
-            session.advance(DEFAULT_VIEW.stepsPerFrame, Infinity);
-            room.fitStanding(session.knot, session.grabbedVertex === null, session.pins.size > 0);
-            session.floor = -room.halfSize;
-        }
+        for (let k = 0; k < frames; k++) session.advance(DEFAULT_VIEW.stepsPerFrame, Infinity);
     };
     return {session, room, run};
 };
@@ -54,16 +52,16 @@ test('aplastado con la mayor fuerza, ningún nudo se rompe ni pasa del piso', ()
 
 test('cae, se aplasta y se queda quieto, adentro de la habitación', () => {
     const {session, room, run} = fall('trefoil', STRONGEST), before = highest(session.knot) - lowest(session.knot);
-    run(500);
+    run(900);
     assert.equal(session.phase, Phase.SETTLED);
     assert.ok(session.measure().intact);
     assert.ok(highest(session.knot) - lowest(session.knot) < before / 4);
     assert.ok(Math.abs(lowest(session.knot) - session.floor - DIAMETER / 2) < 0.01, 'toca el piso');
     assert.ok(session.knot.positions.every((v) => Math.abs(v) < room.halfSize));
-    // La habitación sigue al nudo, y no crece sola
-    const {halfSize} = room;
-    run(200);
-    assert.ok(Math.abs(room.halfSize - halfSize) < 0.01);
+    // Si el piso baja, baja con él
+    const above = lowest(session.knot) - session.floor;
+    session.floor -= 1;
+    assert.ok(Math.abs(lowest(session.knot) - session.floor - above) < TINY);
     assert.equal(session.phase, Phase.SETTLED, 'mover el piso no lo despierta');
 });
 
