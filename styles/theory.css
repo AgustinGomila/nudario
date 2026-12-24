@@ -311,7 +311,6 @@
 .playback input {
     flex: 1;
     min-width: 0;
-    accent-color: var(--accent);
 }
 
 /* Con el lugar del texto más largo, para que la página no salte */

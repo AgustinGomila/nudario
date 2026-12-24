@@ -54,6 +54,10 @@
     margin-bottom: 4px;
 }
 
+.option .check + .check {
+    margin-top: 10px;
+}
+
 .dependent .field + :is(.check, .segmented) {
     margin-top: 12px;
 }
@@ -261,8 +265,129 @@
     cursor: default;
 }
 
-input {
-    accent-color: var(--accent);
+/* En el panel, las llaves van en columna a la derecha */
+.panel .check {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+}
+
+/* Una llave, en lugar de la casilla del navegador */
+input[type="checkbox"] {
+    --edge: 2px;
+    --knob: 12px;
+
+    flex: none;
+    display: flex;
+    align-items: center;
+    width: 36px;
+    height: 20px;
+    padding: 0 var(--edge);
+    appearance: none;
+    border: 2px solid var(--muted);
+    border-radius: 10px;
+    background: var(--surface);
+    cursor: inherit;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+
+input[type="checkbox"]::before {
+    content: "";
+    width: var(--knob);
+    height: var(--knob);
+    border-radius: 50%;
+    background: var(--muted);
+    transform: scale(0.8);
+    transition: transform 0.15s, background-color 0.15s;
+}
+
+input[type="checkbox"]:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+}
+
+input[type="checkbox"]:checked::before {
+    background: var(--on-accent);
+    /* Lo que sobra a lo ancho, sin los bordes ni los márgenes */
+    transform: translateX(16px);
+}
+
+.check:hover input:enabled:not(:checked) {
+    border-color: var(--accent);
+}
+
+input[type="range"] {
+    --thumb-width: 8px;
+    --thumb-height: 20px;
+    --track: 4px;
+    /* Luz entre la manija y la línea */
+    --gap: 4px;
+    --rest: color-mix(in srgb, var(--line) 70%, var(--muted));
+
+    height: 24px;
+    margin: 0;
+    overflow: hidden;
+    appearance: none;
+    border-radius: 6px;
+    background: none;
+    cursor: pointer;
+}
+
+/* Chrome y Safari no distinguen la parte recorrida: la línea entera es el borde de la manija, que se extiende a los dos
+   lados con un color en cada uno, y se recorta a su alto. El control corta lo que sobra */
+input[type="range"]::-webkit-slider-thumb {
+    --top: calc(50% - var(--track) / 2);
+    --bottom: calc(50% + var(--track) / 2);
+
+    width: var(--thumb-width);
+    height: var(--thumb-height);
+    appearance: none;
+    border-radius: 4px;
+    background: var(--accent);
+    border-image: linear-gradient(90deg, var(--accent) 50%, var(--rest) 0) 0 1 / 0 100vw / 0 calc(100vw + var(--gap));
+    clip-path: polygon(0 0, 100% 0, 100% var(--top), 100vw var(--top), 100vw var(--bottom), 100% var(--bottom),
+    100% 100%, 0 100%, 0 var(--bottom), -100vw var(--bottom), -100vw var(--top), 0 var(--top));
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: var(--thumb-width);
+    height: var(--thumb-height);
+    border: 0;
+    border-radius: 4px;
+    background: var(--accent);
+}
+
+input[type="range"]::-moz-range-track {
+    height: var(--track);
+    border-radius: 2px;
+    background: var(--rest);
+}
+
+input[type="range"]::-moz-range-progress {
+    height: var(--track);
+    border-radius: 2px;
+    background: var(--accent);
+}
+
+input:is([type="checkbox"], [type="range"]):disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* Con los colores del sistema, los controles del sistema */
+@media (forced-colors: active) {
+    input:is([type="checkbox"], [type="range"]) {
+        appearance: auto;
+    }
+
+    input[type="checkbox"]::before {
+        content: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    input[type="checkbox"], input[type="checkbox"]::before {
+        transition: none;
+    }
 }
 
 .hint {
