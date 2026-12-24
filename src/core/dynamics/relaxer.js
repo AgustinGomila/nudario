@@ -77,6 +77,9 @@ const MAX_EDGE = 1.01;
 /** Idas y vueltas por la cuerda, en cada una de las vueltas anteriores, para repartir lo que sobra de largo. */
 const LENGTH_SWEEPS = 2;
 
+/** Para no saltear un lado de más por el redondeo, en lados. */
+const SKIP_MARGIN = 1e-6;
+
 /** A más que esto de apoyarse, ningún tope manda. */
 const GUARD_RANGE = MAX_STEP / SAFETY;
 
@@ -101,6 +104,13 @@ export const DEFAULT_INERTIA = 0.9;
 /** Vecinos sobre la curva que no se repelen: los separa el resorte. */
 const REPULSION_GAP = 2;
 
+/**
+ * En una cuerda de GROUPED_FROM vértices o más, la repulsión entre partes lejanas se calcula de a grupos de GROUP
+ * vértices seguidos, como si estuvieran todos en su centro. Dos grupos están lejos si sus centros distan más de
+ * FAR_RATIO veces lo que ocupan.
+ */
+const GROUPED_FROM = 400, GROUP = 4, FAR_RATIO = 2.5;
+
 /** Fuerza máxima de repulsión de un par: cerca de 0 crece sin límite. */
 const MAX_REPULSION = 0.5;
 
@@ -118,6 +128,21 @@ const TOUCHING = 1e-9;
  * @typedef {Object} Pull
  * @property {number} vertex
  * @property {number[]} target — xyz
+ */
+
+/**
+ * Unos vértices seguidos de una misma curva.
+ * @typedef {Object} Group
+ * @property {number} start — el primero
+ * @property {number} end — el que sigue al último
+ * @property {number} size — cuántos son
+ * @property {number} x — su centro
+ * @property {number} y — ídem
+ * @property {number} z — ídem
+ * @property {number} reach — del centro al más lejano
+ * @property {number} fx — la fuerza de los grupos lejanos
+ * @property {number} fy — ídem
+ * @property {number} fz — ídem
  */
 
 export class Relaxer {
@@ -171,6 +196,8 @@ export class Relaxer {
         this._middle = new Float64Array(3 * n);
         this._halfLength = new Float64Array(n);
         this._contact = new Float64Array(5);
+        /** @type {Group[]|null} — solo en una cuerda larga */
+        this._groups = null;
         this._scale = new Float64Array(n);
         /** 0 en los vértices fijos; 1 en los demás. */
         this._yields = new Float64Array(n);
@@ -269,37 +296,125 @@ export class Relaxer {
      * @param {boolean} near — la fuerza cae como 1/d⁴; si no, como 1/d³
      */
     _addRepulsion(strength, near) {
-        const {positions: p, components, vertexCount: n, componentOf} = this.knot;
-        const f = this._force;
-        for (let i = 0; i < n; i++) {
-            const {start, count} = components[componentOf[i]];
-            const a = 3 * i;
-            const x = p[a], y = p[a + 1], z = p[a + 2];
-            let fx = 0, fy = 0, fz = 0;
-            for (let j = i + 1; j < n; j++) {
-                // Misma curva: separación por el camino corto
-                if (j < start + count) {
-                    const gap = j - i;
-                    if (gap <= REPULSION_GAP || count - gap <= REPULSION_GAP) continue;
-                }
-                const b = 3 * j;
-                const dx = x - p[b], dy = y - p[b + 1], dz = z - p[b + 2];
-                const d2 = dx * dx + dy * dy + dz * dz;
-                if (d2 === 0) continue;
-                // Fuerza strength / d⁴ o / d³; k ya incluye la división por d de la dirección
-                const d = Math.sqrt(d2);
-                const k = Math.min(near ? strength / (d2 * d2) : strength / (d2 * d), MAX_REPULSION) / d;
-                fx += k * dx;
-                fy += k * dy;
-                fz += k * dz;
-                f[b] -= k * dx;
-                f[b + 1] -= k * dy;
-                f[b + 2] -= k * dz;
+        const {vertexCount: n} = this.knot;
+        if (n >= GROUPED_FROM) this._addGroupedRepulsion(strength, near);
+        else for (let i = 0; i < n; i++) this._repel(i, i + 1, n, strength, near);
+    }
+
+    /**
+     * La repulsión entre un vértice y un tramo de los que le siguen.
+     * @param {number} i
+     * @param {number} from — primer vértice del tramo, mayor que `i`
+     * @param {number} to — el que sigue al último
+     * @param {number} strength
+     * @param {boolean} near — ver _addRepulsion
+     */
+    _repel(i, from, to, strength, near) {
+        const {positions: p, components, componentOf} = this.knot;
+        const f = this._force, {start, count} = components[componentOf[i]];
+        const a = 3 * i;
+        const x = p[a], y = p[a + 1], z = p[a + 2];
+        let fx = 0, fy = 0, fz = 0;
+        for (let j = from; j < to; j++) {
+            // Misma curva: separación por el camino corto
+            if (j < start + count) {
+                const gap = j - i;
+                if (gap <= REPULSION_GAP || count - gap <= REPULSION_GAP) continue;
             }
-            f[a] += fx;
-            f[a + 1] += fy;
-            f[a + 2] += fz;
+            const b = 3 * j;
+            const dx = x - p[b], dy = y - p[b + 1], dz = z - p[b + 2];
+            const d2 = dx * dx + dy * dy + dz * dz;
+            if (d2 === 0) continue;
+            // Fuerza strength / d⁴ o / d³; k ya incluye la división por d de la dirección
+            const d = Math.sqrt(d2);
+            const k = Math.min(near ? strength / (d2 * d2) : strength / (d2 * d), MAX_REPULSION) / d;
+            fx += k * dx;
+            fy += k * dy;
+            fz += k * dz;
+            f[b] -= k * dx;
+            f[b + 1] -= k * dy;
+            f[b + 2] -= k * dz;
         }
+        f[a] += fx;
+        f[a + 1] += fy;
+        f[a + 2] += fz;
+    }
+
+    /**
+     * Lo mismo, con los grupos lejanos como un solo punto.
+     * @param {number} strength
+     * @param {boolean} near — ver _addRepulsion
+     */
+    _addGroupedRepulsion(strength, near) {
+        const groups = this._groups ??= groupsOf(this.knot), longest = this._measureGroups(groups);
+        for (let g = 0; g < groups.length; g++) {
+            const one = groups[g], {x, y, z, size} = one, own = one.reach + longest;
+            // Los vecinos en la lista casi siempre están cerca los dos: se los recorre como un solo tramo
+            let from = one.start, to = one.end;
+            const repel = () => {
+                for (let i = one.start; i < one.end; i++) this._repel(i, Math.max(from, i + 1), to, strength, near);
+            };
+            for (let h = g + 1; h < groups.length; h++) {
+                const other = groups[h], dx = x - other.x, dy = y - other.y, dz = z - other.z;
+                const d2 = dx * dx + dy * dy + dz * dz, far = FAR_RATIO * (own + other.reach);
+                if (d2 <= far * far) {
+                    if (other.start !== to) {
+                        repel();
+                        from = other.start;
+                    }
+                    to = other.end;
+                    continue;
+                }
+                const k = size * other.size * strength / (near ? d2 * d2 * Math.sqrt(d2) : d2 * d2);
+                one.fx += k * dx;
+                one.fy += k * dy;
+                one.fz += k * dz;
+                other.fx -= k * dx;
+                other.fy -= k * dy;
+                other.fz -= k * dz;
+            }
+            repel();
+        }
+        const f = this._force;
+        for (const {start, end, size, fx, fy, fz} of groups) {
+            for (let i = start; i < end; i++) {
+                f[3 * i] += fx / size;
+                f[3 * i + 1] += fy / size;
+                f[3 * i + 2] += fz / size;
+            }
+        }
+    }
+
+    /**
+     * Pone al día el centro y el tamaño de cada grupo, sin fuerza todavía.
+     * @param {Group[]} groups
+     * @returns {number} el lado más largo de la cuerda
+     */
+    _measureGroups(groups) {
+        const {positions: p, next} = this.knot;
+        let longest = 0;
+        for (const group of groups) {
+            const {start, end, size} = group;
+            let x = 0, y = 0, z = 0, reach = 0;
+            for (let i = start; i < end; i++) {
+                const a = 3 * i, b = 3 * next[i];
+                x += p[a] / size;
+                y += p[a + 1] / size;
+                z += p[a + 2] / size;
+                const dx = p[b] - p[a], dy = p[b + 1] - p[a + 1], dz = p[b + 2] - p[a + 2];
+                longest = Math.max(longest, dx * dx + dy * dy + dz * dz);
+            }
+            for (let a = 3 * start; a < 3 * end; a += 3) {
+                const dx = p[a] - x, dy = p[a + 1] - y, dz = p[a + 2] - z;
+                reach = Math.max(reach, dx * dx + dy * dy + dz * dz);
+            }
+            group.x = x;
+            group.y = y;
+            group.z = z;
+            group.reach = Math.sqrt(reach);
+            group.fx = group.fy = group.fz = 0;
+        }
+        return Math.sqrt(longest);
     }
 
     _addShake() {
@@ -354,8 +469,17 @@ export class Relaxer {
             for (let j = i + 1; j < n; j++) {
                 // Con los puntos medios más lejos que esto, los lados no pueden estar en rango
                 const dx = x - m[3 * j], dy = y - m[3 * j + 1], dz = z - m[3 * j + 2];
-                const near = reach + half[j];
-                if (dx * dx + dy * dy + dz * dz >= near * near) continue;
+                const near = reach + half[j], square = dx * dx + dy * dy + dz * dz;
+                if (square >= near * near) {
+                    // De un lado al siguiente, el medio avanza a lo sumo `longest`: los que no llegan a acercarse se
+                    // saltean, sin pasar a la otra curva
+                    const skipped = Math.floor((Math.sqrt(square) - reach - longest / 2) / longest - SKIP_MARGIN);
+                    if (skipped > 0) {
+                        const {start: first, count: length} = components[componentOf[j]];
+                        j = Math.min(j + skipped, first + length - 1);
+                    }
+                    continue;
+                }
                 const j2 = next[j];
                 if (j === i2 || j2 === i) continue;
                 const d = segmentDistance(p, i, i2, j, j2, contact);
@@ -553,4 +677,16 @@ export class Relaxer {
             v[a] = room;
         }
     }
+}
+
+/**
+ * Parte cada curva en grupos de vértices seguidos; el último puede tener menos.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @returns {Group[]}
+ */
+function groupsOf({components}) {
+    return components.flatMap(({start, count}) => Array.from({length: Math.ceil(count / GROUP)}, (_, g) => {
+        const from = start + g * GROUP, end = Math.min(from + GROUP, start + count);
+        return {start: from, end, size: end - from, x: 0, y: 0, z: 0, reach: 0, fx: 0, fy: 0, fz: 0};
+    }));
 }

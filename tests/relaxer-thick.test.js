@@ -1,11 +1,12 @@
-/** Cuerdas gruesas, como la cinta más ancha. */
+/** Cuerdas gruesas, como la cinta más ancha, y cuerdas largas, como las tramas grandes. */
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {KnotSession} from '../src/app/knot-session.js';
 import {Relaxer, Repulsion} from '../src/core/dynamics/relaxer.js';
 import {segmentDistance} from '../src/core/geometry/segments.js';
 import {buildKnot} from '../src/core/knots/catalog.js';
-import {findEntry} from '../src/core/knots/entries.js';
+import {plainPattern} from '../src/core/knots/celtic.js';
+import {celticEntry, findEntry} from '../src/core/knots/entries.js';
 
 /** El ancho máximo del control de la cinta, en lados. */
 const WIDEST = 3;
@@ -88,4 +89,36 @@ test('mientras engorda no se da por acomodada, y llega al grosor pedido si entra
         }
     }
     assert.ok(!session.active && apart > WIDEST - 0.1, `quedan a ${apart}`);
+});
+
+test('en una cuerda larga, la repulsión de a grupos es casi la de todos los pares', () => {
+    const knot = buildKnot(celticEntry(plainPattern('panel', 5, 4))), relaxer = new Relaxer(knot), n = knot.vertexCount;
+    for (const near of [true, false]) {
+        relaxer._force.fill(0);
+        for (let i = 0; i < n; i++) relaxer._repel(i, i + 1, n, 1, near);
+        const exact = relaxer._force.slice();
+        relaxer._force.fill(0);
+        relaxer._addGroupedRepulsion(1, near);
+        const error = Math.hypot(...exact.map((v, a) => v - relaxer._force[a])) / Math.hypot(...exact);
+        assert.ok(error > 0 && error < 0.05, `se aparta ${error}`);
+    }
+});
+
+test('saltear lados lejanos no pierde ningún apoyo', () => {
+    const knot = buildKnot(findEntry('enlace-9-3-21')), relaxer = new Relaxer(knot);
+    const {next, vertexCount: n} = knot, out = new Float64Array(5);
+    relaxer.diameter = 0.72;
+    for (let k = 0; k < 5; k++) {
+        const p = knot.positions.slice();
+        relaxer.step();
+        let closest = Infinity;
+        for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+                if (next[i] === j || next[j] === i) continue;
+                closest = Math.min(closest, segmentDistance(p, i, next[i], j, next[j], out));
+            }
+        }
+        assert.equal(relaxer.clearance, closest);
+        for (let s = 0; s < 40; s++) relaxer.step();
+    }
 });

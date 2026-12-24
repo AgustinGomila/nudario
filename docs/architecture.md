@@ -634,9 +634,10 @@ Las pruebas recorren el catálogo: comprueban el polinomio, la relajación, los 
 ## Límites conocidos
 
 - La repulsión compara todos los pares de vértices: el costo crece con el cuadrado del largo. Alcanza para los 100 a
-  200 vértices del catálogo (0,2 ms por paso en una computadora de escritorio). Un dibujo de muchos cruces tiene entre
-  300 y 450, y si las hebras están muy juntas, casi 800: se relaja igual, pero con menos pasos por cuadro. Cuerdas más
-  largas pedirían una grilla espacial o un worker.
+  200 vértices del catálogo (0,2 ms por paso en una computadora de escritorio). Desde 400 vértices, como en un dibujo de
+  muchos cruces o una trama céltica grande, las partes lejanas se calculan de a cuatro vértices: la fuerza se aparta
+  entre 1 y 4 %, y un paso lleva 1 ms con 500 vértices y 3 ms con 1250. Si no alcanza el tiempo, se dan menos pasos por
+  cuadro. La búsqueda de apoyos saltea los lados que no pueden estar cerca, y da exactamente lo mismo.
 - Con inercia de menos de 0,5 la cuerda puede vibrar sin acomodarse: su control no baja de ahí. Con 0,98 el círculo
   enredado se desenreda en unos 3700 pasos, y no en 18 000. Agitarlo no lo ayuda: con mucha fuerza casi nunca llega.
 - Con repulsión lejana algunos nudos siguen moviéndose muy despacio sin llegar a acomodarse.
