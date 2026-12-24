@@ -2,6 +2,7 @@
  * Hook PreToolUse (Bash|PowerShell): revisa el repo antes de un `git commit` de Claude.
  *
  *   - mensaje con prefijo del proyecto y sin Co-Authored-By
+ *   - formato de IDEA, por si algo cambió sin pasar por los otros hooks
  *   - sintaxis de los .js cambiados, capas y JSDoc: el hook de edición no ve lo que se cambia con scripts
  *
  * Mira todo lo modificado o nuevo, no solo el índice, porque el `git add` suele venir en el
@@ -11,10 +12,10 @@
  * bloquea.
  */
 
-import {spawnSync} from 'node:child_process';
 import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {rulesProblem, ROOT, syntaxProblem} from './checks.mjs';
+import {changedFiles, formatChanges} from './format.mjs';
 
 const PREFIXES = ['Perf', 'Fix', 'Feat', 'Docs', 'Cleanup', 'Chore'];
 
@@ -42,15 +43,21 @@ function commitMessage(commit) {
     return file && file !== '-' && existsSync(resolve(ROOT, file)) ? readFileSync(resolve(ROOT, file), 'utf8') : null;
 }
 
-function changedFiles() {
-    const list = (...args) => (spawnSync('git', ['-C', ROOT, ...args], {encoding: 'utf8'}).stdout ?? '').split('\0');
-    return [...list('diff', '-z', '--name-only', '--diff-filter=d', 'HEAD'),
-        ...list('ls-files', '-z', '--others', '--exclude-standard')].filter(Boolean);
+/** Lo formatea; si algo cambió, hay que agregarlo de nuevo al índice. Sin IDEA el commit se hace igual. */
+function formatProblem() {
+    try {
+        const files = formatChanges();
+        return files.length ? `IDEA recién reformateó ${files.join(', ')}: hacer git add y repetir el commit` : null;
+    } catch (error) {
+        process.stderr.write(`No se pudo formatear con IDEA: ${error.message}\n`);
+        return null;
+    }
 }
 
 function review(commit) {
     const problems = changedFiles().filter((f) => /\.m?js$/.test(f)).map((f) => syntaxProblem(resolve(ROOT, f)));
     problems.push(rulesProblem());
+    problems.push(formatProblem());
     const message = commitMessage(commit), subject = message?.trim().split('\n')[0].trim();
     if (/co-authored-by/i.test(message ?? commit)) {
         problems.push('El mensaje lleva Co-Authored-By: en este proyecto va sin esa línea');

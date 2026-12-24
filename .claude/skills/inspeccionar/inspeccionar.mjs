@@ -18,6 +18,7 @@ import {freemem, tmpdir} from 'node:os';
 import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
+import {findIdea} from '../../hooks/idea.mjs';
 
 const AQUI = fileURLToPath(new URL('.', import.meta.url));
 const RAIZ = resolve(AQUI, '../../..');
@@ -63,21 +64,6 @@ const RUIDO = [
 
 const {values: op} = parseArgs({options: {contra: {type: 'string'}, todo: {type: 'boolean'}}});
 const git = (args, opciones) => execFileSync('git', ['-C', RAIZ, ...args], {encoding: 'utf8', ...opciones});
-
-/** El ejecutable de la IDE más nueva. */
-function buscarIdea() {
-    if (process.env.IDEA_PATH) return process.env.IDEA_PATH;
-    const {LOCALAPPDATA, PROGRAMFILES} = process.env;
-    const carpetas = [LOCALAPPDATA && join(LOCALAPPDATA, 'Programs'), PROGRAMFILES && join(PROGRAMFILES, 'JetBrains')];
-    const encontradas = carpetas
-        .filter((carpeta) => carpeta && existsSync(carpeta))
-        .flatMap((carpeta) => readdirSync(carpeta).filter((n) => n.startsWith('IntelliJ')).map((n) => join(carpeta, n)))
-        .filter((ide) => existsSync(join(ide, 'bin/idea64.exe')) && existsSync(join(ide, 'product-info.json')))
-        .map((ide) => ({ide, version: JSON.parse(readFileSync(join(ide, 'product-info.json'), 'utf8')).version}))
-        .sort((a, b) => b.version.localeCompare(a.version, 'en', {numeric: true}));
-    if (!encontradas.length) throw new Error('No encontré IntelliJ IDEA: indicá su ejecutable en IDEA_PATH');
-    return join(encontradas[0].ide, 'bin/idea64.exe');
-}
 
 /** Copia el repo como está en el disco, con lo que todavía no se commiteó, o en una revisión. */
 function copiar(destino, revision) {
@@ -161,7 +147,7 @@ function nuevos(avisos, base) {
 const recortar = (texto, n) => (texto.length > n ? `${texto.slice(0, n)}…` : texto);
 
 async function main() {
-    const idea = buscarIdea();
+    const idea = findIdea();
     const revision = op.contra && git(['rev-parse', '--verify', `${op.contra}^{commit}`]).trim();
     const contra = revision ? `, contra ${op.contra} (${revision.slice(0, 7)})` : '';
     console.log(`${basename(dirname(dirname(idea)))}${contra}`);

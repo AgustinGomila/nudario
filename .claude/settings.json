@@ -7,7 +7,7 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-commit.mjs\"",
-            "timeout": 60
+            "timeout": 180
           }
         ]
       }
@@ -19,7 +19,17 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-edit.mjs\"",
-            "timeout": 30
+            "timeout": 180
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/format-changes.mjs\"",
+            "timeout": 180
           }
         ]
       }

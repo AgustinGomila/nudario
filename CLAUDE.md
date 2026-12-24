@@ -13,6 +13,8 @@ Leer `docs/architecture.md` antes de cambiar la relajación o las capas.
 - Sin literales sueltos: los conjuntos cerrados de valores van en una colección congelada (`Phase`, `MoveType`), los
   números con significado en una constante con su unidad, y los nombres que se comparten con la página en `ui/page.js`.
   Quedan como están los nombres del navegador (`'click'`) y la matemática evidente (`/ 2`, xyz).
+- El formato es el de IntelliJ IDEA, y los hooks de `.claude/hooks` lo aplican solos a lo que cambia (`format.mjs`). Si
+  avisan que reformatearon un archivo, leerlo de nuevo antes de editarlo.
 - Commits con prefijo `Perf:`, `Fix:`, `Feat:`, `Docs:`, `Cleanup:` o `Chore:`, sin `Co-Authored-By`.
 - Todo cambio en `core/dynamics` tiene que mantener el nudo intacto: `tests/relaxer.test.js`.
 - Los colores se definen en `styles/main.css` y el dibujo 3D los lee de ahí (`ui/theme.js`).
