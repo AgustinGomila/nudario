@@ -15,7 +15,7 @@
     "revisado": "2026-12-23",
     "respaldo": [
       "https://en.wikipedia.org/wiki/Unknot",
-      "tests/relaxer.test.js: la repulsión lejana abre el círculo enredado"
+      "tests/relaxer-shape.test.js: la repulsión lejana abre el círculo enredado"
     ]
   },
   {
@@ -846,7 +846,7 @@
     "respaldo": [
       "src/core/dynamics/relaxer.js",
       "tests/relaxer.test.js: tirar con violencia no cambia el nudo: ",
-      "tests/relaxer.test.js: con otra intensidad, otra inercia o agitado, tampoco cambia el nudo: "
+      "tests/relaxer-extremes.test.js: con otra intensidad, otra inercia o agitado, tampoco cambia el nudo: "
     ]
   },
   {

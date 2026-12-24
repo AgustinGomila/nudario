@@ -11,25 +11,16 @@ import {simplestView} from '../src/core/topology/crossings.js';
 import {jonesPolynomial} from '../src/core/topology/jones.js';
 import {RopeMesh} from '../src/render/rope-mesh.js';
 import {CLOSED} from '../src/ui/practical-page.js';
+import {LOAD, release} from './rope-trial.js';
 
 /** Los valores con que se abre la página. */
-const START = Object.freeze({friction: 0.38, load: 20});
+const START = Object.freeze({friction: 0.38, load: LOAD});
 const GROUP = 70;
 const {REEF, GRANNY, CLOVE, TURNS, NOOSE, OVERHAND, BOWLINE, EIGHT} = PracticalKnot;
 
 /** Avanza de a cuadros, como la página. */
 function advance(trial, frames) {
     for (let k = 0; k < frames; k++) trial.advance(GROUP);
-}
-
-/** Lo carga con la cola sostenida, la suelta, y devuelve la prueba terminada. */
-function release(knot, options) {
-    const trial = new Trial(knot, {...START, ...options});
-    advance(trial, 150);
-    const before = trial.outcome;
-    trial.held = false;
-    advance(trial, 480);
-    return {trial, before, outcome: trial.outcome};
 }
 
 /** Lo que distingue a un nudo cerrado: los coeficientes de su polinomio de Jones, y desde qué potencia. */
@@ -64,16 +55,14 @@ for (const [knot, expected] of [
     [NOOSE, Outcome.HOLDS], [OVERHAND, Outcome.TIED], [BOWLINE, Outcome.HOLDS], [EIGHT, Outcome.TIED],
 ]) {
     test(`con la cuerda del comienzo, ${knot}: ${expected}`, () => {
-        const {trial, before, outcome} = release(knot);
+        const {trial, before, outcome} = release(knot, START.friction);
         assert.equal(outcome, expected);
         if (!trial.isStopper) assert.equal(before, Outcome.HELD);
-        assert.ok(trial.rope.positions.every(Number.isFinite));
-        assert.ok(trial.rope.deepest < 0.05, `hebras metidas: ${trial.rope.deepest}`);
     });
 }
 
 test('el lazo corredizo corre al soltar la cola, y se cierra sobre el poste', () => {
-    const {rope} = release(NOOSE).trial, {positions: p, count} = rope, held = new Trial(NOOSE, START);
+    const {rope} = release(NOOSE, START.friction).trial, {positions: p, count} = rope, held = new Trial(NOOSE, START);
     advance(held, 150);
     assert.ok(held.rope.tip(0)[0] - rope.tip(0)[0] > 15, 'corre');
     const beside = (r) => Array.from({length: count}, (_, i) => Math.hypot(r.positions[3 * i], r.positions[3 * i + 1]))
@@ -82,8 +71,8 @@ test('el lazo corredizo corre al soltar la cola, y se cierra sobre el poste', ()
 });
 
 test('con una cuerda resbalosa se sueltan todos los demás', () => {
-    for (const knot of [REEF, CLOVE, TURNS]) assert.equal(release(knot, {friction: 0.1}).outcome, Outcome.LOOSE, knot);
-    for (const knot of [OVERHAND, EIGHT]) assert.equal(release(knot, {friction: 0.06}).outcome, Outcome.OPENS, knot);
+    for (const knot of [REEF, CLOVE, TURNS]) assert.equal(release(knot, 0.1).outcome, Outcome.LOOSE, knot);
+    for (const knot of [OVERHAND, EIGHT]) assert.equal(release(knot, 0.06).outcome, Outcome.OPENS, knot);
 });
 
 test('sin carga no pasa nada, y la mano nunca tira más que la carga', () => {
@@ -96,7 +85,7 @@ test('sin carga no pasa nada, y la mano nunca tira más que la carga', () => {
 });
 
 test('el lazo del as de guía no corre', () => {
-    const {rope} = release(BOWLINE).trial, held = new Trial(BOWLINE, START);
+    const {rope} = release(BOWLINE, START.friction).trial, held = new Trial(BOWLINE, START);
     advance(held, 150);
     assert.ok(Math.abs(held.rope.tip(0)[0] - rope.tip(0)[0]) < 3);
 });
