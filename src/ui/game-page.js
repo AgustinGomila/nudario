@@ -40,7 +40,7 @@ const CUT = 1.1;
 const TEXT = STRINGS.game;
 
 export class GamePage {
-    /** @param {Document} document — juego.html */
+    /** @param {Document} document — game.html */
     constructor(document) {
         const find = (id) => findElement(document, id);
         this._document = document;

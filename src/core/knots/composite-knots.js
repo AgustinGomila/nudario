@@ -89,7 +89,7 @@ function createEntry(parts, k) {
     const crossings = crossingsOf(parts), code = parts.map((part) => part.code).join('');
     const vertices = BASE_VERTICES + VERTICES_PER_CROSSING * crossings;
     return Object.freeze({
-        id: `suma-${parts.map(({id}) => id).join('-')}`, symbol: parts.map(({symbol}) => symbol).join(' + '),
+        id: `sum-${parts.map(({id}) => id).join('-')}`, symbol: parts.map(({symbol}) => symbol).join(' + '),
         notation: '', crossings, components: 1, order: k + 1, primes: parts.length,
         // Schubert: al sumar se pierde un puente. Todos los primos de hasta siete cruces tienen dos
         bridges: parts.length + 1, vertices, curves: () => liftDrawing(codedDrawing(code), vertices),

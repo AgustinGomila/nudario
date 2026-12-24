@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>Anudar o no anudar · Nudario</title>
+    <meta content="Un juego de nudos, contra la máquina o entre dos personas: uno anuda y el otro desanuda."
+          name="description">
+    <link href="icon.svg" rel="icon" type="image/svg+xml">
+    <link href="icons/apple-180.png" rel="apple-touch-icon">
+    <link href="manifest.webmanifest" rel="manifest">
+    <script>
+        // Antes de dibujar la página, para que no parpadee en el otro tema (ver src/ui/theme.js)
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem('nudario-theme') ?? 'auto';
+        } catch {
+        }
+        // Dentro de la app no hace falta el enlace para volver (ver src/ui/page-overlay.js)
+        if (parent !== window) document.documentElement.dataset.embedded = '';
+        // Al inglés, si se lo eligió o si el navegador no está en español (ver src/ui/language.js)
+        try {
+            const browser = navigator.language.startsWith('es') ? 'es' : 'en';
+            const language = localStorage.getItem('nudario-language') ?? browser;
+            if (parent === window && language === 'en')
+                location.replace(`en/game.html${location.search}${location.hash}`);
+        } catch {
+        }
+    </script>
+    <link href="styles/main.css" rel="stylesheet">
+    <link href="styles/panel.css" rel="stylesheet">
+    <link href="styles/dialogs.css" rel="stylesheet">
+    <link href="styles/mobile.css" rel="stylesheet">
+    <link href="styles/practical.css" rel="stylesheet">
+    <link href="styles/game.css" rel="stylesheet">
+    <script src="src/game.js" type="module"></script>
+</head>
+<body class="practical game">
+<header>
+    <p class="standalone"><a href="index.html">← Volver a Nudario</a> · <a href="encyclopedia.html">Catálogo</a> ·
+        <a href="practical-knots.html">Nudos prácticos</a> · <a href="theory.html">La teoría</a> ·
+        <a href="en/game.html" hreflang="en" lang="en">English</a></p>
+    <h1>Anudar o no anudar</h1>
+    <p>Esto es la sombra de un nudo: su diagrama, pero sin saber qué hebra pasa por arriba en cada cruce. Por turnos,
+        cada jugador elige un cruce y lo decide. Quien anuda gana si al final queda un nudo; quien desanuda, si la
+        cuerda se puede desatar hasta ser un círculo.</p>
+</header>
+
+<main>
+    <p class="error" hidden id="game-error" role="alert"></p>
+    <div class="knot-choice">
+        <fieldset class="segmented">
+            <legend>Rival</legend>
+            <label><input autocomplete="off" checked name="game-rival" type="radio"
+                          value="machine"><span>La máquina</span></label>
+            <label><input autocomplete="off" name="game-rival" type="radio"
+                          value="person"><span>Otra persona</span></label>
+        </fieldset>
+        <fieldset class="segmented" id="game-role">
+            <legend>Tu papel</legend>
+            <label><input autocomplete="off" name="game-role" type="radio"
+                          value="knot"><span>Anudar</span></label>
+            <label><input autocomplete="off" checked name="game-role" type="radio"
+                          value="unknot"><span>Desanudar</span></label>
+        </fieldset>
+        <fieldset class="segmented">
+            <legend>Empieza</legend>
+            <label><input autocomplete="off" name="game-first" type="radio"
+                          value="knot"><span>Quien anuda</span></label>
+            <label><input autocomplete="off" checked name="game-first" type="radio"
+                          value="unknot"><span>Quien desanuda</span></label>
+        </fieldset>
+        <fieldset class="segmented" id="game-level">
+            <legend>Nivel de la máquina</legend>
+            <label><input autocomplete="off" name="game-level" type="radio"
+                          value="beginner"><span>Principiante</span></label>
+            <label><input autocomplete="off" checked name="game-level" type="radio"
+                          value="middle"><span>Intermedia</span></label>
+            <label><input autocomplete="off" name="game-level" type="radio"
+                          value="perfect"><span>Perfecta</span></label>
+        </fieldset>
+    </div>
+    <fieldset class="game-boards" id="game-boards">
+        <legend>Tablero</legend>
+    </fieldset>
+    <div class="trial">
+        <svg aria-label="Tablero del juego" class="sketch" id="game-board" role="group" tabindex="-1"></svg>
+        <div class="trial-panel">
+            <div aria-live="polite" class="outcome">
+                <strong id="game-status"></strong>
+                <p id="game-detail"></p>
+            </div>
+            <div class="actions">
+                <button class="primary" id="game-play" type="button">Jugar</button>
+                <button id="game-undo" type="button">Deshacer</button>
+                <button id="game-restart" type="button">Partida nueva</button>
+            </div>
+            <div hidden id="game-final">
+                <p class="more"><a href="index.html" id="game-final-link">Ver el nudo en 3D</a></p>
+                <p class="hint">Si faltaban cruces, se completan de cualquier manera.</p>
+            </div>
+            <label class="check"><input autocomplete="off" id="game-hint" type="checkbox">
+                <span>Mostrar quién tiene ventaja</span></label>
+            <p aria-live="polite" class="advantage" id="game-hint-text"></p>
+            <p class="hint">Tocar un cruce muestra cómo quedaría; tocarlo de nuevo lo da vuelta. «Jugar» lo deja así,
+                y ya no se cambia. Con el teclado: <kbd>Tab</kbd> y <kbd>Enter</kbd>.</p>
+        </div>
+    </div>
+
+    <section>
+        <h2>Cómo se piensa</h2>
+        <p><strong>Alternar anuda.</strong> Estas sombras vienen de nudos que no se dibujan con menos cruces. Si la
+            cuerda termina alternando siempre, una vez por arriba y otra por abajo, gana quien anuda. El otro tiene
+            que romper esa alternancia.</p>
+        <p><strong>Buscar tramos sueltos.</strong> Un tramo largo que pasa siempre por arriba, o siempre por abajo, se
+            puede correr a otro lado, y así desaparecen cruces. Dos hebras que se cruzan dos veces seguidas, con la
+            misma arriba en las dos, se separan. Son los <a href="theory.html#diagrams">movimientos de
+                Reidemeister</a>.</p>
+        <p><strong>Importa quién juega último.</strong> La cantidad de cruces decide de quién es la última jugada, y
+            en la mayoría de estos tableros gana quien la hace, si nadie se equivoca.</p>
+    </section>
+    <section>
+        <h2>Quién gana si nadie se equivoca</h2>
+        <p>En cada partida, uno de los dos puede ganar siempre, haga lo que haga el otro. La máquina recorre todas las
+            posiciones posibles y sabe quién es. En el nivel «Perfecta» no se equivoca nunca; en los otros, a veces
+            juega cualquier cosa.</p>
+        <table>
+            <caption>Quién gana, según quién empiece</caption>
+            <thead>
+            <tr>
+                <th scope="col">Tablero</th>
+                <th scope="col">Empieza quien anuda</th>
+                <th scope="col">Empieza quien desanuda</th>
+            </tr>
+            </thead>
+            <tbody id="game-favorites"></tbody>
+        </table>
+        <p>En el tablero del 8₁₈, quien anuda gana aunque empiece el otro. Los autores del juego se preguntaron si
+            existía una sombra así. Will Johnson encontró una en 2011, y probó que no puede salir de un nudo racional,
+            como son todos los demás de esta página.</p>
+        <p>Para saber quién ganó se calcula el <a href="theory.html#jones">polinomio de Jones</a>. Con tan pocos
+            cruces, solo el círculo tiene polinomio 1.</p>
+        <h3>Fuentes</h3>
+        <ul>
+            <li><a href="https://arxiv.org/abs/1003.4494">A. Henrich y otros, «A Midsummer Knot’s Dream»,
+                <cite>College Mathematics Journal</cite>, 2011</a>: el juego, que en inglés se llama
+                <cite lang="en">To Knot or Not to Knot</cite>, y las primeras estrategias.
+            </li>
+            <li><a href="https://arxiv.org/abs/1107.2635">W. Johnson, <cite>The Knotting-Unknotting Game played on
+                Sums of Rational Shadows</cite>, 2011</a>: quién gana en las sombras de los nudos racionales y de sus
+                sumas.
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

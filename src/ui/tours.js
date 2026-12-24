@@ -50,7 +50,7 @@ export const TourId = Object.freeze({
  */
 export const TOURS = Object.freeze({
     [TourId.TREFOIL]: {
-        section: 'colores', steps: [
+        section: 'colors', steps: [
             step('trefoil', Topic.KNOTS),
             step('trefoil', Topic.DIAGRAMS, [ElementId.MOVES]),
             step('trefoil', Topic.DIAGRAMS, [ElementId.COLOR_ARCS]),
@@ -58,35 +58,35 @@ export const TOURS = Object.freeze({
         ],
     },
     [TourId.CIRCLE]: {
-        section: 'nudo', steps: [
+        section: 'knot', steps: [
             step('tangledCircle', Topic.DATA, [], {relaxing: false}),
             step('tangledCircle', Topic.MOTION, [], {repulsion: Repulsion.FAR}),
             step('figureEight', Topic.DATA),
         ],
     },
     [TourId.RINGS]: {
-        section: 'enlace', steps: [
+        section: 'linking', steps: [
             step('hopf', Topic.DIAGRAMS, [ElementId.SIGNS]),
             step('whitehead', Topic.DIAGRAMS, [ElementId.SIGNS]),
             step('borromean', Topic.DATA),
         ],
     },
     [TourId.FOUR]: {
-        section: 'cuatro', steps: [
+        section: 'four', steps: [
             step('trefoil', Topic.FOUR),
             step('trefoil', Topic.FOUR, [ElementId.FOUR]),
             step('trefoil', Topic.FOUR, [ElementId.UNTANGLE]),
         ],
     },
     [TourId.LOOSE]: {
-        section: 'cambiar', steps: [
+        section: 'changing', steps: [
             step('trefoil', Topic.DIAGRAMS, [ElementId.CHANGE_CROSSINGS]),
             step('cinquefoil', Topic.DIAGRAMS, [ElementId.CHANGE_CROSSINGS]),
             step('brunnianChain', Topic.KNOTS),
         ],
     },
     [TourId.SHAKE]: {
-        section: 'relajacion', steps: [
+        section: 'relaxation', steps: [
             step('tangledCircle', Topic.MOTION, [ElementId.WAVE], {numbers: LOOSENING_WAVE}),
             step('tangledCircle', Topic.MOTION, [ElementId.WAVE], {
                 repulsion: Repulsion.FAR, numbers: LOOSENING_WAVE,

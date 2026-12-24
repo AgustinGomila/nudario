@@ -67,7 +67,7 @@ export function turned(knot, angle) {
  */
 
 export class ChiralityBench {
-    /** @param {Document} document — con los elementos de teoria.html */
+    /** @param {Document} document — con los elementos de theory.html */
     constructor(document) {
         this._document = document;
         this._window = document.defaultView;

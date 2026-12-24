@@ -35,7 +35,7 @@ test('sin el poste, el constrictor es un nudo simple; cada cuerda del doble pesc
     // Por dónde se unen las puntas: lejos del nudo
     const atPost = [[-60, 40, 0], [-60, -40, 0]], above = [[60, 60, 0], [-60, 60, 0]];
     for (const [id, far, closed] of [
-        [CONSTRICTOR, atPost, 'trefoil'], [CLOVE, atPost, 'tangledCircle'], [FISHERMAN, above, 'nudo-5-1'],
+        [CONSTRICTOR, atPost, 'trefoil'], [CLOVE, atPost, 'tangledCircle'], [FISHERMAN, above, 'knot-5-1'],
     ]) {
         const knot = Knot.fromCurves([[...buildPractical(id).strands[0], ...far]], 500);
         const expected = buildKnot(findEntry(closed));

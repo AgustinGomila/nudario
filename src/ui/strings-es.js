@@ -42,8 +42,8 @@ export const SPANISH = Object.freeze({
             note: 'Parece un nudo y no lo es. Con repulsión lejana se deshace solo.'
         },
         // Los dos compuestos más simples: core/knots/composite-knots.js
-        'suma-3-1-3-1': {name: 'Nudo de la abuela', note: 'Dos tréboles iguales, atados uno a continuación del otro.'},
-        'suma-3-1-3-1e': {name: 'Nudo llano', note: 'Un trébol y su imagen en el espejo, atados en la misma cuerda.'},
+        'sum-3-1-3-1': {name: 'Nudo de la abuela', note: 'Dos tréboles iguales, atados uno a continuación del otro.'},
+        'sum-3-1-3-1e': {name: 'Nudo llano', note: 'Un trébol y su imagen en el espejo, atados en la misma cuerda.'},
     }),
     /** Por valor de Phase (app/knot-modes.js). */
     phases: Object.freeze({
@@ -179,7 +179,7 @@ export const SPANISH = Object.freeze({
         /** Por Layout: columnas y filas. */
         axes: Object.freeze({
             panel: [(n) => plural(n, 'columna', 'columnas'), (n) => plural(n, 'fila', 'filas')],
-            rueda: [(n) => plural(n, 'sector', 'sectores'), (n) => plural(n, 'anillo', 'anillos')],
+            wheel: [(n) => plural(n, 'sector', 'sectores'), (n) => plural(n, 'anillo', 'anillos')],
         }),
         /** `mark`: Mark (core/knots/celtic.js). */
         spot: (number, mark) => `Lugar ${number}: ${['cruce', 'muro parado', 'muro acostado'][mark]}`,
@@ -356,8 +356,8 @@ export const SPANISH = Object.freeze({
     turnOff: (name) => `Apagar: ${name}`,
     /** Por OverlayPage: el nombre de la página, para quien no la ve. */
     overlay: Object.freeze({
-        enciclopedia: 'Catálogo de nudos y enlaces', 'nudos-practicos': 'Nudos prácticos',
-        juego: 'Anudar o no anudar, un juego', teoria: 'La teoría detrás de los nudos',
+        encyclopedia: 'Catálogo de nudos y enlaces', 'practical-knots': 'Nudos prácticos',
+        game: 'Anudar o no anudar, un juego', theory: 'La teoría detrás de los nudos',
     }),
     /** El juego «Anudar o no anudar». `knot` y `unknot` son Role (core/games/knotting-game.js). */
     game: Object.freeze({
@@ -391,7 +391,7 @@ export const SPANISH = Object.freeze({
         error: 'No se pudo mostrar el nudo: hace falta un navegador con WebGL2.',
         /** Por PracticalKnot (core/rope/practical-knots.js). */
         knots: Object.freeze({
-            llano: {
+            reef: {
                 name: 'Nudo llano',
                 note: 'Dos medios nudos, el segundo al revés que el primero. Se usa para ceñir algo con las dos '
                     + 'puntas de una cuerda. Para unir dos cuerdas hay nudos más seguros, como la vuelta de '
@@ -403,7 +403,7 @@ export const SPANISH = Object.freeze({
                     'Cada punta sale junto a la parte firme de su propia cuerda. Así se reconoce el llano.',
                 ]),
             },
-            abuela: {
+            granny: {
                 name: 'Nudo de la abuela',
                 note: 'Un llano mal hecho: los dos medios nudos van para el mismo lado. Se parecen mucho. '
                     + 'Compará cuánto aguanta cada uno.',
@@ -414,7 +414,7 @@ export const SPANISH = Object.freeze({
                     'Parece un llano, pero las vueltas no se oponen.',
                 ]),
             },
-            ladron: {
+            thief: {
                 name: 'Nudo ladrón',
                 note: 'Parece un llano, pero las dos colas quedan en diagonal, y no del mismo lado. '
                     + 'Necesita más fricción que el llano para aguantar.',
@@ -426,7 +426,7 @@ export const SPANISH = Object.freeze({
                     + 'dos salen del mismo lado.',
                 ]),
             },
-            escota: {
+            sheet: {
                 name: 'Vuelta de escota',
                 note: 'Une dos cuerdas, también de distinto grosor. Está hecha igual que el as de guía, '
                     + 'pero con dos cuerdas. Floja, sin carga, tiende a aflojarse.',
@@ -438,7 +438,7 @@ export const SPANISH = Object.freeze({
                     'Se cruza con su propia parte firme, y queda apretada contra el seno.',
                 ]),
             },
-            pescador: {
+            fisherman: {
                 name: 'Doble pescador',
                 note: 'Une dos cuerdas: cada una se ata alrededor de la otra. Al cargarlo, los dos nudos se'
                     + ' juntan. Es de los que aguantan con menos fricción, y después cuesta mucho '
@@ -450,7 +450,7 @@ export const SPANISH = Object.freeze({
                     'La segunda hace lo mismo del otro lado. Al cargarlas, los dos nudos se juntan.',
                 ]),
             },
-            ballestrinque: {
+            clove: {
                 name: 'Ballestrinque',
                 note: 'Dos vueltas al poste que se cruzan por encima. La diagonal aprieta las dos partes de la '
                     + 'cuerda.',
@@ -476,7 +476,7 @@ export const SPANISH = Object.freeze({
                     + 'cuerda. Se aprieta tirando de las dos.',
                 ]),
             },
-            vueltas: {
+            turns: {
                 name: 'Dos vueltas al poste',
                 note: 'No es un nudo: la cuerda solo rodea el poste. Compará con el ballestrinque, que también '
                     + 'da dos vueltas.',
@@ -487,7 +487,7 @@ export const SPANISH = Object.freeze({
                     'La punta sale. Nada la aprieta: hay que sostenerla.',
                 ]),
             },
-            corredizo: {
+            noose: {
                 name: 'Lazo corredizo',
                 note: 'La punta se ata con un nudo simple alrededor de la propia cuerda, que pasa por adentro. Al '
                     + 'soltar la cola, el lazo corre hasta cerrarse sobre el poste.',
@@ -499,7 +499,7 @@ export const SPANISH = Object.freeze({
                     'Pasa por adentro de esa vuelta. La firme queda libre para correr.',
                 ]),
             },
-            simple: {
+            overhand: {
                 name: 'Nudo simple',
                 note: 'El más básico, y un tope para que la cuerda no se escape de un agujero. Se aprieta '
                     + 'tirando de las dos puntas.',
@@ -510,7 +510,7 @@ export const SPANISH = Object.freeze({
                     'Sale del lazo por encima. Se aprieta tirando de las dos puntas.',
                 ]),
             },
-            'as-de-guia': {
+            bowline: {
                 name: 'As de guía',
                 note: 'Un lazo que no se corre. La cuerda firme hace una vuelta, y la punta entra por ahí, pasa por '
                     + 'detrás de la firme y vuelve a salir por donde entró.',
@@ -523,7 +523,7 @@ export const SPANISH = Object.freeze({
                     'Vuelve a bajar por la misma vuelta. La punta queda adentro del lazo.',
                 ]),
             },
-            ocho: {
+            eight: {
                 name: 'Nudo en ocho',
                 note: 'Un tope con media vuelta más que el nudo simple, y más grande.',
                 steps: Object.freeze([
@@ -646,7 +646,7 @@ export const SPANISH = Object.freeze({
             /** Por Layout: la cuenta de las cuerdas, sin muros. */
             plain: Object.freeze({
                 panel: (columns, rows, ropes, summary) => `Sin muros, mcd(${columns}, ${rows}) = ${ropes}: ${summary}`,
-                rueda: (sectors, rings, ropes, summary) => `Sin muros, mcd(${sectors}, 2 · ${rings}) = ${ropes}: ${
+                wheel: (sectors, rings, ropes, summary) => `Sin muros, mcd(${sectors}, 2 · ${rings}) = ${ropes}: ${
                     summary}`,
             }),
             /** `before`: cuántas cuerdas había sin muros. */

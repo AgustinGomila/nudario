@@ -6,8 +6,8 @@
     <title>Nudario</title>
     <meta content="Mathematical knots in 3D: watch them relax, pull the rope and check that it never changes."
           name="description">
-    <link href="../icono.svg" rel="icon" type="image/svg+xml">
-    <link href="../iconos/apple-180.png" rel="apple-touch-icon">
+    <link href="../icon.svg" rel="icon" type="image/svg+xml">
+    <link href="../icons/apple-180.png" rel="apple-touch-icon">
     <link href="manifest.webmanifest" rel="manifest">
     <meta content="#f7f5f0" media="(prefers-color-scheme: light)" name="theme-color">
     <meta content="#1b1f25" media="(prefers-color-scheme: dark)" name="theme-color">
@@ -121,6 +121,7 @@
     <link href="../src/ui/knot-text.js" rel="modulepreload">
     <link href="../src/ui/language.js" rel="modulepreload">
     <link href="../src/ui/live-panel.js" rel="modulepreload">
+    <link href="../src/ui/old-addresses.js" rel="modulepreload">
     <link href="../src/ui/page-overlay.js" rel="modulepreload">
     <link href="../src/ui/page.js" rel="modulepreload">
     <link href="../src/ui/polynomial-text.js" rel="modulepreload">
@@ -170,11 +171,11 @@
         </button>
     </nav>
     <div class="topbar-end">
-        <a href="enciclopedia.html">Catalog</a>
-        <a class="wide-only" href="nudos-practicos.html"><span class="full-label">Practical knots</span>
+        <a href="encyclopedia.html">Catalog</a>
+        <a class="wide-only" href="practical-knots.html"><span class="full-label">Practical knots</span>
             <span class="short-label">Practical</span></a>
-        <a class="wide-only" href="juego.html">Game</a>
-        <a href="teoria.html">Theory</a>
+        <a class="wide-only" href="game.html">Game</a>
+        <a href="theory.html">Theory</a>
         <button popovertarget="help" type="button">Help</button>
         <button popovertarget="theme-choice" type="button">Theme</button>
         <button aria-label="Language" popovertarget="language-choice" type="button">
@@ -322,7 +323,7 @@
         </header>
         <p aria-live="polite" id="tour-text"></p>
         <div class="actions">
-            <a href="teoria.html" id="tour-more">Learn more in the theory</a>
+            <a href="theory.html" id="tour-more">Learn more in the theory</a>
             <button id="tour-previous" type="button">Previous</button>
             <button class="primary" id="tour-next" type="button">Next</button>
         </div>
@@ -336,7 +337,7 @@
         <p aria-live="polite" id="unknotting-text"></p>
         <div aria-label="Knots in the challenge" class="levels" id="unknotting-levels" role="group"></div>
         <div class="actions">
-            <a href="teoria.html" id="unknotting-more">In the theory</a>
+            <a href="theory.html" id="unknotting-more">In the theory</a>
             <button id="unknotting-again" type="button">Try again</button>
             <button class="primary" id="unknotting-next" type="button">Next knot</button>
         </div>
@@ -387,9 +388,9 @@
         </div>
         <h3>More knots</h3>
         <div class="tours">
-            <a href="enciclopedia.html">See the catalog</a>
-            <a href="nudos-practicos.html">Practical knots: which ones hold and which ones slip</a>
-            <a href="juego.html">To Knot or Not to Knot: a game for one or two people</a>
+            <a href="encyclopedia.html">See the catalog</a>
+            <a href="practical-knots.html">Practical knots: which ones hold and which ones slip</a>
+            <a href="game.html">To Knot or Not to Knot: a game for one or two people</a>
         </div>
         <p class="hint">All knots with up to ten crossings, links with up to nine and torus knots.</p>
     </section>
@@ -406,7 +407,7 @@
         <details class="more-info">
             <summary>Learn more</summary>
             <p>The parts of the rope push each other away. In no step do they move far enough to pass through one
-                another: that is why the knot is always the same. <a href="teoria.html#relajacion">In the theory</a></p>
+                another: that is why the knot is always the same. <a href="theory.html#relaxation">In the theory</a></p>
         </details>
         <label class="field"><span>Strength</span>
             <input aria-label="Repulsion strength" id="repulsion-strength" max="4" min="0.2" step="0.1"
@@ -436,7 +437,7 @@
                 <summary>Learn more</summary>
                 <p>The average crossings are the ones seen from every direction. The total curvature is how much the
                     rope turns: a circle makes one turn, and a knot that cannot be undone, always more than two.
-                    They are not invariants: they change with the shape. <a href="teoria.html#medidas">In the
+                    They are not invariants: they change with the shape. <a href="theory.html#measures">In the
                         theory</a></p>
             </details>
         </div>
@@ -518,7 +519,7 @@
                     <summary>Learn more</summary>
                     <p>The half twists are made before joining the ends. After that they do not change: if the knot
                         moves, the ribbon twists or coils to make up for it. “Live data” shows how much of each. <a
-                            href="teoria.html#cintas">In the theory</a></p>
+                            href="theory.html#ribbons">In the theory</a></p>
                 </details>
                 <div class="option">
                     <label class="check"><input id="marble" type="checkbox"><span>Marble</span></label>
@@ -549,7 +550,7 @@
             <details class="more-info">
                 <summary>Learn more</summary>
                 <p>Each wall shows the knot flattened along an axis, with the strand underneath cut at each crossing.
-                    The drawing changes, but not the knot or its polynomial. <a href="teoria.html#diagramas">In the
+                    The drawing changes, but not the knot or its polynomial. <a href="theory.html#diagrams">In the
                         theory</a></p>
             </details>
             <div class="dependent">
@@ -568,7 +569,7 @@
                         <summary>Learn more</summary>
                         <p>Three arcs meet at each crossing: they must be all the same or all different. If it can be
                             done from one side, it can be done from any.
-                            <a href="teoria.html#colores">In the theory</a></p>
+                            <a href="theory.html#colors">In the theory</a></p>
                     </details>
                 </div>
                 <div class="option">
@@ -580,7 +581,7 @@
                             one on top. For a knot, the sum depends on where you look from. For a link, the crossings
                             between different ropes are marked, and the sum never changes: it is twice the linking
                             number.
-                            <a href="teoria.html#enlace">In the theory</a></p>
+                            <a href="theory.html#linking">In the theory</a></p>
                     </details>
                 </div>
                 <div class="option">
@@ -591,7 +592,7 @@
                     <details class="more-info">
                         <summary>Learn more</summary>
                         <p>Here the rope does pass through itself. How many changes does it take to reach the circle?
-                            “Restart” brings back the first knot. <a href="teoria.html#cambiar">In the theory</a></p>
+                            “Restart” brings back the first knot. <a href="theory.html#changing">In the theory</a></p>
                     </details>
                 </div>
                 <div class="option">
@@ -602,7 +603,7 @@
                         <summary>Learn more</summary>
                         <p>A loop appears or comes undone (R1), a strand passes over another (R2) or over a crossing
                             (R3). They are marked where they happen, and counted across the three walls.
-                            <a href="teoria.html#diagramas">In the theory</a></p>
+                            <a href="theory.html#diagrams">In the theory</a></p>
                     </details>
                     <div class="dependent">
                         <div class="moves">
@@ -679,7 +680,7 @@
             <details class="more-info">
                 <summary>Learn more</summary>
                 <p>Every knot is the edge of many. The genus counts their holes, and only the unknotted circle has one
-                    of genus 0: a disk. <a href="teoria.html#seifert">In the theory</a></p>
+                    of genus 0: a disk. <a href="theory.html#seifert">In the theory</a></p>
             </details>
         </div>
     </section>
@@ -702,7 +703,7 @@
                 <summary>Learn more</summary>
                 <p>The knot lies on a four-dimensional sphere that rotates in two planes at once: one turn in xw and two
                     in yw. What you see is its projection to 3D.
-                    <a href="teoria.html#cuatro">In the theory</a></p>
+                    <a href="theory.html#four">In the theory</a></p>
             </details>
         </div>
         <div class="option">
@@ -715,7 +716,7 @@
             <details class="more-info">
                 <summary>Learn more</summary>
                 <p>Two stretches that would collide here pass by each other if they are at different heights in w, the
-                    fourth dimension. The color shows that height. <a href="teoria.html#cuatro">In the theory</a></p>
+                    fourth dimension. The color shows that height. <a href="theory.html#four">In the theory</a></p>
             </details>
         </div>
     </section>
@@ -726,7 +727,7 @@
         <details class="more-info">
             <summary>Learn more</summary>
             <p>They are invariants: if two knots give different values, they are different. Of these, the Alexander
-                polynomial tells the most knots apart. <a href="teoria.html#alexander">In the theory</a></p>
+                polynomial tells the most knots apart. <a href="theory.html#alexander">In the theory</a></p>
         </details>
         <dl>
             <dt>Components</dt>
@@ -751,7 +752,7 @@
                 <summary>Learn more</summary>
                 <p>The same knot on a grid, with the vertical stretches always on top. The numbers say which columns
                     each row joins, from bottom to top. A knot has many, and this is one with few arcs. <a
-                        href="teoria.html#arcos">In the theory</a></p>
+                        href="theory.html#arcs">In the theory</a></p>
             </details>
         </figure>
         <div class="actions">
@@ -763,12 +764,12 @@
 <dialog aria-label="Catalog, practical knots, game and theory" class="overlay" id="overlay">
     <header>
         <nav aria-label="Pages">
-            <a href="enciclopedia.html">Catalog</a>
-            <a href="nudos-practicos.html">Practical knots</a>
-            <a href="juego.html">Game</a>
-            <a href="teoria.html">Theory</a>
+            <a href="encyclopedia.html">Catalog</a>
+            <a href="practical-knots.html">Practical knots</a>
+            <a href="game.html">Game</a>
+            <a href="theory.html">Theory</a>
         </nav>
-        <a href="enciclopedia.html" id="overlay-apart" target="_blank">Open separately</a>
+        <a href="encyclopedia.html" id="overlay-apart" target="_blank">Open separately</a>
         <button aria-label="Close" id="overlay-close" type="button">×</button>
     </header>
     <div id="overlay-body"></div>
@@ -803,7 +804,7 @@
         <legend>Grid</legend>
         <label><input autocomplete="off" checked name="celtic-layout" type="radio" value="panel">
             <span>Regular</span></label>
-        <label><input autocomplete="off" name="celtic-layout" type="radio" value="rueda">
+        <label><input autocomplete="off" name="celtic-layout" type="radio" value="wheel">
             <span>Circular</span></label>
     </fieldset>
     <div class="grid-size">

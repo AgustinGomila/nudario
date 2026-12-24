@@ -12,8 +12,8 @@
 | `ui`     | Panel, ventanas, páginas, recorridos y textos       | `ControlPanel`, `PageOverlay`, `TourGuide`, `STRINGS`       |
 | `app`    | Unir todo, decidir cuándo simular y la dirección    | `App`, `KnotSession`, `PointerControls`, `Navigation`       |
 
-Cada ventana tiene su clase en `ui`: `AlexanderDialog`, `DrawingDialog` y `ExportDialog`. Las páginas `teoria.html`,
-`enciclopedia.html`, `nudos-practicos.html` y `juego.html` arrancan con `src/theory.js`, `src/encyclopedia.js`,
+Cada ventana tiene su clase en `ui`: `AlexanderDialog`, `DrawingDialog` y `ExportDialog`. Las páginas `theory.html`,
+`encyclopedia.html`, `practical-knots.html` y `game.html` arrancan con `src/theory.js`, `src/encyclopedia.js`,
 `src/practical.js` y `src/game.js`, y no usan la capa `app`.
 
 `KnotSession` concentra las reglas de uso sin DOM ni WebGL, para poder probarlas en Node. Lo que el nudo está haciendo
@@ -202,7 +202,7 @@ Con el nudo quieto, dibujar lo mismo en cada cuadro gastaba batería. `App._draw
   cambie el dibujo hay que sumarla ahí.
 - Lo que se modifica en el lugar no se puede comparar: `KnotSurface` cuenta los cambios de su malla (`changes`), y
   `KnotRenderer`, las veces que se perdió la placa de video (`losses`).
-- `quieto.js`, en la skill, comprueba que en pausa no se dibuje y que cada cambio sí.
+- `cases/idle.js`, en la skill `test-app`, comprueba que en pausa no se dibuje y que cada cambio sí.
 
 ## Girar el nudo o la vista
 
@@ -254,22 +254,24 @@ recorrido, el nudo y las opciones que hacen falta; los textos están en `STRINGS
 - Un paso puede elegir también los controles deslizantes (`numbers`). Los de «¿Se puede desatar sacudiéndolo?» están
   medidos: a los 4000 pasos el círculo enredado tiene la mitad de los cruces promedio que sin pulsos. Solos no terminan
   de abrirlo; con la repulsión lejana, unos 1500 pasos más alcanzan.
-- `recorridos.js`, en la skill, comprueba que en cada paso se vea lo que dice su texto.
+- `cases/tours.js`, en la skill `test-app`, comprueba que en cada paso se vea lo que dice su texto.
 
 ## Páginas sobre el simulador
 
 El catálogo, los nudos prácticos, el juego y la teoría son páginas completas, que se pueden abrir solas. Desde la app,
 `PageOverlay` las muestra en un marco dentro de una ventana, y sigue los enlaces entre ellas sin salir. Mientras tanto
-la app no simula ni dibuja, así que el nudo queda como estaba. `Navigation` mantiene la dirección: `#nudo-8-5`,
-`#enciclopedia`, `#teoria/colores`.
+la app no simula ni dibuja, así que el nudo queda como estaba. `Navigation` mantiene la dirección: `#knot-8-5`,
+`#encyclopedia`, `#theory/colors`.
 
+- Las direcciones viejas estaban en español (`#nudo-8-5`, `teoria.html#colores`), y hay enlaces compartidos con ellas.
+  `ui/old-addresses.js` las traduce: las del simulador, al abrirlas, y las de páginas que ya no están, desde `404.html`.
 - Abrir la ventana suma un paso al historial, y «Atrás» la cierra. Moverse adentro no suma otros.
 - Volver a la dirección del nudo que ya está no lo carga de nuevo: perdería su forma.
 - El tema elegido llega a las páginas abiertas con el evento `storage` (`watchTheme`).
 
 ## Nudos prácticos
 
-`nudos-practicos.html` muestra nudos con puntas, de los que se atan para sujetar algo: `PracticalPage` dibuja con
+`practical-knots.html` muestra nudos con puntas, de los que se atan para sujetar algo: `PracticalPage` dibuja con
 `RopeRenderer` lo que simula `core/rope`. No comparte nada con `core/dynamics`. La relajación conserva el nudo pase lo
 que pase; acá la gracia es que pueda soltarse, y eso depende de fuerzas, velocidad y fricción.
 
@@ -314,7 +316,7 @@ que pase; acá la gracia es que pueda soltarse, y eso depende de fuerzas, veloci
 
 ## Trenzas
 
-`core/knots/braid.js` tiene las reglas: el id (`trenza-3-aBaB`, una letra por cruce), qué cuerdas quedan al cerrarla,
+`core/knots/braid.js` tiene las reglas: el id (`braid-3-aBaB`, una letra por cruce), qué cuerdas quedan al cerrarla,
 sus cruces y sus curvas. `BraidBench` es el banco de la teoría, y `braidEntry` la abre en la app como a un dibujo,
 después de comprobar que la cuerda en 3D sea el mismo nudo.
 
@@ -324,7 +326,7 @@ después de comprobar que la cuerda en 3D sea el mismo nudo.
 
 ## El juego
 
-`juego.html` es «Anudar o no anudar» (*To Knot or Not to Knot*, de Henrich y otros, 2010). Las reglas y la máquina están
+`game.html` es «Anudar o no anudar» (*To Knot or Not to Knot*, de Henrich y otros, 2010). Las reglas y la máquina están
 en `core/games/knotting-game.js`, sin DOM; `GamePage` dibuja y junta los toques.
 
 - Una posición es un número en base 3, con una cifra por cruce: sin decidir, o resuelto de una de dos maneras. `solve`
@@ -341,7 +343,7 @@ en `core/games/knotting-game.js`, sin DOM; `GamePage` dibuja y junta los toques.
 
 ## Página de teoría
 
-`teoria.html` lleva el texto y las fórmulas (en MathML); `src/theory.js` arma con `TheoryPage` lo que se puede calcular:
+`theory.html` lleva el texto y las fórmulas (en MathML); `src/theory.js` arma con `TheoryPage` lo que se puede calcular:
 los diagramas y las tablas salen del catálogo, así que no pueden contradecir a la app. No usa la capa `app` ni WebGL.
 `ColoringBench` controla la regla de los tres colores en cada cruce, sobre el mismo `DiagramSvg` del polinomio paso a
 paso.
@@ -356,8 +358,8 @@ cruces.
 
 ## Catálogo
 
-En la página se llama «Catálogo». El archivo, la dirección y el código conservan el nombre anterior, `enciclopedia` y
-`encyclopedia`, para no romper los enlaces ya compartidos. `core/knots/catalog.js` es otra cosa: los once del panel.
+En la página se llama «Catálogo». El archivo, la dirección y el código conservan el nombre anterior, `encyclopedia`:
+`core/knots/catalog.js` es otra cosa, los del panel.
 
 Tiene tres categorías: los nudos de hasta diez cruces, primos y compuestos (`composite-knots.js`), los enlaces primos de
 hasta nueve, y los tóricos (`torus-knots.js`). `core/knots/encyclopedia.js` no guarda datos calculados: solo la notación
@@ -395,7 +397,7 @@ largo.
 ## Dibujar e identificar
 
 `core/knots/drawing.js` convierte un trazo en una curva cerrada, busca los cruces y los alterna. El dibujo entero va en
-su id (`dibujo-<puntos>-<cruces>`), y por eso en la dirección: no se guarda nada. `entries.js` lo pasa a 3D subiendo y
+su id (`drawing-<puntos>-<cruces>`), y por eso en la dirección: no se guarda nada. `entries.js` lo pasa a 3D subiendo y
 bajando la cuerda en cada cruce, y comprueba que el resultado tenga los mismos polinomios que el dibujo.
 
 `identify.js` compara los polinomios de Alexander y de Jones con los del catálogo. En un enlace, el sentido de las
@@ -413,7 +415,7 @@ cuerdas que no se cruza con el resto se identifica aparte.
 
 `core/knots/celtic.js` arma una trama: sobre una grilla, recta o en rueda, cada lugar es un cruce, un muro parado o uno
 acostado. Sigue las hebras en diagonal hasta que se cierran y da un `Drawing`, el mismo de los dibujos a mano, que
-`entries.js` pasa a 3D e identifica igual. La trama entera va en su id: `celtico-<grilla>-<columnas>x<filas>-<lugares>`.
+`entries.js` pasa a 3D e identifica igual. La trama entera va en su id: `celtic-<grilla>-<columnas>x<filas>-<lugares>`.
 
 - Qué hebra va por arriba sale de la fila del lugar y no de recorrer la cuerda: por eso siempre alterna.
 - `LIMITS` pone el tamaño máximo, 38 cruces. Con 40, los coeficientes de Alexander ya no entran en su módulo y el
@@ -615,7 +617,7 @@ en la ayuda. En iPhone no puede haber un botón, así que ahí se explica cómo.
   compilación habría que cambiar un número de versión en cada commit, y olvidarlo dejaría a todos en la versión vieja.
 - La copia se renueva entera cada vez que se abre la app, o no se renueva: los módulos de dos versiones no se mezclan.
 - Se registra solo con https. Al desarrollar, lo que se ve es siempre lo del disco.
-- Los PNG de `iconos/` salen de `icono.svg`. `512-recortable` y `apple-180` llevan el fondo de `--stage` y margen,
+- Los PNG de `icons/` salen de `icon.svg`. `512-maskable` y `apple-180` llevan el fondo de `--stage` y margen,
   porque el celular les recorta los bordes: el dibujo ocupa el 62 % y el 76 %.
 
 Al sumar o quitar un archivo de la app hay que actualizar `FILES` en `sw.js`: lo comprueba `tests/offline.test.js`.

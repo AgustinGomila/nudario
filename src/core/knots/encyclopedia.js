@@ -17,7 +17,7 @@ import {conway} from './tangles.js';
 
 /**
  * @typedef {Object} EncyclopediaEntry
- * @property {string} id — «nudo-8-5» o «enlace-7-2-6»: cruces, cuerdas si es un enlace, y orden
+ * @property {string} id — «knot-8-5» o «link-7-2-6»: cruces, cuerdas si es un enlace, y orden
  * @property {string} symbol — notación de Alexander–Briggs / Rolfsen
  * @property {string} notation — de Conway; vacía si no se la conoce
  * @property {number} crossings — la menor cantidad posible
@@ -97,7 +97,7 @@ function createEntry(crossings, components, order, notation, curves, crossingLis
     const vertices = BASE_VERTICES + VERTICES_PER_CROSSING * crossings;
     const symbol = `${crossings}${components > 1 ? superscript(components) : ''}${subscript(order)}`;
     return Object.freeze({
-        id: components > 1 ? `enlace-${crossings}-${components}-${order}` : `nudo-${crossings}-${order}`,
+        id: components > 1 ? `link-${crossings}-${components}-${order}` : `knot-${crossings}-${order}`,
         symbol, notation, crossings, components, order, primes: crossings === 0 ? 0 : 1,
         bridges: crossings === 0 ? 1 : bridgesOf(notation, components), vertices, curves: () => curves(vertices),
         crossingList, round: crossingList !== null, chiral: CHIRAL.includes(symbol),

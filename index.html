@@ -6,8 +6,8 @@
     <title>Nudario</title>
     <meta content="Nudos matemáticos en 3D: miralos relajarse, tirá de la cuerda y comprobá que son siempre el mismo."
           name="description">
-    <link href="icono.svg" rel="icon" type="image/svg+xml">
-    <link href="iconos/apple-180.png" rel="apple-touch-icon">
+    <link href="icon.svg" rel="icon" type="image/svg+xml">
+    <link href="icons/apple-180.png" rel="apple-touch-icon">
     <link href="manifest.webmanifest" rel="manifest">
     <meta content="#f7f5f0" media="(prefers-color-scheme: light)" name="theme-color">
     <meta content="#1b1f25" media="(prefers-color-scheme: dark)" name="theme-color">
@@ -128,6 +128,7 @@
     <link href="src/ui/knot-text.js" rel="modulepreload">
     <link href="src/ui/language.js" rel="modulepreload">
     <link href="src/ui/live-panel.js" rel="modulepreload">
+    <link href="src/ui/old-addresses.js" rel="modulepreload">
     <link href="src/ui/page-overlay.js" rel="modulepreload">
     <link href="src/ui/page.js" rel="modulepreload">
     <link href="src/ui/polynomial-text.js" rel="modulepreload">
@@ -177,11 +178,11 @@
         </button>
     </nav>
     <div class="topbar-end">
-        <a href="enciclopedia.html">Catálogo</a>
-        <a class="wide-only" href="nudos-practicos.html"><span class="full-label">Nudos prácticos</span>
+        <a href="encyclopedia.html">Catálogo</a>
+        <a class="wide-only" href="practical-knots.html"><span class="full-label">Nudos prácticos</span>
             <span class="short-label">Prácticos</span></a>
-        <a class="wide-only" href="juego.html">Juego</a>
-        <a href="teoria.html">Teoría</a>
+        <a class="wide-only" href="game.html">Juego</a>
+        <a href="theory.html">Teoría</a>
         <button popovertarget="help" type="button">Ayuda</button>
         <button popovertarget="theme-choice" type="button">Tema</button>
         <button aria-label="Idioma" popovertarget="language-choice" type="button">
@@ -328,7 +329,7 @@
         </header>
         <p aria-live="polite" id="tour-text"></p>
         <div class="actions">
-            <a href="teoria.html" id="tour-more">Saber más en la teoría</a>
+            <a href="theory.html" id="tour-more">Saber más en la teoría</a>
             <button id="tour-previous" type="button">Anterior</button>
             <button class="primary" id="tour-next" type="button">Siguiente</button>
         </div>
@@ -342,7 +343,7 @@
         <p aria-live="polite" id="unknotting-text"></p>
         <div aria-label="Nudos del desafío" class="levels" id="unknotting-levels" role="group"></div>
         <div class="actions">
-            <a href="teoria.html" id="unknotting-more">En la teoría</a>
+            <a href="theory.html" id="unknotting-more">En la teoría</a>
             <button id="unknotting-again" type="button">Otra vez</button>
             <button class="primary" id="unknotting-next" type="button">Siguiente nudo</button>
         </div>
@@ -393,9 +394,9 @@
         </div>
         <h3>Más nudos</h3>
         <div class="tours">
-            <a href="enciclopedia.html">Ver el catálogo</a>
-            <a href="nudos-practicos.html">Nudos prácticos: cuáles aguantan y cuáles se corren</a>
-            <a href="juego.html">Anudar o no anudar: un juego para una o dos personas</a>
+            <a href="encyclopedia.html">Ver el catálogo</a>
+            <a href="practical-knots.html">Nudos prácticos: cuáles aguantan y cuáles se corren</a>
+            <a href="game.html">Anudar o no anudar: un juego para una o dos personas</a>
         </div>
         <p class="hint">Todos los nudos de hasta diez cruces, los enlaces de hasta nueve y los tóricos.</p>
     </section>
@@ -412,7 +413,7 @@
         <details class="more-info">
             <summary>Saber más</summary>
             <p>Las partes de la cuerda se empujan entre sí. En ningún paso avanzan tanto como
-                para atravesarse: por eso el nudo es siempre el mismo. <a href="teoria.html#relajacion">En la
+                para atravesarse: por eso el nudo es siempre el mismo. <a href="theory.html#relaxation">En la
                     teoría</a></p>
         </details>
         <label class="field"><span>Intensidad</span>
@@ -443,7 +444,7 @@
                 <summary>Saber más</summary>
                 <p>Los cruces promedio son los que se ven desde todas las direcciones. La curvatura total es cuánto
                     gira la cuerda: un círculo da una vuelta, y un nudo que no se deshace, siempre más de dos. No
-                    son invariantes: cambian con la forma. <a href="teoria.html#medidas">En la teoría</a></p>
+                    son invariantes: cambian con la forma. <a href="theory.html#measures">En la teoría</a></p>
             </details>
         </div>
         <div class="option">
@@ -525,7 +526,7 @@
                     <summary>Saber más</summary>
                     <p>Los medios giros se dan antes de unir las puntas. Después no cambian: si el nudo se mueve, la
                         cinta se tuerce o se enrosca para compensar. En «Datos en vivo» se ve cuánto de cada cosa. <a
-                            href="teoria.html#cintas">En la teoría</a></p>
+                            href="theory.html#ribbons">En la teoría</a></p>
                 </details>
                 <div class="option">
                     <label class="check"><input id="marble" type="checkbox"><span>Canica</span></label>
@@ -556,7 +557,7 @@
             <details class="more-info">
                 <summary>Saber más</summary>
                 <p>Cada pared muestra el nudo aplastado sobre un eje, con la hebra de abajo cortada
-                    en cada cruce. Cambia el dibujo, pero no el nudo ni su polinomio. <a href="teoria.html#diagramas">En
+                    en cada cruce. Cambia el dibujo, pero no el nudo ni su polinomio. <a href="theory.html#diagrams">En
                         la teoría</a></p>
             </details>
             <div class="dependent">
@@ -576,7 +577,7 @@
                         <summary>Saber más</summary>
                         <p>En cada cruce se tocan tres arcos: tienen que ser todos iguales o todos
                             distintos. Si se puede desde un lado, se puede desde cualquiera.
-                            <a href="teoria.html#colores">En la teoría</a></p>
+                            <a href="theory.html#colors">En la teoría</a></p>
                     </details>
                 </div>
                 <div class="option">
@@ -587,7 +588,7 @@
                         <p>Siguiendo las flechas, es + si la de abajo pasa de la derecha a la izquierda de
                             la de arriba. En un nudo la suma depende de dónde se mire. En un enlace se marcan los
                             cruces entre cuerdas distintas, y la suma nunca cambia: es el doble del número de enlace.
-                            <a href="teoria.html#enlace">En la teoría</a></p>
+                            <a href="theory.html#linking">En la teoría</a></p>
                     </details>
                 </div>
                 <div class="option">
@@ -598,7 +599,7 @@
                     <details class="more-info">
                         <summary>Saber más</summary>
                         <p>Acá la cuerda sí se atraviesa. ¿Cuántos cambios hacen falta para llegar al círculo? Con
-                            «Reiniciar» vuelve el nudo del comienzo. <a href="teoria.html#cambiar">En la
+                            «Reiniciar» vuelve el nudo del comienzo. <a href="theory.html#changing">En la
                                 teoría</a></p>
                     </details>
                 </div>
@@ -610,7 +611,7 @@
                         <summary>Saber más</summary>
                         <p>Un rulo aparece o se deshace (R1), una hebra pasa sobre otra (R2) o pasa sobre
                             un cruce (R3). Se marcan donde ocurren, y se cuentan los de las tres paredes.
-                            <a href="teoria.html#diagramas">En la teoría</a></p>
+                            <a href="theory.html#diagrams">En la teoría</a></p>
                     </details>
                     <div class="dependent">
                         <div class="moves">
@@ -687,7 +688,7 @@
             <details class="more-info">
                 <summary>Saber más</summary>
                 <p>Todo nudo es el borde de muchas. El género cuenta sus agujeros, y solo el círculo
-                    sin nudo tiene una de género 0: un disco. <a href="teoria.html#seifert">En la teoría</a></p>
+                    sin nudo tiene una de género 0: un disco. <a href="theory.html#seifert">En la teoría</a></p>
             </details>
         </div>
     </section>
@@ -710,7 +711,7 @@
                 <summary>Saber más</summary>
                 <p>El nudo se apoya en una esfera de cuatro dimensiones, que gira en dos planos a la
                     vez: una vuelta en xw y dos en yw. Lo que se ve es su proyección en 3D.
-                    <a href="teoria.html#cuatro">En la teoría</a></p>
+                    <a href="theory.html#four">En la teoría</a></p>
             </details>
         </div>
         <div class="option">
@@ -723,7 +724,7 @@
             <details class="more-info">
                 <summary>Saber más</summary>
                 <p>Dos tramos que acá chocarían pasan uno al lado del otro si están a distinta altura
-                    en w, la cuarta dimensión. El color muestra esa altura. <a href="teoria.html#cuatro">En la
+                    en w, la cuarta dimensión. El color muestra esa altura. <a href="theory.html#four">En la
                         teoría</a></p>
             </details>
         </div>
@@ -735,7 +736,7 @@
         <details class="more-info">
             <summary>Saber más</summary>
             <p>Son invariantes: si dos nudos dan distinto, son distintos. El polinomio de Alexander es el
-                que más distingue de estos. <a href="teoria.html#alexander">En la teoría</a></p>
+                que más distingue de estos. <a href="theory.html#alexander">En la teoría</a></p>
         </details>
         <dl>
             <dt>Componentes</dt>
@@ -760,7 +761,7 @@
                 <summary>Saber más</summary>
                 <p>El mismo nudo en una grilla, con los tramos verticales siempre por arriba. Los números dicen qué
                     columnas une cada fila, de abajo hacia arriba. Un nudo tiene muchas, y esta es una con pocos
-                    arcos. <a href="teoria.html#arcos">En la teoría</a></p>
+                    arcos. <a href="theory.html#arcs">En la teoría</a></p>
             </details>
         </figure>
         <div class="actions">
@@ -772,12 +773,12 @@
 <dialog aria-label="Catálogo, nudos prácticos, juego y teoría" class="overlay" id="overlay">
     <header>
         <nav aria-label="Páginas">
-            <a href="enciclopedia.html">Catálogo</a>
-            <a href="nudos-practicos.html">Nudos prácticos</a>
-            <a href="juego.html">Juego</a>
-            <a href="teoria.html">Teoría</a>
+            <a href="encyclopedia.html">Catálogo</a>
+            <a href="practical-knots.html">Nudos prácticos</a>
+            <a href="game.html">Juego</a>
+            <a href="theory.html">Teoría</a>
         </nav>
-        <a href="enciclopedia.html" id="overlay-apart" target="_blank">Abrir aparte</a>
+        <a href="encyclopedia.html" id="overlay-apart" target="_blank">Abrir aparte</a>
         <button aria-label="Cerrar" id="overlay-close" type="button">×</button>
     </header>
     <div id="overlay-body"></div>
@@ -812,7 +813,7 @@
         <legend>Grilla</legend>
         <label><input autocomplete="off" checked name="celtic-layout" type="radio" value="panel">
             <span>Regular</span></label>
-        <label><input autocomplete="off" name="celtic-layout" type="radio" value="rueda">
+        <label><input autocomplete="off" name="celtic-layout" type="radio" value="wheel">
             <span>Circular</span></label>
     </fieldset>
     <div class="grid-size">

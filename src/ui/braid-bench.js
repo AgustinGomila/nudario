@@ -17,7 +17,7 @@ const REACH = 0.5;
 const TEXT = STRINGS.theory.braidBench;
 
 export class BraidBench {
-    /** @param {Document} document — con los elementos de teoria.html */
+    /** @param {Document} document — con los elementos de theory.html */
     constructor(document) {
         const find = (id) => findElement(document, id);
         this._document = document;

@@ -53,7 +53,7 @@ export const VIEWS = Object.freeze({
  * las una.
  */
 export const CLOSED = Object.freeze({
-    [PracticalKnot.REEF]: 'suma-3-1-3-1e', [PracticalKnot.GRANNY]: 'suma-3-1-3-1', [PracticalKnot.OVERHAND]: 'trefoil',
+    [PracticalKnot.REEF]: 'sum-3-1-3-1e', [PracticalKnot.GRANNY]: 'sum-3-1-3-1', [PracticalKnot.OVERHAND]: 'trefoil',
     [PracticalKnot.EIGHT]: 'figureEight',
 });
 
@@ -66,7 +66,7 @@ const TYING_RADIUS = Object.freeze({[PracticalKnot.OVERHAND]: 24});
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 
 export class PracticalPage {
-    /** @param {Document} document — nudos-practicos.html */
+    /** @param {Document} document — practical-knots.html */
     constructor(document) {
         this._document = document;
         this._window = document.defaultView;

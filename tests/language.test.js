@@ -6,7 +6,7 @@ import {Language, LANGUAGE_KEY, pageLanguage} from '../src/ui/language.js';
 import {STRINGS, TRANSLATIONS} from '../src/ui/strings.js';
 
 const ROOT = new URL('../', import.meta.url);
-const PAGES = ['index.html', 'teoria.html', 'enciclopedia.html', 'nudos-practicos.html', 'juego.html'];
+const PAGES = ['index.html', 'theory.html', 'encyclopedia.html', 'practical-knots.html', 'game.html'];
 const read = (path) => readFileSync(new URL(path, ROOT), 'utf8');
 /** Letras y signos que el inglés no usa; «Español» es el nombre del enlace. */
 const SPANISH_ONLY = /[áéíóúñ¿¡«»]/i;

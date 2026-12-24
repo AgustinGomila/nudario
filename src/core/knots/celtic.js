@@ -5,14 +5,14 @@
  * borde rebotan, y en los de adentro se cruzan con otra, o rebotan las dos si hay un muro. Arriba y abajo se alternan
  * solos, según la fila: por eso el resultado es siempre un diagrama alternante.
  *
- * Toda la trama entra en su id («celtico-…»), como la de un dibujo a mano.
+ * Toda la trama entra en su id («celtic-…»), como la de un dibujo a mano.
  */
 
 import {BOARD} from './drawing.js';
 import {gcd} from './generators.js';
 
 /** PANEL: la grilla regular. WHEEL: la misma, cerrada en un anillo. @enum {string} */
-export const Layout = Object.freeze({PANEL: 'panel', WHEEL: 'rueda'});
+export const Layout = Object.freeze({PANEL: 'panel', WHEEL: 'wheel'});
 
 /** Qué hay en un lugar. UPRIGHT: un muro parado, o hacia el centro. FLAT: uno acostado, o a lo largo del anillo. */
 export const Mark = Object.freeze({CROSSING: 0, UPRIGHT: 1, FLAT: 2});
@@ -31,7 +31,7 @@ const SAMPLES = 8;
 /** Lo que ocupa el dibujo, respecto del lado del cuadro, y el hueco más chico de una rueda, respecto de su radio. */
 const FILL = 0.92, MIN_HOLE = 0.25;
 
-const FORMAT = /^celtico-(panel|rueda)-(\d{1,2})x(\d)-([012]*)$/;
+const FORMAT = /^celtic-(panel|wheel)-(\d{1,2})x(\d)-([012]*)$/;
 
 /**
  * @typedef {Object} CelticPattern
@@ -120,7 +120,7 @@ export const plainStrandCount = ({layout, columns, rows}) => (
     gcd(columns, layout === Layout.WHEEL ? 2 * rows : rows));
 
 /** @param {CelticPattern} pattern */
-export const celticId = ({layout, columns, rows, marks}) => `celtico-${layout}-${columns}x${rows}-${marks.join('')}`;
+export const celticId = ({layout, columns, rows, marks}) => `celtic-${layout}-${columns}x${rows}-${marks.join('')}`;
 
 /**
  * @param {string} id

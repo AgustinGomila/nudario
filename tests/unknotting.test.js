@@ -11,9 +11,9 @@ import {findCrossings} from '../src/core/topology/crossings.js';
 
 const AXIS_COUNT = 3, SETTLE_STEPS = 800;
 /** Tóricos: por dónde se baja hasta el círculo, de a un cambio. */
-const ROUTES = {cinquefoil: ['3₁', '0₁'], 'nudo-7-1': ['5₁', '3₁', '0₁'], torus34: ['5₁', '3₁', '0₁']};
+const ROUTES = {cinquefoil: ['3₁', '0₁'], 'knot-7-1': ['5₁', '3₁', '0₁'], torus34: ['5₁', '3₁', '0₁']};
 /** Sus vueltas a lo largo y a lo ancho del toro. */
-const WINDINGS = {cinquefoil: [2, 5], 'nudo-7-1': [2, 7], torus34: [3, 4]};
+const WINDINGS = {cinquefoil: [2, 5], 'knot-7-1': [2, 7], torus34: [3, 4]};
 const CIRCLE = '0₁';
 
 /** Cambia, en alguna pared, un cruce que lleve al nudo pedido. */

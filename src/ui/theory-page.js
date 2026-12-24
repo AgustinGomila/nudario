@@ -1,4 +1,4 @@
-/** TheoryPage — Las figuras y tablas de teoria.html, calculadas con el mismo código que la app. */
+/** TheoryPage — Las figuras y tablas de theory.html, calculadas con el mismo código que la app. */
 
 import {buildKnot, CATALOG, catalogEntry} from '../core/knots/catalog.js';
 import {ENCYCLOPEDIA} from '../core/knots/encyclopedia.js';

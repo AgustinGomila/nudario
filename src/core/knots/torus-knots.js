@@ -36,7 +36,7 @@ export const TORUS_KNOTS = Object.freeze(Array.from({length: MOST_TURNS - 1}, (_
 function createEntry(p, q) {
     const crossings = q * (p - 1);
     return Object.freeze({
-        id: `toro-${p}-${q}`, symbol: `T(${p}, ${q})`, notation: '', crossings, components: gcd(p, q), order: q,
+        id: `torus-${p}-${q}`, symbol: `T(${p}, ${q})`, notation: '', crossings, components: gcd(p, q), order: q,
         primes: 1, bridges: p, vertices: BASE_VERTICES + VERTICES_PER_CROSSING * crossings, curves: () => torus(p, q),
         crossingList: null, round: true, chiral: false, known: null, torus: [p, q], same: SAME[`${p}-${q}`] ?? null,
     });

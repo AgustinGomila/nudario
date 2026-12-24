@@ -167,9 +167,9 @@ test('lo que se dice de cada dibujo', () => {
 
 test('una dirección mal escrita no es de ningún nudo', () => {
     const id = drawingId(draw(stroke(trefoil)));
-    for (const wrong of ['', 'dibujo-', 'dibujo--', `${id}1`, id.slice(0, -1), id.replace('dibujo-', 'dibujo-zz'),
+    for (const wrong of ['', 'drawing-', 'drawing--', `${id}1`, id.slice(0, -1), id.replace('drawing-', 'drawing-zz'),
         id.replace(/-[01]+$/, ''),
-        `dibujo-${'zzzz'.repeat(8)}-`, `dibujo-${'0000'.repeat(8)}-1`, `dibujo-${'0a0b'.repeat(5000)}-`]) {
+        `drawing-${'zzzz'.repeat(8)}-`, `drawing-${'0000'.repeat(8)}-1`, `drawing-${'0a0b'.repeat(5000)}-`]) {
         assert.equal(findEntry(wrong), null, wrong.slice(0, 60));
     }
     assert.ok(findEntry(id));

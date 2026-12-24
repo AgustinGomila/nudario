@@ -1,7 +1,7 @@
 /**
  * drawing.js — Un nudo dibujado a mano: curvas cerradas en el plano, y en cada cruce, cuál pasa por arriba.
  *
- * Todo el dibujo entra en su id («dibujo-…»), que va en la dirección de la página: así se lo comparte, se vuelve a él
+ * Todo el dibujo entra en su id («drawing-…»), que va en la dirección de la página: así se lo comparte, se vuelve a él
  * con «Atrás» y se lo reinicia como a cualquier otro nudo, sin guardar nada.
  */
 
@@ -25,10 +25,10 @@ const SMOOTHING = 5;
 /** Media altura entre las dos hebras de un cruce, en lados de la cuerda ya armada. */
 const LIFT = 0.6;
 
-const PREFIX = 'dibujo-';
+const PREFIX = 'drawing-';
 /** Cada coordenada, con dos cifras en base 36. */
 const RADIX = 36, DIGITS = 2;
-const FORMAT = /^dibujo-((?:[0-9a-z]{4})+(?:\.(?:[0-9a-z]{4})+)*)-([01]*)$/;
+const FORMAT = /^drawing-((?:[0-9a-z]{4})+(?:\.(?:[0-9a-z]{4})+)*)-([01]*)$/;
 /** Una dirección más larga no salió de acá. */
 const MAX_ID = 8000;
 

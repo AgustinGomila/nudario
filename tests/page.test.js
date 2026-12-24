@@ -37,8 +37,8 @@ import {ColorProperty, STORAGE_KEY, ThemeChoice} from '../src/ui/theme.js';
 import {TourId, TOURS} from '../src/ui/tours.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const html = read('index.html'), theory = read('teoria.html'), encyclopedia = read('enciclopedia.html');
-const practical = read('nudos-practicos.html'), game = read('juego.html');
+const html = read('index.html'), theory = read('theory.html'), encyclopedia = read('encyclopedia.html');
+const practical = read('practical-knots.html'), game = read('game.html');
 const mainCss = read('styles/main.css');
 /** Las hojas de estilos de una página, en orden. */
 const sheetsOf = (page) => [...page.matchAll(/<link href="(?:\.\.\/)?styles\/([\w-]+)\.css" rel="stylesheet">/g)]
@@ -50,8 +50,8 @@ test('cada página carga las hojas en el mismo orden, y la de pantallas angostas
     const all = sheetsOf(html);
     assert.deepEqual([all[0], all.at(-1)], ['main', 'mobile']);
     for (const [name, own] of Object.entries({
-        'index.html': [], 'teoria.html': ['theory'], 'enciclopedia.html': ['encyclopedia'],
-        'nudos-practicos.html': ['practical'], 'juego.html': ['practical', 'game'],
+        'index.html': [], 'theory.html': ['theory'], 'encyclopedia.html': ['encyclopedia'],
+        'practical-knots.html': ['practical'], 'game.html': ['practical', 'game'],
     })) {
         for (const folder of ['', 'en/']) {
             const sheets = sheetsOf(read(folder + name)), shared = sheets.slice(0, sheets.length - own.length);
@@ -86,7 +86,7 @@ test('cada tema de la barra tiene su panel, y uno solo está a la vista', () => 
 });
 
 test('cada «Saber más» lleva a una sección de la teoría', () => {
-    const targets = [...html.matchAll(/href="teoria\.html#([^"]*)"/g)].map(([, id]) => id);
+    const targets = [...html.matchAll(/href="theory\.html#([^"]*)"/g)].map(([, id]) => id);
     assert.equal(targets.length, html.split('class="more-info"').length - 1);
     for (const id of targets) assert.ok(theory.includes(`<section id="${id}">`), id);
 });

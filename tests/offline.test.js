@@ -7,6 +7,8 @@ import {runInNewContext} from 'node:vm';
 const ROOT = new URL('../', import.meta.url);
 const SITE = 'https://example.org/nudario/';
 const MANIFESTS = ['manifest.webmanifest', 'en/manifest.webmanifest'];
+/** La muestra el servidor cuando no encuentra otra: sin conexión no hace falta. */
+const MISSING_PAGE = '404.html';
 const read = (path) => readFileSync(new URL(path, ROOT), 'utf8');
 const filesIn = (folder, pattern) => readdirSync(new URL(folder, ROOT), {recursive: true})
     .map((file) => folder + file.replaceAll('\\', '/')).filter((path) => pattern.test(path));
@@ -50,8 +52,9 @@ function startWorker(network) {
 test('se guarda todo lo que la app usa, y nada que no exista', async () => {
     const worker = startWorker((url) => new Response(url));
     await worker.install();
-    const expected = ['icono.svg', ...filesIn('src/', /\.js$/), ...filesIn('styles/', /\.css$/),
-        ...filesIn('en/', /\.html$/), ...readdirSync(ROOT).filter((file) => file.endsWith('.html'))];
+    const expected = ['icon.svg', ...filesIn('src/', /\.js$/), ...filesIn('styles/', /\.css$/),
+        ...filesIn('en/', /\.html$/),
+        ...readdirSync(ROOT).filter((file) => file.endsWith('.html') && file !== MISSING_PAGE)];
     assert.deepEqual([...worker.stored.keys()].map((url) => url.slice(SITE.length)).sort(), expected.sort(),
         'actualizar FILES en sw.js');
 });
@@ -107,7 +110,7 @@ test('cada página lleva a su manifiesto, y los colores son los de los estilos',
     const colors = (name) => new RegExp(`${name}: light-dark\\((#\\w+), (#\\w+)\\)`).exec(css).slice(1);
     const [light, dark] = colors('--panel');
     for (const folder of ['', 'en/']) {
-        for (const page of ['index.html', 'teoria.html', 'enciclopedia.html', 'nudos-practicos.html', 'juego.html']) {
+        for (const page of ['index.html', 'theory.html', 'encyclopedia.html', 'practical-knots.html', 'game.html']) {
             assert.ok(read(folder + page).includes('<link href="manifest.webmanifest" rel="manifest">'), folder + page);
         }
         const html = read(`${folder}index.html`), manifest = JSON.parse(read(`${folder}manifest.webmanifest`));
@@ -115,5 +118,5 @@ test('cada página lleva a su manifiesto, y los colores son los de los estilos',
         assert.ok(html.includes(`<meta content="${dark}" media="(prefers-color-scheme: dark)" name="theme-color">`));
         assert.deepEqual([manifest.theme_color, manifest.background_color], [light, colors('--stage')[0]]);
     }
-    assert.ok(existsSync(new URL('iconos/apple-180.png', ROOT)));
+    assert.ok(existsSync(new URL('icons/apple-180.png', ROOT)));
 });

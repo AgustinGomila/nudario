@@ -7,6 +7,7 @@
 import {LEVELS, originOf, Progress, progressOf} from '../core/games/unknotting.js';
 import {findEntry} from '../core/knots/entries.js';
 import {knotText} from './knot-text.js';
+import {currentKnotId} from './old-addresses.js';
 import {CssClass, ElementId, findElement, OverlayPage} from './page.js';
 import {STRINGS} from './strings.js';
 
@@ -106,7 +107,8 @@ export class UnknottingCard {
 function readSolved() {
     try {
         const saved = JSON.parse(localStorage.getItem(UNKNOTTING_KEY));
-        return new Set(LEVELS.map(({id}) => id).filter((id) => Array.isArray(saved) && saved.includes(id)));
+        const ids = Array.isArray(saved) ? saved.map((id) => currentKnotId(String(id))) : [];
+        return new Set(LEVELS.map(({id}) => id).filter((id) => ids.includes(id)));
     } catch {
         return new Set();
     }

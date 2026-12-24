@@ -76,7 +76,7 @@ test('tiene tantos arcos como el índice de arcos, donde se lo conoce', () => {
 });
 
 test('también con una trama céltica grande, que es alternante', () => {
-    const {length} = arcPresentation(buildKnot(findEntry(`celtico-panel-6x4-${'0'.repeat(38)}`))).rows;
+    const {length} = arcPresentation(buildKnot(findEntry(`celtic-panel-6x4-${'0'.repeat(38)}`))).rows;
     assert.equal(length, 40);
 });
 

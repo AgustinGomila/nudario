@@ -99,9 +99,9 @@ test('la dirección guarda la trama, y una mal escrita no se lee', () => {
         assert.deepEqual(readCeltic(celticId(pattern)), pattern);
     }
     const id = celticId(plainPattern(Layout.WHEEL, 3, 1));
-    assert.equal(id, 'celtico-rueda-3x1-000');
-    for (const wrong of ['celtico-rueda-3x1-00', 'celtico-rueda-3x1-003', 'celtico-rueda-2x1-00',
-        'celtico-panel-7x1-000000', 'celtico-panel-3x0-', 'celtico-otra-3x1-000', 'trefoil']) {
+    assert.equal(id, 'celtic-wheel-3x1-000');
+    for (const wrong of ['celtic-wheel-3x1-00', 'celtic-wheel-3x1-003', 'celtic-wheel-2x1-00',
+        'celtic-panel-7x1-000000', 'celtic-panel-3x0-', 'celtic-other-3x1-000', 'trefoil']) {
         assert.equal(readCeltic(wrong), null, wrong);
     }
     const entry = findEntry(id);

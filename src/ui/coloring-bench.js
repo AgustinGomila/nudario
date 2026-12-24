@@ -8,7 +8,7 @@ import {CssClass, findElement, optionsOf, OptionGroup, TheoryId} from './page.js
 import {STRINGS} from './strings.js';
 
 export class ColoringBench {
-    /** @param {Document} document — con los elementos de teoria.html */
+    /** @param {Document} document — con los elementos de theory.html */
     constructor(document) {
         const svg = findElement(document, TheoryId.COLORING);
         svg.classList.add(CssClass.PAINTABLE);

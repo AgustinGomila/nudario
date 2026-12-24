@@ -101,7 +101,7 @@ test('toda trenza del banco se puede ver en 3D, y su dirección la guarda', () =
             assert.ok(braidEntry({strands, word: word.map(Math.abs)}));
         }
     }
-    for (const wrong of ['trenza-1-a', 'trenza-6-a', 'trenza-3-c', 'trenza-3-', `trenza-2-${'a'.repeat(11)}`,
+    for (const wrong of ['braid-1-a', 'braid-6-a', 'braid-3-c', 'braid-3-', `braid-2-${'a'.repeat(11)}`,
         'TRENZA-2-a']) assert.equal(readBraid(wrong), null, wrong);
 });
 

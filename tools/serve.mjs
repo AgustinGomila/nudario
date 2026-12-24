@@ -6,6 +6,8 @@ import {fileURLToPath} from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PORT = Number(process.argv[2] ?? 8080);
+/** Lo que se muestra si no está lo pedido, como en GitHub Pages. */
+const MISSING_PAGE = resolve(ROOT, '404.html');
 const TYPES = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
@@ -27,6 +29,6 @@ createServer(async (request, response) => {
         });
         response.end(body);
     } catch {
-        response.writeHead(404).end('No encontrado');
+        response.writeHead(404, {'Content-Type': TYPES['.html']}).end(await readFile(MISSING_PAGE));
     }
 }).listen(PORT, '127.0.0.1', () => console.log(`Nudario en http://localhost:${PORT}`));

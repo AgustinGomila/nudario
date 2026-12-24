@@ -9,9 +9,9 @@ import {ROPE_RADIUS} from './contacts.js';
 
 /** @enum {string} */
 export const PracticalKnot = Object.freeze({
-    REEF: 'llano', GRANNY: 'abuela', THIEF: 'ladron', SHEET: 'escota', FISHERMAN: 'pescador',
-    CLOVE: 'ballestrinque', CONSTRICTOR: 'constrictor', TURNS: 'vueltas', NOOSE: 'corredizo', BOWLINE: 'as-de-guia',
-    OVERHAND: 'simple', EIGHT: 'ocho', PRUSIK: 'prusik',
+    REEF: 'reef', GRANNY: 'granny', THIEF: 'thief', SHEET: 'sheet', FISHERMAN: 'fisherman',
+    CLOVE: 'clove', CONSTRICTOR: 'constrictor', TURNS: 'turns', NOOSE: 'noose', BOWLINE: 'bowline',
+    OVERHAND: 'overhand', EIGHT: 'eight', PRUSIK: 'prusik',
 });
 
 const D = 2 * ROPE_RADIUS;

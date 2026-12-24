@@ -39,7 +39,7 @@ export function roundedKnot(symbol) {
 }
 
 export class AlternationFigure {
-    /** @param {Document} document — con los elementos de teoria.html */
+    /** @param {Document} document — con los elementos de theory.html */
     constructor(document) {
         this._window = document.defaultView;
         this._container = findElement(document, TheoryId.ALTERNATION);

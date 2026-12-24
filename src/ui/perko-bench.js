@@ -27,7 +27,7 @@ const COMPUTING_MS = 8;
 const TEXT = STRINGS.theory.perko;
 
 export class PerkoBench {
-    /** @param {Document} document — con los elementos de teoria.html */
+    /** @param {Document} document — con los elementos de theory.html */
     constructor(document) {
         this._document = document;
         this._window = document.defaultView;

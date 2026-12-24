@@ -1,0 +1,1542 @@
+[
+  {
+    "section": "knot",
+    "opening": "Un nudo de zapatos se",
+    "hash": "a6aa9b87e5e2",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Knot_(mathematics)"
+    ]
+  },
+  {
+    "section": "knot",
+    "opening": "Dos nudos son el mismo",
+    "hash": "762c3351b67d",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Unknot",
+      "tests/relaxer-shape.test.js: la repulsión lejana abre el círculo enredado"
+    ]
+  },
+  {
+    "section": "knot",
+    "opening": "Mostrar que dos nudos son",
+    "hash": "c650d0166a4e",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: definición de invariante"
+    ]
+  },
+  {
+    "section": "diagrams",
+    "opening": "Un diagrama es la sombra",
+    "hash": "d782910a8e74",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: definición",
+      "tests/diagram.test.js: un arco por paso por abajo, y cada corte rodea solo su cruce"
+    ]
+  },
+  {
+    "section": "diagrams",
+    "opening": "Un mismo nudo tiene infinitos",
+    "hash": "5692e9c6a03f",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: siempre se puede agregar un rulo más"
+    ]
+  },
+  {
+    "section": "diagrams",
+    "opening": "En 1927, Kurt Reidemeister y,",
+    "hash": "f498a272df45",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Reidemeister_move",
+      "https://encyclopediaofmath.org/wiki/Reidemeister_theorem"
+    ]
+  },
+  {
+    "section": "diagrams",
+    "opening": "Hacer o deshacer un rulo.",
+    "hash": "ee66724d340f",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Reidemeister_move",
+      "tests/reidemeister.test.js: movimiento 1: un rulo que aparece y se deshace"
+    ]
+  },
+  {
+    "section": "diagrams",
+    "opening": "Pasar una hebra por encima",
+    "hash": "ace7cc76f288",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Reidemeister_move",
+      "tests/reidemeister.test.js: movimiento 2: un anillo pasa por encima de otro"
+    ]
+  },
+  {
+    "section": "diagrams",
+    "opening": "Pasar una hebra por encima,",
+    "hash": "58970d33dd7d",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Reidemeister_move",
+      "tests/reidemeister.test.js: movimiento 3: una hebra pasa sobre un cruce de otras dos"
+    ]
+  },
+  {
+    "section": "diagrams",
+    "opening": "Es un resultado muy útil:",
+    "hash": "c1568a9c08c5",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: se deduce del teorema de Reidemeister",
+      "tests/reidemeister.test.js: en todo el catálogo, los movimientos explican cada cambio de los diagramas"
+    ]
+  },
+  {
+    "section": "perko",
+    "opening": "Que exista un camino con",
+    "hash": "208fc7ac8458",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Perko_pair",
+      "https://richardelwes.co.uk/2013/08/14/the-revenge-of-the-perko-pair/"
+    ]
+  },
+  {
+    "section": "perko",
+    "opening": "Mové la cuerda del primero",
+    "hash": "6e4683964a4a",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/perko-pair.test.js: empieza en un diagrama y termina justo en el otro"
+    ]
+  },
+  {
+    "section": "perko",
+    "opening": "El recorrido no está dibujado",
+    "hash": "7a5e07b38987",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/knots/perko-pair.js",
+      "tests/perko-pair.test.js: en ningún momento se toca la cuerda"
+    ]
+  },
+  {
+    "section": "perko",
+    "opening": "Little tenía un motivo para",
+    "hash": "1a1e60955c51",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Perko_pair",
+      "https://en.wikipedia.org/wiki/Tait_conjectures",
+      "tests/perko-pair.test.js: los signos suman 10 y 8"
+    ]
+  },
+  {
+    "section": "perko",
+    "opening": "R2 y R3 no cambian",
+    "hash": "1c379630a6b6",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: R2 suma un + y un −, y R3 no cambia signos",
+      "tests/perko-pair.test.js: cada cambio del dibujo es un movimiento de Reidemeister, con dos rulos, los menos posibles"
+    ]
+  },
+  {
+    "section": "perko",
+    "opening": "Al sacar el repetido, muchas",
+    "hash": "1ea30c4a7861",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Perko_pair",
+      "https://mathworld.wolfram.com/PerkoPair.html",
+      "tests/perko-pair.test.js: los dos tienen diez cruces y los polinomios del 10₁₆₁, que no son los del 10₁₆₂ de hoy"
+    ]
+  },
+  {
+    "section": "colors",
+    "opening": "El invariante más fácil de",
+    "hash": "875dbecc63b0",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Tricolorability",
+      "tests/coloring.test.js: cada coloreo cumple la regla en los arcos que se dibujan"
+    ]
+  },
+  {
+    "section": "colors",
+    "opening": "Probá: cada clic en un",
+    "hash": "f6ac6ba760c7",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/ui/theory-page.js"
+    ]
+  },
+  {
+    "section": "colors",
+    "opening": "Ningún movimiento de Reidemeister cambia",
+    "hash": "2c675c0d6bd3",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Tricolorability",
+      "tests/coloring.test.js: solo se colorean el trébol, el estibador, el 8₁₉ y la cadena brunniana, desde cualquier lado"
+    ]
+  },
+  {
+    "section": "colors",
+    "opening": "Con el ocho no se",
+    "hash": "bc2b9a5c89c5",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Tricolorability",
+      "tests/coloring.test.js: solo se colorean el trébol, el estibador, el 8₁₉ y la cadena brunniana, desde cualquier lado"
+    ]
+  },
+  {
+    "section": "linking",
+    "opening": "Si se le da un",
+    "hash": "862a2054111a",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/signs.test.js: un cruce es + si la hebra de abajo pasa de derecha a izquierda de la de arriba"
+    ]
+  },
+  {
+    "section": "linking",
+    "opening": "En un enlace de dos",
+    "hash": "486294f02f70",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Linking_number",
+      "tests/signs.test.js: en un enlace la suma de signos es el doble del número de enlace, desde cualquier lado"
+    ]
+  },
+  {
+    "section": "linking",
+    "opening": "lk = 1 2 ∑",
+    "hash": "67c05ff2c05c",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Linking_number"
+    ]
+  },
+  {
+    "section": "linking",
+    "opening": "Cuenta cuántas vueltas da una",
+    "hash": "a7b2b98c9391",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Linking_number",
+      "razón: se comprueba con cada movimiento"
+    ]
+  },
+  {
+    "section": "linking",
+    "opening": "Si no es cero, las",
+    "hash": "41f04c0a7294",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Whitehead_link",
+      "tests/topology.test.js: número de enlace: 1 en Hopf y 0 en Whitehead y Borromeo, desde cualquier lado"
+    ]
+  },
+  {
+    "section": "brunnian",
+    "opening": "Un enlace de tres cuerdas",
+    "hash": "483e87ddb8b5",
+    "reviewed": "2026-12-24",
+    "support": [
+      "https://en.wikipedia.org/wiki/Brunnian_link",
+      "https://mathworld.wolfram.com/BrunnianLink.html",
+      "tests/brunnian.test.js: no se separan, aunque ningún par está enganchado"
+    ]
+  },
+  {
+    "section": "brunnian",
+    "opening": "Los hay con cualquier cantidad",
+    "hash": "b9dcea0b747b",
+    "reviewed": "2026-12-24",
+    "support": [
+      "https://en.wikipedia.org/wiki/Brunnian_link",
+      "tests/brunnian.test.js: con tres cuerdas, la cadena son los anillos borromeos",
+      "tests/brunnian.test.js: no se separan, aunque ningún par está enganchado",
+      "src/core/knots/generators.js"
+    ]
+  },
+  {
+    "section": "brunnian",
+    "opening": "Para probarlo, tocá un color",
+    "hash": "e05f56b35029",
+    "reviewed": "2026-12-24",
+    "support": [
+      "src/app/knot-session.js",
+      "tests/brunnian.test.js: quitar de a una hasta que queda un círculo, y volver a empezar",
+      "razón: en tests/brunnian.test.js hay además una prueba por cuerda, que la quita y comprueba que las demás se separan"
+    ]
+  },
+  {
+    "section": "alexander",
+    "opening": "James Alexander publicó en 1928",
+    "hash": "34eabc40f068",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Alexander_polynomial"
+    ]
+  },
+  {
+    "section": "alexander",
+    "opening": "(1 − t) · arriba",
+    "hash": "e34a2529efed",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/alexander-steps.test.js: derecha e izquierda son las que se ven desde la hebra de arriba"
+    ]
+  },
+  {
+    "section": "alexander",
+    "opening": "El trébol tiene tres cruces",
+    "hash": "67c660668b07",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/alexander-steps.test.js: la matriz que se muestra da el determinante y el polinomio que se muestran"
+    ]
+  },
+  {
+    "section": "alexander",
+    "opening": "(1 − t t −",
+    "hash": "5b05df9fb931",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: es la ecuación de cada cruce, con los arcos en orden"
+    ]
+  },
+  {
+    "section": "alexander",
+    "opening": "Cada fila suma cero, así",
+    "hash": "117e1546dfa3",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: con filas que suman cero, el determinante es 0"
+    ]
+  },
+  {
+    "section": "alexander",
+    "opening": "Δ (t) = (1 −",
+    "hash": "8220f49337c8",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: cuenta hecha a mano sobre la matriz"
+    ]
+  },
+  {
+    "section": "alexander",
+    "opening": "Con otro diagrama, u otra",
+    "hash": "942345fa5257",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Alexander_polynomial",
+      "tests/topology.test.js: dos generadores distintos del mismo nudo dan el mismo polinomio"
+    ]
+  },
+  {
+    "section": "alexander",
+    "opening": "Se lee igual de adelante",
+    "hash": "1fafc82abcae",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Alexander_polynomial"
+    ]
+  },
+  {
+    "section": "alexander",
+    "opening": "En un nudo, Δ(1) vale",
+    "hash": "95f61ddb044c",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Alexander_polynomial"
+    ]
+  },
+  {
+    "section": "alexander",
+    "opening": "El valor |Δ(−1)| se llama",
+    "hash": "2318517cd9ff",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/topology.test.js: determinante: trébol 3, ocho 5",
+      "razón: módulo 2, Δ(−1) y Δ(1) son iguales, y en −1 las ecuaciones son la regla de los colores módulo 3"
+    ]
+  },
+  {
+    "section": "alexander",
+    "opening": "El del círculo es 1.",
+    "hash": "15b8600dc544",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Conway_knot",
+      "https://katlas.org/wiki/K11n34"
+    ]
+  },
+  {
+    "section": "jones",
+    "opening": "En 1984, Vaughan Jones encontró",
+    "hash": "beb26b682ef6",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Jones_polynomial",
+      "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kauffmanjones.pdf",
+      "https://arxiv.org/abs/0907.2215"
+    ]
+  },
+  {
+    "section": "jones",
+    "opening": "⟨ D ⟩ = A",
+    "hash": "9dd16f8a2523",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Bracket_polynomial"
+    ]
+  },
+  {
+    "section": "jones",
+    "opening": "Al abrirlos todos quedan solo",
+    "hash": "ad84686a0e39",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Bracket_polynomial"
+    ]
+  },
+  {
+    "section": "jones",
+    "opening": "V = (− A 3)",
+    "hash": "29fdac83ff37",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Bracket_polynomial",
+      "tests/encyclopedia.test.js: el polinomio de Jones de nudos conocidos, y de su espejo"
+    ]
+  },
+  {
+    "section": "jones",
+    "opening": "Para escribirlo con t se",
+    "hash": "25e390611502",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Jones_polynomial",
+      "tests/encyclopedia.test.js: el polinomio de Jones de nudos conocidos, y de su espejo"
+    ]
+  },
+  {
+    "section": "jones",
+    "opening": "El de Alexander nunca distingue",
+    "hash": "027d6306a90b",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Alexander_polynomial",
+      "tests/encyclopedia.test.js: lo que dice la página de teoría"
+    ]
+  },
+  {
+    "section": "jones",
+    "opening": "No se sabe si hay",
+    "hash": "ef31d9139176",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://arxiv.org/abs/2003.06724"
+    ]
+  },
+  {
+    "section": "chirality",
+    "opening": "Un guante derecho no se",
+    "hash": "ef5975eeeaf4",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Chiral_knot"
+    ]
+  },
+  {
+    "section": "chirality",
+    "opening": "Probá girar cualquiera de los",
+    "hash": "8e14227aa4ff",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/chirality.test.js: en ningún momento de la vuelta cambia de signo, y termina donde empezó"
+    ]
+  },
+  {
+    "section": "chirality",
+    "opening": "Girarlo no alcanza como demostración,",
+    "hash": "1875108a0cc0",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Chiral_knot",
+      "https://mathshistory.st-andrews.ac.uk/Biographies/Dehn/"
+    ]
+  },
+  {
+    "section": "chirality",
+    "opening": "No todos los nudos son",
+    "hash": "c056a20e50f7",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://arxiv.org/abs/1110.3262",
+      "https://en.wikipedia.org/wiki/Prime_knot",
+      "tests/chirality.test.js: 26 de los 249 nudos tienen el polinomio de Jones de su imagen, y veinte son iguales a ella"
+    ]
+  },
+  {
+    "section": "chirality",
+    "opening": "El de Jones no siempre",
+    "hash": "e5a82b7242aa",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://katlas.org/wiki/9_42",
+      "https://en.wikipedia.org/wiki/Chiral_knot",
+      "tests/chirality.test.js: 26 de los 249 nudos tienen el polinomio de Jones de su imagen, y veinte son iguales a ella"
+    ]
+  },
+  {
+    "section": "alternation",
+    "opening": "Al recorrer la cuerda en",
+    "hash": "9f3015ee6da1",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: definición; pasar una hebra por encima de otra rompe la alternancia"
+    ]
+  },
+  {
+    "section": "alternation",
+    "opening": "Hasta siete cruces todos los",
+    "hash": "3755406fc9f9",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://arxiv.org/abs/1804.09780",
+      "https://mathworld.wolfram.com/AlternatingLink.html",
+      "tests/encyclopedia.test.js: lo que dice la página de teoría"
+    ]
+  },
+  {
+    "section": "alternation",
+    "opening": "En un diagrama alternante no",
+    "hash": "0797e5219f72",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Tait_conjectures"
+    ]
+  },
+  {
+    "section": "alternation",
+    "opening": "De ahí sale una manera",
+    "hash": "4c7b3b93a4f8",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Tait_conjectures",
+      "tests/encyclopedia.test.js: lo que dice la página de teoría"
+    ]
+  },
+  {
+    "section": "arcs",
+    "opening": "Todo nudo se puede dibujar",
+    "hash": "69314d6d1ff5",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://katlas.org/wiki/Arc_Presentations",
+      "tests/arc-presentation.test.js: una fila y una columna por lugar, y cada tramo de una sola cuerda"
+    ]
+  },
+  {
+    "section": "arcs",
+    "opening": "Los números dicen qué columnas",
+    "hash": "30471d0ae591",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://katlas.org/wiki/Arc_Presentations",
+      "src/ui/arc-figure.js"
+    ]
+  },
+  {
+    "section": "arcs",
+    "opening": "El nombre viene de otra",
+    "hash": "4fe195d467d1",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://arxiv.org/abs/1010.3005",
+      "https://katlas.org/wiki/Arc_Presentations"
+    ]
+  },
+  {
+    "section": "arcs",
+    "opening": "Un nudo tiene infinitas presentaciones,",
+    "hash": "d10b5d096251",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://arxiv.org/abs/1010.3005",
+      "https://arxiv.org/abs/1106.2723",
+      "https://arxiv.org/abs/1806.09719",
+      "https://knotinfo.org/descriptions/arc_index.html",
+      "tests/arc-presentation.test.js: tiene tantos arcos como el índice de arcos, donde se lo conoce"
+    ]
+  },
+  {
+    "section": "arcs",
+    "opening": "Para encontrar una con pocos,",
+    "hash": "2bbc6476e519",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://arxiv.org/abs/math/0208153",
+      "src/core/topology/arc-presentation.js",
+      "tests/arc-presentation.test.js: es el mismo nudo"
+    ]
+  },
+  {
+    "section": "seifert",
+    "opening": "Una película de jabón sobre",
+    "hash": "3bd5bd165bb0",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Seifert_surface"
+    ]
+  },
+  {
+    "section": "seifert",
+    "opening": "V − L + C",
+    "hash": "0a40df321740",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: característica de Euler, con μ bordes"
+    ]
+  },
+  {
+    "section": "seifert",
+    "opening": "donde μ es la cantidad",
+    "hash": "086f33749d7e",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Seifert_surface",
+      "https://en.wikipedia.org/wiki/Alexander_polynomial"
+    ]
+  },
+  {
+    "section": "seifert",
+    "opening": "La app no arma la",
+    "hash": "cf7ba7700621",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://arxiv.org/abs/1805.10358",
+      "tests/seifert.test.js: en todo el catálogo tiene dos caras y a la cuerda como único borde"
+    ]
+  },
+  {
+    "section": "seifert",
+    "opening": "S = { x: Ω",
+    "hash": "902a12786e8d",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://arxiv.org/abs/1805.10358"
+    ]
+  },
+  {
+    "section": "seifert",
+    "opening": "También tiene una lectura física:",
+    "hash": "897d59d3abe5",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://arxiv.org/abs/1805.10358",
+      "tests/seifert.test.js: girar el nudo no rehace la superficie; moverlo sí, de a partes y con el borde pegado"
+    ]
+  },
+  {
+    "section": "braids",
+    "opening": "Una trenza son varias hebras",
+    "hash": "ba35df355221",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Braid_group",
+      "https://mathshistory.st-andrews.ac.uk/Biographies/Artin/",
+      "src/ui/braid-figure.js"
+    ]
+  },
+  {
+    "section": "braids",
+    "opening": "Si se une cada punta",
+    "hash": "b5b87625838d",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Braid_group",
+      "tests/braid.test.js: cada trenza de la página se cierra en su nudo"
+    ]
+  },
+  {
+    "section": "braids",
+    "opening": "James Alexander, el del polinomio,",
+    "hash": "151903e8ce2a",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Alexander%27s_theorem",
+      "razón: la idea de la demostración es deducida: un tramo que pasa por arriba de todo se puede mover sin cambiar el nudo, y al cruzar el eje cambia de sentido"
+    ]
+  },
+  {
+    "section": "braids",
+    "opening": "Un nudo sale de infinitas",
+    "hash": "647385344254",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://arxiv.org/pdf/math/0409205",
+      "https://en.wikipedia.org/wiki/Braid_group",
+      "tests/braid.test.js: los cambios que cuenta la teoría no cambian el nudo",
+      "razón: las fuentes dan 1935 y 1936, por eso va la década"
+    ]
+  },
+  {
+    "section": "braids",
+    "opening": "Cada botón agrega un cruce",
+    "hash": "c33df4c29d61",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/braid.test.js: la trenza con que empieza el banco es el ocho sin su último cruce, como dice la página",
+      "tests/braid.test.js: los cambios que cuenta la teoría no cambian el nudo",
+      "src/ui/braid-bench.js"
+    ]
+  },
+  {
+    "section": "braids",
+    "opening": "Ver en 3D",
+    "hash": "389cfdc009b8",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/ui/braid-bench.js",
+      "tests/braid.test.js: la trenza en 3D, vista de frente, tiene los cruces de la figura, con su mano y sus colores"
+    ]
+  },
+  {
+    "section": "braids",
+    "opening": "La menor cantidad de hebras",
+    "hash": "9e0dfd025ab8",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://mathworld.wolfram.com/BraidIndex.html",
+      "razón: con una hebra solo sale el círculo; con dos, los que retuercen dos hebras, y el ocho no es uno de ellos",
+      "tests/braid.test.js: los cambios que cuenta la teoría no cambian el nudo"
+    ]
+  },
+  {
+    "section": "braids",
+    "opening": "Se la puede leer en",
+    "hash": "f6b4530c495f",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/yamada.pdf",
+      "https://mathworld.wolfram.com/BraidIndex.html"
+    ]
+  },
+  {
+    "section": "four",
+    "opening": "A un punto (x, y,",
+    "hash": "6be720af7406",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: definición"
+    ]
+  },
+  {
+    "section": "four",
+    "opening": "En el plano se gira",
+    "hash": "afc89fd424df",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/geometry/four-turn.js",
+      "tests/four-turn.test.js: con ángulo cero y con 2π queda como en reposo, también si se lo gira"
+    ]
+  },
+  {
+    "section": "four",
+    "opening": "x ′ = x cos",
+    "hash": "5354d4375dce",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/geometry/four-turn.js"
+    ]
+  },
+  {
+    "section": "four",
+    "opening": "w ′ = x sen",
+    "hash": "d2d71c1d62db",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/geometry/four-turn.js"
+    ]
+  },
+  {
+    "section": "four",
+    "opening": "Para verlo se proyecta en",
+    "hash": "088e6e3e7b1f",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/geometry/four-turn.js"
+    ]
+  },
+  {
+    "section": "four",
+    "opening": "(x, y, z, w) →",
+    "hash": "cac0c3b7fa8d",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/geometry/four-turn.js"
+    ]
+  },
+  {
+    "section": "four",
+    "opening": "El giro es rígido: el",
+    "hash": "3e2633ebdcf4",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/four-turn.test.js: la proyección se atraviesa, y los datos siguen siendo los del nudo"
+    ]
+  },
+  {
+    "section": "four",
+    "opening": "En cuatro dimensiones ninguna cuerda",
+    "hash": "1877408ffee8",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Knot_theory"
+    ]
+  },
+  {
+    "section": "four",
+    "opening": "Una manera de verlo: que",
+    "hash": "edb53fbb2b8f",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/dynamics/untangler.js",
+      "tests/untangler.test.js: tampoco se toca entre un paso y el siguiente"
+    ]
+  },
+  {
+    "section": "four",
+    "opening": "Lo que sí se anuda",
+    "hash": "e13478eda29c",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Knot_theory",
+      "https://arxiv.org/abs/1708.00358"
+    ]
+  },
+  {
+    "section": "relaxation",
+    "opening": "En la app la cuerda",
+    "hash": "a15f65e75f22",
+    "reviewed": "2026-12-24",
+    "support": [
+      "src/core/dynamics/relaxer.js",
+      "src/ui/control-panel.js",
+      "tests/gravity.test.js: cae, se aplasta y se queda quieto, adentro de la habitación",
+      "tests/steady.test.js: la cuerda mide siempre lo mismo: acomodada, tirando de ella, con pulsos o con mucha repulsión"
+    ]
+  },
+  {
+    "section": "relaxation",
+    "opening": "Las fuerzas, sean las que",
+    "hash": "3d02c858d045",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/dynamics/relaxer.js",
+      "tests/relaxer.test.js: tirar con violencia no cambia el nudo: ",
+      "tests/relaxer-extremes.test.js: con otra intensidad, otra inercia o agitado, tampoco cambia el nudo: "
+    ]
+  },
+  {
+    "section": "relaxation",
+    "opening": "avance ≤ s d, s",
+    "hash": "7feecbbe9649",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/dynamics/relaxer.js"
+    ]
+  },
+  {
+    "section": "relaxation",
+    "opening": "la franja se achica, pero",
+    "hash": "c66d7d94dbf2",
+    "reviewed": "2026-12-24",
+    "support": [
+      "tests/relaxer.test.js: relajar no cambia el nudo: ",
+      "tests/session.test.js: avisa si el nudo cambió",
+      "tests/pins.test.js: un vértice fijo no se mueve, y tironear del resto no rompe ningún nudo"
+    ]
+  },
+  {
+    "section": "measures",
+    "opening": "El cuadro «Datos en vivo»",
+    "hash": "e8e83001d53b",
+    "reviewed": "2026-12-24",
+    "support": [
+      "https://en.wikipedia.org/wiki/Average_crossing_number",
+      "src/ui/shape-charts.js",
+      "src/ui/live-panel.js",
+      "tests/shape.test.js: los cruces promedio son los que se cuentan mirando desde muchas direcciones",
+      "tests/shape.test.js: ninguna medida pasa por debajo de su mínimo, ni al empezar ni al acomodarse"
+    ]
+  },
+  {
+    "section": "measures",
+    "opening": "La curvatura total es cuánto",
+    "hash": "6b09b20e3610",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/F%C3%A1ry%E2%80%93Milnor_theorem",
+      "https://arxiv.org/pdf/2203.15137",
+      "tests/shape.test.js: un círculo plano no tiene cruces y da una vuelta",
+      "tests/shape.test.js: ninguna medida pasa por debajo de su mínimo, ni al empezar ni al acomodarse"
+    ]
+  },
+  {
+    "section": "ribbons",
+    "opening": "Si en lugar de una",
+    "hash": "237c1888f523",
+    "reviewed": "2026-12-24",
+    "support": [
+      "https://en.wikipedia.org/wiki/M%C3%B6bius_strip",
+      "https://mathworld.wolfram.com/MoebiusStrip.html",
+      "https://brilliant.org/wiki/mobius-strips/",
+      "tests/ribbon.test.js: la cinta cierra: con medios giros impares, un borde sigue en el otro"
+    ]
+  },
+  {
+    "section": "ribbons",
+    "opening": "El borde puede ser un",
+    "hash": "e71db9c37fdf",
+    "reviewed": "2026-12-24",
+    "support": [
+      "tests/ribbon.test.js: el borde de una cinta circular con tres medios giros es un trébol; con uno, un círculo"
+    ]
+  },
+  {
+    "section": "ribbons",
+    "opening": "Con una cantidad par se",
+    "hash": "8a24d0f259d3",
+    "reviewed": "2026-12-24",
+    "support": [
+      "tests/ribbon.test.js: los medios giros se cuentan a la derecha: dos son una vuelta de un borde alrededor del otro",
+      "tests/ribbon.test.js: enlace = torsión + enroscamiento, también mientras el círculo se desenreda"
+    ]
+  },
+  {
+    "section": "ribbons",
+    "opening": "Lk = Tw + Wr",
+    "hash": "13d98599dfe7",
+    "reviewed": "2026-12-24",
+    "support": [
+      "https://ar5iv.labs.arxiv.org/html/math-ph/0503012",
+      "tests/ribbon.test.js: enlace = torsión + enroscamiento, también mientras el círculo se desenreda"
+    ]
+  },
+  {
+    "section": "ribbons",
+    "opening": "Tw es la torsión: cuántas",
+    "hash": "7abf9496644d",
+    "reviewed": "2026-12-24",
+    "support": [
+      "https://arxiv.org/pdf/1009.3561",
+      "https://ar5iv.labs.arxiv.org/html/math-ph/0503012",
+      "https://en.wikipedia.org/wiki/Writhe"
+    ]
+  },
+  {
+    "section": "ribbons",
+    "opening": "Lk es un número entero",
+    "hash": "2ebb4f968017",
+    "reviewed": "2026-12-24",
+    "support": [
+      "tests/ribbon.test.js: enlace = torsión + enroscamiento, también mientras el círculo se desenreda",
+      "https://ar5iv.labs.arxiv.org/html/math-ph/0503012"
+    ]
+  },
+  {
+    "section": "ribbons",
+    "opening": "Mientras hay una cinta, el",
+    "hash": "456edec085aa",
+    "reviewed": "2026-12-24",
+    "support": [
+      "tests/ribbon.test.js: la suma no cambia al moverse, tampoco con los pulsos más fuertes",
+      "src/ui/twist-charts.js",
+      "https://ar5iv.labs.arxiv.org/html/math-ph/0503012"
+    ]
+  },
+  {
+    "section": "changing",
+    "opening": "Con «Cambiar cruces», en «Diagramas»,",
+    "hash": "51ca9a2f7df8",
+    "reviewed": "2026-12-24",
+    "support": [
+      "https://en.wikipedia.org/wiki/Unknotting_number",
+      "src/core/topology/crossing-change.js",
+      "tests/crossing-change.test.js: del trébol visto con tres cruces queda el círculo; del 5₁ con cinco, el trébol"
+    ]
+  },
+  {
+    "section": "changing",
+    "opening": "Cambiando algunos cruces, cualquier diagrama",
+    "hash": "72a790be19e5",
+    "reviewed": "2026-12-24",
+    "support": [
+      "razón: con los pasos por arriba primero, la altura baja a lo largo de la cuerda; es un diagrama descendente, y girándolo se ve sin cruces salvo el tramo que lo cierra",
+      "https://faculty.etsu.edu/gardnerr/Knot-Theory/Notes-Livingston/Livingston-Knot-7-2.pdf"
+    ]
+  },
+  {
+    "section": "changing",
+    "opening": "La menor cantidad de cambios",
+    "hash": "e165989a63bb",
+    "reviewed": "2026-12-24",
+    "support": [
+      "https://en.wikipedia.org/wiki/Unknotting_number"
+    ]
+  },
+  {
+    "section": "changing",
+    "opening": "En el 7₁ y en",
+    "hash": "7f8814738928",
+    "reviewed": "2026-12-24",
+    "support": [
+      "https://en.wikipedia.org/wiki/Unknotting_number",
+      "src/core/games/unknotting.js",
+      "tests/unknotting.test.js: con menos no se puede: ninguno es el círculo, y los de más de uno son tóricos",
+      "razón: fórmula (p − 1)(q − 1)/2 con T(2,7) y T(3,4); que algunos cambios dejan el mismo nudo u otro con más cruces se midió jugando"
+    ]
+  },
+  {
+    "section": "classifying",
+    "opening": "Las tablas ordenan los nudos",
+    "hash": "f636c7b05468",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Perko_pair",
+      "tests/encyclopedia.test.js: están todos: la cantidad de cada grupo es la conocida"
+    ]
+  },
+  {
+    "section": "classifying",
+    "opening": "Dos nudos se suman atándolos",
+    "hash": "c082feb1d3e6",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Prime_knot",
+      "https://en.wikipedia.org/wiki/Horst_Schubert",
+      "https://faculty.etsu.edu/gardnerr/Knot-Theory/Notes-Livingston/Livingston-Knot-4-5.pdf"
+    ]
+  },
+  {
+    "section": "classifying",
+    "opening": "También como con los números,",
+    "hash": "f782c3077c17",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Prime_knot",
+      "https://es.wikipedia.org/wiki/Anexo:Nudos_primos",
+      "tests/encyclopedia.test.js: están todos: la cantidad de cada grupo es la conocida"
+    ]
+  },
+  {
+    "section": "classifying",
+    "opening": "Los compuestos más simples tienen",
+    "hash": "b071b0caa68f",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Granny_knot_(mathematics)",
+      "https://en.wikipedia.org/wiki/Square_knot_(mathematics)",
+      "https://es.wikipedia.org/wiki/Nudo_de_la_abuela",
+      "https://oeis.org/A086825",
+      "tests/encyclopedia.test.js: los compuestos: están todos, sin repetir, y cada uno es la suma que dice"
+    ]
+  },
+  {
+    "section": "classifying",
+    "opening": "Un nudo y su imagen",
+    "hash": "582b798322c7",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Prime_knot",
+      "tests/encyclopedia.test.js: no hay dos iguales, tampoco como imagen en el espejo"
+    ]
+  },
+  {
+    "section": "classifying",
+    "opening": "Mirado de costado, un nudo",
+    "hash": "41e4011f9aaa",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Bridge_number"
+    ]
+  },
+  {
+    "section": "classifying",
+    "opening": "Hay nudos que se pueden",
+    "hash": "ec86224c021a",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Torus_knot",
+      "https://mathworld.wolfram.com/TorusKnot.html",
+      "tests/encyclopedia.test.js: cada tórico tiene los cruces y las cuerdas que dice, y es el que figura en las tablas"
+    ]
+  },
+  {
+    "section": "classifying",
+    "opening": "John Conway encontró una manera",
+    "hash": "94b07b05d96f",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Conway_notation_(knot_theory)",
+      "https://katlas.org/wiki/6_2"
+    ]
+  },
+  {
+    "section": "classifying",
+    "opening": "312 → 2 + 1",
+    "hash": "7bdf09424c52",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: cuenta hecha a mano"
+    ]
+  },
+  {
+    "section": "classifying",
+    "opening": "El numerador es el determinante:",
+    "hash": "bdfd203b055f",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://katlas.org/wiki/6_2",
+      "tests/encyclopedia.test.js: lo que dice la página de teoría"
+    ]
+  },
+  {
+    "section": "identifying",
+    "opening": "«Dibujar un nudo» busca los",
+    "hash": "fc304acd7148",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/knots/identify.js"
+    ]
+  },
+  {
+    "section": "identifying",
+    "opening": "Si es un nudo y",
+    "hash": "a88ddfc9040a",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/drawing.test.js: entre los nudos de hasta diez cruces, primos o sumas, solo seis pares comparten los dos polinomios",
+      "src/core/knots/identify.js"
+    ]
+  },
+  {
+    "section": "identifying",
+    "opening": "Con más cruces, no: puede",
+    "hash": "6a12d0a0169a",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/knots/identify.js",
+      "tests/drawing.test.js: lo que se dice de cada dibujo"
+    ]
+  },
+  {
+    "section": "identifying",
+    "opening": "Si es una sola cuerda",
+    "hash": "fca54a02aa99",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://arxiv.org/abs/2003.06724",
+      "src/core/knots/drawing.js"
+    ]
+  },
+  {
+    "section": "identifying",
+    "opening": "En un enlace, el de",
+    "hash": "5733289337fd",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/knots/identify.js",
+      "tests/drawing.test.js: un enlace con el polinomio de Jones de otro, pero distinto número de enlace, no se confunde"
+    ]
+  },
+  {
+    "section": "identifying",
+    "opening": "Si no coincide con ninguno,",
+    "hash": "83efe6fb6844",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: son invariantes: si difieren, los nudos son distintos"
+    ]
+  },
+  {
+    "section": "celtic",
+    "opening": "Muchos de los entrelazados del",
+    "hash": "c9768639cdd9",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Book_of_Kells",
+      "https://link.springer.com/article/10.1007/s00454-010-9257-0"
+    ]
+  },
+  {
+    "section": "celtic",
+    "opening": "Cuántas cuerdas tiene se sabe",
+    "hash": "4108ccf435fe",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/celtic.test.js: sin muros, las cuerdas son las del máximo común divisor, y se alternan"
+    ]
+  },
+  {
+    "section": "celtic",
+    "opening": "Los dibujos más libres salen",
+    "hash": "736381fc01fc",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/knots/celtic.js"
+    ]
+  },
+  {
+    "section": "celtic",
+    "opening": "Ver en 3D",
+    "hash": "92ce3f724dd9",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: es un enlace a la app"
+    ]
+  },
+  {
+    "section": "celtic",
+    "opening": "Cada muro puede unir dos",
+    "hash": "cb1edf2ac943",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/celtic.test.js: un muro une dos cuerdas, parte una o deja la misma cantidad"
+    ]
+  },
+  {
+    "section": "celtic",
+    "opening": "Si se curva la grilla",
+    "hash": "3e65d3ebcc44",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/celtic.test.js: sin muros, las cuerdas son las del máximo común divisor, y se alternan",
+      "tests/celtic.test.js: con un solo anillo salen el trébol, el nudo de Salomón y el 5₁"
+    ]
+  },
+  {
+    "section": "celtic",
+    "opening": "Como cada cuerda va una",
+    "hash": "602551b7abc0",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://link.springer.com/article/10.1007/s00454-010-9257-0",
+      "tests/celtic.test.js: con cualquier muro se alternan, y se pueden armar en 3D"
+    ]
+  },
+  {
+    "section": "friction",
+    "opening": "En una cuerda con puntas",
+    "hash": "b8c981c8e901",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: retirar la punta por donde entró deshace cualquier cruce, y los invariantes no usan fuerzas"
+    ]
+  },
+  {
+    "section": "friction",
+    "opening": "La ley más simple es",
+    "hash": "e9dfb37b2451",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Friction"
+    ]
+  },
+  {
+    "section": "friction",
+    "opening": "F ≤ μ N",
+    "hash": "1e154bce869a",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Friction"
+    ]
+  },
+  {
+    "section": "friction",
+    "opening": "El número μ, que acá",
+    "hash": "a5da5889844f",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Friction",
+      "https://www.lightandmatter.com/article/knots.html"
+    ]
+  },
+  {
+    "section": "friction",
+    "opening": "Una cuerda que rodea un",
+    "hash": "70528f59f715",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Capstan_equation",
+      "tests/practical.test.js: rodear un poste multiplica la carga por e^μθ"
+    ]
+  },
+  {
+    "section": "friction",
+    "opening": "T ≤ T 0 e",
+    "hash": "9f825878a777",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Capstan_equation",
+      "tests/practical.test.js: rodear un poste multiplica la carga por e^μθ"
+    ]
+  },
+  {
+    "section": "friction",
+    "opening": "donde θ es el ángulo",
+    "hash": "558c78062cb6",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Capstan_equation",
+      "razón: la tabla se calcula en src/ui/theory-page.js, y coincide con la de la fuente"
+    ]
+  },
+  {
+    "section": "friction",
+    "opening": "Si nadie sostiene la cola,",
+    "hash": "dec248a4eb38",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Capstan_equation",
+      "https://www.lightandmatter.com/article/knots.html"
+    ]
+  },
+  {
+    "section": "friction",
+    "opening": "Esa hebra aprieta en proporción",
+    "hash": "35d78ebc9c66",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://www.lightandmatter.com/article/knots.html",
+      "https://en.wikipedia.org/wiki/Hitch_(knot)",
+      "razón: las ecuaciones de Bayman son proporcionales a la tensión, y la condición que da la fuente no incluye la carga"
+    ]
+  },
+  {
+    "section": "friction",
+    "opening": "En «Nudos prácticos» se puede",
+    "hash": "2f89d6914e68",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/core/rope/rope.js",
+      "src/ui/practical-page.js"
+    ]
+  },
+  {
+    "section": "table",
+    "opening": "Calculados recién, a partir de",
+    "hash": "a87ea9b0060d",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/ui/theory-page.js"
+    ]
+  },
+  {
+    "section": "table",
+    "opening": "El género mínimo es la",
+    "hash": "4c943adff53d",
+    "reviewed": "2026-12-24",
+    "support": [
+      "tests/seifert.test.js: la cota del polinomio da el género publicado, y el nudo relajado lo alcanza",
+      "src/ui/theory-page.js"
+    ]
+  },
+  {
+    "section": "reading",
+    "opening": "Colin Adams, The Knot Book.",
+    "hash": "65bfa4c76622",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: opinión sobre un libro"
+    ]
+  },
+  {
+    "section": "reading",
+    "opening": "Charles Livingston, Knot Theory. Más",
+    "hash": "192c674ccd5a",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: opinión sobre un libro"
+    ]
+  },
+  {
+    "section": "reading",
+    "opening": "Dale Rolfsen, Knots and Links.",
+    "hash": "e82b8f3716be",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: opinión sobre un libro",
+      "https://katlas.org/wiki/The_Rolfsen_Knot_Table"
+    ]
+  },
+  {
+    "section": "reading",
+    "opening": "Kenneth Perko, On the Classification",
+    "hash": "0d088a0354eb",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://www.ams.org/proc/1974-045-02/S0002-9939-1974-0353294-X/"
+    ]
+  },
+  {
+    "section": "reading",
+    "opening": "Jonathan Gross y Thomas Tucker,",
+    "hash": "27dc41dc6d46",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://link.springer.com/article/10.1007/s00454-010-9257-0"
+    ]
+  },
+  {
+    "section": "reading",
+    "opening": "Jarke van Wijk y Arjeh",
+    "hash": "ac2edce8dfa8",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/vanwijk.pdf"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "No se pudieron calcular los",
+    "hash": "ef434bf58dfb",
+    "reviewed": "2026-12-23",
+    "support": [
+      "src/ui/theory-page.js"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "El de su imagen en",
+    "hash": "b7534142e5cc",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: título de una columna"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "Cada uno es la imagen",
+    "hash": "f9254880a196",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/chirality.test.js: uno es derecho y el otro izquierdo"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "Media vuelta: ahora las dos",
+    "hash": "00893d63fd31",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/chirality.test.js: a media vuelta la silueta es la del otro, y en cada cruce pasa por arriba la otra hebra"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "Volvió a su lugar, y",
+    "hash": "90d8c420d911",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/chirality.test.js: en ningún momento de la vuelta cambia de signo, y termina donde empezó"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "La menor cantidad de cruces",
+    "hash": "acda212faf8f",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: definición"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "Cuántas cuerdas cerradas tiene. Con",
+    "hash": "7ef2d65de75c",
+    "reviewed": "2026-12-23",
+    "support": [
+      "razón: definición"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "El valor absoluto del polinomio",
+    "hash": "2c061e503822",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Alexander_polynomial",
+      "razón: módulo 2, Δ(−1) es igual a Δ(1), que en un enlace es 0"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "La cantidad de agujeros de",
+    "hash": "d0b6ac0d1574",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Seifert_surface",
+      "tests/encyclopedia.test.js: los invariantes son los publicados"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "Mirándolo de costado, la cuerda",
+    "hash": "a9ff96ba5917",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Bridge_number"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "De cuántas maneras se pintan",
+    "hash": "aef8e16f5a50",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Tricolorability"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "Si tiene un diagrama en",
+    "hash": "c00647437888",
+    "reviewed": "2026-12-23",
+    "support": [
+      "tests/encyclopedia.test.js: los invariantes son los publicados"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "Si se lo puede llevar",
+    "hash": "ee1d1c0869e2",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Chiral_knot",
+      "razón: se cuenta también el 8₁₇, que solo es igual a su imagen recorrido al revés"
+    ]
+  },
+  {
+    "section": "texts",
+    "opening": "Un nudo es primo si",
+    "hash": "53b7f48d4a99",
+    "reviewed": "2026-12-23",
+    "support": [
+      "https://en.wikipedia.org/wiki/Prime_knot",
+      "src/core/knots/composite-knots.js"
+    ]
+  }
+]

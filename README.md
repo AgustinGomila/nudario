@@ -110,14 +110,14 @@ src/
                  juego, textos por idioma y tema
   app/         Sesión, puntero, dirección de la página y bucle de cuadros
 en/            Las cinco páginas en inglés; las de español están en la raíz
-iconos/        Los íconos de la app instalada
+icons/         Los íconos de la app instalada
 sw.js          La copia para abrirla sin conexión
 tests/         Pruebas de cada capa y de la arquitectura
 tools/         Servidor de desarrollo, lista de módulos de la página y lector de JSDoc para las pruebas
 ```
 
 Además de `npm test`, hay pruebas que abren la app en Chrome y comparan contra otra revisión, con capturas:
-`node .claude/skills/probar-app/probar.mjs`. Están explicadas en [su guía](.claude/skills/probar-app/SKILL.md).
+`node .claude/skills/test-app/run.mjs`. Están explicadas en [su guía](.claude/skills/test-app/SKILL.md).
 
 El diseño y sus porqués están en [docs/architecture.md](docs/architecture.md).
 

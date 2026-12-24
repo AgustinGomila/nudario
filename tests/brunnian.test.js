@@ -76,10 +76,10 @@ test('en 4D no se quitan, y a un enlace que sigue enlazado no se lo separa', () 
     session.setFour(true);
     assert.ok(!session.removeRope(0));
     // Cuatro anillos en cadena: sin el último, los otros siguen enganchados
-    const chained = settled('trenza-4-aabbcc');
+    const chained = settled('braid-4-aabbcc');
     assert.equal(chained.knot.components.length, 4);
     const lengths = chained.ropes.map((rope) => {
-        const one = settled('trenza-4-aabbcc');
+        const one = settled('braid-4-aabbcc');
         assert.ok(one.removeRope(rope));
         return one.phase;
     });

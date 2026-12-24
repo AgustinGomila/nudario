@@ -1,5 +1,5 @@
 /**
- * EncyclopediaPage — Las fichas de enciclopedia.html: tres categorías, filtros, y grupos por un invariante.
+ * EncyclopediaPage — Las fichas de encyclopedia.html: tres categorías, filtros, y grupos por un invariante.
  *
  * Son cientos, así que todo se hace cuando hace falta: las fichas de una categoría, al abrirla; los invariantes, al
  * filtrar o agrupar por ellos; y los dibujos, de a poco, primero los que se están mostrando.
@@ -28,7 +28,7 @@ export const DRAWN_STEPS = 220;
 /** Tiempo por cuadro para dibujar fichas: la página tiene que responder mientras tanto. */
 const DRAWING_MS = 10;
 
-/** @enum {string} — value de las categorías de enciclopedia.html */
+/** @enum {string} — value de las categorías de encyclopedia.html */
 export const Kind = Object.freeze({KNOTS: 'knots', LINKS: 'links', TORI: 'tori'});
 
 /** @enum {string} — ídem: por qué se agrupa */

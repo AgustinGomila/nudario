@@ -1,11 +1,12 @@
 /**
- * Navigation — La dirección dice qué se ve: `#nudo-8-5`, `#enciclopedia` o `#teoria/colores`.
+ * Navigation — La dirección dice qué se ve: `#knot-8-5`, `#encyclopedia` o `#theory/colors`.
  *
  * Abrir la ventana suma un paso al historial, así que «Atrás» la cierra. Elegir otro nudo no: solo cambia la dirección.
  */
 
 import {CATALOG} from '../core/knots/catalog.js';
 import {findEntry} from '../core/knots/entries.js';
+import {currentHash} from '../ui/old-addresses.js';
 import {OverlayPage} from '../ui/page.js';
 
 /**
@@ -32,6 +33,8 @@ export class Navigation {
 
     /** Muestra lo que dice la dirección. El nudo que ya está no se vuelve a cargar: perdería su forma. */
     follow() {
+        const address = currentHash(this._location.hash);
+        if (address !== this._location.hash) this._history.replaceState(this._history.state, '', address);
         const [name, section = ''] = this._location.hash.slice(1).split('/');
         const {currentId, load, show, hide} = this._target;
         const isPage = Object.values(OverlayPage).includes(name), current = currentId();

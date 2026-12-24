@@ -109,15 +109,15 @@ src/
                  language and theme
   app/         Session, pointer, page address and frame loop
 en/            The five pages in English; the Spanish ones are in the root
-iconos/        The icons of the installed app
+icons/         The icons of the installed app
 sw.js          The copy that opens it offline
 tests/         Tests for each layer and for the architecture
 tools/         Development server, the page's module list and JSDoc reader for the tests
 ```
 
 Besides `npm test`, there are tests that open the app in Chrome and compare it against another revision, with
-screenshots: `node .claude/skills/probar-app/probar.mjs`. They are explained in
-[their guide](.claude/skills/probar-app/SKILL.md), in Spanish.
+screenshots: `node .claude/skills/test-app/run.mjs`. They are explained in
+[their guide](.claude/skills/test-app/SKILL.md), in Spanish.
 
 The code comments and the design document, [docs/architecture.md](docs/architecture.md), are also in Spanish.
 

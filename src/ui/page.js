@@ -167,10 +167,10 @@ export const Topic = Object.freeze({
 
 /** @enum {string} — páginas que se abren sobre el simulador: el nombre del archivo, y de la dirección */
 export const OverlayPage = Object.freeze({
-    ENCYCLOPEDIA: 'enciclopedia', PRACTICAL: 'nudos-practicos', GAME: 'juego', THEORY: 'teoria',
+    ENCYCLOPEDIA: 'encyclopedia', PRACTICAL: 'practical-knots', GAME: 'game', THEORY: 'theory',
 });
 
-/** @enum {string} — id de los elementos de teoria.html que el código busca */
+/** @enum {string} — id de los elementos de theory.html que el código busca */
 export const TheoryId = Object.freeze({
     ERROR: 'theory-error',
     VIEWS: 'theory-views',
@@ -209,7 +209,7 @@ export const TheoryId = Object.freeze({
     CATALOG: 'theory-catalog',
 });
 
-/** @enum {string} — id de los elementos de enciclopedia.html que el código busca */
+/** @enum {string} — id de los elementos de encyclopedia.html que el código busca */
 export const EncyclopediaId = Object.freeze({
     ERROR: 'encyclopedia-error',
     GROUPING: 'encyclopedia-grouping',
@@ -226,7 +226,7 @@ export const EncyclopediaId = Object.freeze({
     DETAIL_OPEN: 'encyclopedia-detail-open',
 });
 
-/** @enum {string} — id de los elementos de nudos-practicos.html que el código busca */
+/** @enum {string} — id de los elementos de practical-knots.html que el código busca */
 export const PracticalId = Object.freeze({
     ERROR: 'practical-error',
     CANVAS: 'practical-canvas',
@@ -251,7 +251,7 @@ export const PracticalId = Object.freeze({
     STEP_SKIP: 'practical-step-skip',
 });
 
-/** @enum {string} — id de los elementos de juego.html que el código busca */
+/** @enum {string} — id de los elementos de game.html que el código busca */
 export const GameId = Object.freeze({
     ERROR: 'game-error',
     ROLE: 'game-role',

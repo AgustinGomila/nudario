@@ -38,8 +38,8 @@ export const ENGLISH = Object.freeze({
             name: 'Tangled circle',
             note: 'It looks like a knot, but it is not. With far repulsion it comes undone by itself.',
         },
-        'suma-3-1-3-1': {name: 'Granny knot', note: 'Two identical trefoils, tied one after the other.'},
-        'suma-3-1-3-1e': {name: 'Square knot', note: 'A trefoil and its mirror image, tied in the same rope.'},
+        'sum-3-1-3-1': {name: 'Granny knot', note: 'Two identical trefoils, tied one after the other.'},
+        'sum-3-1-3-1e': {name: 'Square knot', note: 'A trefoil and its mirror image, tied in the same rope.'},
     }),
     phases: Object.freeze({
         relaxing: 'Relaxing', settled: 'Settled', paused: 'Paused', held: 'Held at a move',
@@ -152,7 +152,7 @@ export const ENGLISH = Object.freeze({
         name: 'Your Celtic knot',
         axes: Object.freeze({
             panel: [(n) => plural(n, 'column', 'columns'), (n) => plural(n, 'row', 'rows')],
-            rueda: [(n) => plural(n, 'sector', 'sectors'), (n) => plural(n, 'ring', 'rings')],
+            wheel: [(n) => plural(n, 'sector', 'sectors'), (n) => plural(n, 'ring', 'rings')],
         }),
         spot: (number, mark) => `Spot ${number}: ${['crossing', 'upright wall', 'flat wall'][mark]}`,
         summary: (ropes, crossings) => `${plural(ropes, 'rope', 'ropes')}, ${
@@ -309,8 +309,8 @@ export const ENGLISH = Object.freeze({
     }),
     turnOff: (name) => `Turn off: ${name}`,
     overlay: Object.freeze({
-        enciclopedia: 'Catalog of knots and links', 'nudos-practicos': 'Practical knots',
-        juego: 'To Knot or Not to Knot, a game', teoria: 'The theory behind knots',
+        encyclopedia: 'Catalog of knots and links', 'practical-knots': 'Practical knots',
+        game: 'To Knot or Not to Knot, a game', theory: 'The theory behind knots',
     }),
     game: Object.freeze({
         error: 'The game could not be shown in this browser.',
@@ -340,7 +340,7 @@ export const ENGLISH = Object.freeze({
     practical: Object.freeze({
         error: 'The knot could not be shown: a browser with WebGL2 is needed.',
         knots: Object.freeze({
-            llano: {
+            reef: {
                 name: 'Reef knot',
                 note: 'Two half knots, the second tied the other way round. It is meant to bind something with '
                     + 'both ends of one rope. To join two ropes there are safer knots, such as the sheet bend.',
@@ -352,7 +352,7 @@ export const ENGLISH = Object.freeze({
                     + ' reef knot.',
                 ]),
             },
-            abuela: {
+            granny: {
                 name: 'Granny knot',
                 note: 'A reef knot gone wrong: both half knots go the same way. They look very much alike. '
                     + 'Compare how well each one holds.',
@@ -363,7 +363,7 @@ export const ENGLISH = Object.freeze({
                     'It looks like a reef knot, but the turns do not oppose each other.',
                 ]),
             },
-            ladron: {
+            thief: {
                 name: 'Thief knot',
                 note: 'It looks like a reef knot, but the two tails come out diagonally, not on the same '
                     + 'side. It needs more friction than the reef knot to hold.',
@@ -375,7 +375,7 @@ export const ENGLISH = Object.freeze({
                     + ' the reef knot, both come out on the same side.',
                 ]),
             },
-            escota: {
+            sheet: {
                 name: 'Sheet bend',
                 note: 'It joins two ropes, even of different thickness. It is made like the bowline, but '
                     + 'with two ropes. Slack, with no load, it tends to work loose.',
@@ -387,7 +387,7 @@ export const ENGLISH = Object.freeze({
                     'It crosses its own standing part, and is pressed against the bight.',
                 ]),
             },
-            pescador: {
+            fisherman: {
                 name: 'Double fisherman’s knot',
                 note: 'It joins two ropes: each one is tied around the other. Under load, the two knots '
                     + 'come together. It is one of those that hold with the least friction, and afterwards '
@@ -399,7 +399,7 @@ export const ENGLISH = Object.freeze({
                     'The second one does the same on the other side. Under load, the two knots come together.',
                 ]),
             },
-            ballestrinque: {
+            clove: {
                 name: 'Clove hitch',
                 note: 'Two turns around the post that cross on top. The diagonal presses both parts of the '
                     + 'rope.',
@@ -425,7 +425,7 @@ export const ENGLISH = Object.freeze({
                     + 'the rope. Pulling both tightens it.',
                 ]),
             },
-            vueltas: {
+            turns: {
                 name: 'Two turns around the post',
                 note: 'Not a knot: the rope just goes around the post. Compare it with the clove hitch, which '
                     + 'also makes two turns.',
@@ -436,7 +436,7 @@ export const ENGLISH = Object.freeze({
                     'The end comes out. Nothing presses on it: someone has to hold it.',
                 ]),
             },
-            corredizo: {
+            noose: {
                 name: 'Noose',
                 note: 'The working end is tied with an overhand knot around the rope itself, which passes '
                     + 'inside. When the tail is let go, the loop runs until it closes on the post.',
@@ -448,7 +448,7 @@ export const ENGLISH = Object.freeze({
                     'It goes through that turn. The standing part is still free to run.',
                 ]),
             },
-            simple: {
+            overhand: {
                 name: 'Overhand knot',
                 note: 'The most basic one, and a stopper that keeps the rope from slipping out of a hole. It '
                     + 'tightens when both ends are pulled.',
@@ -459,7 +459,7 @@ export const ENGLISH = Object.freeze({
                     'It leaves the loop over the top. Pulling on both ends tightens it.',
                 ]),
             },
-            'as-de-guia': {
+            bowline: {
                 name: 'Bowline',
                 note: 'A loop that does not slip. The standing part makes a turn, and the working end goes in through '
                     + 'it, passes behind the standing part and goes back out the way it came.',
@@ -472,7 +472,7 @@ export const ENGLISH = Object.freeze({
                     'It goes back down through the same small loop. The end stays inside the big one.',
                 ]),
             },
-            ocho: {
+            eight: {
                 name: 'Figure-eight knot',
                 note: 'A stopper with half a turn more than the overhand knot, and bigger.',
                 steps: Object.freeze([
@@ -577,7 +577,7 @@ export const ENGLISH = Object.freeze({
         celtic: Object.freeze({
             plain: Object.freeze({
                 panel: (columns, rows, ropes, summary) => `No walls, gcd(${columns}, ${rows}) = ${ropes}: ${summary}`,
-                rueda: (sectors, rings, ropes, summary) => `No walls, gcd(${sectors}, 2 · ${rings}) = ${ropes}: ${
+                wheel: (sectors, rings, ropes, summary) => `No walls, gcd(${sectors}, 2 · ${rings}) = ${ropes}: ${
                     summary}`,
             }),
             walls: (count, before, summary) => `With ${plural(count, 'wall', 'walls')}: ${

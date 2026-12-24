@@ -19,9 +19,9 @@ export const LEVELS = Object.freeze([
     {id: 'cinquefoil', minimum: 2},
     {id: 'stevedore', minimum: 1},
     {id: 'sixThree', minimum: 1},
-    {id: 'nudo-6-2', minimum: 1},
-    {id: 'nudo-7-6', minimum: 1},
-    {id: 'nudo-7-1', minimum: 3},
+    {id: 'knot-6-2', minimum: 1},
+    {id: 'knot-7-6', minimum: 1},
+    {id: 'knot-7-1', minimum: 3},
     {id: 'torus34', minimum: 3},
 ].map(Object.freeze));
 

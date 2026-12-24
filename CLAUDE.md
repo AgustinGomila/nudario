@@ -5,7 +5,7 @@ Leer `docs/architecture.md` antes de cambiar la relajación o las capas.
 
 - `npm start` sirve la app; `npm test` corre todas las pruebas. Una sola: `node --test tests/relaxer.test.js`.
 - Capas `core ← render ← ui ← app`, comprobadas por `tests/architecture.test.js`.
-- Identificadores en inglés; comentarios, documentación, textos y commits en español.
+- Identificadores y nombres de archivos en inglés; comentarios, documentación, textos y commits en español.
 - La página está en español (raíz, `ui/strings-es.js`) y en inglés (`en/`, `ui/strings-en.js`): todo cambio de textos o
   de HTML va en los dos, y en los dos README. Lo comprueba `tests/language.test.js`.
 - Al crear una función o cambiarle los parámetros, actualizar su JSDoc: todos, en orden, con `{tipo}` y nombre, y una
@@ -20,5 +20,5 @@ Leer `docs/architecture.md` antes de cambiar la relajación o las capas.
 - Los colores se definen en `styles/main.css` y el dibujo 3D los lee de ahí (`ui/theme.js`).
 - Al sumar o quitar un archivo de `src`, `styles` o una página, actualizar `FILES` en `sw.js`:
   `tests/offline.test.js`. Si cambia qué módulos usa el simulador, correr `npm run preload`: `tests/preload.test.js`.
-- Al agregar o cambiar un texto de la teoría, revisarlo con la skill `revisar-teoria`: cada párrafo va con su respaldo.
+- Al agregar o cambiar un texto de la teoría, revisarlo con la skill `review-theory`: cada párrafo va con su respaldo.
 - Datos y código propios: no copiar archivos de KnotPlot ni tablas de nudos sin revisar su licencia.

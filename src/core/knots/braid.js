@@ -1,8 +1,8 @@
 /**
  * braid.js — Trenzas: hebras que bajan y se cruzan, y el nudo o el enlace que queda al unir sus puntas.
  *
- * Toda la trenza entra en su id («trenza-…»): las hebras, y una letra por cruce, como se suelen escribir. La «a» es σ₁,
- * la «b» es σ₂, y una mayúscula es el mismo cruce por debajo: «trenza-3-aBaB» es el ocho.
+ * Toda la trenza entra en su id («braid-…»): las hebras, y una letra por cruce, como se suelen escribir. La «a» es σ₁,
+ * la «b» es σ₂, y una mayúscula es el mismo cruce por debajo: «braid-3-aBaB» es el ocho.
  */
 
 import {closedBraid} from './generators.js';
@@ -18,12 +18,12 @@ import {closedBraid} from './generators.js';
 /** Hebras posibles, y la mayor cantidad de cruces: con esos, todos los nudos que salen están en el catálogo. */
 export const STRAND_LIMITS = Object.freeze([2, 5]), MAX_LETTERS = 10;
 
-const FORMAT = /^trenza-(\d)-([a-z]+)$/i;
+const FORMAT = /^braid-(\d)-([a-z]+)$/i;
 /** Código de la letra de σ₁. */
 const FIRST_LETTER = 'a'.charCodeAt(0);
 
 /** @param {Braid} braid — con algún cruce */
-export const braidId = ({strands, word}) => `trenza-${strands}-${word.map((letter) => {
+export const braidId = ({strands, word}) => `braid-${strands}-${word.map((letter) => {
     const name = String.fromCharCode(FIRST_LETTER + Math.abs(letter) - 1);
     return letter > 0 ? name : name.toUpperCase();
 }).join('')}`;

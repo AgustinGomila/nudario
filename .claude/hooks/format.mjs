@@ -14,7 +14,7 @@ import {join, resolve} from 'node:path';
 import {ROOT, syntaxProblem} from './checks.mjs';
 import {findIdea} from './idea.mjs';
 
-const WORK = join(tmpdir(), 'nudario-formato'), SEEN = join(WORK, 'vistos.json'), LOCK = join(WORK, 'en-uso');
+const WORK = join(tmpdir(), 'nudario-format'), SEEN = join(WORK, 'seen.json'), LOCK = join(WORK, 'in-use');
 const FORMATTED = /\.(m?js|css|html|md|json)$/;
 const TIMEOUT_MS = 60_000, RETRY_MS = 200;
 

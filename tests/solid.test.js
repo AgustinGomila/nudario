@@ -97,7 +97,7 @@ test('lugar entre hebras: el de un anillo suelto, el de dos enganchados y el de 
     // Con la repulsión lejana el ocho se aprieta hasta que las hebras se apoyan
     const tight = relaxed('figureEight', Repulsion.FAR, 1500);
     assert.ok(strandGap(tight, 0.36) < 0.1 && strandGap(tight, 0.5) < 0);
-    assert.equal(strandGap(relaxed('nudo-0-1'), 0.3), Infinity);
+    assert.equal(strandGap(relaxed('knot-0-1'), 0.3), Infinity);
     const say = (gap) => STRINGS.export.sizes({size: 80, thickness: 3.21, gap});
     assert.match(say(1.26), /80 mm.* 3,2 mm.*al menos 1,3 mm\.$/);
     assert.match(say(0.1), /casi se tocan.*bajá el grosor/);

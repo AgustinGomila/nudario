@@ -291,8 +291,8 @@ test('se abren en la app, con nombre, y siguen siendo el mismo nudo', () => {
         assert.ok(session.measure().intact, entry.symbol);
         assert.ok(knotText(entry).name && knotText(entry).note, entry.symbol);
     }
-    assert.equal(findEntry('nudo-11-1'), null);
-    assert.throws(() => session.load('nudo-11-1'), /desconocido/);
+    assert.equal(findEntry('knot-11-1'), null);
+    assert.throws(() => session.load('knot-11-1'), /desconocido/);
 });
 
 test('lo que dice la página de teoría', () => {

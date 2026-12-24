@@ -14,7 +14,7 @@ const EDITOR = Object.freeze({
 const TEXT = STRINGS.theory.celtic;
 
 export class CelticBench {
-    /** @param {Document} document — con los elementos de teoria.html */
+    /** @param {Document} document — con los elementos de theory.html */
     constructor(document) {
         const result = findElement(document, TheoryId.CELTIC_RESULT);
         const link = findElement(document, TheoryId.CELTIC_OPEN), app = link.getAttribute('href');

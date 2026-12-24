@@ -103,7 +103,7 @@ test('al unir las puntas quedan los nudos cerrados que dice la página', () => {
 
 test('el as de guía está bien atado: unido por arriba o por abajo, da 6₃ u 8₂₀', () => {
     const {strands: [strand]} = buildPractical(BOWLINE), [x, y] = strand.at(-1), far = strand[0][0] - 15;
-    for (const [z, closed] of [[40, 'nudo-6-3'], [-40, 'nudo-8-20']]) {
+    for (const [z, closed] of [[40, 'knot-6-3'], [-40, 'knot-8-20']]) {
         const knot = Knot.fromCurves([[...strand, [x, y, z], [far, 0, z]]], 600);
         const expected = buildKnot(findEntry(closed));
         assert.ok([expected, expected.mirrored()].map(jones).includes(jones(knot)), closed);
