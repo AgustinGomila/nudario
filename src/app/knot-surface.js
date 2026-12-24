@@ -23,6 +23,8 @@ const RETRY_EVERY = 12;
 
 export class KnotSurface {
     constructor() {
+        /** Cuántas veces cambió la malla, que acompaña a la cuerda en el lugar. */
+        this.changes = 0;
         this.forget();
     }
 
@@ -70,6 +72,7 @@ export class KnotSurface {
             const {done, value} = this._work.next();
             if (done) {
                 this.surface = value;
+                this.changes++;
                 if (value.shape.borders === knot.components.length) this.shape = value.shape;
                 before = this._source;
                 fresh = true;
@@ -80,6 +83,7 @@ export class KnotSurface {
             // Entre dos mallas alcanza con ajustar media por cuadro; la nueva entra ajustada entera
             this._turn = 1 - this._turn;
             follow(this.surface, own, before, fresh ? null : this._turn);
+            this.changes++;
             before = own.positions;
         }
         this._last = before;

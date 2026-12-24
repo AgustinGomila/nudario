@@ -27,6 +27,7 @@ import {TourGuide} from '../ui/tour-guide.js';
 import {step as tourStep, TourId} from '../ui/tours.js';
 import {UnknottingCard} from '../ui/unknotting-card.js';
 import {Welcome} from '../ui/welcome.js';
+import {DrawnScene} from './drawn-scene.js';
 import {FourSurface} from './four-surface.js';
 import {Phase} from './knot-modes.js';
 import {KeyboardControls} from './keyboard-controls.js';
@@ -135,6 +136,7 @@ export class App {
             onTour: () => this.tour.start(TourId.TREFOIL), onClose: () => this.panel.collapse(false),
         });
         this._drawnKnot = null;
+        this._scene = new DrawnScene();
         this._lastFrame = 0;
         this._heldUntil = -Infinity;
         this._lastMeasure = -Infinity;
@@ -270,7 +272,7 @@ export class App {
     }
 
     /**
-     * Un cuadro: simula, gira, dibuja y pide el siguiente.
+     * Un cuadro: simula, gira, dibuja si algo cambió y pide el siguiente.
      * @param {number} time — milisegundos, de requestAnimationFrame
      */
     _onFrame(time) {
@@ -319,29 +321,58 @@ export class App {
         this.panel.showMarble(travelled);
         camera.aspect = this.renderer.resize();
         this._fitView();
+        this._updateSurface();
+        const isDrawn = this._draw(travelled);
+        this._showWallLabels();
+        this._showCrossings();
+        this._showRopes();
+        this._showMoves(time, isDrawn);
+
+        this._report(time, active, held);
+        requestAnimationFrame(this._frame);
+    }
+
+    /**
+     * Dibuja, si algo es distinto del último dibujo.
+     * @param {number|null} travelled — de _rollMarble()
+     * @returns {boolean} si dibujó
+     */
+    _draw(travelled) {
+        const {session, camera, view, room, renderer, surface} = this, style = this._style(travelled);
+        const {width, height} = renderer.canvas;
+        // La escala de color sale de las posiciones, o de la altura, que cambia con los pasos
+        if (!this._scene.changes(session.knot, {
+            style, view: {...view}, camera: camera.viewProjection, width, height, losses: renderer.losses,
+            room: room.halfSize, floor: session.floor, changing: session.changing, steps: session.steps,
+            surface: surface.changes,
+        })) return false;
         // Una hebra que atraviesa a otra no es un movimiento de Reidemeister
-        if (view.walls) this.room.update(session.knot, camera, {...view, moves: view.moves && !session.changing});
-        else if (session.floor !== null) this.room.showFloor(camera);
-        else this.room.forgetMoves();
-        this.renderer.render(camera, {
+        if (view.walls) room.update(session.knot, camera, {...view, moves: view.moves && !session.changing});
+        else if (session.floor !== null) room.showFloor(camera);
+        else room.forgetMoves();
+        renderer.render(camera, {...style, scale: this._colorScale()},
+            view.walls || session.floor !== null ? room : null, this._shownSurface());
+        return true;
+    }
+
+    /**
+     * Cómo se dibuja, sin la escala de color.
+     * @param {number|null} travelled — de _rollMarble()
+     */
+    _style(travelled) {
+        const {session, view} = this;
+        return {
             radius: view.radius, colorAlong: view.colorAlong,
             colors: this._ropeColors(), arcColors: this.theme.arcs,
             seifertColors: this.theme.seifert, seifertOpacity: view.seifertOpacity,
             signColors: this.theme.signs, arrow: this.theme.arrow, background: this.theme.background,
-            scale: this._colorScale(), beads: view.beads, ribbon: this._ribbon(), travelled,
+            beads: view.beads, ribbon: this._ribbon(), travelled,
             marble: this.theme.marble, trail: view.marbleTrail,
             orientation: view.orientation, arrowSize: view.arrowSize,
             paintedArrow: this.theme.paintedArrow,
-            pins: session.graspable ? session.pins : [],
+            pins: session.graspable ? [...session.pins] : [],
             wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
-        }, view.walls || session.floor !== null ? this.room : null, this._updateSurface());
-        this._showWallLabels();
-        this._showCrossings();
-        this._showRopes();
-        this._showMoves(time);
-
-        this._report(time, active, held);
-        requestAnimationFrame(this._frame);
+        };
     }
 
     /** La cinta que se dibuja en lugar de la cuerda; null si no se pidió. */
@@ -377,14 +408,18 @@ export class App {
         return view.colorCurvature ? {values: curvatureScale(knot), colors: theme.curvatures} : null;
     }
 
-    /** La superficie para dibujar; null si no se pidió. */
+    /** Pone al día la superficie, si se pidió. */
     _updateSurface() {
         const {session, surface, view} = this;
         if (view.seifert) surface.update(session.studiedKnot, session.frame, performance.now() + SURFACE_BUDGET_MS);
         else surface.forget();
         this.panel.showSurface(surface.shape, session.genusBound);
-        if (!view.seifert) return null;
-        const {surface: resting} = surface, {four, frame} = session;
+    }
+
+    /** La superficie para dibujar; null si no se pidió. */
+    _shownSurface() {
+        if (!this.view.seifert) return null;
+        const {surface: resting} = this.surface, {four, frame} = this.session;
         return {surface: four ? this.fourSurface.at(resting, four) : resting, frame};
     }
 
@@ -416,11 +451,12 @@ export class App {
     /**
      * Marca los movimientos de Reidemeister y, si se pidió, frena el nudo.
      * @param {number} time — milisegundos, del cuadro
+     * @param {boolean} isDrawn — en este cuadro se rehicieron las paredes; si no, sus movimientos ya se contaron
      */
-    _showMoves(time) {
+    _showMoves(time, isDrawn) {
         const {view, room, moves, camera} = this, shown = view.walls && view.moves;
         if (!view.moves) moves.clear();
-        if (shown) {
+        if (shown && isDrawn) {
             for (const wall of room.walls) {
                 moves.add(wall.axis, wall.moves, time);
                 // Lo que no se ve, porque la pared está de canto o no se identificó, no frena

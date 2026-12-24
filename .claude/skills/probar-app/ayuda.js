@@ -111,6 +111,7 @@ class Prueba {
         const {app} = this;
         app._lastMeasure = -Infinity;
         app._measured = false;
+        app._scene?.forget();   // quieto no se dibuja de nuevo, y WebGL no conserva lo anterior
         this.cuadros(1);
         const dibujo = this._dibujo();   // en la misma tarea: WebGL no conserva el dibujo después
         const panel = document.querySelector('.panel');

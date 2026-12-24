@@ -27,6 +27,7 @@ const FILES = [
     'styles/practical.css',
     'styles/theory.css',
     'src/app/app.js',
+    'src/app/drawn-scene.js',
     'src/app/four-surface.js',
     'src/app/keyboard-controls.js',
     'src/app/knot-modes.js',

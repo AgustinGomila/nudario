@@ -59,9 +59,12 @@ export class KnotRenderer {
         this._gl = gl;
         this._knot = null;
         this._mesh = null;
+        /** Cuántas veces se perdió lo dibujado, con todo lo que había en la placa de video. */
+        this.losses = 0;
         this._createResources();
         canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
         canvas.addEventListener('webglcontextrestored', () => {
+            this.losses++;
             this._createResources();
             if (this._knot) this.setKnot(this._knot);
         });

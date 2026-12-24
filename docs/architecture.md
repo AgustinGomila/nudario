@@ -183,6 +183,17 @@ proyección, sin w, donde los tramos sí se atraviesan.
 - Trabaja sobre una copia: al apagarlo vuelve el nudo como estaba. Los datos y la superficie son de lo que se ve
   (`KnotSession.studiedKnot`), porque interesa ver cómo el polinomio pasa a 1.
 
+## Dibujar solo si algo cambió
+
+Con el nudo quieto, dibujar lo mismo en cada cuadro gastaba batería. `App._draw` arma los datos del dibujo, y
+`DrawnScene` los compara con los del último: si son iguales, ni las paredes ni el nudo se rehacen.
+
+- Nadie tiene que avisar que algo cambió. Una opción nueva de la vista ya está en la comparación; otra cosa que
+  cambie el dibujo hay que sumarla ahí.
+- Lo que se modifica en el lugar no se puede comparar: `KnotSurface` cuenta los cambios de su malla (`changes`), y
+  `KnotRenderer`, las veces que se perdió la placa de video (`losses`).
+- `quieto.js`, en la skill, comprueba que en pausa no se dibuje y que cada cambio sí.
+
 ## Girar el nudo o la vista
 
 Girar la vista mueve la cámara: las paredes solo cambian de lado. Girar el nudo (`KnotSession.rotate`) mueve sus
