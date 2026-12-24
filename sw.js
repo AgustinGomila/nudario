@@ -162,6 +162,7 @@ const FILES = [
     'src/ui/theory-page.js',
     'src/ui/topic-tabs.js',
     'src/ui/tour-guide.js',
+    'src/ui/tour-options.js',
     'src/ui/tours.js',
     'src/ui/twist-charts.js',
     'src/ui/unknotting-card.js',

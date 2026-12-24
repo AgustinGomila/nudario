@@ -233,6 +233,7 @@ recorrido, el nudo y las opciones que hacen falta; los textos están en `STRINGS
 `App` acomoda todo.
 
 - Lo que un paso no nombra vuelve a su valor inicial, así que no importa qué estaba prendido.
+- `TourOptions` cambia los controles sin que cuenten como elegidos a mano, y anota cómo deshacerlo.
 - Al terminar, `ControlPanel.restore` vuelve a como estaba lo que cambió el recorrido: casillas, repulsión, inercia y
   pausa. Lo que se tocó a mano mientras tanto queda como se lo dejó, igual que en lo guardado. El nudo es el del
   último paso, y el giro en 4D y desatar se apagan.

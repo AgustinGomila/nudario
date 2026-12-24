@@ -10,7 +10,7 @@ import {MoveType} from '../core/topology/reidemeister.js';
 import {lapsToReturn} from '../render/marble.js';
 import {RibbonPlane} from '../render/ribbon-mesh.js';
 import {drawThumbnail} from '../render/thumbnail.js';
-import {ActiveLayers, LAYERS} from './active-layers.js';
+import {ActiveLayers} from './active-layers.js';
 import {arcPairs, drawArcs} from './arc-figure.js';
 import {knotText} from './knot-text.js';
 import {LivePanel} from './live-panel.js';
@@ -21,8 +21,8 @@ import {ShapeCharts} from './shape-charts.js';
 import {STRINGS} from './strings.js';
 import {themeChoice} from './theme.js';
 import {TopicTabs} from './topic-tabs.js';
+import {TourOptions} from './tour-options.js';
 import {TwistCharts} from './twist-charts.js';
-import {DEFAULT_VIEW} from './view-options.js';
 
 const THUMBNAIL_SIZE = 128;
 
@@ -72,14 +72,6 @@ const VIEW_CHECKS = Object.freeze([
 const EXCLUSIVE = Object.freeze([
     [ElementId.COLOR_ALONG, ElementId.COLOR_CURVATURE], [ElementId.BEADS, ElementId.RIBBON],
 ]);
-/** Los que cambian cómo se acomoda el nudo: un recorrido que no los elige los necesita en su valor inicial. */
-const TOUR_NUMBERS = Object.freeze([
-    [ElementId.REPULSION_STRENGTH, 'repulsionStrength'], [ElementId.INERTIA, 'inertia'],
-    [ElementId.WAVE_AMPLITUDE, 'waveAmplitude'], [ElementId.WAVE_LENGTH, 'waveLength'],
-    [ElementId.WAVE_PERIOD, 'wavePeriod'], [ElementId.WAVE_PULSES, 'wavePulses'],
-]);
-/** Son del nudo que se está viendo: al terminar un recorrido se apagan, aunque antes estuvieran prendidas en otro. */
-const KNOT_CHECKS = Object.freeze([ElementId.FOUR, ElementId.UNTANGLE]);
 /** Los que marcan algo en las paredes. */
 const WALL_CHECKS = Object.freeze([
     ElementId.COLOR_ARCS, ElementId.SIGNS, ElementId.CHANGE_CROSSINGS, ElementId.MOVES,
@@ -141,14 +133,7 @@ export class ControlPanel {
         this._view = view;
         this._onSelect = onSelect;
         this._cards = new Map();
-        /** Las casillas las está cambiando la app, y no quien la usa: no se guardan. */
-        this._arranging = false;
-        /**
-         * Lo que cambió el recorrido, con lo que hay que hacer para que vuelva a como estaba. Por control: su id, o el
-         * grupo de opciones.
-         * @type {Map<string, () => void>}
-         */
-        this._undo = new Map();
+        this._tour = new TourOptions(document, session);
         /** @type {Measures['arcs']|undefined} — la que está dibujada; undefined: todavía nada */
         this._arcs = undefined;
         this._tabs = new TopicTabs(this._element(ElementId.TOPICS), this._element(ElementId.PANEL),
@@ -271,52 +256,21 @@ export class ControlPanel {
      * @param {readonly string[]} [except] — casillas que quedan como están
      */
     clearLayers(except = []) {
-        for (const id of LAYERS) if (!except.includes(id)) this._check(id, false);
+        this._tour.clearLayers(except);
     }
 
     /**
      * Deja las opciones como las pide un paso de un recorrido.
      * @param {import('./tours.js').TourStep} step
      */
-    arrange({layers, topic, repulsion, relaxing, numbers}) {
-        for (const id of [ElementId.WALLS, ElementId.FOUR_PLAY, ...layers]) this._check(id, true);
-        for (const [id, option] of TOUR_NUMBERS) this._setNumber(id, numbers[id] ?? DEFAULT_VIEW[option]);
-        const {repulsion: chosen, relaxing: wasRelaxing} = this._session;
-        if (chosen !== repulsion) this._undoLater(OptionGroup.REPULSION, () => this._setRepulsion(chosen));
-        this._setRepulsion(repulsion);
-        if (wasRelaxing !== relaxing) {
-            this._undoLater(ElementId.RELAX_TOGGLE, () => {
-                this._session.relaxing = wasRelaxing;
-            });
-            this._session.relaxing = relaxing;
-        }
-        this._tabs.show(topic);
+    arrange(step) {
+        this._tour.arrange(step);
+        this._tabs.show(step.topic);
     }
 
     /** Al terminar un recorrido, vuelve a como estaba lo que él cambió. Lo que se tocó a mano queda como se lo dejó. */
     restore() {
-        const undo = [...this._undo.values()];
-        this._undo.clear();
-        for (const back of undo) back();
-        // Volver atrás no es otro cambio del recorrido
-        this._undo.clear();
-    }
-
-    /**
-     * Anota cómo deshacer un cambio del recorrido. Vale el primero: los demás pasos parten de algo ya cambiado.
-     * @param {string} control
-     * @param {() => void} back
-     */
-    _undoLater(control, back) {
-        if (!this._undo.has(control)) this._undo.set(control, back);
-    }
-
-    /** @param {string} repulsion — Repulsion */
-    _setRepulsion(repulsion) {
-        if (this._session.repulsion !== repulsion) this._session.repulsion = repulsion;
-        for (const option of optionsOf(this._document, OptionGroup.REPULSION)) {
-            option.checked = option.value === repulsion;
-        }
+        this._tour.restore();
     }
 
     /** En el celular, esconde o muestra la hoja con las opciones. @param {boolean} on */
@@ -414,7 +368,7 @@ export class ControlPanel {
         });
         this._bindChoice(OptionGroup.REPULSION, session.repulsion, (v) => {
             session.repulsion = v;
-            this._undo.delete(OptionGroup.REPULSION);
+            this._tour.keep(OptionGroup.REPULSION);
             this._remember('repulsion', v);
         });
         this._onRecenter = onRecenter;
@@ -437,7 +391,7 @@ export class ControlPanel {
      * @param {number|boolean|string} value
      */
     _remember(name, value) {
-        if (!this._arranging) rememberSetting(name, value);
+        if (!this._tour.arranging) rememberSetting(name, value);
     }
 
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
@@ -475,7 +429,7 @@ export class ControlPanel {
         // El control no pasa de sus límites: lo guardado, que puede venir de otra versión, tampoco
         if (input.valueAsNumber !== value) apply(input.valueAsNumber);
         input.addEventListener('input', () => {
-            if (!this._arranging) this._undo.delete(id);
+            this._tour.keep(id);
             apply(input.valueAsNumber);
         });
     }
@@ -503,8 +457,7 @@ export class ControlPanel {
         const input = this._element(id);
         input.checked = value;
         input.addEventListener('change', () => {
-            // Elegida a mano, ya no vuelve al terminar el recorrido
-            if (!this._arranging) this._undo.delete(id);
+            this._tour.keep(id);
             apply(input.checked);
             if (input.checked) this._turnOffOthers(id);
         });
@@ -518,50 +471,11 @@ export class ControlPanel {
         const group = EXCLUSIVE.find((ids) => ids.includes(chosen)) ?? [];
         for (const [id, option] of VIEW_CHECKS) {
             if (id === chosen || !group.includes(id)) continue;
-            if (!this._arranging) this._undo.delete(id);
+            this._tour.keep(id);
             if (!this._view[option]) continue;
             this._element(id).checked = false;
             this._setView(option, false);
         }
-    }
-
-    /**
-     * Cambia una casilla como si se la tocara, pero sin guardarla; también si está apagada, que se actualiza recién en
-     * el próximo cuadro.
-     * @param {string} id
-     * @param {boolean} on
-     */
-    _check(id, on) {
-        const input = this._element(id);
-        if (input.checked === on) return;
-        const before = !on && !KNOT_CHECKS.includes(id);
-        this._undoLater(id, () => this._check(id, before));
-        input.checked = on;
-        this._arrange(input, 'change');
-    }
-
-    /**
-     * Ídem, un control deslizante.
-     * @param {string} id
-     * @param {number} value
-     */
-    _setNumber(id, value) {
-        const input = this._element(id), before = input.valueAsNumber;
-        if (before === value) return;
-        this._undoLater(id, () => this._setNumber(id, before));
-        input.value = String(value);
-        this._arrange(input, 'input');
-    }
-
-    /**
-     * Avisa que cambió un control, sin que cuente como elegido a mano.
-     * @param {HTMLElement} input
-     * @param {string} event — el del navegador
-     */
-    _arrange(input, event) {
-        this._arranging = true;
-        input.dispatchEvent(new Event(event));
-        this._arranging = false;
     }
 
     /**
@@ -581,7 +495,7 @@ export class ControlPanel {
 
     _toggleRelaxing() {
         if (this._session.four) return;
-        this._undo.delete(ElementId.RELAX_TOGGLE);
+        this._tour.keep(ElementId.RELAX_TOGGLE);
         this._session.relaxing = !this._session.relaxing;
     }
 
