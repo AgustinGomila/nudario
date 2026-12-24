@@ -37,6 +37,7 @@ const FILES = [
     'src/app/pointer-controls.js',
     'src/core/dynamics/relaxer.js',
     'src/core/dynamics/untangler.js',
+    'src/core/dynamics/wave.js',
     'src/core/games/knotting-game.js',
     'src/core/games/unknotting.js',
     'src/core/geometry/average-crossings.js',

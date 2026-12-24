@@ -281,7 +281,8 @@ export class App {
             && time < this._heldUntil;
         session.adjustRope({
             diameter: 2 * view.radius, repulsionStrength: view.repulsionStrength, inertia: view.inertia,
-            shake: view.shaking ? view.shakeStrength : 0, gravity: view.gravityStrength,
+            gravity: view.gravityStrength, waveAmplitude: view.waving ? view.waveAmplitude : 0,
+            waveLength: view.waveLength, wavePeriod: view.wavePeriod, wavePulses: view.wavePulses,
         });
         if (session.pinning !== view.pinning) session.pinning = view.pinning;
         const active = session.active;

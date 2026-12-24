@@ -291,13 +291,23 @@
             </details>
         </figure>
         <div class="option">
-            <label class="check"><input id="shake" type="checkbox"><span>Shake the rope</span></label>
+            <label class="check"><input id="wave" type="checkbox"><span>Pulses along the rope</span></label>
             <div class="dependent">
-                <label class="field"><span>Force</span>
-                    <input aria-label="Shaking force" id="shake-strength" max="0.12" min="0.01" step="0.01"
+                <label class="field"><span>Amplitude</span>
+                    <input aria-label="Wave amplitude" id="wave-amplitude" max="3" min="0.5" step="0.25"
+                           type="range"></label>
+                <label class="field"><span>Length</span>
+                    <input aria-label="Wavelength" id="wave-length" max="40" min="8" step="2"
+                           type="range"></label>
+                <label class="field"><span>Period</span>
+                    <input aria-label="Wave period" id="wave-period" max="600" min="20" step="20"
+                           type="range"></label>
+                <label class="field"><span>Count</span>
+                    <input aria-label="Number of pulses" id="wave-pulses" max="4" min="1" step="1"
                            type="range"></label>
             </div>
-            <p class="hint">It trembles at random and never rests, but the knot is always the same.</p>
+            <p class="hint">They travel coiling around the rope, with the highest crest in the middle. With a short
+                period and a large amplitude, the rope vibrates.</p>
         </div>
         <div class="option">
             <label class="check"><input id="auto-rotate" type="checkbox"><span>Rotate the knot by itself</span></label>

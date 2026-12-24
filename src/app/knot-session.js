@@ -23,7 +23,9 @@ import {CrossingChange, FourTurning, Phase, Relaxation, Untangling} from './knot
  * Para que se separen las cuerdas que quedaron sueltas: con la repulsión cercana, una banda doblada sigue abrazando a
  * otra aunque ya nada la sostenga. Los pasos son los máximos: las del catálogo tardan menos de la mitad.
  */
-const LOOSENING = Object.freeze({repulsion: Repulsion.FAR, repulsionStrength: 4, inertia: 0.98, shake: 0.05});
+const LOOSENING = Object.freeze({
+    repulsion: Repulsion.FAR, repulsionStrength: 4, inertia: 0.98, shake: 0.05, waveAmplitude: 0,
+});
 const LOOSENING_STEPS = 4000;
 
 /** Al tomar la cuerda, a cuántos lados de un punto fijo se toma ese punto. */
@@ -61,7 +63,7 @@ export class KnotSession {
         /** @type {import('./knot-modes.js').Rope} */
         this._rope = {
             repulsion: Repulsion.NEAR, repulsionStrength: 1, diameter: 0, inertia: DEFAULT_INERTIA, shake: 0,
-            gravity: 0,
+            gravity: 0, waveAmplitude: 0, waveLength: 20, wavePeriod: 240, wavePulses: 1,
         };
         this._reference = [];
         /** @type {import('../core/topology/arc-presentation.js').ArcPresentation|null} */

@@ -24,7 +24,7 @@ const steps = (relaxer, count) => {
 };
 const reach = ({positions}) => positions.reduce((most, v) => Math.max(most, Math.abs(v)), 0);
 
-test('la cuerda mide siempre lo mismo: acomodada, tirando de ella, agitada o con mucha repulsión', () => {
+test('la cuerda mide siempre lo mismo: acomodada, tirando de ella, con pulsos o con mucha repulsión', () => {
     const treatments = {
         settled: () => {},
         pulled: (relaxer) => {
@@ -40,8 +40,8 @@ test('la cuerda mide siempre lo mismo: acomodada, tirando de ella, agitada o con
         strong: (relaxer) => {
             relaxer.repulsionStrength = 4;
         },
-        shaken: (relaxer) => {
-            relaxer.shake = 0.12;
+        waved: (relaxer) => {
+            relaxer.wave = {amplitude: 2, length: 20, period: 100, pulses: 2};
         },
     };
     for (const id of ['trefoil', 'borromean', 'tangledCircle']) {

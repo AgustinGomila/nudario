@@ -63,6 +63,10 @@ export const Phase = Object.freeze({
  * @property {number} inertia — ver Relaxer
  * @property {number} shake — ídem; agitada, nunca se da por acomodada
  * @property {number} gravity — ídem; solo si hay piso
+ * @property {number} waveAmplitude — ver WaveShape; con pulsos tampoco se da por acomodada
+ * @property {number} waveLength — ídem
+ * @property {number} wavePeriod — ídem
+ * @property {number} wavePulses — ídem
  */
 
 /** El nudo en reposo, su relajación y los tirones. */
@@ -230,11 +234,15 @@ export class Relaxation {
         relaxer.repulsionStrength = repulsionStrength;
         relaxer.inertia = inertia;
         relaxer.shake = running ? shake : 0;
+        const moved = shake > 0 || rope.waveAmplitude > 0;
+        relaxer.wave = !running || rope.waveAmplitude === 0 ? null : {
+            amplitude: rope.waveAmplitude, length: rope.waveLength, period: rope.wavePeriod, pulses: rope.wavePulses,
+        };
         relaxer.gravity = running && this.floor !== null ? gravity : 0;
         for (let k = 0; k < maxSteps && this._simulates(running); k++) {
             relaxer.step();
             this.steps++;
-            if (relaxer.pull === null && shake === 0 && relaxer.lastMovement < SETTLED_MOVEMENT) this._settled = true;
+            if (relaxer.pull === null && !moved && relaxer.lastMovement < SETTLED_MOVEMENT) this._settled = true;
             if (now() >= deadline) break;
         }
         // Mientras se arrastra, recentrar movería la cuerda bajo el puntero

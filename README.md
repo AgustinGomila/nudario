@@ -44,7 +44,8 @@ completa y funciona sin conexión.
 - Doce nudos y enlaces, todos armados con curvas propias: del trébol a los anillos borromeos y una cadena de cuatro
   cuerdas, más un círculo enredado que parece un nudo y no lo es.
 - Relajación con dos repulsiones: *cercana*, que da formas compactas, y *lejana*, que ayuda a desenredar. Se
-  puede cambiar su intensidad y la inercia de la cuerda, y también agitarla.
+  puede cambiar su intensidad y la inercia de la cuerda, y también hacer
+  viajar por ella pulsos en forma de onda.
 - Tres paredes detrás del nudo, una por eje, con el diagrama plano que se ve desde cada una y su cantidad de cruces.
 - Cambiar cruces en las paredes: la hebra atraviesa a la otra, y la app dice qué nudo queda.
 - Fijar puntos: la cuerda queda clavada donde se la suelta, para abrir un nudo de a poco.

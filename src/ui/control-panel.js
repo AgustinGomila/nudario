@@ -28,7 +28,10 @@ const VIEW_NUMBERS = Object.freeze([
     [ElementId.SPEED, 'stepsPerFrame'],
     [ElementId.REPULSION_STRENGTH, 'repulsionStrength'],
     [ElementId.INERTIA, 'inertia'],
-    [ElementId.SHAKE_STRENGTH, 'shakeStrength'],
+    [ElementId.WAVE_AMPLITUDE, 'waveAmplitude'],
+    [ElementId.WAVE_LENGTH, 'waveLength'],
+    [ElementId.WAVE_PERIOD, 'wavePeriod'],
+    [ElementId.WAVE_PULSES, 'wavePulses'],
     [ElementId.GRAVITY_STRENGTH, 'gravityStrength'],
     [ElementId.SEIFERT_OPACITY, 'seifertOpacity'],
     [ElementId.FOUR_SPEED, 'fourSpeed'],
@@ -49,7 +52,7 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.BEADS, 'beads'],
     [ElementId.ORIENTATION, 'orientation'],
     [ElementId.AUTO_ROTATE, 'autoRotate'],
-    [ElementId.SHAKE, 'shaking'],
+    [ElementId.WAVE, 'waving'],
     [ElementId.PINNING, 'pinning'],
     [ElementId.GRAVITY, 'gravity'],
 ]);
@@ -64,6 +67,10 @@ const KNOT_CHECKS = Object.freeze([ElementId.FOUR, ElementId.UNTANGLE]);
 /** Los que marcan algo en las paredes. */
 const WALL_CHECKS = Object.freeze([
     ElementId.COLOR_ARCS, ElementId.SIGNS, ElementId.CHANGE_CROSSINGS, ElementId.MOVES,
+]);
+/** Los que dan forma a los pulsos. */
+const WAVE_CONTROLS = Object.freeze([
+    ElementId.WAVE_AMPLITUDE, ElementId.WAVE_LENGTH, ElementId.WAVE_PERIOD, ElementId.WAVE_PULSES,
 ]);
 /** Los que solo sirven en 4D. */
 const FOUR_CONTROLS = Object.freeze([ElementId.FOUR_PLAY, ElementId.FOUR_ANGLE, ElementId.FOUR_SPEED]);
@@ -378,12 +385,12 @@ export class ControlPanel {
 
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
     _enableControls() {
-        const {walls, moves, seifert, autoRotate, shaking, gravity, colorCurvature} = this._view;
+        const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature} = this._view;
         for (const id of WALL_CHECKS) this._element(id).disabled = !walls;
         this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
         this._element(ElementId.SEIFERT_OPACITY).disabled = !seifert;
         this._element(ElementId.ROTATION_SPEED).disabled = !autoRotate;
-        this._element(ElementId.SHAKE_STRENGTH).disabled = !shaking;
+        for (const id of WAVE_CONTROLS) this._element(id).disabled = !waving;
         this._element(ElementId.GRAVITY_STRENGTH).disabled = !gravity;
         this._element(ElementId.CURVATURE_SCALE).hidden = !colorCurvature;
     }

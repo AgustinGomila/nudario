@@ -1,4 +1,4 @@
-/** Intensidad de la repulsión, inercia y agitación: qué hacen, cómo se apagan, y que un recorrido las devuelve. */
+/** Intensidad de la repulsión, inercia y pulsos: qué hacen, cómo se apagan, y que un recorrido las devuelve. */
 export default async (p) => {
     const {session, view} = p.app, salida = {};
     const mide = () => session.knot.length();
@@ -18,24 +18,25 @@ export default async (p) => {
     p.cuadros(400);
     p.exigir(Math.abs(mide() / largo - 1) < 0.02, 'vuelve a medir lo mismo');
 
-    p.exigir(p.$('shake-strength').disabled, 'sin agitar no hay fuerza que elegir');
-    p.cambiar('shake', true);
+    p.exigir(p.$('wave-amplitude').disabled, 'sin pulsos no hay amplitud que elegir');
+    p.cambiar('wave', true);
     p.cuadros(300);
-    p.exigir(!p.$('shake-strength').disabled && session.phase === 'relaxing', 'agitado no se queda quieto');
+    p.exigir(!p.$('wave-amplitude').disabled && session.phase === 'relaxing', 'con pulsos no se queda quieto');
     p.exigir(session.measure().intact, 'y sigue siendo el mismo');
-    const etiqueta = () => [...document.querySelectorAll('#layers .chip')].find((e) => e.textContent === 'Agitando');
+    salida.pulso = p.foto();
+    const etiqueta = () => [...document.querySelectorAll('#layers .chip')].find((e) => e.textContent === 'Pulsos');
     p.exigir(!etiqueta().hidden, 'tiene su etiqueta');
 
     // Un recorrido las deja como al comienzo, y al terminar vuelven
     document.querySelectorAll('#tours button')[1].click();
     p.cuadros(2);
-    p.exigir(!view.shaking && view.inertia === 0.9 && p.$('inertia').valueAsNumber === 0.9, 'el recorrido las acomoda');
+    p.exigir(!view.waving && view.inertia === 0.9 && p.$('inertia').valueAsNumber === 0.9, 'el recorrido las acomoda');
     p.$('tour-close').click();
     p.cuadros(2);
-    p.exigir(view.shaking && view.inertia === 0.98 && p.$('inertia').valueAsNumber === 0.98, 'y vuelven');
+    p.exigir(view.waving && view.inertia === 0.98 && p.$('inertia').valueAsNumber === 0.98, 'y vuelven');
     etiqueta().click();
     p.cuadros(2);
-    p.exigir(!view.shaking && etiqueta().hidden, 'se apaga desde la etiqueta');
+    p.exigir(!view.waving && etiqueta().hidden, 'se apaga desde la etiqueta');
     p.$('topic-motion-tab').click();
     p.cargar('trefoil');
     p.cuadros(300);

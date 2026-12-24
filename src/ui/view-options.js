@@ -26,11 +26,14 @@ import {Axis} from '../render/projection-room.js';
  * @property {number} stepsPerFrame — pasos de relajación
  * @property {number} repulsionStrength — cuántas veces la de siempre
  * @property {number} inertia — parte de su movimiento que conserva la cuerda de un paso al otro
- * @property {boolean} shaking — agitar la cuerda
+ * @property {boolean} waving — pulsos que viajan por la cuerda
  * @property {boolean} gravity — el nudo cae al piso
  * @property {number} gravityStrength — ver Relaxer.gravity
  * @property {boolean} pinning — lo que se suelta queda fijo
- * @property {number} shakeStrength — ver Relaxer.shake
+ * @property {number} waveAmplitude — ver WaveShape en core/dynamics/wave.js
+ * @property {number} waveLength — ídem
+ * @property {number} wavePeriod — ídem
+ * @property {number} wavePulses — ídem
  */
 
 /** @type {Readonly<ViewOptions>} como está la primera vez; después manda lo guardado (settings.js) */
@@ -56,9 +59,12 @@ export const DEFAULT_VIEW = Object.freeze({
     stepsPerFrame: 6,
     repulsionStrength: 1,
     inertia: DEFAULT_INERTIA,
-    shaking: false,
+    waving: false,
     gravity: false,
     gravityStrength: 0.008,
     pinning: false,
-    shakeStrength: 0.04,
+    waveAmplitude: 1.5,
+    waveLength: 20,
+    wavePeriod: 240,
+    wavePulses: 1,
 });

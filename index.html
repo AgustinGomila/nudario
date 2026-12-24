@@ -298,13 +298,23 @@
             </details>
         </figure>
         <div class="option">
-            <label class="check"><input id="shake" type="checkbox"><span>Agitar la cuerda</span></label>
+            <label class="check"><input id="wave" type="checkbox"><span>Pulsos por la cuerda</span></label>
             <div class="dependent">
-                <label class="field"><span>Fuerza</span>
-                    <input aria-label="Fuerza de la agitación" id="shake-strength" max="0.12" min="0.01" step="0.01"
+                <label class="field"><span>Amplitud</span>
+                    <input aria-label="Amplitud de la onda" id="wave-amplitude" max="3" min="0.5" step="0.25"
+                           type="range"></label>
+                <label class="field"><span>Longitud</span>
+                    <input aria-label="Longitud de onda" id="wave-length" max="40" min="8" step="2"
+                           type="range"></label>
+                <label class="field"><span>Período</span>
+                    <input aria-label="Período de la onda" id="wave-period" max="600" min="20" step="20"
+                           type="range"></label>
+                <label class="field"><span>Cantidad</span>
+                    <input aria-label="Cantidad de pulsos" id="wave-pulses" max="4" min="1" step="1"
                            type="range"></label>
             </div>
-            <p class="hint">Tiembla al azar y no se queda quieta, pero el nudo es siempre el mismo.</p>
+            <p class="hint">Viajan enroscándose alrededor de la cuerda, con la cresta más alta en el medio. Con
+                período corto y mucha amplitud, la cuerda vibra.</p>
         </div>
         <div class="option">
             <label class="check"><input id="auto-rotate" type="checkbox"><span>Girar el nudo solo</span></label>

@@ -29,7 +29,7 @@ la relajación están en esa unidad.
 
 ## Relajación sin cortes
 
-Cada paso suma fuerzas (resorte, flexión, repulsión, contacto, tirón y agitación) y después limita el movimiento. La
+Cada paso suma fuerzas (resorte, flexión, repulsión, contacto, tirón, pulsos) y después limita el movimiento. La
 garantía viene del límite, no de las fuerzas:
 
 - Entre dos lados no vecinos a distancia *d* cabe una franja de ese ancho, con un lado a cada costado.
@@ -417,6 +417,18 @@ cuerda se estirara, tampoco. Por eso hay tres cosas fijas:
   contra un punto fijo. El recorrido del par de Perko se eligió con la cuerda elástica, y la conserva.
 
 Los tres son topes sobre el movimiento, antes del exacto, que solo achica: el nudo sigue intacto.
+
+## Pulsos
+
+`core/dynamics/wave.js` empuja la cuerda de costado con ondas que la recorren. Cada una es una hélice alrededor del eje
+de la cuerda, con una envolvente que la hace más alta en el medio, y avanza un largo de onda por período.
+
+- La dirección «al costado» se lleva de un vértice al siguiente girándola lo menos posible, y lo que no cierra al dar la
+  vuelta se reparte. Entre un paso y otro se sigue desde donde estaba, para que la onda no pegue saltos.
+- La amplitud está en lados, y no en fuerza. `push` calcula cuánto empujar según el período, la inercia y lo que la
+  cuerda resiste doblarse: sin eso, las ondas cortas o lentas casi no se verían.
+- Más empinada que 45° no puede ser, porque el largo de la cuerda no alcanza.
+- El empujón al azar (`Relaxer.shake`) queda solo para separar cuerdas sueltas.
 
 ## Gravedad y piso
 

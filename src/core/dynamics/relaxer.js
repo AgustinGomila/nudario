@@ -33,6 +33,7 @@
 
 import {rotateVectors} from '../geometry/rotation.js';
 import {segmentDistance} from '../geometry/segments.js';
+import {Wave} from './wave.js';
 
 /** Fracción de la distancia que puede recorrer cada lado: ½ sería el límite exacto. */
 const SAFETY = 0.45;
@@ -115,6 +116,8 @@ export class Relaxer {
         this.inertia = DEFAULT_INERTIA;
         /** El mayor empujón al azar por eje y por paso; 0: no se agita. */
         this.shake = 0;
+        /** Pulsos que viajan por la cuerda; null: ninguno. @type {import('./wave.js').WaveShape|null} */
+        this.wave = null;
         /** Lo que empuja hacia abajo a cada vértice en cada paso. */
         this.gravity = 0;
         /** Altura del piso, en el eje y; null: no hay. @type {number|null} */
@@ -141,6 +144,7 @@ export class Relaxer {
         /** Topes de acercamiento de este paso: ver _addLimit. */
         this._limits = [];
         this._limitCount = 0;
+        this._waves = new Wave(knot);
         this._middle = new Float64Array(3 * n);
         this._halfLength = new Float64Array(n);
         this._contact = new Float64Array(5);
@@ -192,6 +196,7 @@ export class Relaxer {
             this._addRepulsion(strength, this.repulsion === Repulsion.NEAR);
         }
         if (this.shake > 0) this._addShake();
+        if (this.wave) this._waves.push(this._force, this.wave, {inertia: this.inertia, stiffness: BENDING});
         if (this.gravity > 0) this._addGravity();
         if (this.pull) this._addPull(this.pull);
         this._guard();

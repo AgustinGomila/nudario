@@ -44,7 +44,8 @@ screen and works offline.
 - Twelve knots and links, all built from our own curves: from the trefoil to the Borromean rings and a chain of four
   ropes, plus a tangled circle that looks like a knot but is not.
 - Relaxation with two repulsions: *near*, which gives compact shapes, and *far*, which helps untangle.
-  Its strength and the inertia of the rope can be changed, and the rope can be shaken too.
+  Its strength and the inertia of the rope can be changed, and wave pulses can be sent
+  traveling along it.
 - Three walls behind the knot, one per axis, with the flat diagram seen from each one and its number of crossings.
 - Changing crossings on the walls: one strand passes through the other, and the app says which knot is left.
 - Pinning points: the rope stays fixed where you let go of it, to open up a knot bit by bit.

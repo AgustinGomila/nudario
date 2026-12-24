@@ -42,7 +42,8 @@ for (const entry of CATALOG) {
 /** Los extremos de los controles de «Movimiento». */
 const EXTREMES = [
     {repulsionStrength: 4}, {repulsionStrength: 0.2}, {inertia: 0.98}, {inertia: 0.5}, {shake: 0.12},
-    {repulsionStrength: 4, inertia: 0.98, shake: 0.12},
+    {repulsionStrength: 4, inertia: 0.98, shake: 0.12}, {wave: {amplitude: 3, length: 8, period: 20, pulses: 4}},
+    {inertia: 0.98, wave: {amplitude: 3, length: 40, period: 20, pulses: 4}},
 ];
 for (const entry of CATALOG) {
     test(`con otra intensidad, otra inercia o agitado, tampoco cambia el nudo: ${entry.id}`, () => {
