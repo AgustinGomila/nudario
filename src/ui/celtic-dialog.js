@@ -26,18 +26,11 @@ export class CelticDialog {
         this._show = find(ElementId.CELTIC_SHOW);
         /** @type {import('../core/knots/entries.js').DrawnEntry|null} */
         this._entry = null;
-        this._editor = new CelticEditor(document, EDITOR, OptionGroup.CELTIC_LAYOUT, (pattern, drawing) => {
-            this._entry = celticEntry(pattern);
-            this._show.disabled = !this._entry;
-            this._status.textContent = [
-                TEXT.summary(drawing.curves.length, drawing.crossings.length),
-                this._entry ? identityText(this._entry.identity) : TEXT.tooClose,
-            ].join(' ');
-        });
-        const symmetric = find(ElementId.CELTIC_SYMMETRIC);
-        this._editor.symmetric = symmetric.checked;
-        symmetric.addEventListener('change', () => {
-            this._editor.symmetric = symmetric.checked;
+        this._symmetric = find(ElementId.CELTIC_SYMMETRIC);
+        /** @type {CelticEditor|null} — hasta que se abre la ventana: ver _createEditor() */
+        this._editor = null;
+        this._symmetric.addEventListener('change', () => {
+            this._editor.symmetric = this._symmetric.checked;
         });
         this._show.addEventListener('click', () => {
             this._dialog.close();
@@ -48,7 +41,23 @@ export class CelticDialog {
 
     /** @param {import('../core/knots/celtic.js').CelticPattern|null} pattern — para seguirla; null: la última */
     open(pattern) {
+        this._editor ??= this._createEditor();
         if (pattern) this._editor.show(pattern);
         this._dialog.showModal();
+    }
+
+    /** Muestra una trama y la compara con toda la tabla de nudos: al abrir la app, demoraría lo que se ve. */
+    _createEditor() {
+        const document = this._dialog.ownerDocument;
+        const editor = new CelticEditor(document, EDITOR, OptionGroup.CELTIC_LAYOUT, (pattern, drawing) => {
+            this._entry = celticEntry(pattern);
+            this._show.disabled = !this._entry;
+            this._status.textContent = [
+                TEXT.summary(drawing.curves.length, drawing.crossings.length),
+                this._entry ? identityText(this._entry.identity) : TEXT.tooClose,
+            ].join(' ');
+        });
+        editor.symmetric = this._symmetric.checked;
+        return editor;
     }
 }

@@ -607,6 +607,16 @@ en la ayuda. En iPhone no puede haber un botón, así que ahí se explica cómo.
 
 Al sumar o quitar un archivo de la app hay que actualizar `FILES` en `sw.js`: lo comprueba `tests/offline.test.js`.
 
+## Abrir rápido
+
+Medido en la primera visita, con la red y el procesador de un celular: importa cuántas veces se espera a la red, y qué
+se
+calcula antes del primer dibujo.
+
+- Lo que hace falta recién al abrir una ventana se arma ahí. Reconocer un nudo compara con toda la tabla, y armarla
+  lleva
+  más de un segundo en un celular lento: `CelticDialog` crea su editor la primera vez que se abre.
+
 ## Agregar un nudo
 
 1. Una entrada en `core/knots/catalog.js`, con su polinomio publicado.
