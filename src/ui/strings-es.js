@@ -155,7 +155,7 @@ export const SPANISH = Object.freeze({
             crossings: (floor) => (!floor ? '' : `Nunca menos de ${floor}.`),
             turns: (floor, knotted) => (knotted ? `Siempre más de ${floor}.` : `Nunca menos de ${floor}.`),
         }),
-        atStep: (amount, step) => `${amount} en el paso ${step.toLocaleString('es')}`,
+        atStep: (step) => `Paso ${step.toLocaleString('es')}`,
         note: (first, floor) => `Empezó en ${first}. ${floor}`,
     }),
     /** La ventana para dibujar. */

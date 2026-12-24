@@ -133,7 +133,7 @@ export const ENGLISH = Object.freeze({
             crossings: (floor) => (!floor ? '' : `Never less than ${floor}.`),
             turns: (floor, knotted) => (knotted ? `Always more than ${floor}.` : `Never less than ${floor}.`),
         }),
-        atStep: (amount, step) => `${amount} at step ${step.toLocaleString('en')}`,
+        atStep: (step) => `Step ${step.toLocaleString('en')}`,
         note: (first, floor) => `Started at ${first}. ${floor}`,
     }),
     drawing: Object.freeze({

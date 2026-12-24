@@ -286,7 +286,7 @@ export const OptionGroup = Object.freeze({
 /** @enum {string} — clases que pone el código */
 export const CssClass = Object.freeze({
     CROSSING_BUTTON: 'crossing-button', LEVEL: 'level-chip', ROPE: 'rope-button',
-    SHAPE_CHART: 'shape-chart', SHAPE_VALUE: 'shape-value',
+    SHAPE_CHART: 'shape-chart', SHAPE_VALUE: 'shape-value', SHAPE_STEP: 'shape-step',
     SHAPE_LINE: 'shape-line', SHAPE_DOT: 'shape-dot', SHAPE_FLOOR: 'shape-floor', SHAPE_POINTER: 'shape-pointer',
     CARD: 'card', CARDS: 'cards', CHIP: 'chip', COLLAPSED: 'is-collapsed', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
     MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',

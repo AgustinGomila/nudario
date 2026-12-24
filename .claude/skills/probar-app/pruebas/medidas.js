@@ -48,10 +48,21 @@ export default async (p) => {
     p.exigir(p.$('live-body').checkVisibility(), 'y vuelve');
 
     const svg = document.querySelector('.shape-chart svg'), caja = svg.getBoundingClientRect();
-    svg.dispatchEvent(new PointerEvent('pointermove', {clientX: caja.left + 1, clientY: caja.top + 5}));
-    p.cuadros(1);
-    p.exigir(document.querySelectorAll('.shape-pointer[d]').length === 2 && textos()[0].includes('en el paso'),
-        `el puntero señala una muestra en los dos: ${textos()[0]}`);
+    const lugares = () => [...document.querySelectorAll('.shape-chart > :not(.shape-step)')].map((e) => {
+        const {top, height} = e.getBoundingClientRect();
+        return `${top} ${height}`;
+    }).join();
+    const quietos = lugares();
+    for (const parte of [0.01, 0.3, 0.6, 0.9]) {
+        svg.dispatchEvent(new PointerEvent('pointermove', {
+            clientX: caja.left + parte * caja.width, clientY: caja.top + 5,
+        }));
+        p.cuadros(1);
+        p.exigir(document.querySelectorAll('.shape-pointer[d]').length === 2 && textos()[0].includes('Paso '),
+            `el puntero señala una muestra en los dos: ${textos()[0]}`);
+        p.exigir(lugares() === quietos, 'al señalar, los gráficos no se corren de abajo del puntero');
+        if (parte === 0.3) salida.senalado = p.foto();
+    }
     svg.dispatchEvent(new PointerEvent('pointerleave'));
 
     p.cambiar('four', true);

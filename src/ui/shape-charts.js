@@ -110,6 +110,7 @@ export class ShapeCharts {
         };
         const root = create('div', CssClass.SHAPE_CHART), name = document.createElement('span');
         const value = create('output', CssClass.SHAPE_VALUE), note = create('p', CssClass.HINT);
+        const moment = create('span', CssClass.SHAPE_STEP);
         // Cambia todo el tiempo: que no se lea en voz alta en cada paso
         value.ariaLive = 'off';
         name.textContent = STRINGS.shape.names[measure];
@@ -127,8 +128,8 @@ export class ShapeCharts {
         });
         svg.addEventListener('pointermove', (e) => this._point(e, svg));
         svg.addEventListener('pointerleave', () => this._point(null, svg));
-        root.append(name, value, svg, note);
-        return {measure, root, svg, value, note, floor, pointer, line, dot};
+        root.append(name, value, svg, moment, note);
+        return {measure, root, svg, value, note, moment, floor, pointer, line, dot};
     }
 
     /**
@@ -150,17 +151,19 @@ export class ShapeCharts {
     }
 
     /** @param {ReturnType<ShapeCharts['_build']>} chart */
-    _draw({measure, svg, value, note, floor, pointer, line, dot}) {
+    _draw({measure, svg, value, note, moment, floor, pointer, line, dot}) {
         const {samples} = this._history, text = STRINGS.shape;
         for (const path of [floor, pointer, line, dot]) path.removeAttribute('d');
-        value.textContent = note.textContent = '';
+        value.textContent = note.textContent = moment.textContent = '';
         if (samples.length === 0) return;
         const [first] = samples, last = samples.at(-1);
         const shown = samples.find(({step}) => step === this._pointed) ?? last;
         const [bottom, top] = this._rangeOf(measure), span = last.step - first.step;
+        // 0 arriba, 1 abajo
+        const depth = (sample) => (top - sample[measure]) / (top - bottom);
         const at = (sample) => {
             const x = span > 0 ? WIDTH * (sample.step - first.step) / span : 0;
-            const y = MARGIN + (HEIGHT - 2 * MARGIN) * (top - sample[measure]) / (top - bottom);
+            const y = MARGIN + (HEIGHT - 2 * MARGIN) * depth(sample);
             return `${x.toFixed(1)} ${y.toFixed(1)}`;
         };
         if (this._floors) floor.setAttribute('d', `M0 ${HEIGHT - MARGIN}H${WIDTH}`);
@@ -169,9 +172,27 @@ export class ShapeCharts {
         dot.setAttribute('d', `M${at(shown)}h0`);
         if (shown !== last) pointer.setAttribute('d', `M${at(shown).split(' ')[0]} 0V${HEIGHT}`);
         const amount = text.amounts[measure](shown[measure]);
-        value.textContent = shown === last ? amount : text.atStep(amount, shown.step);
+        value.textContent = amount;
+        if (shown !== last) this._placeStep(moment, shown.step, (shown.step - first.step) / span, depth(shown));
         note.textContent = this._noteOf(measure);
         svg.setAttribute('aria-label', `${text.names[measure]}: ${amount}. ${note.textContent}`);
+    }
+
+    /**
+     * Escribe el paso señalado al lado de su línea, donde haya más lugar y sin tapar el punto. Va encima del dibujo:
+     * si ocupara un renglón, el gráfico se correría de abajo del puntero.
+     * @param {HTMLElement} label
+     * @param {number} step — de la relajación
+     * @param {number} at — 0..1, a lo ancho del gráfico
+     * @param {number} depth — ídem, a lo alto: 0 es arriba
+     */
+    _placeStep(label, step, at, depth) {
+        const isLeft = at < 0.5;
+        label.textContent = STRINGS.shape.atStep(step);
+        label.style.left = isLeft ? `${100 * at}%` : '';
+        label.style.right = isLeft ? '' : `${100 * (1 - at)}%`;
+        label.style.top = depth < 0.5 ? 'auto' : '0';
+        label.style.bottom = depth < 0.5 ? '0' : 'auto';
     }
 
     /**
