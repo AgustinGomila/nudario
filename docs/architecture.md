@@ -638,8 +638,10 @@ Las pruebas recorren el catálogo: comprueban el polinomio, la relajación, los 
 - La repulsión compara todos los pares de vértices: el costo crece con el cuadrado del largo. Alcanza para los 100 a
   200 vértices del catálogo (0,2 ms por paso en una computadora de escritorio). Desde 400 vértices, como en un dibujo de
   muchos cruces o una trama céltica grande, las partes lejanas se calculan de a cuatro vértices: la fuerza se aparta
-  entre 1 y 4 %, y un paso lleva 1 ms con 500 vértices y 3 ms con 1250. Si no alcanza el tiempo, se dan menos pasos por
-  cuadro. La búsqueda de apoyos saltea los lados que no pueden estar cerca, y da exactamente lo mismo.
+  entre 1 y 4 %. La trama más grande que deja armar el editor tiene 612 vértices, y un paso le lleva 0,9 ms. Si no
+  alcanza el tiempo, se dan menos pasos por cuadro.
+- Los apoyos se buscan en una lista de lados cercanos, que se rehace cuando algún vértice se movió un cuarto de lado
+  (`Relaxer._listPairs`). Da exactamente lo mismo que mirar todos los pares.
 - Los cruces promedio y el enroscamiento también miran todos los pares, y no se aproximan (`seenAreas`): con 612
   vértices
   son 3 ms por muestra. Los cruces se toman diez veces por segundo; el enroscamiento, con la cinta, en cada cuadro.

@@ -104,7 +104,7 @@ test('en una cuerda larga, la repulsión de a grupos es casi la de todos los par
     }
 });
 
-test('saltear lados lejanos no pierde ningún apoyo', () => {
+test('la lista de lados cercanos no pierde ningún apoyo, aunque el nudo se mueva o gire de golpe', () => {
     const knot = buildKnot(findEntry('enlace-9-3-21')), relaxer = new Relaxer(knot);
     const {next, vertexCount: n} = knot, out = new Float64Array(5);
     relaxer.diameter = 0.72;
@@ -120,5 +120,8 @@ test('saltear lados lejanos no pierde ningún apoyo', () => {
         }
         assert.equal(relaxer.clearance, closest);
         for (let s = 0; s < 40; s++) relaxer.step();
+        if (k === 1) knot.move([3, 0, 0]);
+        if (k === 2) knot.rotate([0, 1, 0], 1);
+        if (k === 3) relaxer.rotate([1, 0, 0], 1);
     }
 });

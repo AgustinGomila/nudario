@@ -81,6 +81,12 @@ const MAX_EDGE = 1.01;
 /** Idas y vueltas por la cuerda, en cada una de las vueltas anteriores, para repartir lo que sobra de largo. */
 const LENGTH_SWEEPS = 2;
 
+/**
+ * Los pares de lados cercanos se buscan con este margen de más, en lados, y la lista sirve hasta que algún vértice se
+ * mueve un cuarto: cada punta puede acercar los dos medios, y alargar los dos lados.
+ */
+const LIST_MARGIN = 1;
+
 /** Para no saltear un lado de más por el redondeo, en lados. */
 const SKIP_MARGIN = 1e-6;
 
@@ -200,6 +206,12 @@ export class Relaxer {
         this._middle = new Float64Array(3 * n);
         this._halfLength = new Float64Array(n);
         this._contact = new Float64Array(5);
+        /** Los dos lados de cada par cercano, en orden; ver _listPairs(). */
+        this._pairs = new Int32Array(8 * n);
+        this._pairCount = 0;
+        /** Dónde estaba cada vértice al hacer la lista, y hasta qué distancia alcanzaba. */
+        this._listedAt = new Float64Array(3 * n);
+        this._listedRange = -Infinity;
         /** @type {Group[]|null} — solo en una cuerda larga */
         this._groups = null;
         this._scale = new Float64Array(n);
@@ -251,6 +263,7 @@ export class Relaxer {
     rotate(axis, angle) {
         this.knot.rotate(axis, angle);
         rotateVectors(this._velocity, axis, angle);
+        rotateVectors(this._listedAt, axis, angle);
     }
 
     step() {
@@ -466,12 +479,58 @@ export class Relaxer {
             half[i] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) / 2;
         }
         const longest = 2 * half.reduce((most, v) => Math.max(most, v), 0);
+        if (!this._isListed(range)) this._listPairs(range, longest);
+        const pairs = this._pairs;
         let clearance = range, apart = Infinity;
+        for (let k = 0; k < this._pairCount; k += 2) {
+            const i = pairs[k], j = pairs[k + 1], i2 = next[i], j2 = next[j];
+            // Con los puntos medios más lejos que esto, los lados no pueden estar en rango
+            const dx = m[3 * i] - m[3 * j], dy = m[3 * i + 1] - m[3 * j + 1], dz = m[3 * i + 2] - m[3 * j + 2];
+            const near = half[i] + range + half[j];
+            if (dx * dx + dy * dy + dz * dz >= near * near) continue;
+            const d = segmentDistance(p, i, i2, j, j2, contact), {start, count} = components[componentOf[i]];
+            const isBend = j < start + count && (j - i <= bend || count - j + i <= bend);
+            const rest = isBend ? CLEARANCE : thick;
+            if (d < rest + CONTACT_MARGIN && d > 0) this._addContact({i, i2, j, j2, d, rest});
+            if (d < clearance) clearance = d;
+            if (!isBend && d < apart) apart = d;
+            if (d >= GUARD_RANGE + rest) continue;
+            this._addLimit(i, d, rest, -1);
+            this._addLimit(i2, d, rest, -1);
+            this._addLimit(j, d, rest, 1);
+            this._addLimit(j2, d, rest, 1);
+        }
+        this.clearance = clearance;
+        if (this.maxEdge < Infinity) this._fit(apart, longest);
+    }
+
+    /**
+     * Si la lista de pares todavía tiene a todos los que pueden estar en rango.
+     * @param {number} range — distancia entre lados, hoy
+     */
+    _isListed(range) {
+        const {positions: p} = this.knot, at = this._listedAt;
+        const free = (LIST_MARGIN + this._listedRange - range) / 4;
+        if (free <= 0) return false;
+        for (let a = 0; a < p.length; a += 3) {
+            const dx = p[a] - at[a], dy = p[a + 1] - at[a + 1], dz = p[a + 2] - at[a + 2];
+            if (!(dx * dx + dy * dy + dz * dz < free * free)) return false;
+        }
+        return true;
+    }
+
+    /**
+     * Busca los pares de lados no vecinos que están en rango, o a LIST_MARGIN de estarlo.
+     * @param {number} range — distancia entre lados
+     * @param {number} longest — el lado más largo
+     */
+    _listPairs(range, longest) {
+        const {positions, vertexCount: n, next, components, componentOf} = this.knot;
+        const {_middle: m, _halfLength: half} = this;
+        let count = 0;
         for (let i = 0; i < n; i++) {
-            const i2 = next[i], {start, count} = components[componentOf[i]];
-            const x = m[3 * i], y = m[3 * i + 1], z = m[3 * i + 2], reach = half[i] + range;
+            const x = m[3 * i], y = m[3 * i + 1], z = m[3 * i + 2], reach = half[i] + range + LIST_MARGIN;
             for (let j = i + 1; j < n; j++) {
-                // Con los puntos medios más lejos que esto, los lados no pueden estar en rango
                 const dx = x - m[3 * j], dy = y - m[3 * j + 1], dz = z - m[3 * j + 2];
                 const near = reach + half[j], square = dx * dx + dy * dy + dz * dz;
                 if (square >= near * near) {
@@ -484,23 +543,19 @@ export class Relaxer {
                     }
                     continue;
                 }
-                const j2 = next[j];
-                if (j === i2 || j2 === i) continue;
-                const d = segmentDistance(p, i, i2, j, j2, contact);
-                const isBend = j < start + count && (j - i <= bend || count - j + i <= bend);
-                const rest = isBend ? CLEARANCE : thick;
-                if (d < rest + CONTACT_MARGIN && d > 0) this._addContact({i, i2, j, j2, d, rest});
-                if (d < clearance) clearance = d;
-                if (!isBend && d < apart) apart = d;
-                if (d >= GUARD_RANGE + rest) continue;
-                this._addLimit(i, d, rest, -1);
-                this._addLimit(i2, d, rest, -1);
-                this._addLimit(j, d, rest, 1);
-                this._addLimit(j2, d, rest, 1);
+                if (j === next[i] || next[j] === i) continue;
+                if (count === this._pairs.length) {
+                    const larger = new Int32Array(2 * count);
+                    larger.set(this._pairs);
+                    this._pairs = larger;
+                }
+                this._pairs[count++] = i;
+                this._pairs[count++] = j;
             }
         }
-        this.clearance = clearance;
-        if (this.maxEdge < Infinity) this._fit(apart, longest);
+        this._pairCount = count;
+        this._listedAt.set(positions);
+        this._listedRange = range;
     }
 
     /**
@@ -626,33 +681,37 @@ export class Relaxer {
      * tirón llega lejos en un solo paso.
      */
     _holdLength() {
-        const {vertexCount: n, next} = this.knot;
         if (this.maxEdge === Infinity) return;
         for (let sweep = 0; sweep < LENGTH_SWEEPS; sweep++) {
-            for (let i = 0; i < n; i++) this._holdEdge(i, next[i]);
-            for (let i = n - 1; i >= 0; i--) this._holdEdge(i, next[i]);
+            this._sweepLength(0, 1);
+            this._sweepLength(this.knot.vertexCount - 1, -1);
         }
     }
 
     /**
-     * @param {number} i — una punta del lado
-     * @param {number} j — la otra
+     * Una pasada por todos los lados. Es lo que más se repite en un paso: por eso no llama a otra función por lado.
+     * @param {number} first — vértice por el que empieza
+     * @param {1|-1} step
      */
-    _holdEdge(i, j) {
-        const p = this.knot.positions, v = this._velocity, a = 3 * i, b = 3 * j;
-        const dx = p[b] + v[b] - p[a] - v[a], dy = p[b + 1] + v[b + 1] - p[a + 1] - v[a + 1];
-        const dz = p[b + 2] + v[b + 2] - p[a + 2] - v[a + 2], square = dx * dx + dy * dy + dz * dz;
-        if (square <= this.maxEdge * this.maxEdge) return;
-        // Un vértice fijo no cede: lo pone todo el otro
-        const wa = this._yields[i], wb = this._yields[j];
-        if (wa + wb === 0) return;
-        const k = (1 - this.maxEdge / Math.sqrt(square)) / (wa + wb);
-        v[a] += wa * k * dx;
-        v[a + 1] += wa * k * dy;
-        v[a + 2] += wa * k * dz;
-        v[b] -= wb * k * dx;
-        v[b + 1] -= wb * k * dy;
-        v[b + 2] -= wb * k * dz;
+    _sweepLength(first, step) {
+        const {positions: p, vertexCount: n, next} = this.knot, {_velocity: v, _yields: yields, maxEdge} = this;
+        const most = maxEdge * maxEdge;
+        for (let i = first; i >= 0 && i < n; i += step) {
+            const j = next[i], a = 3 * i, b = 3 * j;
+            const dx = p[b] + v[b] - p[a] - v[a], dy = p[b + 1] + v[b + 1] - p[a + 1] - v[a + 1];
+            const dz = p[b + 2] + v[b + 2] - p[a + 2] - v[a + 2], square = dx * dx + dy * dy + dz * dz;
+            if (square <= most) continue;
+            // Un vértice fijo no cede: lo pone todo el otro
+            const wa = yields[i], wb = yields[j];
+            if (wa + wb === 0) continue;
+            const k = (1 - maxEdge / Math.sqrt(square)) / (wa + wb);
+            v[a] += wa * k * dx;
+            v[a + 1] += wa * k * dy;
+            v[a + 2] += wa * k * dz;
+            v[b] -= wb * k * dx;
+            v[b + 1] -= wb * k * dy;
+            v[b + 2] -= wb * k * dz;
+        }
     }
 
     /**
