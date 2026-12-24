@@ -59,6 +59,7 @@ export const Phase = Object.freeze({
  * @property {number} diameter — en lados
  * @property {number} inertia — ver Relaxer
  * @property {number} shake — ídem; agitada, nunca se da por acomodada
+ * @property {number} gravity — ídem; solo si hay piso
  */
 
 /** El nudo en reposo, su relajación y los tirones. */
@@ -124,9 +125,40 @@ export class Relaxation {
         this.wake();
     }
 
-    /** Con algún punto fijo no se recentra: lo correría de lugar. */
+    /** Con algún punto fijo no se recentra: lo correría de lugar. Con piso, solo de costado. */
     _center() {
-        if (this.pins.size === 0) this.knot.center();
+        if (this.pins.size > 0) return;
+        if (this.floor === null) this.knot.center();
+        else {
+            const [x, , z] = this.knot.middle;
+            this.knot.move([-x, 0, -z]);
+        }
+    }
+
+    /** Altura del piso; null: no hay, ni tampoco gravedad. */
+    get floor() {
+        return this._relaxer.floor;
+    }
+
+    /** @param {number|null} height — si ya había, el nudo sube o baja con él */
+    set floor(height) {
+        const before = this.floor;
+        if (height === before) return;
+        this._relaxer.floor = height;
+        if (height !== null && before !== null) this.knot.move([0, height - before, 0]);
+        else {
+            this._lift();
+            this.wake();
+        }
+    }
+
+    /** Si algo quedó debajo del piso, sube el nudo entero. */
+    _lift() {
+        if (this.floor === null) return;
+        const p = this.knot.positions;
+        let lowest = Infinity;
+        for (let a = 1; a < p.length; a += 3) lowest = Math.min(lowest, p[a]);
+        if (lowest < this.floor) this.knot.move([0, this.floor - lowest, 0]);
     }
 
     /** Algo cambió: aunque estuviera acomodado, hay que volver a relajarlo. */
@@ -136,12 +168,21 @@ export class Relaxation {
     }
 
     /**
-     * Rígido: si estaba acomodado, sigue acomodado.
+     * Rígido: si estaba acomodado, sigue acomodado. Con piso no: gira donde está, y vuelve a caer.
      * @param {number[]} axis — unitario
      * @param {number} angle — radianes
      */
     rotate(axis, angle) {
+        if (this.floor === null) {
+            this._relaxer.rotate(axis, angle);
+            return;
+        }
+        const {middle} = this.knot;
+        this.knot.move(middle.map((v) => -v));
         this._relaxer.rotate(axis, angle);
+        this.knot.move(middle);
+        this._lift();
+        this._settled = false;
     }
 
     /**
@@ -149,13 +190,14 @@ export class Relaxation {
      * @param {boolean} running — en pausa solo se mueve por los tirones
      * @param {Rope} rope
      */
-    advance({maxSteps, deadline, now}, running, {repulsion, repulsionStrength, diameter, inertia, shake}) {
-        const relaxer = this._relaxer;
+    advance({maxSteps, deadline, now}, running, rope) {
+        const {repulsion, repulsionStrength, diameter, inertia, shake, gravity} = rope, relaxer = this._relaxer;
         relaxer.diameter = diameter;
         relaxer.repulsion = running ? repulsion : null;
         relaxer.repulsionStrength = repulsionStrength;
         relaxer.inertia = inertia;
         relaxer.shake = running ? shake : 0;
+        relaxer.gravity = running && this.floor !== null ? gravity : 0;
         for (let k = 0; k < maxSteps && this.active(running); k++) {
             relaxer.step();
             this.steps++;

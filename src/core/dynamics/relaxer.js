@@ -9,6 +9,7 @@
  *     puntos más próximos, como si tuviera cuerpo;
  *   - tirón opcional de un vértice hacia un punto (arrastre con el puntero);
  *   - agitación opcional: un empujón al azar en cada vértice, distinto en cada paso.
+ *   - gravedad opcional, y un piso del que la cuerda no pasa.
  * Los vértices fijos no se mueven, sea cual sea la fuerza.
  * Se integra con inercia, que acorta la relajación varias veces.
  *
@@ -84,6 +85,9 @@ const PULL_SPREAD = 4;
 const PULL_STRENGTH = 0.12;
 const MAX_PULL = 0.5;
 
+/** Roce con el piso: lo que frena de costado, por cada unidad que se apoya. Sin él, no termina de quedarse quieta. */
+const FRICTION = 0.5;
+
 /**
  * @typedef {Object} Pull
  * @property {number} vertex
@@ -102,6 +106,10 @@ export class Relaxer {
         this.inertia = DEFAULT_INERTIA;
         /** El mayor empujón al azar por eje y por paso; 0: no se agita. */
         this.shake = 0;
+        /** Lo que empuja hacia abajo a cada vértice en cada paso. */
+        this.gravity = 0;
+        /** Altura del piso, en el eje y; null: no hay. @type {number|null} */
+        this.floor = null;
         /** Para poder repetir una prueba. @type {() => number} — de 0 a 1 */
         this.random = Math.random;
         /** @type {Pull|null} */
@@ -166,6 +174,7 @@ export class Relaxer {
             this._addRepulsion(strength, this.repulsion === Repulsion.NEAR);
         }
         if (this.shake > 0) this._addShake();
+        if (this.gravity > 0) this._addGravity();
         if (this.pull) this._addPull(this.pull);
         this._guard();
         this._move();
@@ -239,6 +248,11 @@ export class Relaxer {
     _addShake() {
         const f = this._force;
         for (let a = 0; a < f.length; a++) f[a] += this.shake * (2 * this.random() - 1);
+    }
+
+    _addGravity() {
+        const f = this._force;
+        for (let a = 1; a < f.length; a += 3) f[a] -= this.gravity;
     }
 
     /**
@@ -360,6 +374,7 @@ export class Relaxer {
                 v[at + 1] -= excess * y;
                 v[at + 2] -= excess * z;
             }
+            if (this.floor !== null) this._standOn(this.floor + this._diameter / 2);
         }
         // Quedarse quieto cumple cualquier tope: fijar un vértice no puede romper el nudo
         for (const i of this.pinned) if (i !== this.pull?.vertex) v.fill(0, 3 * i, 3 * i + 3);
@@ -376,5 +391,23 @@ export class Relaxer {
             max = Math.max(max, Math.hypot(v[3 * i], v[3 * i + 1], v[3 * i + 2]));
         }
         this.lastMovement = max;
+    }
+
+    /**
+     * Quita del movimiento lo que pasaría del piso y, de costado, lo que frena el roce, según cuánto se apoya.
+     * Lo que ya está más abajo sube derecho. Ninguna de las dos cosas lo alarga más que MAX_STEP.
+     * @param {number} ground — hasta dónde baja el eje de la cuerda
+     */
+    _standOn(ground) {
+        const {positions: p} = this.knot, v = this._velocity;
+        for (let a = 1; a < p.length; a += 3) {
+            const room = ground - p[a];
+            if (v[a] >= room) continue;
+            const slide = Math.hypot(v[a - 1], v[a + 1]), grip = FRICTION * (room - v[a]);
+            const kept = room > 0 || slide <= grip ? 0 : 1 - grip / slide;
+            v[a - 1] *= kept;
+            v[a + 1] *= kept;
+            v[a] = Math.min(room, MAX_STEP);
+        }
     }
 }

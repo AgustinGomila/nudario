@@ -403,6 +403,19 @@ un movimiento siempre cumple los topes, así que el nudo sigue intacto.
 - Cerca de un punto fijo se toma ese punto, para poder correrlo o liberarlo.
 - Con alguno fijo, el nudo no se recentra: lo movería.
 
+## Gravedad y piso
+
+`Relaxer.gravity` empuja hacia abajo y `Relaxer.floor` es la altura del piso. Al movimiento ya acomodado se le quita lo
+que pasaría de ahí. Va antes del tope exacto, que solo achica: el nudo sigue intacto. El roce frena lo que se apoya, y
+sin él la cuerda no termina de quedarse quieta.
+
+- El piso es la pared de abajo de `ProjectionRoom`, que sigue el tamaño del nudo: `App._fitView` le pasa su altura a la
+  sesión. Cuando cambia, el nudo entero sube o baja con él; si no, cada ajuste lo despertaría.
+- Ese tamaño se mide desde el centro del nudo (`fitStanding`). Desde el origen, cuanto más baja el piso más lejos queda
+  el nudo, y la habitación crecería sin parar.
+- Con piso, el nudo se recentra solo de costado, y gira alrededor de su centro.
+- En 4D no hay piso: el giro es alrededor del origen. Al volver, cae de nuevo.
+
 ## Cambiar un cruce
 
 Es lo único que atraviesa la cuerda. `changeCrossing` mueve los vértices solo en la dirección en que se mira la pared:

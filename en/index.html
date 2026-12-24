@@ -271,6 +271,16 @@
             <label class="check"><input id="pinning" type="checkbox"><span>Pin points</span></label>
             <p class="hint">Pull the rope: wherever you let go, that point stays fixed. To free it, tap it.</p>
         </div>
+        <div class="option">
+            <label class="check"><input id="gravity" type="checkbox"><span>Gravity and floor</span></label>
+            <div class="dependent">
+                <label class="field"><span>Force</span>
+                    <input aria-label="Force of gravity" id="gravity-strength" max="0.02" min="0.002" step="0.002"
+                           type="range"></label>
+            </div>
+            <p class="hint">The knot falls and flattens on the floor. To hang it, turn on “Pin points” too and tap
+                the rope.</p>
+        </div>
         <figure class="option" id="shape-charts">
             <p class="hint">Since the knot was loaded. They are not invariants: they change with the shape.</p>
             <details class="more-info">

@@ -99,10 +99,20 @@ export class Knot {
         return new Knot(this.positions.map((v, i) => (i % 3 === 0 ? -v : v)), this.components);
     }
 
+    /** El centro de la cuerda, xyz. */
+    get middle() {
+        return ropeCenter(this.positions, this.next);
+    }
+
     /** Lleva el centro de la cuerda al origen. */
     center() {
-        const p = this.positions, center = ropeCenter(p, this.next);
-        for (let i = 0; i < p.length; i++) p[i] -= center[i % 3];
+        this.move(this.middle.map((v) => -v));
+    }
+
+    /** @param {number[]} offset — xyz */
+    move(offset) {
+        const p = this.positions;
+        for (let i = 0; i < p.length; i++) p[i] += offset[i % 3];
     }
 
     /** Gira alrededor del origen. @param {number[]} axis — unitario @param {number} angle — radianes */
@@ -110,11 +120,13 @@ export class Knot {
         rotateVectors(this.positions, axis, angle);
     }
 
-    /** Distancia del origen al vértice más lejano. */
-    radius() {
+    /** Distancia de un punto, o del origen, al vértice más lejano. @param {number[]} [from] — xyz */
+    radius([x, y, z] = [0, 0, 0]) {
         const p = this.positions;
         let max = 0;
-        for (let i = 0; i < p.length; i += 3) max = Math.max(max, p[i] ** 2 + p[i + 1] ** 2 + p[i + 2] ** 2);
+        for (let i = 0; i < p.length; i += 3) {
+            max = Math.max(max, (p[i] - x) ** 2 + (p[i + 1] - y) ** 2 + (p[i + 2] - z) ** 2);
+        }
         return Math.sqrt(max);
     }
 

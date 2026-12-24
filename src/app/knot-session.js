@@ -52,12 +52,15 @@ export class KnotSession {
         this.ropes = [];
         this._relaxing = true;
         this._pinning = false;
+        /** @type {number|null} */
+        this._floor = null;
         /** Desde dónde se empezó a tirar, y si ya se llevó la cuerda a otro lado. */
         this._pullStart = null;
         this._dragged = false;
         /** @type {import('./knot-modes.js').Rope} */
         this._rope = {
             repulsion: Repulsion.NEAR, repulsionStrength: 1, diameter: 0, inertia: DEFAULT_INERTIA, shake: 0,
+            gravity: 0,
         };
         this._reference = [];
         /** @type {import('../core/topology/arc-presentation.js').ArcPresentation|null} */
@@ -152,6 +155,7 @@ export class KnotSession {
         this.frame = identity();
         this._four = null;
         this._untangling = null;
+        this._floor = null;
         this._start(buildKnot(entry));
         this.ropes = this.knot.components.map((_, c) => c);
     }
@@ -165,6 +169,7 @@ export class KnotSession {
         this._change = null;
         this._loosening = false;
         this._relaxation = new Relaxation(knot, pins);
+        this._relaxation.floor = this._floor;
         this._reference = alexanderPolynomial(knot);
         // Al relajarse sigue siendo el mismo nudo: alcanza con una, y así no cambia sola
         this._arcs = arcPresentation(knot);
@@ -190,7 +195,7 @@ export class KnotSession {
         if (!positions) return false;
         const changed = knot.clone();
         changed.positions.set(positions);
-        if (this.pins.size === 0) changed.center();
+        if (this.pins.size === 0 && this._floor === null) changed.center();
         const next = redraw(changed);
         if (!next) return false;
         const {from, count, removed} = this._changes;
@@ -240,7 +245,7 @@ export class KnotSession {
         const pins = [...this.pins].filter((pin) => pin < start || pin >= start + gone)
             .map((pin) => (pin < start ? pin : pin - gone));
         const rest = this.restingKnot.without(index);
-        if (pins.length === 0) rest.center();
+        if (pins.length === 0 && this._floor === null) rest.center();
         const next = redraw(rest);
         if (!next) return false;
         const {from, count, removed} = this._changes;
@@ -327,6 +332,24 @@ export class KnotSession {
 
     // ─── Movimiento ───────────────────────────────────────────────────────
 
+    /** Altura del piso, hacia el que cae el nudo; null si flota. */
+    get floor() {
+        return this._floor;
+    }
+
+    /** @param {number|null} height — cada nudo empieza sin piso */
+    set floor(height) {
+        this._floor = height;
+        this._relaxation.floor = height;
+    }
+
+    /** En 4D se gira alrededor del centro: el nudo deja el piso. */
+    _leaveFloor() {
+        if (this._floor === null) return;
+        this.floor = null;
+        this.restingKnot.center();
+    }
+
     /**
      * Gira el nudo alrededor de su centro.
      * @param {number[]} axis — unitario, en los ejes de la escena
@@ -375,6 +398,7 @@ export class KnotSession {
         if (!on) return;
         this._untangling = null;
         this.release();
+        this._leaveFloor();
         this._four = new FourTurning(this.restingKnot, this.frame);
     }
 
@@ -389,6 +413,7 @@ export class KnotSession {
         if (!on) return;
         this._four = null;
         this.release();
+        this._leaveFloor();
         this._untangling = new Untangling(this.restingKnot);
         this._relaxing = true;
     }

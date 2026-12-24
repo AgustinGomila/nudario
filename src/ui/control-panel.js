@@ -29,6 +29,7 @@ const VIEW_NUMBERS = Object.freeze([
     [ElementId.REPULSION_STRENGTH, 'repulsionStrength'],
     [ElementId.INERTIA, 'inertia'],
     [ElementId.SHAKE_STRENGTH, 'shakeStrength'],
+    [ElementId.GRAVITY_STRENGTH, 'gravityStrength'],
     [ElementId.SEIFERT_OPACITY, 'seifertOpacity'],
     [ElementId.FOUR_SPEED, 'fourSpeed'],
     [ElementId.ROTATION_SPEED, 'rotationSpeed'],
@@ -50,6 +51,7 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.AUTO_ROTATE, 'autoRotate'],
     [ElementId.SHAKE, 'shaking'],
     [ElementId.PINNING, 'pinning'],
+    [ElementId.GRAVITY, 'gravity'],
 ]);
 /** La cuerda tiene un color por vez: prender una de estas casillas apaga la otra. */
 const ROPE_COLORS = Object.freeze([ElementId.COLOR_ALONG, ElementId.COLOR_CURVATURE]);
@@ -376,12 +378,13 @@ export class ControlPanel {
 
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
     _enableControls() {
-        const {walls, moves, seifert, autoRotate, shaking, colorCurvature} = this._view;
+        const {walls, moves, seifert, autoRotate, shaking, gravity, colorCurvature} = this._view;
         for (const id of WALL_CHECKS) this._element(id).disabled = !walls;
         this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
         this._element(ElementId.SEIFERT_OPACITY).disabled = !seifert;
         this._element(ElementId.ROTATION_SPEED).disabled = !autoRotate;
         this._element(ElementId.SHAKE_STRENGTH).disabled = !shaking;
+        this._element(ElementId.GRAVITY_STRENGTH).disabled = !gravity;
         this._element(ElementId.CURVATURE_SCALE).hidden = !colorCurvature;
     }
 

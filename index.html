@@ -192,8 +192,7 @@
     </section>
     <section aria-labelledby="tour-title" class="guide" hidden id="tour">
         <header>
-            <h2 id="tour-title"></h2>
-            <span id="tour-count"></span>
+            <h2 id="tour-title"></h2>   <span id="tour-count"></span>
             <button aria-label="Cerrar el recorrido" id="tour-close" type="button">×</button>
         </header>
         <p aria-live="polite" id="tour-text"></p>
@@ -279,13 +278,23 @@
             <label class="check"><input id="pinning" type="checkbox"><span>Fijar puntos</span></label>
             <p class="hint">Tirá de la cuerda: donde la sueltes, ese punto queda fijo. Para liberarlo, tocalo.</p>
         </div>
+        <div class="option">
+            <label class="check"><input id="gravity" type="checkbox"><span>Gravedad y piso</span></label>
+            <div class="dependent">
+                <label class="field"><span>Fuerza</span>
+                    <input aria-label="Fuerza de la gravedad" id="gravity-strength" max="0.02" min="0.002" step="0.002"
+                           type="range"></label>
+            </div>
+            <p class="hint">El nudo cae y se aplasta contra el piso. Para colgarlo, prendé también «Fijar puntos» y
+                tocá la cuerda.</p>
+        </div>
         <figure class="option" id="shape-charts">
             <p class="hint">Desde que se cargó el nudo. No son invariantes: cambian con la forma.</p>
             <details class="more-info">
                 <summary>Saber más</summary>
                 <p>Los cruces promedio son los que se ven desde todas las direcciones. La curvatura total es cuánto
                     gira la cuerda: un círculo da una vuelta, y un nudo que no se deshace, siempre más de dos. <a
-                    href="teoria.html#medidas">En la teoría</a></p>
+                        href="teoria.html#medidas">En la teoría</a></p>
             </details>
         </figure>
         <div class="option">
@@ -380,7 +389,7 @@
                         <summary>Saber más</summary>
                         <p>Acá la cuerda sí se atraviesa. ¿Cuántos cambios hacen falta para llegar al círculo? Con
                             «Reiniciar» vuelve el nudo del comienzo. <a href="teoria.html#cambiar">En la
-                            teoría</a></p>
+                                teoría</a></p>
                     </details>
                 </div>
                 <div class="option">

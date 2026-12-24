@@ -92,6 +92,8 @@ export const ElementId = Object.freeze({
     INERTIA: 'inertia',
     SHAKE: 'shake',
     PINNING: 'pinning',
+    GRAVITY: 'gravity',
+    GRAVITY_STRENGTH: 'gravity-strength',
     SHAKE_STRENGTH: 'shake-strength',
     RADIUS: 'radius',
     SHAPE_CHARTS: 'shape-charts',

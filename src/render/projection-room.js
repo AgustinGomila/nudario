@@ -74,6 +74,36 @@ export class ProjectionRoom {
     }
 
     /**
+     * Ajusta el tamaño a un nudo que está sobre el piso, y no en el centro. El piso es la pared de abajo.
+     * @param {import('../core/knots/knot.js').Knot} knot
+     * @param {boolean} follow — si no, solo crece cuando el nudo llega a una pared
+     */
+    fitStanding(knot, follow) {
+        const {positions: p} = knot;
+        let across = 0, top = -Infinity;
+        for (let a = 0; a < p.length; a += 3) {
+            across = Math.max(across, Math.abs(p[a]), Math.abs(p[a + 2]));
+            top = Math.max(top, p[a + 1]);
+        }
+        // El nudo sube y baja con el piso: lo que no cambia es su altura sobre él
+        const height = top + this.halfSize;
+        if (follow) this.halfSize += FOLLOW * (SIZE * knot.radius(knot.middle) - this.halfSize);
+        this.halfSize = Math.max(this.halfSize, MIN_SIZE * across, height / (1 + 1 / MIN_SIZE));
+    }
+
+    /**
+     * Deja solo el piso, sin diagrama.
+     * @param {import('./orbit-camera.js').OrbitCamera} camera
+     */
+    showFloor(camera) {
+        this.forgetMoves();
+        this.walls = [{
+            axis: AXES.indexOf(Axis.Y), side: 1, diagram: {arcs: [], crossings: []},
+            fade: smoothstep(...FADE_RANGE, camera.basis.back[1]), coloring: null, signs: null, moves: [],
+        }];
+    }
+
+    /**
      * Rehace las paredes para esta vista.
      * @param {import('../core/knots/knot.js').Knot} knot
      * @param {import('./orbit-camera.js').OrbitCamera} camera

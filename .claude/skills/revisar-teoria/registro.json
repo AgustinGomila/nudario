@@ -829,11 +829,12 @@
   {
     "seccion": "relajacion",
     "comienzo": "En la app la cuerda",
-    "huella": "689d0cca816b",
-    "revisado": "2026-12-23",
+    "huella": "1739ea47ce74",
+    "revisado": "2026-12-24",
     "respaldo": [
       "src/core/dynamics/relaxer.js",
-      "src/ui/control-panel.js"
+      "src/ui/control-panel.js",
+      "tests/gravity.test.js: cae, se aplasta y se queda quieto, adentro de la habitación"
     ]
   },
   {

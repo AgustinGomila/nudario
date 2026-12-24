@@ -279,7 +279,7 @@ export class App {
             && time < this._heldUntil;
         session.adjustRope({
             diameter: 2 * view.radius, repulsionStrength: view.repulsionStrength, inertia: view.inertia,
-            shake: view.shaking ? view.shakeStrength : 0,
+            shake: view.shaking ? view.shakeStrength : 0, gravity: view.gravityStrength,
         });
         if (session.pinning !== view.pinning) session.pinning = view.pinning;
         const active = session.active;
@@ -304,11 +304,10 @@ export class App {
         }
 
         camera.aspect = this.renderer.resize();
-        // Con la cuerda en la mano, mover la cámara cambiaría el punto que se arrastra
-        if (session.grabbedVertex === null) this._fitView();
-        else this.room.fit(session.knot.radius());
+        this._fitView();
         // Una hebra que atraviesa a otra no es un movimiento de Reidemeister
         if (view.walls) this.room.update(session.knot, camera, {...view, moves: view.moves && !session.changing});
+        else if (session.floor !== null) this.room.showFloor(camera);
         else this.room.forgetMoves();
         this.renderer.render(camera, {
             radius: view.radius, colorAlong: view.colorAlong,
@@ -318,7 +317,7 @@ export class App {
             scale: this._colorScale(), beads: view.beads, orientation: view.orientation,
             pins: session.graspable ? session.pins : [],
             wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
-        }, view.walls ? this.room : null, this._updateSurface());
+        }, view.walls || session.floor !== null ? this.room : null, this._updateSurface());
         this._showWallLabels();
         this._showCrossings();
         this._showRopes();
@@ -351,9 +350,14 @@ export class App {
      * @param {boolean} [immediate] — sin acercarse de a poco
      */
     _fitView(immediate = false) {
-        const radius = this.session.four?.radius ?? this.session.knot.radius();
-        this.room.fit(radius, immediate);
-        this.camera.follow(this.view.walls ? this.room.viewRadius : radius, immediate);
+        const {session, room, view} = this, radius = session.four?.radius ?? session.knot.radius();
+        const held = session.grabbedVertex !== null, stands = view.gravity && (session.graspable || session.changing);
+        // Recién puesto el piso, el nudo todavía está en el centro. Mientras cambia un cruce, queda todo quieto
+        if (!stands || session.floor === null) room.fit(radius, immediate);
+        else if (!session.changing) room.fitStanding(session.knot, !held);
+        session.floor = stands ? -room.halfSize : null;
+        // Con la cuerda en la mano, mover la cámara cambiaría el punto que se arrastra
+        if (!held) this.camera.follow(view.walls || stands ? room.viewRadius : radius, immediate);
     }
 
     _showWallLabels() {

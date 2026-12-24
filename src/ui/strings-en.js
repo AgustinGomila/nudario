@@ -111,7 +111,7 @@ export const ENGLISH = Object.freeze({
         'color-along': 'Color along the rope', 'color-curvature': 'Curvature', beads: 'Beads',
         orientation: 'Orientation', 'auto-rotate': 'Rotating', shake: 'Shaking',
         'color-arcs': 'Three colors', signs: 'Signs',
-        pinning: 'Pin points',
+        pinning: 'Pin points', gravity: 'Gravity',
         'change-crossings': 'Change crossings',
         moves: 'Moves', seifert: 'Surface', four: '4D rotation', untangle: 'Untie in 4D',
     }),
