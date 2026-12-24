@@ -33,6 +33,7 @@ const FILES = [
     'src/app/knot-modes.js',
     'src/app/knot-session.js',
     'src/app/knot-surface.js',
+    'src/app/live-samples.js',
     'src/app/move-history.js',
     'src/app/navigation.js',
     'src/app/pointer-controls.js',

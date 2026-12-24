@@ -497,6 +497,8 @@ del lugar libre, de 0 a 1, así que al cambiar el tamaño de la ventana sigue ad
 Quien quiera mostrar algo lo agrega a su cuerpo (`ElementId.LIVE_BODY`); por ahora hay dos gráficos, y con una
 cinta, dos más.
 
+`LiveSamples` decide en cada cuadro si toca tomar otra muestra, y se la pasa al panel.
+
 `ShapeCharts` muestra dos medidas de la cuerda mientras se relaja. Cada una va en su gráfico, con su mínimo como piso.
 
 - `averageCrossings` es exacta: suma, por cada par de lados, el área de las direcciones desde las que se cruzan. Con 180

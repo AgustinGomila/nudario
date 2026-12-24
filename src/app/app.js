@@ -4,7 +4,6 @@
 
 import {curvatureScale} from '../core/geometry/curvature.js';
 import {axisVector} from '../core/geometry/vectors.js';
-import {splitTwist} from '../core/geometry/writhe.js';
 import {originOf} from '../core/games/unknotting.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
@@ -32,6 +31,7 @@ import {FourSurface} from './four-surface.js';
 import {Phase} from './knot-modes.js';
 import {KeyboardControls} from './keyboard-controls.js';
 import {KnotSession} from './knot-session.js';
+import {LiveSamples} from './live-samples.js';
 import {MoveHistory} from './move-history.js';
 import {KnotSurface} from './knot-surface.js';
 import {Navigation} from './navigation.js';
@@ -43,8 +43,6 @@ const FRAME_BUDGET_MS = 9;
 const SURFACE_BUDGET_MS = 2.5;
 /** Cada cuánto se rehacen las medidas (polinomio y demás) mientras el nudo se mueve. */
 const MEASURE_INTERVAL_MS = 500;
-/** Ídem, las del gráfico. */
-const SHAPE_INTERVAL_MS = 100;
 /** Tras una pestaña oculta el salto de tiempo no debe girar el nudo de golpe. */
 const MAX_FRAME_MS = 100;
 /** Cuánto se frena el nudo en cada movimiento de Reidemeister, si se pidió. */
@@ -72,8 +70,6 @@ export class App {
         this._notice = null;
         /** Lo que rodó la canica, en lados, y sobre qué cinta. */
         this._marble = {travelled: 0, on: ''};
-        /** La última muestra de lo que se tuerce la cinta, y de qué cinta era. */
-        this._lastTwist = {time: -Infinity, step: -1, on: ''};
         /** El último que se mostró en el panel. */
         this._shownEntry = null;
         this.surface = new KnotSurface();
@@ -107,6 +103,7 @@ export class App {
                 this._refreshTheme(document);
             },
         });
+        this.samples = new LiveSamples(this.session, this.view, this.renderer, this.panel);
         watchTheme(document, () => this._refreshTheme(document));
         this.overlay = new PageOverlay(document, {
             onOpen: (page, section) => this.navigation.open(page, section),
@@ -140,7 +137,6 @@ export class App {
         this._lastFrame = 0;
         this._heldUntil = -Infinity;
         this._lastMeasure = -Infinity;
-        this._lastShape = {time: -Infinity, step: -1};
         this._measured = false;
         this._frame = (time) => this._onFrame(time);
     }
@@ -160,41 +156,43 @@ export class App {
         this.session.load(id);
         this.pointer.reset();
         this.keyboard.forget();
-        this.moves.clear();
         this._heldUntil = -Infinity;
         this.camera.aspect = this.renderer.resize();
         this.camera.recenter();
         this.room.measure(this.session.knot, this.session.shapeFloors.crossings === 0);
         this._fitView(true);
+        this._restartHistory();
+        this._showEntry(id);
+    }
+
+    /** Lo que se cuenta y se grafica es de otro nudo: empieza de nuevo. */
+    _restartHistory() {
+        this.moves.clear();
+        this.samples.restart();
+    }
+
+    /**
+     * Muestra qué nudo es el de ahora, y avisa a quienes lo siguen.
+     * @param {string} tourId — con qué id lo conoce un recorrido
+     */
+    _showEntry(tourId) {
+        const {entry} = this.session;
+        this._shownEntry = entry;
         this._lastMeasure = -Infinity;
-        this._lastShape = {time: -Infinity, step: -1};
-        this._shownEntry = this.session.entry;
-        this.panel.showEntry(this.session.entry);
-        this.panel.restartShape(this.session.shapeFloors);
-        this._forgetTwist();
+        this.panel.showEntry(entry);
         this.navigation.update();
-        this.tour.knotChanged(id);
-        this.unknotting.knotChanged(this.session.entry);
+        this.tour.knotChanged(tourId);
+        this.unknotting.knotChanged(entry);
     }
 
     /** El nudo pasó a ser otro sin cargarlo: se cambió un cruce, o ahora se sabe mejor cuál es. */
     _showChangedEntry() {
-        const {session, panel} = this, {entry} = session;
-        const isNew = entry.changes !== this._shownEntry.changes;
-        this._shownEntry = entry;
+        const {session} = this, {entry} = session;
         this.room.measure(session.restingKnot, session.shapeFloors.crossings === 0, this.room.size);
-        this._lastMeasure = -Infinity;
         this._measured = false;
-        if (isNew) {
-            this.moves.clear();
-            this._lastShape = {time: -Infinity, step: -1};
-            panel.restartShape(session.shapeFloors);
-            this._forgetTwist();
-        } else panel.showShapeFloors(session.shapeFloors);
-        panel.showEntry(entry);
-        this.navigation.update();
-        this.tour.knotChanged(originOf(entry).id);
-        this.unknotting.knotChanged(entry);
+        if (entry.changes !== this._shownEntry.changes) this._restartHistory();
+        else this.panel.showShapeFloors(session.shapeFloors);
+        this._showEntry(originOf(entry).id);
     }
 
     /** Los botones de los cruces, en las paredes que se ven bien. */
@@ -494,58 +492,12 @@ export class App {
     _report(time, active, held) {
         this.panel.showPhase(held && (active || this.session.four) ? Phase.HELD : this.session.phase,
             this.session.steps);
-        this._reportShape(time);
+        this.samples.update(time);
         if (active) this._measured = false;
         if (this._measured || (this.session.active && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
         this._lastMeasure = time;
         this._measured = !this.session.active;
         this.session.identifyAgain();
         this.panel.showMeasures(this.session.measure());
-    }
-
-    /**
-     * Una muestra más para el gráfico, si la cuerda se movió.
-     * @param {number} time — milisegundos, del cuadro
-     */
-    _reportShape(time) {
-        const {session, _lastShape: last} = this, step = session.steps;
-        // Al detenerse, la última va enseguida
-        if (step !== last.step && (!session.active || time - last.time >= SHAPE_INTERVAL_MS)) {
-            const sample = session.shape;
-            if (sample) {
-                this._lastShape = {time, step};
-                this.panel.addShape(sample);
-            }
-        }
-        this._reportTwist(time);
-        this.panel.showShape();
-    }
-
-    /**
-     * Una muestra más de cuánto se tuerce la cinta, si se movió o es otra. En 4D no: ahí se atraviesa.
-     * @param {number} time — milisegundos, del cuadro
-     */
-    _reportTwist(time) {
-        const {session, _lastTwist: last, view: {ribbon, halfTurns, ribbonPlane}} = this;
-        const twists = ribbon ? this.renderer.ribbonTwists : null;
-        if (!twists) {
-            if (last.on) this._forgetTwist();
-            return;
-        }
-        if (!session.graspable) {
-            // Al volver, la primera va enseguida
-            last.step = -1;
-            return;
-        }
-        const step = session.steps, on = `${ribbonPlane} ${halfTurns}`;
-        const due = step !== last.step && (!session.active || time - last.time >= SHAPE_INTERVAL_MS);
-        if (on === last.on && !due) return;
-        this._lastTwist = {time, step, on};
-        this.panel.addTwist({step, ropes: twists.length, ...splitTwist(session.knot, halfTurns, twists)});
-    }
-
-    _forgetTwist() {
-        this._lastTwist = {time: -Infinity, step: -1, on: ''};
-        this.panel.clearTwist();
     }
 }
