@@ -76,6 +76,12 @@ export class ShapeCharts {
         this._stale = true;
     }
 
+    /** @param {ShapeFloors} value */
+    set floors(value) {
+        this._floors = value;
+        this._stale = true;
+    }
+
     /** @param {ShapeSample} sample */
     add(sample) {
         this._history.add(sample);

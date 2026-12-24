@@ -13,11 +13,27 @@ const MOST_LISTED = 3;
  * @returns {{name: string, note: string}}
  */
 export function knotText(entry) {
+    if (entry.changes) return changedText(entry);
     if (entry.identity) {
         const {name} = entry.pattern ? STRINGS.celtic : entry.braid ? STRINGS.braid : STRINGS.drawing;
         return {name, note: identityText(entry.identity)};
     }
     return STRINGS.knots[entry.id] ?? STRINGS.knots[entry.known] ?? STRINGS.unnamed(entry);
+}
+
+/**
+ * El nombre del nudo que quedó, si se sabe, y de cuál salió.
+ * @param {import('../core/knots/entries.js').ChangedEntry} entry
+ */
+function changedText({identity, changes: {from, count}}) {
+    const [{components, entries, certain}] = identity, {changed} = STRINGS;
+    const note = changed.note(knotText(from).name, count), total = identity.reduce((sum, p) => sum + p.components, 0);
+    if (identity.length > 1 || !certain) {
+        return {name: changed.other(total), note: `${note} ${identityText(identity)}`};
+    }
+    if (entries[0]?.crossings === 0) return {name: changed.circle, note: `${note} ${TEXT.circle}`};
+    if (entries.length !== 1) return {name: changed.other(components), note: `${note} ${identityText(identity)}`};
+    return {name: knotText(entries[0]).name, note};
 }
 
 /**

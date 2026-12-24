@@ -37,6 +37,7 @@ export const ENGLISH = Object.freeze({
     phases: Object.freeze({
         relaxing: 'Relaxing', settled: 'Settled', paused: 'Paused', held: 'Held at a move',
         four: 'Rotating in 4D, not relaxing', untangling: 'Untying in 4D', untangled: 'Untied in 4D',
+        changing: 'Changing a crossing',
     }),
     keys: Object.freeze({
         choose: 'Arrows: rotate the view · With Alt: rotate the knot · With Shift: move along the rope · Enter: grab '
@@ -107,6 +108,7 @@ export const ENGLISH = Object.freeze({
         'color-along': 'Color along the rope', 'color-curvature': 'Curvature', beads: 'Beads',
         orientation: 'Orientation', 'auto-rotate': 'Rotating', shake: 'Shaking',
         'color-arcs': 'Three colors', signs: 'Signs',
+        'change-crossings': 'Change crossings',
         moves: 'Moves', seifert: 'Surface', four: '4D rotation', untangle: 'Untie in 4D',
     }),
     shape: Object.freeze({
@@ -157,6 +159,13 @@ export const ENGLISH = Object.freeze({
         manyPieces: (count) => `It is ${count} separate pieces.`,
         pieces: (texts) => `There are ${texts.length} loose pieces. ${texts.map((text, k) => `${k + 1}: ${text}`)
             .join(' ')}`,
+    }),
+    changed: Object.freeze({
+        button: (wall) => `Change this crossing, on wall ${'xyz'[wall]}`,
+        refused: 'There is no room here for the rope to pass. Try another crossing, or wait until it settles.',
+        circle: 'Circle',
+        other: (components) => (components > 1 ? 'Another link' : 'Another knot'),
+        note: (from, count) => `It was “${from}”, with ${plural(count, 'crossing changed', 'crossings changed')}.`,
     }),
     export: Object.freeze({
         sizes: ({size, thickness, gap}) => [

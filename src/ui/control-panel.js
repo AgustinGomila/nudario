@@ -38,6 +38,7 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.WALLS, 'walls'],
     [ElementId.COLOR_ARCS, 'colorArcs'],
     [ElementId.SIGNS, 'signs'],
+    [ElementId.CHANGE_CROSSINGS, 'changeCrossings'],
     [ElementId.MOVES, 'moves'],
     [ElementId.HOLD_MOVES, 'holdMoves'],
     [ElementId.SEIFERT, 'seifert'],
@@ -57,6 +58,10 @@ const TOUR_NUMBERS = Object.freeze([
 ]);
 /** Son del nudo que se está viendo: al terminar un recorrido se apagan, aunque antes estuvieran prendidas en otro. */
 const KNOT_CHECKS = Object.freeze([ElementId.FOUR, ElementId.UNTANGLE]);
+/** Los que marcan algo en las paredes. */
+const WALL_CHECKS = Object.freeze([
+    ElementId.COLOR_ARCS, ElementId.SIGNS, ElementId.CHANGE_CROSSINGS, ElementId.MOVES,
+]);
 /** Los que solo sirven en 4D. */
 const FOUR_CONTROLS = Object.freeze([ElementId.FOUR_PLAY, ElementId.FOUR_ANGLE, ElementId.FOUR_SPEED]);
 
@@ -193,6 +198,11 @@ export class ControlPanel {
     /** Otro nudo: el gráfico empieza de nuevo. @param {import('./shape-charts.js').ShapeFloors} floors */
     restartShape(floors) {
         this._shapeCharts.restart(floors);
+    }
+
+    /** Ahora se sabe mejor qué nudo es. @param {import('./shape-charts.js').ShapeFloors} floors */
+    showShapeFloors(floors) {
+        this._shapeCharts.floors = floors;
     }
 
     /** @param {import('./shape-charts.js').ShapeSample} sample */
@@ -366,7 +376,7 @@ export class ControlPanel {
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
     _enableControls() {
         const {walls, moves, seifert, autoRotate, shaking, colorCurvature} = this._view;
-        for (const id of [ElementId.COLOR_ARCS, ElementId.SIGNS, ElementId.MOVES]) this._element(id).disabled = !walls;
+        for (const id of WALL_CHECKS) this._element(id).disabled = !walls;
         this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
         this._element(ElementId.SEIFERT_OPACITY).disabled = !seifert;
         this._element(ElementId.ROTATION_SPEED).disabled = !autoRotate;
@@ -496,7 +506,9 @@ export class ControlPanel {
     }
 
     _restart() {
-        this._onSelect(this._session.entry.id);
+        const {entry} = this._session;
+        // Con cruces cambiados, vuelve al nudo del que salió
+        this._onSelect(entry.changes?.from.id ?? entry.id);
     }
 
     /**

@@ -86,9 +86,16 @@ export function nearbySides(knot, from, to, direction) {
  * @param {import('../knots/knot.js').Knot} knot
  * @returns {{direction: number[], crossings: Crossing[]}}
  */
-export function simplestView(knot) {
+export const simplestView = (knot) => viewsOf(knot)[0];
+
+/**
+ * Las vistas candidatas, de la que tiene menos cruces a la que tiene más.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @returns {{direction: number[], crossings: Crossing[]}[]}
+ */
+export function viewsOf(knot) {
     return DIRECTIONS.map((direction) => ({direction, crossings: findCrossings(knot, direction)}))
-        .reduce((best, candidate) => (candidate.crossings.length < best.crossings.length ? candidate : best));
+        .sort((a, b) => a.crossings.length - b.crossings.length);
 }
 
 /**

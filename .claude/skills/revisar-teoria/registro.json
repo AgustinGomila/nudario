@@ -857,6 +857,36 @@
     ]
   },
   {
+    "seccion": "cambiar",
+    "comienzo": "Con «Cambiar cruces», en «Diagramas»,",
+    "huella": "51ca9a2f7df8",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Unknotting_number",
+      "src/core/topology/crossing-change.js",
+      "tests/crossing-change.test.js: del trébol visto con tres cruces queda el círculo; del 5₁ con cinco, el trébol"
+    ]
+  },
+  {
+    "seccion": "cambiar",
+    "comienzo": "Cambiando algunos cruces, cualquier diagrama",
+    "huella": "72a790be19e5",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "razón: con los pasos por arriba primero, la altura baja a lo largo de la cuerda; es un diagrama descendente, y girándolo se ve sin cruces salvo el tramo que lo cierra",
+      "https://faculty.etsu.edu/gardnerr/Knot-Theory/Notes-Livingston/Livingston-Knot-7-2.pdf"
+    ]
+  },
+  {
+    "seccion": "cambiar",
+    "comienzo": "La menor cantidad de cambios",
+    "huella": "e165989a63bb",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Unknotting_number"
+    ]
+  },
+  {
     "seccion": "clasificar",
     "comienzo": "Las tablas ordenan los nudos",
     "huella": "f636c7b05468",

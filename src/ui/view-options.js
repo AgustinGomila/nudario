@@ -9,6 +9,7 @@ import {Axis} from '../render/projection-room.js';
  * @property {boolean} walls — las tres paredes con sus diagramas
  * @property {boolean} colorArcs — diagramas con tres colores
  * @property {boolean} signs — signos de los cruces
+ * @property {boolean} changeCrossings — botones en los cruces de las paredes, para cambiarlos
  * @property {boolean} seifert — superficie de Seifert
  * @property {number} seifertOpacity — 0..1
  * @property {boolean} colorAlong — color a lo largo de la cuerda
@@ -35,6 +36,7 @@ export const DEFAULT_VIEW = Object.freeze({
     walls: true,
     colorArcs: false,
     signs: false,
+    changeCrossings: false,
     seifert: false,
     seifertOpacity: 0.55,
     colorAlong: false,

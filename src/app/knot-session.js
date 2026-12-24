@@ -10,12 +10,14 @@ import {totalTurns} from '../core/geometry/curvature.js';
 import {rotateVectors} from '../core/geometry/rotation.js';
 import {buildKnot} from '../core/knots/catalog.js';
 import {findEntry, minimumCrossings} from '../core/knots/entries.js';
+import {redraw} from '../core/knots/redraw.js';
 import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.js';
 import {arcPresentation} from '../core/topology/arc-presentation.js';
 import {threeColorings} from '../core/topology/coloring.js';
+import {changeCrossing} from '../core/topology/crossing-change.js';
 import {linkingNumbers, simplestView} from '../core/topology/crossings.js';
 import {genusBound} from '../core/topology/seifert-surface.js';
-import {FourTurning, Relaxation, Untangling} from './knot-modes.js';
+import {CrossingChange, FourTurning, Relaxation, Untangling} from './knot-modes.js';
 
 export class KnotSession {
     constructor() {
@@ -28,6 +30,10 @@ export class KnotSession {
         this._four = null;
         /** @type {Untangling|null} */
         this._untangling = null;
+        /** @type {CrossingChange|null} */
+        this._change = null;
+        /** El que va a quedar cuando termine. @type {import('../core/knots/entries.js').ChangedEntry|null} */
+        this._nextEntry = null;
         this._relaxing = true;
         /** @type {import('./knot-modes.js').Rope} */
         this._rope = {
@@ -40,7 +46,7 @@ export class KnotSession {
 
     /** Lo que está haciendo. @returns {import('./knot-modes.js').KnotMode|null} */
     get _mode() {
-        return this._four ?? this._untangling ?? this._relaxation;
+        return this._change ?? this._four ?? this._untangling ?? this._relaxation;
     }
 
     /** El nudo a la vista. Es distinto del que se relaja solo en 4D, girando o desatándose. */
@@ -125,10 +131,65 @@ export class KnotSession {
         this.frame = identity();
         this._four = null;
         this._untangling = null;
-        this._relaxation = new Relaxation(buildKnot(entry));
-        this._reference = alexanderPolynomial(this.knot);
+        this._start(buildKnot(entry));
+    }
+
+    /** Empieza a relajar un nudo. @param {import('../core/knots/knot.js').Knot} knot */
+    _start(knot) {
+        this._change = null;
+        this._relaxation = new Relaxation(knot);
+        this._reference = alexanderPolynomial(knot);
         // Al relajarse sigue siendo el mismo nudo: alcanza con una, y así no cambia sola
-        this._arcs = arcPresentation(this.knot);
+        this._arcs = arcPresentation(knot);
+    }
+
+    // ─── Cambiar un cruce ─────────────────────────────────────────────────
+
+    /** Una hebra está atravesando a otra. */
+    get changing() {
+        return this._change !== null;
+    }
+
+    /**
+     * Empieza a pasar por abajo la hebra que iba por arriba. Mientras se la ve pasar, `entry` es el nudo de antes.
+     * @param {number[]} direction — hacia el observador
+     * @param {import('../core/topology/crossings.js').Crossing} crossing — de findCrossings() en esa dirección
+     * @returns {boolean} false si no hay lugar, o si quedaría tan enredado que no se sabría qué nudo es
+     */
+    changeCrossing(direction, crossing) {
+        if (!this.graspable) return false;
+        this.release();
+        const knot = this.restingKnot, positions = changeCrossing(knot, direction, crossing);
+        if (!positions) return false;
+        const changed = knot.clone();
+        changed.positions.set(positions);
+        changed.center();
+        const next = redraw(changed);
+        if (!next) return false;
+        const {from = this.entry, count = 0} = this.entry.changes ?? {};
+        this._nextEntry = {...next, changes: {from, count: count + 1}};
+        this._change = new CrossingChange(knot, changed);
+        return true;
+    }
+
+    /** El cruce ya cambió: sigue desde ahí con el nudo nuevo. */
+    _finishChange() {
+        if (!this._change) return;
+        this.entry = this._nextEntry;
+        this._start(this._change.changed);
+    }
+
+    /**
+     * Recién cambiado, puede tener demasiados cruces para saber con seguridad qué nudo es. Al acomodarse le quedan
+     * menos: entonces se vuelve a mirar, y si se sabe más, cambia `entry`.
+     */
+    identifyAgain() {
+        const {changes, identity: pieces} = this.entry;
+        if (!changes || !this.graspable || pieces.every(({certain}) => certain)) return;
+        const {length} = simplestView(this.restingKnot).crossings;
+        if (length >= this.entry.drawing.crossings.length) return;
+        const next = redraw(this.restingKnot);
+        if (next) this.entry = {...next, changes};
     }
 
     // ─── Arrastre ─────────────────────────────────────────────────────────
@@ -176,6 +237,7 @@ export class KnotSession {
      */
     advance(maxSteps, deadline, now = () => performance.now()) {
         if (this.active) this._mode.advance({maxSteps, deadline, now}, this._relaxing, this._rope);
+        if (this._change?.done) this._finishChange();
     }
 
     // ─── Cuatro dimensiones ───────────────────────────────────────────────
@@ -196,6 +258,7 @@ export class KnotSession {
      */
     setFour(on) {
         if (on === (this._four !== null)) return;
+        this._finishChange();
         this._four = null;
         if (!on) return;
         this._untangling = null;
@@ -209,6 +272,7 @@ export class KnotSession {
      */
     setUntangling(on) {
         if (on === (this._untangling !== null)) return;
+        this._finishChange();
         this._untangling = null;
         if (!on) return;
         this._four = null;
@@ -240,7 +304,7 @@ export class KnotSession {
      * @returns {import('../ui/shape-charts.js').ShapeSample|null}
      */
     get shape() {
-        if (this._four || this._untangling) return null;
+        if (!this.graspable) return null;
         return {step: this.steps, crossings: averageCrossings(this.knot), turns: totalTurns(this.knot)};
     }
 

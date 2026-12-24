@@ -10,6 +10,7 @@ import {AXES, ProjectionRoom} from '../render/projection-room.js';
 import {AlexanderDialog} from '../ui/alexander-dialog.js';
 import {CelticDialog} from '../ui/celtic-dialog.js';
 import {ControlPanel} from '../ui/control-panel.js';
+import {CrossingButtons} from '../ui/crossing-buttons.js';
 import {DrawingDialog} from '../ui/drawing-dialog.js';
 import {ExportDialog} from '../ui/export-dialog.js';
 import {FloatingLabels} from '../ui/floating-labels.js';
@@ -44,6 +45,10 @@ const MAX_FRAME_MS = 100;
 /** Cuánto se frena el nudo en cada movimiento de Reidemeister, si se pidió. */
 const HOLD_MS = 1000;
 const HIGHLIGHT_RADIUS = 2.2;
+/** Desde qué opacidad de una pared se pueden tocar sus cruces: de canto quedarían amontonados. */
+const CLEAR_FADE = 0.6;
+/** Cuánto dura un aviso. */
+const NOTICE_MS = 5000;
 
 export class App {
     /** @param {Document} document */
@@ -53,6 +58,12 @@ export class App {
         this.room = new ProjectionRoom();
         this.wallLabels = new FloatingLabels(findElement(document, ElementId.WALL_LABELS), STRINGS.wall);
         this.moves = new MoveHistory();
+        this.crossingButtons = new CrossingButtons(findElement(document, ElementId.CROSSING_BUTTONS),
+            (place) => this._changeCrossing(place));
+        /** Aviso en el lugar de la ayuda del teclado. @type {{text: string, until: number}|null} */
+        this._notice = null;
+        /** El último que se mostró en el panel. */
+        this._shownEntry = null;
         this.surface = new KnotSurface();
         this.fourSurface = new FourSurface();
         this.moveLabels = new FloatingLabels(findElement(document, ElementId.MOVE_LABELS),
@@ -136,10 +147,45 @@ export class App {
         this._fitView(true);
         this._lastMeasure = -Infinity;
         this._lastShape = {time: -Infinity, step: -1};
+        this._shownEntry = this.session.entry;
         this.panel.showEntry(this.session.entry);
         this.panel.restartShape(this.session.shapeFloors);
         this.navigation.update();
         this.tour.knotChanged(id);
+    }
+
+    /** El nudo pasó a ser otro sin cargarlo: se cambió un cruce, o ahora se sabe mejor cuál es. */
+    _showChangedEntry() {
+        const {session, panel} = this, {entry} = session;
+        const isNew = entry.changes.count !== (this._shownEntry.changes?.count ?? 0);
+        this._shownEntry = entry;
+        this._lastMeasure = -Infinity;
+        this._measured = false;
+        if (isNew) {
+            this.moves.clear();
+            this._lastShape = {time: -Infinity, step: -1};
+            panel.restartShape(session.shapeFloors);
+        } else panel.showShapeFloors(session.shapeFloors);
+        panel.showEntry(entry);
+        this.navigation.update();
+        this.tour.knotChanged(entry.id);
+    }
+
+    /** Los botones de los cruces, en las paredes que se ven bien. */
+    _showCrossings() {
+        const {session, view, room, camera} = this;
+        const shown = view.walls && view.changeCrossings && session.graspable && session.grabbedVertex === null;
+        this.crossingButtons.show(!shown ? [] : room.walls.filter(({fade}) => fade >= CLEAR_FADE).flatMap((wall) => (
+            wall.diagram.crossings.map((crossing) => ({
+                ...camera.project(room.wallPoint(wall, session.knot, crossing.over)), wall: wall.axis, crossing,
+            })))));
+    }
+
+    /** @param {import('../ui/crossing-buttons.js').CrossingPlace} place */
+    _changeCrossing({wall, crossing}) {
+        const {axis, side} = this.room.walls[wall];
+        const changed = this.session.changeCrossing(axisVector(axis, side), crossing);
+        this._notice = changed ? null : {text: STRINGS.changed.refused, until: performance.now() + NOTICE_MS};
     }
 
     /**
@@ -181,7 +227,7 @@ export class App {
         }
 
         // Con la cuerda en la mano no se frena: tiene que seguir al puntero
-        const held = view.walls && view.moves && view.holdMoves && session.grabbedVertex === null
+        const held = !session.changing && view.walls && view.moves && view.holdMoves && session.grabbedVertex === null
             && time < this._heldUntil;
         session.adjustRope({
             diameter: 2 * view.radius, repulsionStrength: view.repulsionStrength, inertia: view.inertia,
@@ -196,6 +242,7 @@ export class App {
         if (session.four && view.fourPlay && !held) {
             session.fourAngle = (session.fourAngle + view.fourSpeed * seconds) % (2 * Math.PI);
         }
+        if (session.entry !== this._shownEntry) this._showChangedEntry();
         this.panel.showFour(session.four !== null, session.fourAngle);
         this.panel.showUntangling(session.untangler !== null);
         this.panel.showLayers();
@@ -211,7 +258,8 @@ export class App {
         // Con la cuerda en la mano, mover la cámara cambiaría el punto que se arrastra
         if (session.grabbedVertex === null) this._fitView();
         else this.room.fit(session.knot.radius());
-        if (view.walls) this.room.update(session.knot, camera, view);
+        // Una hebra que atraviesa a otra no es un movimiento de Reidemeister
+        if (view.walls) this.room.update(session.knot, camera, {...view, moves: view.moves && !session.changing});
         else this.room.forgetMoves();
         this.renderer.render(camera, {
             radius: view.radius, colorAlong: view.colorAlong,
@@ -222,6 +270,7 @@ export class App {
             wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
         }, view.walls ? this.room : null, this._updateSurface());
         this._showWallLabels();
+        this._showCrossings();
         this._showMoves(time);
 
         this._report(time, active, held);
@@ -290,7 +339,8 @@ export class App {
 
     /** Qué hacen las teclas. Se escribe solo si cambia: los lectores de pantalla lo leen cada vez. */
     _showKeys() {
-        const text = STRINGS.keys[this.keyboard.mode] ?? '';
+        if (this._notice && performance.now() > this._notice.until) this._notice = null;
+        const text = this._notice?.text ?? STRINGS.keys[this.keyboard.mode] ?? '';
         if (this._keysHint.textContent !== text) this._keysHint.textContent = text;
     }
 
@@ -315,6 +365,7 @@ export class App {
         if (this._measured || (this.session.active && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
         this._lastMeasure = time;
         this._measured = !this.session.active;
+        this.session.identifyAgain();
         this.panel.showMeasures(this.session.measure());
     }
 

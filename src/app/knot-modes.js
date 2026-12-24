@@ -1,8 +1,9 @@
 /**
- * knot-modes.js — Lo que puede estar haciendo el nudo: relajarse, girar en 4D o desatarse en 4D. Sin DOM ni WebGL.
+ * knot-modes.js — Lo que puede estar haciendo el nudo: relajarse, girar en 4D, desatarse en 4D o cambiar un cruce.
+ * Sin DOM ni WebGL.
  *
- * Los tres tienen la misma forma (ver KnotMode), y KnotSession usa uno por vez. Relaxation es el de siempre: los otros
- * dos parten de su nudo y trabajan sobre una copia, así que al salir vuelve como estaba.
+ * Todos tienen la misma forma (ver KnotMode), y KnotSession usa uno por vez. Relaxation es el de siempre: los demás
+ * parten de su nudo y trabajan sobre una copia. Al salir de 4D vuelve como estaba.
  */
 
 import {Relaxer} from '../core/dynamics/relaxer.js';
@@ -19,14 +20,17 @@ const FOUR_DETAIL = 2;
 /** Desatar da un paso de cada tantos de la relajación: es rápido, y hay que alcanzar a verlo. */
 const UNTANGLE_SLOWNESS = 3;
 
+/** Cuadros que tarda una hebra en atravesar a otra: tiene que alcanzar a verse. */
+const CHANGE_FRAMES = 45;
+
 /**
  * HELD: frenado en un movimiento de Reidemeister, lo decide la app. FOUR: girando en cuatro dimensiones.
- * UNTANGLING y UNTANGLED: desatándose en ellas, y ya desatado.
+ * UNTANGLING y UNTANGLED: desatándose en ellas, y ya desatado. CHANGING: una hebra está atravesando a otra.
  * @enum {string}
  */
 export const Phase = Object.freeze({
     RELAXING: 'relaxing', SETTLED: 'settled', PAUSED: 'paused', HELD: 'held', FOUR: 'four',
-    UNTANGLING: 'untangling', UNTANGLED: 'untangled',
+    UNTANGLING: 'untangling', UNTANGLED: 'untangled', CHANGING: 'changing',
 });
 
 /**
@@ -218,5 +222,48 @@ export class Untangling {
             this.untangler.step();
             if (now() >= deadline) break;
         }
+    }
+}
+
+/** Una copia del nudo, con una hebra que atraviesa a otra. Al terminar es otro nudo, o el mismo con otra forma. */
+export class CrossingChange {
+    /**
+     * @param {import('../core/knots/knot.js').Knot} resting — no se modifica
+     * @param {import('../core/knots/knot.js').Knot} changed — cómo queda, con los mismos vértices
+     */
+    constructor(resting, changed) {
+        this.knot = resting.clone();
+        this.changed = changed;
+        this._from = resting.clone();
+        this._frame = 0;
+    }
+
+    get done() {
+        return this._frame >= CHANGE_FRAMES;
+    }
+
+    phase() {
+        return Phase.CHANGING;
+    }
+
+    /** También en pausa: lo pidió quien la usa. */
+    active() {
+        return !this.done;
+    }
+
+    /**
+     * @param {number[]} axis — unitario
+     * @param {number} angle — radianes
+     */
+    rotate(axis, angle) {
+        for (const knot of [this.knot, this._from, this.changed]) knot.rotate(axis, angle);
+    }
+
+    /** Un cuadro más, sin importar la velocidad de la relajación. */
+    advance() {
+        this._frame++;
+        const u = Math.min(1, this._frame / CHANGE_FRAMES), t = u * u * (3 - 2 * u);
+        const {positions: from} = this._from, {positions: to} = this.changed;
+        for (let k = 0; k < from.length; k++) this.knot.positions[k] = from[k] + t * (to[k] - from[k]);
     }
 }

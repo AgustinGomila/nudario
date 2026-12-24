@@ -46,6 +46,7 @@ completa y funciona sin conexión.
 - Relajación con dos repulsiones: *cercana*, que da formas compactas, y *lejana*, que ayuda a desenredar. Se
   puede cambiar su intensidad y la inercia de la cuerda, y también agitarla.
 - Tres paredes detrás del nudo, una por eje, con el diagrama plano que se ve desde cada una y su cantidad de cruces.
+- Cambiar cruces en las paredes: la hebra atraviesa a la otra, y la app dice qué nudo queda.
 - Un gráfico en vivo de cómo se acomoda: los cruces promedio y la curvatura total, con su mínimo teórico.
 - La cuerda coloreada según cuánto se dobla, como cuentas y varillas, o con flechas que muestran su orientación.
 - Coloreo de los diagramas con tres colores, para ver por qué el trébol no se deshace.

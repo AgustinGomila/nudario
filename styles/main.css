@@ -317,6 +317,29 @@ h1, h2, p, dl, dd, fieldset, figure {
     font-weight: 600;
 }
 
+.crossing-button {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: none;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.crossing-button:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.crossing-button[hidden] {
+    display: none;
+}
+
 .error {
     position: absolute;
     inset: 40% 24px auto;
@@ -1323,6 +1346,19 @@ dl + .actions {
 }
 
 @media (max-width: 800px) {
+    /* Más chicos, para que se vea el cruce; alrededor se pueden tocar igual */
+    .crossing-button {
+        width: 15px;
+        height: 15px;
+        border-width: 1.5px;
+    }
+
+    .crossing-button::after {
+        position: absolute;
+        inset: -8px;
+        content: "";
+    }
+
     .explainer {
         padding: 14px;
     }

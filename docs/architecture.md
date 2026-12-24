@@ -393,6 +393,20 @@ acostado. Sigue las hebras en diagonal hasta que se cierran y da un `Drawing`, e
 - `CelticEditor` es la grilla que se toca. La usan la ventana de la app (`CelticDialog`) y la teoría (`CelticBench`).
 - `strand-paths.js` dibuja las cuerdas cortadas en los cruces, también las de los dibujos a mano.
 
+## Cambiar un cruce
+
+Es lo único que atraviesa la cuerda. `changeCrossing` mueve los vértices solo en la dirección en que se mira la pared:
+el dibujo no cambia, y alcanza con buscar de nuevo los cruces para comprobar que se dio vuelta ese y ningún otro.
+
+- Las alturas de todos los cruces se resuelven a la vez, cuidando los demás. Una loma fija alrededor del cruce fallaba
+  en uno de cada tres, porque se llevaba por delante a otra hebra.
+- Si no hay lugar, no se hace, y la app lo dice. Con la cuerda acomodada pasa en pocos cruces.
+- `CrossingChange` es el modo que muestra a la hebra pasando. Al terminar, `KnotSession` sigue con otro nudo.
+- `redraw` dibuja el nudo nuevo en el plano: así tiene nombre, si se lo reconoce, y una dirección para compartirlo.
+  Recién cambiado puede tener más cruces de los que cubre la tabla: `identifyAgain` lo vuelve a mirar cuando le quedan
+  menos.
+- `entry.changes` dice de qué nudo salió: «Reiniciar» vuelve a ese.
+
 ## El gráfico de la forma
 
 `ShapeCharts` muestra dos medidas de la cuerda mientras se relaja. Cada una va en su gráfico, con su mínimo como piso.

@@ -42,6 +42,7 @@ export const SPANISH = Object.freeze({
     phases: Object.freeze({
         relaxing: 'Relajando', settled: 'Acomodado', paused: 'En pausa', held: 'Frenado en un movimiento',
         four: 'Girando en 4D, sin relajarse', untangling: 'Desatándose en 4D', untangled: 'Desatado en 4D',
+        changing: 'Cambiando un cruce',
     }),
     /** Por KeyMode (app/keyboard-controls.js): lo que se puede hacer con el teclado sobre el nudo. */
     keys: Object.freeze({
@@ -127,6 +128,7 @@ export const SPANISH = Object.freeze({
         'color-along': 'Color a lo largo', 'color-curvature': 'Curvatura', beads: 'Cuentas', orientation: 'Orientación',
         'auto-rotate': 'Girando', shake: 'Agitando',
         'color-arcs': 'Tres colores', signs: 'Signos',
+        'change-crossings': 'Cambiar cruces',
         moves: 'Movimientos', seifert: 'Superficie', four: 'Giro en 4D', untangle: 'Desatar en 4D',
     }),
     /** El gráfico de cómo se acomoda la cuerda, por ShapeMeasure. */
@@ -187,6 +189,14 @@ export const SPANISH = Object.freeze({
         manyPieces: (count) => `Son ${count} piezas sueltas.`,
         pieces: (texts) => `Son ${texts.length} piezas sueltas. ${texts.map((text, k) => `${k + 1}: ${text}`)
             .join(' ')}`,
+    }),
+    /** Un nudo con cruces cambiados. */
+    changed: Object.freeze({
+        button: (wall) => `Cambiar este cruce, en la pared ${'xyz'[wall]}`,
+        refused: 'Acá no hay lugar para que pase la cuerda. Probá con otro cruce, o cuando se acomode.',
+        circle: 'Círculo',
+        other: (components) => (components > 1 ? 'Otro enlace' : 'Otro nudo'),
+        note: (from, count) => `Era «${from}», con ${plural(count, 'cruce cambiado', 'cruces cambiados')}.`,
     }),
     /** La ventana para exportar. Todo en milímetros; `gap`: entre hebras. */
     export: Object.freeze({
