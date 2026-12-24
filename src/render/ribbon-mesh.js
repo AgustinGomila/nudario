@@ -72,6 +72,37 @@ export class RibbonMesh extends TubeMesh {
         this._twists = [...twists];
     }
 
+    /** Largo de cada cuerda, en lados. @returns {number[]} */
+    get lengths() {
+        return this._knot.components.map(({count}) => count);
+    }
+
+    /**
+     * Un punto sobre una cara de la cinta. En cruz, sobre un rincón.
+     * @param {number} component
+     * @param {number} advance — desde el primer vértice, en lados; más de una vuelta sigue por donde continúe la cara
+     * @param {number} height — desde el medio de la cinta
+     */
+    above(component, advance, height) {
+        const {start, count} = this._knot.components[component], rings = count * SUBDIVISIONS;
+        const ring = Math.floor(advance * SUBDIVISIONS), t = advance * SUBDIVISIONS - ring;
+        const [from, to] = [ring, ring + 1].map((k) => {
+            const lap = Math.floor(k / rings), o = 3 * (start * SUBDIVISIONS + k - lap * rings);
+            // Con medios giros impares, a la vuelta siguiente la cara sigue del otro lado
+            const reach = lap * this.halfTurns % 2 === 0 ? height : -height, out = this._outward(o);
+            return out.map((v, c) => this._path[o + c] + reach * v);
+        });
+        return from.map((v, c) => (1 - t) * v + t * to[c]);
+    }
+
+    /** Hacia dónde mira una cara de la cinta. @param {number} o — dónde empieza el xyz de su anillo */
+    _outward(o) {
+        const side = [...this._sides.subarray(o, o + 3)];
+        if (this.plane === RibbonPlane.UPRIGHT) return side;
+        const other = cross([...this._tangent.subarray(o, o + 3)], side);
+        return this.plane === RibbonPlane.FLAT ? other : unit(side.map((v, c) => v + other[c]));
+    }
+
     /**
      * @param {number} radius — medio ancho, en lados
      * @param {Float64Array|null} [values] — ver TubeMesh.update

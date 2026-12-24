@@ -109,7 +109,7 @@ export const ENGLISH = Object.freeze({
     }),
     layers: Object.freeze({
         'color-along': 'Color along the rope', 'color-curvature': 'Curvature', beads: 'Beads', ribbon: 'Ribbon',
-        orientation: 'Orientation', 'auto-rotate': 'Rotating', wave: 'Pulses',
+        marble: 'Marble', orientation: 'Orientation', 'auto-rotate': 'Rotating', wave: 'Pulses',
         'color-arcs': 'Three colors', signs: 'Signs',
         pinning: 'Pin points', gravity: 'Gravity',
         'change-crossings': 'Change crossings',
@@ -189,6 +189,12 @@ export const ENGLISH = Object.freeze({
         return `${turns}${side}: ${each}${odd
             ? 'a single side and a single edge. It is a Möbius band.'
             : 'two sides and two edges.'}`;
+    },
+    /** @param {number} lap @param {number} laps @param {boolean} crossed */
+    marble: (lap, laps, crossed) => {
+        if (laps === 1) return 'Marble: after one lap it is back as it started.';
+        if (lap === 0) return `Marble: first lap, ${crossed ? 'along one corner' : 'on one side'}.`;
+        return `Marble: second lap, ${crossed ? 'along the opposite corner' : 'on the other side'}.`;
     },
     export: Object.freeze({
         sizes: ({size, thickness, gap, width = 0}) => [

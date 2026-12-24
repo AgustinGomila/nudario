@@ -516,6 +516,8 @@ cinta es también el diámetro que respeta la relajación, así que dos tramos n
   desenredarse el círculo, lo que se pierde de enroscamiento aparece como torsión.
 - Al prenderla o cambiar los medios giros se cuenta desde lo menos torcida que puede estar, y queda lo más acostada
   posible sobre el plano de su cuerda.
+- `RibbonMesh.above` da un punto sobre una cara, y a la vuelta siguiente sigue por donde continúe. Con eso
+  `render/marble.js` ubica la canica y lo que pintó. Hay una por cuerda, y ruedan aunque la relajación esté en pausa.
 - La exportación usa los mismos `twists`: sale la cinta que se ve. Con medios giros impares, el último anillo se une con
   el primero dado vuelta.
 

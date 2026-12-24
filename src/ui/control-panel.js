@@ -7,6 +7,7 @@
 import {DEGREE} from '../core/geometry/rotation.js';
 import {buildKnot, CATALOG, catalogEntry} from '../core/knots/catalog.js';
 import {MoveType} from '../core/topology/reidemeister.js';
+import {lapsToReturn} from '../render/marble.js';
 import {RibbonPlane} from '../render/ribbon-mesh.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {ActiveLayers, LAYERS} from './active-layers.js';
@@ -29,6 +30,7 @@ const VIEW_NUMBERS = Object.freeze([
     [ElementId.RADIUS, 'radius'],
     [ElementId.RIBBON_WIDTH, 'ribbonWidth'],
     [ElementId.HALF_TURNS, 'halfTurns'],
+    [ElementId.MARBLE_SPEED, 'marbleSpeed'],
     [ElementId.SPEED, 'stepsPerFrame'],
     [ElementId.REPULSION_STRENGTH, 'repulsionStrength'],
     [ElementId.INERTIA, 'inertia'],
@@ -55,6 +57,7 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.COLOR_CURVATURE, 'colorCurvature'],
     [ElementId.BEADS, 'beads'],
     [ElementId.RIBBON, 'ribbon'],
+    [ElementId.MARBLE, 'marble'],
     [ElementId.ORIENTATION, 'orientation'],
     [ElementId.AUTO_ROTATE, 'autoRotate'],
     [ElementId.LIVE_DATA, 'live'],
@@ -314,6 +317,18 @@ export class ControlPanel {
         this._text(ElementId.RIBBON_SIDES, STRINGS.ribbon(halfTurns, ribbonPlane === RibbonPlane.CROSS, link));
     }
 
+    /**
+     * En los datos en vivo, por qué vuelta va la canica de la primera cuerda.
+     * @param {number|null} travelled — lo que rodó, en lados; null si no hay
+     */
+    showMarble(travelled) {
+        const row = this._element(ElementId.LIVE_MARBLE), {halfTurns, ribbonPlane} = this._view;
+        row.hidden = travelled === null;
+        if (travelled === null) return;
+        const laps = lapsToReturn(halfTurns), lap = Math.floor(travelled / this._session.knot.components[0].count);
+        this._text(ElementId.LIVE_MARBLE, STRINGS.marble(lap % laps, laps, ribbonPlane === RibbonPlane.CROSS));
+    }
+
     /** Etiquetas de lo que está prendido. */
     showLayers() {
         this._layers.update();
@@ -412,7 +427,7 @@ export class ControlPanel {
 
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
     _enableControls() {
-        const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature, ribbon, live} = this._view;
+        const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature, ribbon, live, marble} = this._view;
         for (const id of WALL_CHECKS) this._element(id).disabled = !walls;
         this._live.show(live);
         this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
@@ -423,7 +438,10 @@ export class ControlPanel {
         this._element(ElementId.CURVATURE_SCALE).hidden = !colorCurvature;
         // La cinta tiene su ancho
         this._element(ElementId.RADIUS).disabled = ribbon;
-        for (const id of [ElementId.RIBBON_WIDTH, ElementId.HALF_TURNS]) this._element(id).disabled = !ribbon;
+        for (const id of [ElementId.RIBBON_WIDTH, ElementId.HALF_TURNS, ElementId.MARBLE]) {
+            this._element(id).disabled = !ribbon;
+        }
+        this._element(ElementId.MARBLE_SPEED).disabled = !ribbon || !marble;
     }
 
     /**

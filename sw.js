@@ -96,6 +96,7 @@ const FILES = [
     'src/render/gl-program.js',
     'src/render/knot-pieces.js',
     'src/render/knot-renderer.js',
+    'src/render/marble.js',
     'src/render/matrix.js',
     'src/render/orbit-camera.js',
     'src/render/piece-renderer.js',

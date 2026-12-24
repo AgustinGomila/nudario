@@ -68,6 +68,8 @@ export class App {
         this.ropeButtons = new RopeButtons(document, (index) => this._removeRope(index));
         /** Aviso en el lugar de la ayuda del teclado. @type {{text: string, until: number}|null} */
         this._notice = null;
+        /** Lo que rodó la canica, en lados, y sobre qué cinta. */
+        this._marble = {travelled: 0, on: ''};
         /** El último que se mostró en el panel. */
         this._shownEntry = null;
         this.surface = new KnotSurface();
@@ -298,15 +300,18 @@ export class App {
         this.panel.showFour(session.four !== null, session.fourAngle);
         this.panel.showUntangling(session.untangler !== null);
         this.panel.showLayers();
-        this.panel.showRibbon();
         this._showKeys();
         if (session.knot !== this._drawnKnot) {
             this._drawnKnot = session.knot;
             this.renderer.setKnot(session.knot);
+            this._marble.travelled = 0;
             this.pointer.forgetHover();
             this.keyboard.forget();
         }
 
+        const travelled = this._rollMarble(seconds);
+        this.panel.showRibbon();
+        this.panel.showMarble(travelled);
         camera.aspect = this.renderer.resize();
         this._fitView();
         // Una hebra que atraviesa a otra no es un movimiento de Reidemeister
@@ -318,8 +323,8 @@ export class App {
             colors: this._ropeColors(), arcColors: this.theme.arcs,
             seifertColors: this.theme.seifert, seifertOpacity: view.seifertOpacity,
             signColors: this.theme.signs, arrow: this.theme.arrow, background: this.theme.background,
-            scale: this._colorScale(), beads: view.beads, ribbon: this._ribbon(),
-            orientation: view.orientation,
+            scale: this._colorScale(), beads: view.beads, ribbon: this._ribbon(), travelled,
+            marble: this.theme.marble, orientation: view.orientation,
             pins: session.graspable ? session.pins : [],
             wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
         }, view.walls || session.floor !== null ? this.room : null, this._updateSurface());
@@ -336,6 +341,19 @@ export class App {
     _ribbon() {
         const {ribbon, ribbonWidth: width, halfTurns, ribbonPlane: plane} = this.view;
         return ribbon ? {width, halfTurns, plane} : null;
+    }
+
+    /**
+     * Hace rodar la canica. Con otros medios giros empieza de nuevo: lo pintado era de otra cinta.
+     * @param {number} seconds — desde el cuadro anterior
+     * @returns {number|null} lo que rodó, en lados; null si no hay
+     */
+    _rollMarble(seconds) {
+        const {ribbon, marble, marbleSpeed, halfTurns, ribbonPlane} = this.view, on = `${ribbonPlane} ${halfTurns}`;
+        if (!ribbon || !marble || this._marble.on !== on) this._marble = {travelled: 0, on};
+        if (!ribbon || !marble) return null;
+        this._marble.travelled += marbleSpeed * seconds;
+        return this._marble.travelled;
     }
 
     /** Abre la ventana para exportar lo que se ve. */

@@ -54,6 +54,7 @@ screen and works offline.
 - A challenge: unknotting ten knots with the fewest changes.
 - A live chart of how it settles: the average crossings and the total curvature, with their theoretical minimum.
 - The rope as a ribbon, with as many half twists as one likes: with an odd number it is a Möbius band.
+  A marble travels along it and paints it, to show that it has a single side.
 - The rope colored by how much it bends, as beads and sticks, or with arrows that show its orientation.
 - Coloring of the diagrams with three colors, to see why the trefoil cannot be undone.
 - Crossing signs and linking number, with the sum seen from each wall.

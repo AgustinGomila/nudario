@@ -6,6 +6,7 @@
 
 import {createProgram, describeAttributes, fitCanvas, lightOf} from './gl-program.js';
 import {arrowPieces, beadPieces, PieceShape, pinPieces, stickPieces} from './knot-pieces.js';
+import {marblePieces, trailPieces} from './marble.js';
 import {PieceRenderer} from './piece-renderer.js';
 import {RibbonMesh} from './ribbon-mesh.js';
 import {RoomRenderer} from './room-renderer.js';
@@ -29,6 +30,8 @@ const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
  * @property {number[][]} arcColors — ídem, los tres del coloreo de los diagramas
  * @property {boolean} beads — cuentas y varillas en lugar del tubo
  * @property {import('./ribbon-mesh.js').Ribbon|null} ribbon — una cinta en lugar del tubo
+ * @property {number|null} travelled — lo que rodó la canica sobre la cinta, en lados; null si no hay
+ * @property {number[]} marble — RGB 0..1 de la canica y de lo que pinta
  * @property {boolean} orientation — flechas en el sentido en que se recorre la cuerda
  * @property {Iterable<number>} pins — vértices fijos: se marcan con una bolita
  * @property {number[]} arrow — RGB 0..1 de las flechas, sobre la cuerda y sobre los diagramas, y de los puntos fijos
@@ -120,6 +123,7 @@ export class KnotRenderer {
         gl.enable(gl.DEPTH_TEST);
         if (style.beads) this._drawBeads(camera, style);
         else this._drawTube(camera, style);
+        if (style.ribbon && style.travelled !== null) this._drawMarble(camera, style);
         if (style.orientation) {
             this._drawMarks(camera, style, PieceShape.ARROW, arrowPieces(this._knot, style.radius));
         }
@@ -151,16 +155,25 @@ export class KnotRenderer {
         pieces.draw(PieceShape.BEAD, beadPieces(this._knot, radius, values));
     }
 
+    /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
+    _drawMarble(camera, style) {
+        const {ribbon: {width}, travelled, marble} = style, mesh = this._mesh;
+        const trail = trailPieces(mesh, width, travelled);
+        if (trail.length) this._drawMarks(camera, style, PieceShape.STICK, trail, marble);
+        this._drawMarks(camera, style, PieceShape.BEAD, marblePieces(mesh, width, travelled), marble);
+    }
+
     /**
-     * Flechas o puntos fijos.
+     * Flechas, puntos fijos o la canica.
      * @param {import('./orbit-camera.js').OrbitCamera} camera
      * @param {KnotStyle} style
      * @param {Float32Array} shape — PieceShape
      * @param {Float32Array} marks — una pieza por marca
+     * @param {number[]} [color] — RGB 0..1
      */
-    _drawMarks(camera, style, shape, marks) {
+    _drawMarks(camera, style, shape, marks, color = style.arrow) {
         const pieces = this._pieceRenderer;
-        this._use(pieces.shader, camera, {...style, colors: [style.arrow], colorAlong: false, scale: null});
+        this._use(pieces.shader, camera, {...style, colors: [color], colorAlong: false, scale: null});
         pieces.draw(shape, marks);
     }
 

@@ -19,6 +19,8 @@
     --arc-3: light-dark(#c9407a, #ec6a9f);
     /* sobre la cuerda: tiene que contrastar con todos sus colores */
     --arrow: light-dark(#16181c, #ffffff);
+    /* la canica que rueda por la cinta: ídem */
+    --marble: light-dark(#ffc933, #ffd95e);
     --sign-plus: light-dark(#0f7a63, #45c9a8);
     --sign-minus: light-dark(#7a3aa8, #c08bf0);
     --seifert-front: light-dark(#e2b04a, #d9a83f);
@@ -1430,6 +1432,10 @@ dl + .actions {
 
 #live-body[hidden] {
     display: none;
+}
+
+#live-marble {
+    margin-bottom: 8px;
 }
 
 /* ─── Gráfico de la forma ────────────────────────────────────────────── */

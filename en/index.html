@@ -166,7 +166,9 @@
         <section aria-labelledby="live-title" class="live" id="live">
             <button aria-controls="live-body" id="live-title" type="button">Live data</button>
             <button aria-label="Close the live data" id="live-close" type="button">×</button>
-            <div id="live-body"></div>
+            <div id="live-body">
+                <p hidden id="live-marble"></p>
+            </div>
         </section>
     </div>
     <header class="caption">
@@ -373,6 +375,16 @@
                         moves, the ribbon twists or coils to make up for it. <a href="teoria.html#cintas">In the
                         theory</a></p>
                 </details>
+                <div class="option">
+                    <label class="check"><input id="marble" type="checkbox"><span>Marble</span></label>
+                    <div class="dependent">
+                        <label class="field"><span>Speed</span>
+                            <input aria-label="Marble speed" id="marble-speed" max="60" min="2" step="2"
+                                   type="range"></label>
+                    </div>
+                    <p class="hint">It paints its path and never crosses the edge. If the ribbon has a single side,
+                        it ends up painted on both.</p>
+                </div>
             </div>
         </div>
         <div class="option">

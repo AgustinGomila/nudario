@@ -173,7 +173,9 @@
         <section aria-labelledby="live-title" class="live" id="live">
             <button aria-controls="live-body" id="live-title" type="button">Datos en vivo</button>
             <button aria-label="Cerrar los datos en vivo" id="live-close" type="button">×</button>
-            <div id="live-body"></div>
+            <div id="live-body">
+                <p hidden id="live-marble"></p>
+            </div>
         </section>
     </div>
     <header class="caption">
@@ -378,6 +380,16 @@
                         cinta se tuerce o se enrosca para compensar. <a href="teoria.html#cintas">En la
                         teoría</a></p>
                 </details>
+                <div class="option">
+                    <label class="check"><input id="marble" type="checkbox"><span>Canica</span></label>
+                    <div class="dependent">
+                        <label class="field"><span>Velocidad</span>
+                            <input aria-label="Velocidad de la canica" id="marble-speed" max="60" min="2" step="2"
+                                   type="range"></label>
+                    </div>
+                    <p class="hint">Pinta por donde pasa, sin cruzar nunca el borde. Si la cinta tiene una sola
+                        cara, termina pintada de los dos lados.</p>
+                </div>
             </div>
         </div>
         <div class="option">

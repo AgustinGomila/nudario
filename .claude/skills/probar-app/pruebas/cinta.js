@@ -24,6 +24,26 @@ export default async (p) => {
     p.exigir(p.$('export-info').textContent.includes('de ancho'), p.$('export-info').textContent);
     p.$('export-close').click();
 
+    // La canica: una vuelta de cada lado
+    p.cargar('trefoil');
+    plano('flat');
+    p.cambiar('marble', true);
+    p.cambiar('marble-speed', 60);
+    p.cuadros(20);
+    const canica = () => p.$('live-marble').textContent;
+    p.exigir(canica() === 'Canica: primera vuelta, de un lado.', canica());
+    fotos.canica = p.foto();
+    for (let k = 0; k < 2000 && canica().includes('primera'); k++) p.cuadros(5);
+    p.exigir(canica().includes('del otro lado'), canica());
+    p.cuadros(60);
+    fotos.vuelta = p.foto();
+    p.cambiar('half-turns', 2);
+    p.cuadros(2);
+    p.exigir(canica().includes('con una vuelta'), canica());
+    p.cambiar('marble', false);
+    p.cuadros(2);
+    p.exigir(p.$('live-marble').hidden, 'sin canica no se dice nada');
+
     p.cargar('borromean');
     plano('flat');
     p.cambiar('ribbon-width', 2.6);

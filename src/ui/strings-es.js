@@ -129,7 +129,7 @@ export const SPANISH = Object.freeze({
     /** Por id de la casilla: su etiqueta sobre el dibujo (ui/active-layers.js). */
     layers: Object.freeze({
         'color-along': 'Color a lo largo', 'color-curvature': 'Curvatura', beads: 'Cuentas', ribbon: 'Cinta',
-        orientation: 'Orientación',
+        marble: 'Canica', orientation: 'Orientación',
         'auto-rotate': 'Girando', wave: 'Pulsos',
         'color-arcs': 'Tres colores', signs: 'Signos',
         pinning: 'Fijar puntos', gravity: 'Gravedad',
@@ -227,6 +227,17 @@ export const SPANISH = Object.freeze({
         return `${turns}${side}: ${each}${odd
             ? 'una sola cara y un solo borde. Es una banda de Möbius.'
             : 'dos caras y dos bordes.'}`;
+    },
+    /**
+     * Por dónde va la canica.
+     * @param {number} lap — desde 0
+     * @param {number} laps — las que da para volver al comienzo
+     * @param {boolean} crossed — dos cintas en cruz
+     */
+    marble: (lap, laps, crossed) => {
+        if (laps === 1) return 'Canica: con una vuelta está como al comienzo.';
+        if (lap === 0) return `Canica: primera vuelta, ${crossed ? 'por un rincón' : 'de un lado'}.`;
+        return `Canica: segunda vuelta, ${crossed ? 'por el rincón de enfrente' : 'del otro lado'}.`;
     },
     /** La ventana para exportar. Todo en milímetros; `gap`: entre hebras; `width`: de la cinta, 0 si es una cuerda. */
     export: Object.freeze({

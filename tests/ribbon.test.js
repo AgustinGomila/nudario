@@ -6,6 +6,8 @@ import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {alexanderPolynomial} from '../src/core/topology/alexander.js';
 import {findCrossings, linkingNumber} from '../src/core/topology/crossings.js';
+import {lapsToReturn, marblePieces, trailPieces} from '../src/render/marble.js';
+import {PIECE_FLOATS} from '../src/render/knot-pieces.js';
 import {RibbonMesh, RibbonPlane} from '../src/render/ribbon-mesh.js';
 import {buildSolid} from '../src/render/solid.js';
 import {VERTEX_FLOATS} from '../src/render/tube-mesh.js';
@@ -119,6 +121,32 @@ test('acostada queda sobre el plano de la cuerda, y de canto, perpendicular', ()
         return Math.max(...xs) / HALF_WIDTH;
     };
     assert.ok(across(RibbonPlane.FLAT) < 0.2 && across(RibbonPlane.UPRIGHT) > 0.9);
+});
+
+test('la canica vuelve al comienzo con dos vueltas si hay una sola cara, y con una si hay dos', () => {
+    for (const plane of Object.values(RibbonPlane)) {
+        for (const halfTurns of [-1, 0, 1, 2, 3]) {
+            const mesh = ribbonOf(buildKnot(catalogEntry('trefoil')), halfTurns, plane), [length] = mesh.lengths;
+            const at = (travelled) => [...marblePieces(mesh, 2 * HALF_WIDTH, travelled).subarray(1, 3)];
+            const gap = (a, b) => Math.hypot(...a.map((v, c) => v - b[c]));
+            const laps = lapsToReturn(halfTurns);
+            assert.equal(laps, halfTurns % 2 ? 2 : 1);
+            assert.ok(gap(at(0), at(laps * length)) < 1e-4, `${plane}, ${halfTurns}`);
+            // Rueda sin saltos, tampoco al pasar de una vuelta a la otra
+            for (let k = 0; k < 2 * length; k += 0.5) {
+                const [a, b] = [k, k + 0.5].map((v) => mesh.above(0, v, HALF_WIDTH / 2));
+                assert.ok(gap(a, b) < 1.2, `${plane}, ${halfTurns}: ${gap(a, b)}`);
+            }
+            if (laps === 2) assert.ok(gap(mesh.above(0, 0, 0.5), mesh.above(0, length, 0.5)) > 0.99, 'del otro lado');
+        }
+    }
+});
+
+test('lo pintado crece hasta volver al comienzo, y queda sobre la cinta', () => {
+    const mesh = ribbonOf(circle(), 1), [length] = mesh.lengths, width = 2 * HALF_WIDTH;
+    const pieces = (travelled) => trailPieces(mesh, width, travelled).length / PIECE_FLOATS;
+    assert.deepEqual([0, 0.5, 10, length, 2 * length, 5 * length].map(pieces),
+        [0, 1, 10, length, 2 * length, 2 * length]);
 });
 
 test('se exporta como un sólido cerrado, también la banda de Möbius', () => {
