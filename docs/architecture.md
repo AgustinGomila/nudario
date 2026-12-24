@@ -483,7 +483,8 @@ es el cartel. No lleva la cuenta: sale de `entry.changes`, así «Reiniciar» ta
 
 `LivePanel` es un cuadro que flota sobre el dibujo, para lo que cambia mientras el nudo se mueve. Se ubica en una parte
 del lugar libre, de 0 a 1, así que al cambiar el tamaño de la ventana sigue adentro. Con poco lugar arranca plegado.
-Quien quiera mostrar algo lo agrega a su cuerpo (`ElementId.LIVE_BODY`); por ahora hay dos gráficos.
+Quien quiera mostrar algo lo agrega a su cuerpo (`ElementId.LIVE_BODY`); por ahora hay dos gráficos, y con una
+cinta, dos más.
 
 `ShapeCharts` muestra dos medidas de la cuerda mientras se relaja. Cada una va en su gráfico, con su mínimo como piso.
 
@@ -492,6 +493,14 @@ Quien quiera mostrar algo lo agrega a su cuerpo (`ElementId.LIVE_BODY`); por aho
 - El mínimo de cruces sale de la tabla (`minimumCrossings`). Si no se sabe qué nudo es, no se dice.
 - El de las vueltas es 2 si el nudo no es un círculo (Fáry–Milnor), y si no, una por cuerda.
 - En 4D y al desatar no se toman muestras: ahí la forma cambia por otra cosa.
+
+`TwistCharts` muestra el enroscamiento de la cuerda y la torsión de la cinta, sumando las cuerdas.
+
+- `writhes` es la misma cuenta que `averageCrossings`, con el signo de cada cruce y sin los que hay entre dos cuerdas.
+- La suma con lo que mide `RibbonMesh.twists` se aparta unas centésimas de su valor justo, porque una se mide sobre la
+  curva suavizada y la otra sobre los lados. Con la cuerda muy doblada es más, pero menos de media vuelta. `splitTwist`
+  toma el valor justo y le da la diferencia a la torsión.
+- Si la suma cambia, es otra cinta: los gráficos empiezan de nuevo.
 
 ## La cuerda a la vista
 
@@ -513,7 +522,11 @@ cinta es también el diámetro que respeta la relajación, así que dos tramos n
 - Tiene que quedar pegada a la cuerda. En cada cuadro se busca el giro del nudo entero (`bestTurn`), y después el ángulo
   que más se parece al cuadro anterior. Si se orientara de nuevo cada vez, rodaría sobre sí misma.
 - `twists` sigue sin saltos lo que se tuerce para cerrar. Así se conserva el número de enlace de los bordes: al
-  desenredarse el círculo, lo que se pierde de enroscamiento aparece como torsión.
+  desenredarse el círculo, lo que se pierde de enroscamiento aparece como torsión. Entre las cuentas que cierran, que
+  difieren en vueltas enteras, se elige la que corresponde a lo que cambió el enroscamiento desde el cuadro anterior.
+  Elegir la más parecida a la de antes no alcanza: con pulsos fuertes cambia más de media vuelta por cuadro.
+- Donde la cuerda se atraviesa, el enroscamiento salta 2 y la cinta no se tuerce. Solo puede pasar en 4D o al cambiar
+  un cruce: ahí la app prende `passing`, y ese salto se descuenta.
 - Al prenderla o cambiar los medios giros se cuenta desde lo menos torcida que puede estar, y queda lo más acostada
   posible sobre el plano de su cuerda.
 - `RibbonMesh.above` da un punto sobre una cara, y a la vuelta siguiente sigue por donde continúe. Con eso

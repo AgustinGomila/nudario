@@ -13,7 +13,9 @@ export function averageCrossings({positions: p, vertexCount, next}) {
     for (let i = 0; i < vertexCount; i++) {
         for (let j = i + 1; j < vertexCount; j++) {
             // Dos lados seguidos se tocan en un vértice: no se cruzan desde ningún lado
-            if (next[i] !== j && next[j] !== i) total += seenArea(p, 3 * i, 3 * next[i], 3 * j, 3 * next[j]);
+            if (next[i] !== j && next[j] !== i) {
+                total += Math.abs(seenArea(p, 3 * i, 3 * next[i], 3 * j, 3 * next[j]));
+            }
         }
     }
     return total / (2 * Math.PI);
@@ -21,18 +23,18 @@ export function averageCrossings({positions: p, vertexCount, next}) {
 
 /**
  * Área, en la esfera, de las direcciones que van de un punto del lado ab a uno del lado cd: un cuadrilátero con un
- * vértice por cada par de puntas.
+ * vértice por cada par de puntas. Lleva el signo del cruce que se ve desde ahí.
  * @param {Float64Array} p — xyz por vértice
  * @param {number} a @param {number} b @param {number} c @param {number} d — dónde empieza cada punta en `p`
  */
-function seenArea(p, a, b, c, d) {
+export function seenArea(p, a, b, c, d) {
     const acx = p[c] - p[a], acy = p[c + 1] - p[a + 1], acz = p[c + 2] - p[a + 2];
     const adx = p[d] - p[a], ady = p[d + 1] - p[a + 1], adz = p[d + 2] - p[a + 2];
     const bcx = p[c] - p[b], bcy = p[c + 1] - p[b + 1], bcz = p[c + 2] - p[b + 2];
     const bdx = p[d] - p[b], bdy = p[d + 1] - p[b + 1], bdz = p[d + 2] - p[b + 2];
     // Partido en dos triángulos, cada uno con el ángulo sólido de Van Oosterom y Strackee
-    return Math.abs(triangleArea(acx, acy, acz, adx, ady, adz, bdx, bdy, bdz)
-        + triangleArea(acx, acy, acz, bdx, bdy, bdz, bcx, bcy, bcz));
+    return triangleArea(acx, acy, acz, bdx, bdy, bdz, adx, ady, adz)
+        + triangleArea(acx, acy, acz, bcx, bcy, bcz, bdx, bdy, bdz);
 }
 
 /**

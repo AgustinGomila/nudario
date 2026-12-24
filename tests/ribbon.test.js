@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {Relaxer, Repulsion} from '../src/core/dynamics/relaxer.js';
+import {splitTwist, writhes} from '../src/core/geometry/writhe.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {alexanderPolynomial} from '../src/core/topology/alexander.js';
@@ -39,7 +40,7 @@ const edgesLinking = (mesh) => {
 };
 
 /** Enroscamiento: la suma de los signos de los cruces, promediada entre direcciones repartidas en la esfera. */
-const writhe = (knot, directions = 600) => {
+const seenWrithe = (knot, directions = 600) => {
     let sum = 0;
     for (let k = 0; k < directions; k++) {
         const z = 1 - (2 * k + 1) / directions, angle = k * Math.PI * (3 - Math.sqrt(5)), r = Math.sqrt(1 - z * z);
@@ -86,7 +87,7 @@ test('enlace = torsión + enroscamiento, también mientras el círculo se desenr
     const knot = buildKnot(catalogEntry('tangledCircle')), relaxer = new Relaxer(knot), mesh = ribbonOf(knot, 0);
     const linking = edgesLinking(mesh), [before] = mesh.twists;
     const check = () => {
-        const sum = mesh.twists[0] / (2 * Math.PI) + writhe(knot);
+        const sum = mesh.twists[0] / (2 * Math.PI) + seenWrithe(knot);
         assert.equal(edgesLinking(mesh), linking);
         assert.ok(Math.abs(sum - linking) < 0.1, `${sum}, ${linking}`);
     };
@@ -98,6 +99,58 @@ test('enlace = torsión + enroscamiento, también mientras el círculo se desenr
     }
     check();
     assert.ok(Math.abs(mesh.twists[0]) > Math.abs(before) + Math.PI, `${before} → ${mesh.twists[0]}`);
+});
+
+test('el enroscamiento es el que se cuenta mirando desde muchas direcciones, y en el espejo es el opuesto', () => {
+    for (const id of ['trefoil', 'figureEight', 'tangledCircle', 'cinquefoil']) {
+        const knot = buildKnot(catalogEntry(id)), [exact] = writhes(knot);
+        assert.ok(Math.abs(exact - seenWrithe(knot, 1500)) < 0.03, `${id}: ${exact}, ${seenWrithe(knot, 1500)}`);
+        for (let i = 0; i < knot.positions.length; i += 3) knot.positions[i] *= -1;
+        assert.ok(Math.abs(exact + writhes(knot)[0]) < 1e-9, id);
+    }
+    assert.ok(Math.abs(writhes(circle())[0]) < 1e-9);
+});
+
+test('la suma no cambia al moverse, tampoco con los pulsos más fuertes', () => {
+    for (const [id, halfTurns] of [['trefoil', 1], ['tangledCircle', 0], ['borromean', 3], ['cinquefoil', -2]]) {
+        const knot = buildKnot(catalogEntry(id)), relaxer = new Relaxer(knot), mesh = ribbonOf(knot, halfTurns);
+        const {sum} = splitTwist(knot, halfTurns, mesh.twists);
+        assert.ok(Number.isInteger(sum - knot.components.length * halfTurns / 2), id);
+        relaxer.wave = {amplitude: 3, length: 8, period: 20, pulses: 4};
+        for (let k = 0; k < 300; k++) {
+            for (let step = 0; step < 6; step++) relaxer.step();
+            mesh.update(HALF_WIDTH);
+            assert.equal(splitTwist(knot, halfTurns, mesh.twists).sum, sum, `${id}, cuadro ${k}`);
+        }
+    }
+});
+
+test('donde la cuerda se atraviesa, la cinta no se tuerce de golpe, y la suma cambia de a dos', () => {
+    // El mismo rulo, con la hebra que cruza por arriba y después por abajo
+    const VERTICES = 120, loop = (height) => Array.from({length: VERTICES}, (_, i) => {
+        const t = 2 * Math.PI * i / VERTICES;
+        return [Math.sin(t), Math.sin(2 * t), height * Math.cos(t)];
+    });
+    const [knot, other] = [0.2, -0.2].map((height) => Knot.fromCurves([loop(height)], VERTICES));
+    const mesh = ribbonOf(knot, 0), before = splitTwist(knot, 0, mesh.twists);
+    mesh.passing = true;
+    knot.positions.set(other.positions);
+    mesh.update(HALF_WIDTH);
+    const after = splitTwist(knot, 0, mesh.twists);
+    assert.equal(Math.abs(after.sum - before.sum), 2);
+    assert.ok(Math.abs(after.twist - before.twist) < 1, `${before.twist} → ${after.twist}`);
+});
+
+test('donde no hay pulsos, casi no hay que corregir la torsión que se mide', () => {
+    for (const id of ['trefoil', 'tangledCircle', 'cinquefoil']) {
+        const knot = buildKnot(catalogEntry(id)), relaxer = new Relaxer(knot), mesh = ribbonOf(knot, 0);
+        for (let k = 0; k < 100; k++) {
+            for (let step = 0; step < 6; step++) relaxer.step();
+            mesh.update(HALF_WIDTH);
+            const {twist} = splitTwist(knot, 0, mesh.twists), measured = mesh.twists[0] / (2 * Math.PI);
+            assert.ok(Math.abs(twist - measured) < 0.05, `${id}: ${twist}, ${measured}`);
+        }
+    }
 });
 
 test('gira con el nudo entero, y quieto no rueda', () => {

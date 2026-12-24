@@ -21,6 +21,7 @@ import {ShapeCharts} from './shape-charts.js';
 import {STRINGS} from './strings.js';
 import {themeChoice} from './theme.js';
 import {TopicTabs} from './topic-tabs.js';
+import {TwistCharts} from './twist-charts.js';
 import {DEFAULT_VIEW} from './view-options.js';
 
 const THUMBNAIL_SIZE = 128;
@@ -160,6 +161,7 @@ export class ControlPanel {
         });
         this._element(ElementId.LIVE_CLOSE).addEventListener('click', () => this._element(ElementId.LIVE_DATA).click());
         this._shapeCharts = new ShapeCharts(this._element(ElementId.LIVE_BODY));
+        this._twistCharts = new TwistCharts(this._element(ElementId.LIVE_BODY));
         this._buildCatalog();
         this.showTheme(theme);
         this._bindControls(onRecenter);
@@ -244,6 +246,17 @@ export class ControlPanel {
     /** Se llama en cada cuadro. */
     showShape() {
         this._shapeCharts.update();
+        this._twistCharts.update();
+    }
+
+    /** @param {import('./twist-charts.js').TwistSample} sample */
+    addTwist(sample) {
+        this._twistCharts.add(sample);
+    }
+
+    /** Ya no hay cinta, o es de otro nudo. */
+    clearTwist() {
+        this._twistCharts.clear();
     }
 
     /** @param {Object<number, number>} counts — movimientos de Reidemeister, por MoveType */

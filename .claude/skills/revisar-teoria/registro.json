@@ -957,6 +957,17 @@
     ]
   },
   {
+    "seccion": "cintas",
+    "comienzo": "Mientras hay una cinta, el",
+    "huella": "456edec085aa",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "tests/ribbon.test.js: la suma no cambia al moverse, tampoco con los pulsos más fuertes",
+      "src/ui/twist-charts.js",
+      "https://ar5iv.labs.arxiv.org/html/math-ph/0503012"
+    ]
+  },
+  {
     "seccion": "cambiar",
     "comienzo": "Con «Cambiar cruces», en «Diagramas»,",
     "huella": "51ca9a2f7df8",

@@ -44,6 +44,26 @@ export default async (p) => {
     p.cuadros(2);
     p.exigir(p.$('live-marble').hidden, 'sin canica no se dice nada');
 
+    // Lo que pierde el enroscamiento lo gana la torsión
+    const reparto = () => [...document.querySelectorAll('#live-body > div:last-child .shape-value')]
+        .map((e) => Number(e.textContent.replace(',', '.').replace('−', '-')));
+    const suma = () => p.$('live-body').querySelector(':scope > div:last-child > p').textContent;
+    p.cargar('tangledCircle');
+    p.cambiar('half-turns', 0);
+    document.querySelector('input[name="repulsion"][value="far"]').click();
+    p.cuadros(2);
+    const [enroscado, torcido] = reparto(), sumaban = suma();
+    p.cuadros(900);
+    const [despues, torcidoDespues] = reparto();
+    p.exigir(Math.abs(despues) < Math.abs(enroscado) - 0.5, `se desenrosca: ${enroscado} → ${despues}`);
+    p.exigir(Math.abs(despues + torcidoDespues - enroscado - torcido) < 0.001 && suma() === sumaban,
+        `y se tuerce: ${torcido} → ${torcidoDespues}. ${suma()}`);
+    fotos.reparto = p.foto();
+    p.cambiar('half-turns', 1);
+    p.cuadros(2);
+    p.exigir(suma() !== sumaban && suma().includes(',5'), suma());
+    document.querySelector('input[name="repulsion"][value="near"]').click();
+
     p.cargar('borromean');
     plano('flat');
     p.cambiar('ribbon-width', 2.6);
@@ -53,5 +73,6 @@ export default async (p) => {
     p.cambiar('beads', true);
     p.cuadros(2);
     p.exigir(!view.ribbon && view.beads && !p.$('radius').disabled, 'al revés también');
+    p.exigir(reparto().length === 2 && p.$('live-body').lastElementChild.hidden, 'sin cinta no hay torsión');
     return fotos;
 };

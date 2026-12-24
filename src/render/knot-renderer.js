@@ -85,7 +85,10 @@ export class KnotRenderer {
             this._mesh = ribbon ? new RibbonMesh(this._knot, plane) : new TubeMesh(this._knot);
             this._allocate();
         }
-        if (ribbon) this._mesh.setHalfTurns(ribbon.halfTurns);
+        if (ribbon) {
+            this._mesh.setHalfTurns(ribbon.halfTurns);
+            this._mesh.passing = ribbon.passing ?? false;
+        }
         return this._mesh;
     }
 

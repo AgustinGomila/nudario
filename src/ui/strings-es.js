@@ -12,6 +12,10 @@ const coloringsText = (count) => (count > COLORS ? `Sí, de ${count - COLORS} ma
 
 /** @param {number} n — con un decimal */
 const tenths = (n) => n.toLocaleString('es', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+/** Con el signo menos de verdad, que se distingue del guion. @param {number} n @param {number} least — decimales */
+const amount = (n, least) => n.toLocaleString('es', {
+    minimumFractionDigits: least, maximumFractionDigits: 2, signDisplay: 'negative',
+}).replace('-', MINUS);
 /** @param {number} n */
 const millimeters = (n) => `${n.toLocaleString('es', {maximumFractionDigits: 1})} mm`;
 
@@ -136,10 +140,17 @@ export const SPANISH = Object.freeze({
         'change-crossings': 'Cambiar cruces',
         moves: 'Movimientos', seifert: 'Superficie', four: 'Giro en 4D', untangle: 'Desatar en 4D',
     }),
-    /** El gráfico de cómo se acomoda la cuerda, por ShapeMeasure. */
+    /** Los gráficos de los datos en vivo, por ShapeMeasure y TwistMeasure. `several`: hay más de una cuerda. */
     shape: Object.freeze({
-        names: Object.freeze({crossings: 'Cruces promedio', turns: 'Curvatura total'}),
-        amounts: Object.freeze({crossings: tenths, turns: (n) => `${tenths(n)} vueltas`}),
+        names: Object.freeze({
+            crossings: 'Cruces promedio', turns: 'Curvatura total', writhe: 'Enroscamiento', twist: 'Torsión',
+        }),
+        amounts: Object.freeze({
+            crossings: tenths, turns: (n) => `${tenths(n)} vueltas`,
+            writhe: (n) => amount(n, 2), twist: (n) => amount(n, 2),
+        }),
+        sum: (sum, several) => `${several ? 'Entre todas las cuerdas, suman' : 'Suman'} ${amount(sum, 0)}. `
+            + 'Eso no cambia al moverse.',
         floors: Object.freeze({
             crossings: (floor) => (!floor ? '' : `Nunca menos de ${floor}.`),
             turns: (floor, knotted) => (knotted ? `Siempre más de ${floor}.` : `Nunca menos de ${floor}.`),

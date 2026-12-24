@@ -11,6 +11,7 @@
 import {rotateVectors} from '../core/geometry/rotation.js';
 import {bestTurn} from '../core/geometry/superpose.js';
 import {axisVector, cross, dot, unit} from '../core/geometry/vectors.js';
+import {writhes} from '../core/geometry/writhe.js';
 import {SUBDIVISIONS, TubeMesh} from './tube-mesh.js';
 
 /**
@@ -44,6 +45,7 @@ const SECTIONS = Object.freeze({
  * @property {number} width — en lados
  * @property {number} halfTurns — en cada cuerda; positivos, como un tornillo común
  * @property {string} plane — RibbonPlane
+ * @property {boolean} [passing] — ver RibbonMesh.passing
  * @property {number[]} [twists] — ver RibbonMesh.twists: para repetir una cinta que ya se torció con el nudo
  */
 
@@ -57,6 +59,13 @@ export class RibbonMesh extends TubeMesh {
         this.plane = plane;
         this.halfTurns = 0;
         this._twists = knot.components.map(() => 0);
+        /** Lo que se enroscaba cada cuerda en el cuadro anterior, en vueltas; null: la cuenta empieza ahora. */
+        this._lastWrithes = null;
+        /** Lo que cambió desde entonces. */
+        this._coiled = this._twists;
+        /** La cuerda puede atravesarse, como en 4D o al cambiar un cruce. */
+        this.passing = false;
+        this._wasPassing = false;
         /** Cómo quedó en el cuadro anterior: los vértices, y el costado de la cinta en cada anillo. */
         this._lastPositions = null;
         this._sides = new Float64Array(this._normal.length);
@@ -70,6 +79,7 @@ export class RibbonMesh extends TubeMesh {
     /** @param {number[]} twists */
     set twists(twists) {
         this._twists = [...twists];
+        this._lastWrithes = null;
     }
 
     /** Largo de cada cuerda, en lados. @returns {number[]} */
@@ -113,6 +123,12 @@ export class RibbonMesh extends TubeMesh {
             const {axis, angle} = bestTurn(centered(this._lastPositions), centered(positions), [1, 0, 0, 0]);
             rotateVectors(this._sides, axis, angle);
         }
+        const now = writhes(this._knot), before = this._lastWrithes ?? now;
+        // Donde la cuerda se atraviesa cambia 2 de golpe, y ahí la cinta no se tuerce
+        const passed = this.passing || this._wasPassing ? (change) => 2 * Math.round(change / 2) : () => 0;
+        this._coiled = now.map((v, c) => v - before[c] - passed(v - before[c]));
+        this._lastWrithes = now;
+        this._wasPassing = this.passing;
         super.update(radius, values);
         this._lastPositions = positions.slice();
     }
@@ -125,6 +141,7 @@ export class RibbonMesh extends TubeMesh {
         if (halfTurns === this.halfTurns) return;
         this.halfTurns = halfTurns;
         this._twists.fill(0);
+        this._lastWrithes = null;
     }
 
     /**
@@ -135,8 +152,10 @@ export class RibbonMesh extends TubeMesh {
      */
     _twistOf(component, from, rings) {
         const closing = this._closingTwist(from, rings);
-        // El mismo cierre se consigue con una vuelta de más: se sigue con la cuenta más parecida a la de antes
-        const twist = closing + TURN * Math.round((this._twists[component] - closing) / TURN);
+        // El mismo cierre se consigue con una vuelta de más. Lo que se desenroscó la cuerda se torció la cinta: con
+        // pulsos fuertes es más de media vuelta por cuadro, y la cuenta más parecida a la de antes no sería la buena
+        const expected = this._twists[component] - TURN * this._coiled[component];
+        const twist = closing + TURN * Math.round((expected - closing) / TURN);
         this._twists[component] = twist;
         const total = twist + Math.PI * this.halfTurns;
         const start = this._lastPositions ? this._followed(from, rings, total) : this._laidDown(component, total);

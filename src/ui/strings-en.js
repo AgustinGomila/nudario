@@ -9,6 +9,10 @@ const coloringsText = (count) => (count > COLORS ? `Yes, in ${count - COLORS} wa
 
 /** @param {number} n — con un decimal */
 const tenths = (n) => n.toLocaleString('en', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+/** Con el signo menos de verdad, que se distingue del guion. @param {number} n @param {number} least — decimales */
+const amount = (n, least) => n.toLocaleString('en', {
+    minimumFractionDigits: least, maximumFractionDigits: 2, signDisplay: 'negative',
+}).replace('-', MINUS);
 /** @param {number} n */
 const millimeters = (n) => `${n.toLocaleString('en', {maximumFractionDigits: 1})} mm`;
 
@@ -116,8 +120,15 @@ export const ENGLISH = Object.freeze({
         moves: 'Moves', seifert: 'Surface', four: '4D rotation', untangle: 'Untie in 4D',
     }),
     shape: Object.freeze({
-        names: Object.freeze({crossings: 'Average crossings', turns: 'Total curvature'}),
-        amounts: Object.freeze({crossings: tenths, turns: (n) => `${tenths(n)} turns`}),
+        names: Object.freeze({
+            crossings: 'Average crossings', turns: 'Total curvature', writhe: 'Writhe', twist: 'Twist',
+        }),
+        amounts: Object.freeze({
+            crossings: tenths, turns: (n) => `${tenths(n)} turns`,
+            writhe: (n) => amount(n, 2), twist: (n) => amount(n, 2),
+        }),
+        sum: (sum, several) => `${several ? 'Over all the ropes, they' : 'They'} add up to ${amount(sum, 0)}. `
+            + 'Moving does not change that.',
         floors: Object.freeze({
             crossings: (floor) => (!floor ? '' : `Never less than ${floor}.`),
             turns: (floor, knotted) => (knotted ? `Always more than ${floor}.` : `Never less than ${floor}.`),

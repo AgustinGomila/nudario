@@ -4,6 +4,7 @@
 
 import {curvatureScale} from '../core/geometry/curvature.js';
 import {axisVector} from '../core/geometry/vectors.js';
+import {splitTwist} from '../core/geometry/writhe.js';
 import {originOf} from '../core/games/unknotting.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
@@ -70,6 +71,8 @@ export class App {
         this._notice = null;
         /** Lo que rodó la canica, en lados, y sobre qué cinta. */
         this._marble = {travelled: 0, on: ''};
+        /** La última muestra de lo que se tuerce la cinta, y de qué cinta era. */
+        this._lastTwist = {time: -Infinity, step: -1, on: ''};
         /** El último que se mostró en el panel. */
         this._shownEntry = null;
         this.surface = new KnotSurface();
@@ -166,6 +169,7 @@ export class App {
         this._shownEntry = this.session.entry;
         this.panel.showEntry(this.session.entry);
         this.panel.restartShape(this.session.shapeFloors);
+        this._forgetTwist();
         this.navigation.update();
         this.tour.knotChanged(id);
         this.unknotting.knotChanged(this.session.entry);
@@ -183,6 +187,7 @@ export class App {
             this.moves.clear();
             this._lastShape = {time: -Infinity, step: -1};
             panel.restartShape(session.shapeFloors);
+            this._forgetTwist();
         } else panel.showShapeFloors(session.shapeFloors);
         panel.showEntry(entry);
         this.navigation.update();
@@ -340,7 +345,7 @@ export class App {
     /** La cinta que se dibuja en lugar de la cuerda; null si no se pidió. */
     _ribbon() {
         const {ribbon, ribbonWidth: width, halfTurns, ribbonPlane: plane} = this.view;
-        return ribbon ? {width, halfTurns, plane} : null;
+        return ribbon ? {width, halfTurns, plane, passing: !this.session.graspable} : null;
     }
 
     /**
@@ -474,6 +479,35 @@ export class App {
                 this.panel.addShape(sample);
             }
         }
+        this._reportTwist(time);
         this.panel.showShape();
+    }
+
+    /**
+     * Una muestra más de cuánto se tuerce la cinta, si se movió o es otra. En 4D no: ahí se atraviesa.
+     * @param {number} time — milisegundos, del cuadro
+     */
+    _reportTwist(time) {
+        const {session, _lastTwist: last, view: {ribbon, halfTurns, ribbonPlane}} = this;
+        const twists = ribbon ? this.renderer.ribbonTwists : null;
+        if (!twists) {
+            if (last.on) this._forgetTwist();
+            return;
+        }
+        if (!session.graspable) {
+            // Al volver, la primera va enseguida
+            last.step = -1;
+            return;
+        }
+        const step = session.steps, on = `${ribbonPlane} ${halfTurns}`;
+        const due = step !== last.step && (!session.active || time - last.time >= SHAPE_INTERVAL_MS);
+        if (on === last.on && !due) return;
+        this._lastTwist = {time, step, on};
+        this.panel.addTwist({step, ropes: twists.length, ...splitTwist(session.knot, halfTurns, twists)});
+    }
+
+    _forgetTwist() {
+        this._lastTwist = {time: -Infinity, step: -1, on: ''};
+        this.panel.clearTwist();
     }
 }

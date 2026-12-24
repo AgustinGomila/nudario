@@ -26,6 +26,8 @@ export const ShapeMeasure = Object.freeze({CROSSINGS: 'crossings', TURNS: 'turns
  * @property {number} turns — curvatura total, en vueltas
  */
 
+/** @typedef {ShapeSample|import('./twist-charts.js').TwistSample} LiveSample */
+
 /**
  * Lo menos que puede dar cada medida en un nudo.
  * @typedef {Object} ShapeFloors
@@ -37,11 +39,11 @@ export const ShapeMeasure = Object.freeze({CROSSINGS: 'crossings', TURNS: 'turns
 /** Las muestras de un nudo, en orden. */
 export class ShapeHistory {
     constructor() {
-        /** @type {ShapeSample[]} */
+        /** @type {LiveSample[]} */
         this.samples = [];
     }
 
-    /** @param {ShapeSample} sample — si el paso no avanzó, no se agrega */
+    /** @param {LiveSample} sample — si el paso no avanzó, no se agrega */
     add(sample) {
         if (this.samples.length > 0 && sample.step <= this.samples.at(-1).step) return;
         if (this.samples.length >= MAX_SAMPLES) this.samples = this.samples.filter((_, i) => i % 2 === 0);
@@ -54,8 +56,11 @@ export class ShapeHistory {
 }
 
 export class ShapeCharts {
-    /** @param {HTMLElement} container — donde van los gráficos */
-    constructor(container) {
+    /**
+     * @param {HTMLElement} container — donde van los gráficos
+     * @param {string[]} [measures] — sus nombres en cada muestra
+     */
+    constructor(container, measures = Object.values(ShapeMeasure)) {
         this._container = container;
         this._history = new ShapeHistory();
         /** @type {ShapeFloors|null} */
@@ -64,11 +69,11 @@ export class ShapeCharts {
         this._stale = true;
         /** Muestra señalada con el puntero; null: ninguna. @type {number|null} */
         this._pointed = null;
-        this._charts = Object.values(ShapeMeasure).map((measure) => this._build(measure));
+        this._charts = measures.map((measure) => this._build(measure));
         container.append(...this._charts.map(({root}) => root));
     }
 
-    /** Empieza de nuevo, con otro nudo. @param {ShapeFloors} floors */
+    /** Empieza de nuevo, con otro nudo. @param {ShapeFloors|null} floors — null: no tienen mínimo */
     restart(floors) {
         this._floors = floors;
         this._history.clear();
@@ -82,7 +87,7 @@ export class ShapeCharts {
         this._stale = true;
     }
 
-    /** @param {ShapeSample} sample */
+    /** @param {LiveSample} sample */
     add(sample) {
         this._history.add(sample);
         this._stale = true;
@@ -90,12 +95,12 @@ export class ShapeCharts {
 
     /** Se llama en cada cuadro; dibuja solo si hay algo nuevo y el gráfico está a la vista. */
     update() {
-        if (!this._stale || !this._floors || !this._container.checkVisibility()) return;
+        if (!this._stale || !this._container.checkVisibility()) return;
         this._stale = false;
         for (const chart of this._charts) this._draw(chart);
     }
 
-    /** @param {string} measure — ShapeMeasure */
+    /** @param {string} measure — su nombre en cada muestra */
     _build(measure) {
         const document = this._container.ownerDocument;
         const create = (tag, className) => {
@@ -120,11 +125,10 @@ export class ShapeCharts {
             svg.append(path);
             return path;
         });
-        floor.setAttribute('d', `M0 ${HEIGHT - MARGIN}H${WIDTH}`);
         svg.addEventListener('pointermove', (e) => this._point(e, svg));
         svg.addEventListener('pointerleave', () => this._point(null, svg));
         root.append(name, value, svg, note);
-        return {measure, root, svg, value, note, pointer, line, dot};
+        return {measure, root, svg, value, note, floor, pointer, line, dot};
     }
 
     /**
@@ -137,7 +141,8 @@ export class ShapeCharts {
         this._pointed = null;
         if (event && samples.length > 0) {
             const {left, width} = svg.getBoundingClientRect();
-            const step = (event.clientX - left) / width * samples.at(-1).step;
+            const [first, last] = [samples[0].step, samples.at(-1).step];
+            const step = first + (event.clientX - left) / width * (last - first);
             this._pointed = samples.reduce((best, sample) => (
                 Math.abs(sample.step - step) < Math.abs(best - step) ? sample.step : best), samples[0].step);
         }
@@ -145,26 +150,54 @@ export class ShapeCharts {
     }
 
     /** @param {ReturnType<ShapeCharts['_build']>} chart */
-    _draw({measure, svg, value, note, pointer, line, dot}) {
-        const {samples} = this._history, floor = this._floors[measure], text = STRINGS.shape;
-        for (const path of [pointer, line, dot]) path.removeAttribute('d');
+    _draw({measure, svg, value, note, floor, pointer, line, dot}) {
+        const {samples} = this._history, text = STRINGS.shape;
+        for (const path of [floor, pointer, line, dot]) path.removeAttribute('d');
         value.textContent = note.textContent = '';
         if (samples.length === 0) return;
-        const last = samples.at(-1), shown = samples.find(({step}) => step === this._pointed) ?? last;
-        const bottom = floor ?? 0, top = Math.max(bottom + MIN_RANGE, ...samples.map((sample) => sample[measure]));
+        const [first] = samples, last = samples.at(-1);
+        const shown = samples.find(({step}) => step === this._pointed) ?? last;
+        const [bottom, top] = this._rangeOf(measure), span = last.step - first.step;
         const at = (sample) => {
-            const x = last.step > 0 ? WIDTH * sample.step / last.step : 0;
+            const x = span > 0 ? WIDTH * (sample.step - first.step) / span : 0;
             const y = MARGIN + (HEIGHT - 2 * MARGIN) * (top - sample[measure]) / (top - bottom);
             return `${x.toFixed(1)} ${y.toFixed(1)}`;
         };
+        if (this._floors) floor.setAttribute('d', `M0 ${HEIGHT - MARGIN}H${WIDTH}`);
         line.setAttribute('d', `M${samples.map(at).join('L')}`);
         // Un tramo de largo cero, con las puntas redondeadas: un punto que no se deforma al estirar el dibujo
         dot.setAttribute('d', `M${at(shown)}h0`);
         if (shown !== last) pointer.setAttribute('d', `M${at(shown).split(' ')[0]} 0V${HEIGHT}`);
         const amount = text.amounts[measure](shown[measure]);
         value.textContent = shown === last ? amount : text.atStep(amount, shown.step);
-        note.textContent = text.note(text.amounts[measure](samples[0][measure]),
-            text.floors[measure](floor, this._floors.knotted));
+        note.textContent = this._noteOf(measure);
         svg.setAttribute('aria-label', `${text.names[measure]}: ${amount}. ${note.textContent}`);
+    }
+
+    /**
+     * Lo que abarca un gráfico, de abajo hacia arriba: desde el mínimo.
+     * @param {string} measure — ShapeMeasure
+     * @returns {number[]}
+     */
+    _rangeOf(measure) {
+        const bottom = this._floors[measure] ?? 0;
+        return [bottom, Math.max(bottom + MIN_RANGE, ...this._history.samples.map((sample) => sample[measure]))];
+    }
+
+    /**
+     * El mismo tramo, o uno más ancho con el mismo centro si no llega a lo menos que abarca un gráfico.
+     * @param {number} low
+     * @param {number} high
+     */
+    _widened(low, high) {
+        const spare = Math.max(0, MIN_RANGE - (high - low)) / 2;
+        return [low - spare, high + spare];
+    }
+
+    /** Dónde empezó, y su mínimo. @param {string} measure — ShapeMeasure */
+    _noteOf(measure) {
+        const text = STRINGS.shape, [first] = this._history.samples;
+        return text.note(text.amounts[measure](first[measure]),
+            text.floors[measure](this._floors[measure], this._floors.knotted));
     }
 }
