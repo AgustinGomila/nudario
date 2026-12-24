@@ -20,7 +20,7 @@ const GENUS = {
 const still = () => 0;
 
 function finish(work) {
-    for (;;) {
+    for (; ;) {
         const {done, value} = work.next();
         if (done) return value;
     }

@@ -17,11 +17,11 @@ Necesita Node 22 o posterior y Chrome (o `CHROME_PATH`). No hace falta levantar 
 
 ## Cómo leer el resultado
 
-| Estado   | Significa                                                             |
-|----------|-----------------------------------------------------------------------|
-| `ok`     | Misma salida que la base y sin errores nuevos en la consola           |
-| `CAMBIÓ` | Corre, pero dio otra cosa. Cada línea `~` es un campo                 |
-| `ERROR`  | Excepción, error de consola nuevo, o la prueba no llegó al final      |
+| Estado   | Significa                                                        |
+|----------|------------------------------------------------------------------|
+| `ok`     | Misma salida que la base y sin errores nuevos en la consola      |
+| `CAMBIÓ` | Corre, pero dio otra cosa. Cada línea `~` es un campo            |
+| `ERROR`  | Excepción, error de consola nuevo, o la prueba no llegó al final |
 
 - Una diferencia viene del código: las dos versiones avanzan los mismos cuadros. Un cambio de aspecto debe mover
   `dibujo` pero no `cuerda`, la huella de las posiciones; un refactor no debe mover nada.

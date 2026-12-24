@@ -117,7 +117,7 @@
         <div class="playback">
             <button disabled id="theory-perko-play" type="button"></button>
             <input aria-label="Momento del recorrido" autocomplete="off" disabled id="theory-perko-position" min="0"
-                type="range" value="0">
+                   type="range" value="0">
         </div>
         <p class="playback-state" id="theory-perko-result"></p>
         <p>El recorrido no está dibujado a mano. La app relaja los dos por separado, sin cortarlos, hasta que tienen
@@ -167,13 +167,37 @@
             por el camino corto, se llega a la de abajo.</p>
         <p>En un enlace de dos cuerdas, el número de enlace es la mitad de la suma de los signos, contando solo los
             cruces entre una y otra:</p>
-        <math display="block"><mi>lk</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>c</mi>
-            </munder><msub><mi>ε</mi><mi>c</mi></msub><mspace width="0.8em"/>
-            <mtext>con cada</mtext><mspace width="0.3em"/><msub><mi>ε</mi><mi>c</mi></msub><mo>=</mo>
-            <mo form="prefix">±</mo><mn>1</mn></math>
+        <math display="block">
+            <mi>lk</mi>
+            <mo>=</mo>
+            <mfrac>
+                <mn>1</mn>
+                <mn>2</mn>
+            </mfrac>
+            <munder>
+                <mo>∑</mo>
+                <mi>c</mi>
+            </munder>
+            <msub>
+                <mi>ε</mi>
+                <mi>c</mi>
+            </msub>
+            <mspace width="0.8em"/>
+            <mtext>con cada</mtext>
+            <mspace width="0.3em"/>
+            <msub>
+                <mi>ε</mi>
+                <mi>c</mi>
+            </msub>
+            <mo>=</mo>
+            <mo form="prefix">±</mo>
+            <mn>1</mn>
+        </math>
         <p>Cuenta cuántas vueltas da una alrededor de la otra. R1 solo toca cruces de una cuerda consigo misma, R2
             agrega un + y un −, y R3 no cambia ningún signo: es un invariante.</p>
-        <div class="scroll"><table class="data" id="theory-linking"></table></div>
+        <div class="scroll">
+            <table class="data" id="theory-linking"></table>
+        </div>
         <p>Si no es cero, las cuerdas no se separan. Si es cero, puede que tampoco: el enlace de Whitehead y los anillos
             borromeos lo muestran.</p>
     </section>
@@ -196,29 +220,113 @@
         <p>James Alexander publicó en 1928 un invariante que en lugar de un sí o un no da un polinomio. A cada arco se
             le asigna una incógnita, y cada cruce da una ecuación. Parado sobre el arco de arriba y mirando en su
             sentido:</p>
-        <math display="block"><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo>
-            <mo>·</mo><mtext>arriba</mtext><mo>+</mo><mi>t</mi><mo>·</mo><mtext>derecha</mtext><mo>−</mo>
-            <mtext>izquierda</mtext><mo>=</mo><mn>0</mn></math>
+        <math display="block">
+            <mo stretchy="false">(</mo>
+            <mn>1</mn>
+            <mo>−</mo>
+            <mi>t</mi>
+            <mo stretchy="false">)</mo>
+            <mo>·</mo>
+            <mtext>arriba</mtext>
+            <mo>+</mo>
+            <mi>t</mi>
+            <mo>·</mo>
+            <mtext>derecha</mtext>
+            <mo>−</mo>
+            <mtext>izquierda</mtext>
+            <mo>=</mo>
+            <mn>0</mn>
+        </math>
         <p>El trébol tiene tres cruces y tres arcos. Cada arco pasa una vez por arriba, y numerándolos como corresponde
             queda esta matriz:</p>
-        <math display="block"><mrow><mo>(</mo><mtable>
-            <mtr><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd><mtd><mi>t</mi></mtd><mtd><mo>−</mo><mn>1</mn></mtd></mtr>
-            <mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd><mtd><mi>t</mi></mtd></mtr>
-            <mtr><mtd><mi>t</mi></mtd><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd></mtr>
-        </mtable><mo>)</mo></mrow></math>
+        <math display="block">
+            <mrow>
+                <mo>(</mo>
+                <mtable>
+                    <mtr>
+                        <mtd>
+                            <mn>1</mn>
+                            <mo>−</mo>
+                            <mi>t</mi>
+                        </mtd>
+                        <mtd>
+                            <mi>t</mi>
+                        </mtd>
+                        <mtd>
+                            <mo>−</mo>
+                            <mn>1</mn>
+                        </mtd>
+                    </mtr>
+                    <mtr>
+                        <mtd>
+                            <mo>−</mo>
+                            <mn>1</mn>
+                        </mtd>
+                        <mtd>
+                            <mn>1</mn>
+                            <mo>−</mo>
+                            <mi>t</mi>
+                        </mtd>
+                        <mtd>
+                            <mi>t</mi>
+                        </mtd>
+                    </mtr>
+                    <mtr>
+                        <mtd>
+                            <mi>t</mi>
+                        </mtd>
+                        <mtd>
+                            <mo>−</mo>
+                            <mn>1</mn>
+                        </mtd>
+                        <mtd>
+                            <mn>1</mn>
+                            <mo>−</mo>
+                            <mi>t</mi>
+                        </mtd>
+                    </mtr>
+                </mtable>
+                <mo>)</mo>
+            </mrow>
+        </math>
         <p>Cada fila suma cero, así que el determinante completo no dice nada. Se tachan una fila y una columna, acá las
             últimas, y se calcula el de lo que queda:</p>
-        <math display="block"><mi mathvariant="normal">Δ</mi><mo stretchy="false">(</mo><mi>t</mi>
-            <mo stretchy="false">)</mo><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi>
-            <mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>t</mi><mo>=</mo><mn>1</mn><mo>−</mo>
-            <mi>t</mi><mo>+</mo><msup><mi>t</mi><mn>2</mn></msup></math>
+        <math display="block">
+            <mi mathvariant="normal">Δ</mi>
+            <mo stretchy="false">(</mo>
+            <mi>t</mi>
+            <mo stretchy="false">)</mo>
+            <mo>=</mo>
+            <msup>
+                <mrow>
+                    <mo stretchy="false">(</mo>
+                    <mn>1</mn>
+                    <mo>−</mo>
+                    <mi>t</mi>
+                    <mo stretchy="false">)</mo>
+                </mrow>
+                <mn>2</mn>
+            </msup>
+            <mo>+</mo>
+            <mi>t</mi>
+            <mo>=</mo>
+            <mn>1</mn>
+            <mo>−</mo>
+            <mi>t</mi>
+            <mo>+</mo>
+            <msup>
+                <mi>t</mi>
+                <mn>2</mn>
+            </msup>
+        </math>
         <p>Con otro diagrama, u otra fila y otra columna, el resultado solo puede cambiar de signo o quedar multiplicado
             por una potencia de <i>t</i>. Descontando eso, es siempre el mismo. Algunas propiedades:</p>
         <ul>
             <li>Se lee igual de adelante hacia atrás, salvo el signo.</li>
             <li>En un nudo, Δ(1) vale 1 o −1. En un enlace, 0.</li>
             <li>El valor |Δ(−1)| se llama determinante del nudo, y es siempre impar. El nudo se colorea con tres colores
-                justo cuando es múltiplo de 3.</li>
+                justo cuando es múltiplo de 3.
+            </li>
         </ul>
         <p>El del círculo es 1. Pero hay nudos de verdad, como el de Conway, de once cruces, que también dan 1: ni este
             invariante distingue todo. En la app, «Ver el polinomio paso a paso» hace esta cuenta con el nudo tal como
@@ -232,21 +340,63 @@
             maneras: se corta y se unen las puntas de a pares, sin que se crucen. En <i>D</i>₁ quedan unidas las dos
             zonas que barre la hebra de arriba si se la gira en sentido antihorario hasta la de abajo, y en <i>D</i>₂,
             las otras dos. Así se cambia un diagrama por otros dos, con un cruce menos:</p>
-        <math display="block"><mo stretchy="false">⟨</mo><mi>D</mi><mo stretchy="false">⟩</mo><mo>=</mo><mi>A</mi>
-            <mo stretchy="false">⟨</mo><msub><mi>D</mi><mn>1</mn></msub><mo stretchy="false">⟩</mo><mo>+</mo>
-            <msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
-            <mo stretchy="false">⟨</mo><msub><mi>D</mi><mn>2</mn></msub><mo stretchy="false">⟩</mo></math>
+        <math display="block">
+            <mo stretchy="false">⟨</mo>
+            <mi>D</mi>
+            <mo stretchy="false">⟩</mo>
+            <mo>=</mo>
+            <mi>A</mi>
+            <mo stretchy="false">⟨</mo>
+            <msub>
+                <mi>D</mi>
+                <mn>1</mn>
+            </msub>
+            <mo stretchy="false">⟩</mo>
+            <mo>+</mo>
+            <msup>
+                <mi>A</mi>
+                <mrow>
+                    <mo>−</mo>
+                    <mn>1</mn>
+                </mrow>
+            </msup>
+            <mo stretchy="false">⟨</mo>
+            <msub>
+                <mi>D</mi>
+                <mn>2</mn>
+            </msub>
+            <mo stretchy="false">⟩</mo>
+        </math>
         <p>Al abrirlos todos quedan solo círculos sueltos. Uno solo vale 1, y cada uno de más multiplica por
             −<i>A</i>² − <i>A</i>⁻². Sumando todas las combinaciones se tiene el corchete del diagrama. R2 y R3 no lo
             cambian. R1 sí, y se corrige con <i>w</i>, la suma de los signos de todos los cruces:</p>
-        <math display="block"><mi>V</mi><mo>=</mo><msup>
-            <mrow><mo stretchy="false">(</mo><mo>−</mo><msup><mi>A</mi><mn>3</mn></msup><mo stretchy="false">)</mo>
-            </mrow>
-            <mrow><mo>−</mo><mi>w</mi></mrow></msup>
-            <mo stretchy="false">⟨</mo><mi>D</mi><mo stretchy="false">⟩</mo></math>
+        <math display="block">
+            <mi>V</mi>
+            <mo>=</mo>
+            <msup>
+                <mrow>
+                    <mo stretchy="false">(</mo>
+                    <mo>−</mo>
+                    <msup>
+                        <mi>A</mi>
+                        <mn>3</mn>
+                    </msup>
+                    <mo stretchy="false">)</mo>
+                </mrow>
+                <mrow>
+                    <mo>−</mo>
+                    <mi>w</mi>
+                </mrow>
+            </msup>
+            <mo stretchy="false">⟨</mo>
+            <mi>D</mi>
+            <mo stretchy="false">⟩</mo>
+        </math>
         <p>Para escribirlo con <i>t</i> se reemplaza cada <i>A</i>⁴ por <i>t</i>⁻¹. En la imagen en el espejo, <i>t</i>
             y <i>t</i>⁻¹ cambian de lugar. Si el polinomio no queda igual, el nudo y su imagen son distintos:</p>
-        <div class="scroll"><table class="data" id="theory-jones"></table></div>
+        <div class="scroll">
+            <table class="data" id="theory-jones"></table>
+        </div>
         <p>El de Alexander nunca distingue a un nudo de su espejo. Tampoco distingue al 8₂₀ de dos tréboles iguales
             atados en la misma cuerda, y el de Jones sí.</p>
         <p>No se sabe si hay algún nudo, aparte del círculo, con polinomio de Jones igual a 1. Robert Tuzun y Adam
@@ -322,17 +472,43 @@
             Pontriaguin en 1930, y Herbert Seifert dio en 1934 una manera de armarla a partir de un diagrama. La
             cantidad de agujeros de esa superficie, como los de una rosquilla, es su género <i>g</i>. Sale de contar
             vértices, lados y caras de una malla:</p>
-        <math display="block"><mi>V</mi><mo>−</mo><mi>L</mi><mo>+</mo><mi>C</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn>
-            <mi>g</mi><mo>−</mo><mi>μ</mi></math>
+        <math display="block">
+            <mi>V</mi>
+            <mo>−</mo>
+            <mi>L</mi>
+            <mo>+</mo>
+            <mi>C</mi>
+            <mo>=</mo>
+            <mn>2</mn>
+            <mo>−</mo>
+            <mn>2</mn>
+            <mi>g</mi>
+            <mo>−</mo>
+            <mi>μ</mi>
+        </math>
         <p>donde μ es la cantidad de cuerdas, y la superficie es de una sola pieza. El género de un nudo es el menor
             entre todas sus superficies: solo el círculo tiene género 0. El polinomio de Alexander da una cota, porque
             su grado no puede pasar de 2<i>g</i> + μ − 1.</p>
         <p>La app no arma la superficie a partir de un diagrama. Mide desde cada punto del espacio con qué ángulo sólido
             Ω se ve la cuerda, es decir, qué parte del cielo encierra. Al dar una vuelta alrededor de la cuerda, Ω
             cambia en 4π. Los puntos donde vale lo mismo forman una superficie con la cuerda como borde:</p>
-        <math display="block"><mi>S</mi><mo>=</mo><mo stretchy="false">{</mo><mi>x</mi><mo>:</mo>
-            <mi mathvariant="normal">Ω</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo>
-            <msub><mi mathvariant="normal">Ω</mi><mn>0</mn></msub><mo stretchy="false">}</mo></math>
+        <math display="block">
+            <mi>S</mi>
+            <mo>=</mo>
+            <mo stretchy="false">{</mo>
+            <mi>x</mi>
+            <mo>:</mo>
+            <mi mathvariant="normal">Ω</mi>
+            <mo stretchy="false">(</mo>
+            <mi>x</mi>
+            <mo stretchy="false">)</mo>
+            <mo>=</mo>
+            <msub>
+                <mi mathvariant="normal">Ω</mi>
+                <mn>0</mn>
+            </msub>
+            <mo stretchy="false">}</mo>
+        </math>
         <p>También tiene una lectura física: la dirección en que Ω cambia más rápido es la del campo magnético que
             produciría una corriente eléctrica por la cuerda. La superficie es perpendicular a ese campo. Así se obtiene
             una para cualquier posición, que acompaña al nudo cuando se mueve, aunque no siempre es la de menor
@@ -394,18 +570,69 @@
             alrededor de un plano, y se pueden hacer dos giros a la vez. «Giro en 4D» apoya el nudo sobre una esfera del
             espacio de cuatro dimensiones y combina uno en el plano <i>xw</i> con otro, el doble de rápido, en el
             <i>yw</i>. Después de 2π todo vuelve a su lugar. Este es el primero:</p>
-        <math display="block"><mi>x</mi><mo lspace="0" rspace="0">′</mo><mo>=</mo><mi>x</mi><mspace width="0.17em"/>
-            <mi>cos</mi><mspace width="0.17em"/><mi>θ</mi><mo>−</mo><mi>w</mi><mspace width="0.17em"/><mi>sen</mi>
-            <mspace width="0.17em"/><mi>θ</mi></math>
-        <math display="block"><mi>w</mi><mo lspace="0" rspace="0">′</mo><mo>=</mo><mi>x</mi><mspace width="0.17em"/>
-            <mi>sen</mi><mspace width="0.17em"/><mi>θ</mi><mo>+</mo><mi>w</mi><mspace width="0.17em"/><mi>cos</mi>
-            <mspace width="0.17em"/><mi>θ</mi></math>
+        <math display="block">
+            <mi>x</mi>
+            <mo lspace="0" rspace="0">′</mo>
+            <mo>=</mo>
+            <mi>x</mi>
+            <mspace width="0.17em"/>
+            <mi>cos</mi>
+            <mspace width="0.17em"/>
+            <mi>θ</mi>
+            <mo>−</mo>
+            <mi>w</mi>
+            <mspace width="0.17em"/>
+            <mi>sen</mi>
+            <mspace width="0.17em"/>
+            <mi>θ</mi>
+        </math>
+        <math display="block">
+            <mi>w</mi>
+            <mo lspace="0" rspace="0">′</mo>
+            <mo>=</mo>
+            <mi>x</mi>
+            <mspace width="0.17em"/>
+            <mi>sen</mi>
+            <mspace width="0.17em"/>
+            <mi>θ</mi>
+            <mo>+</mo>
+            <mi>w</mi>
+            <mspace width="0.17em"/>
+            <mi>cos</mi>
+            <mspace width="0.17em"/>
+            <mi>θ</mi>
+        </math>
         <p>Para verlo se proyecta en perspectiva, igual que una foto lleva tres dimensiones a dos. Con el ojo a
             distancia <i>e</i> sobre el eje <i>w</i>, lo que está más cerca se ve más grande:</p>
-        <math display="block"><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo>,</mo>
-            <mi>w</mi><mo stretchy="false">)</mo><mo>→</mo><mfrac><mi>e</mi><mrow><mi>e</mi><mo>−</mo><mi>w</mi></mrow>
-            </mfrac><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo
-                    stretchy="false">)</mo></math>
+        <math display="block">
+            <mo stretchy="false">(</mo>
+            <mi>x</mi>
+            <mo>,</mo>
+            <mi>y</mi>
+            <mo>,</mo>
+            <mi>z</mi>
+            <mo>,</mo>
+            <mi>w</mi>
+            <mo stretchy="false">)</mo>
+            <mo>→</mo>
+            <mfrac>
+                <mi>e</mi>
+                <mrow>
+                    <mi>e</mi>
+                    <mo>−</mo>
+                    <mi>w</mi>
+                </mrow>
+            </mfrac>
+            <mo stretchy="false">(</mo>
+            <mi>x</mi>
+            <mo>,</mo>
+            <mi>y</mi>
+            <mo>,</mo>
+            <mi>z</mi>
+            <mo
+                stretchy="false">)
+            </mo>
+        </math>
         <p>El giro es rígido: el nudo no se deforma ni se toca. Lo que se deforma es su proyección.</p>
         <h3>Desatar</h3>
         <p>En cuatro dimensiones ninguna cuerda queda anudada. Dos hebras que en el espacio chocarían pasan una al lado
@@ -430,8 +657,20 @@
             otra. La garantía es geométrica. Entre dos lados separados por una distancia <i>d</i> cabe una franja de
             ese ancho, con uno a cada costado. Si en un paso ningún vértice avanza hacia el otro lado más de una
             fracción <i>s</i> de esa distancia,</p>
-        <math display="block"><mtext>avance</mtext><mo>≤</mo><mi>s</mi><mi>d</mi><mo>,</mo><mspace width="1em"/>
-            <mi>s</mi><mo>&lt;</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>
+        <math display="block">
+            <mtext>avance</mtext>
+            <mo>≤</mo>
+            <mi>s</mi>
+            <mi>d</mi>
+            <mo>,</mo>
+            <mspace width="1em"/>
+            <mi>s</mi>
+            <mo>&lt;</mo>
+            <mfrac>
+                <mn>1</mn>
+                <mn>2</mn>
+            </mfrac>
+        </math>
         <p>la franja se achica, pero no se cierra: los lados no llegan a tocarse. Paso a paso, el nudo es siempre el
             mismo. El dato «Sigue siendo el mismo» lo controla por otro camino, comparando el polinomio con el del
             comienzo. Con «Fijar puntos» tampoco cambia: un vértice quieto no avanza hacia ninguna hebra.</p>
@@ -460,7 +699,13 @@
             trébol.</p>
         <p>Con una cantidad par se puede contar cuántas vueltas da un borde alrededor del otro. Es su número de enlace
             <i>Lk</i>, con los dos recorridos en el mismo sentido, y se reparte en dos partes:</p>
-        <math display="block"><mi>Lk</mi><mo>=</mo><mi>Tw</mi><mo>+</mo><mi>Wr</mi></math>
+        <math display="block">
+            <mi>Lk</mi>
+            <mo>=</mo>
+            <mi>Tw</mi>
+            <mo>+</mo>
+            <mi>Wr</mi>
+        </math>
         <p><i>Tw</i> es la torsión: cuántas vueltas da la cinta alrededor de su línea del medio. <i>Wr</i> es el
             enroscamiento de esa línea: la suma de los signos de sus cruces, promediada entre todas las direcciones
             desde donde se la puede mirar. La fórmula la encontró Gheorghe Călugăreanu entre 1959 y 1961, y James
@@ -494,7 +739,7 @@
         <h2>Clasificar nudos</h2>
         <p>Las tablas ordenan los nudos por su menor cantidad de cruces, y tienen más de un siglo. No es fácil hacerlas
             sin repetir: en la de diez cruces, el par de Perko figuró como dos nudos durante más de setenta años. El <a
-            href="enciclopedia.html">catálogo</a> tiene los de hasta diez.</p>
+                href="enciclopedia.html">catálogo</a> tiene los de hasta diez.</p>
         <h3>Sumas</h3>
         <p>Dos nudos se suman atándolos uno a continuación del otro en la misma cuerda. Los que no se obtienen así,
             salvo sumando un círculo, son los primos, y las tablas traen solo esos. Los que sí, son los compuestos. El
@@ -523,9 +768,28 @@
         <p>John Conway encontró una manera breve de escribir los nudos de dos puentes y muchos otros: se arman
             retorciendo dos hebras, después se gira todo y se retuerce de nuevo. Se anota cuántos cruces se hacen cada
             vez. El trébol es 3, y el nudo 6₂, 312. Las cifras dan también una fracción:</p>
-        <math display="block"><mn>312</mn><mo>→</mo><mn>2</mn><mo>+</mo>
-            <mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac></mrow></mfrac>
-            <mo>=</mo><mfrac><mn>11</mn><mn>4</mn></mfrac></math>
+        <math display="block">
+            <mn>312</mn>
+            <mo>→</mo>
+            <mn>2</mn>
+            <mo>+</mo>
+            <mfrac>
+                <mn>1</mn>
+                <mrow>
+                    <mn>1</mn>
+                    <mo>+</mo>
+                    <mfrac>
+                        <mn>1</mn>
+                        <mn>3</mn>
+                    </mfrac>
+                </mrow>
+            </mfrac>
+            <mo>=</mo>
+            <mfrac>
+                <mn>11</mn>
+                <mn>4</mn>
+            </mfrac>
+        </math>
         <p>El numerador es el determinante: el de 6₂ es 11.</p>
     </section>
 
@@ -536,12 +800,15 @@
         <ul>
             <li>Si es un nudo y el dibujo tiene hasta diez cruces, casi siempre lo es, porque están todos en la lista.
                 Solo en seis casos hay dos con los mismos polinomios, como el 5₁ y el 10₁₃₂: si el dibujo no alcanza
-                para decidir, la app nombra a los dos.</li>
+                para decidir, la app nombra a los dos.
+            </li>
             <li>Con más cruces, no: puede ser uno que no está en la lista, y la app dice que no es una prueba.</li>
             <li>Si es una sola cuerda y el de Jones es 1, es un círculo, por el resultado de Tuzun y Sikora: la app
-                acepta dibujos de hasta 20 cruces.</li>
+                acepta dibujos de hasta 20 cruces.
+            </li>
             <li>En un enlace, el de Jones depende del sentido de cada cuerda. Se comparan sus coeficientes y el número
-                de enlace, sin signo, y nunca se da por seguro.</li>
+                de enlace, sin signo, y nunca se da por seguro.
+            </li>
         </ul>
         <p>Si no coincide con ninguno, eso sí es una prueba: no es ninguno de ellos.</p>
     </section>
@@ -597,7 +864,12 @@
         <p>La ley más simple es la que publicó Guillaume Amontons en 1699. Si dos cosas se aprietan con una fuerza
             <i>N</i>, la fricción <i>F</i> puede frenar que una se deslice sobre la otra hasta un límite proporcional a
             esa fuerza:</p>
-        <math display="block"><mi>F</mi><mo>≤</mo><mi>μ</mi><mi>N</mi></math>
+        <math display="block">
+            <mi>F</mi>
+            <mo>≤</mo>
+            <mi>μ</mi>
+            <mi>N</mi>
+        </math>
         <p>El número <i>μ</i>, que acá no cuenta cuerdas, depende de los materiales, y no del tamaño del contacto. Es
             una aproximación, y las cuerdas de verdad la cumplen solo más o menos.</p>
         <h3>Rodear un poste</h3>
@@ -605,12 +877,27 @@
             entonces, la fricción deja crecer la tensión en una misma proporción, y no en una misma cantidad. Algo que
             crece así es una exponencial. Si la mano sostiene la cola con una fuerza <i>T</i><sub>0</sub>, la cuerda no
             se corre mientras la carga <i>T</i> cumpla</p>
-        <math display="block"><mi>T</mi><mo>≤</mo><msub><mi>T</mi><mn>0</mn></msub>
-            <msup><mi>e</mi><mrow><mi>μ</mi><mi>θ</mi></mrow></msup></math>
+        <math display="block">
+            <mi>T</mi>
+            <mo>≤</mo>
+            <msub>
+                <mi>T</mi>
+                <mn>0</mn>
+            </msub>
+            <msup>
+                <mi>e</mi>
+                <mrow>
+                    <mi>μ</mi>
+                    <mi>θ</mi>
+                </mrow>
+            </msup>
+        </math>
         <p>donde <i>θ</i> es el ángulo que rodea, en radianes: 2<i>π</i> por vuelta. Leonhard Euler lo estudió en 1769.
             El grosor del poste no aparece, siempre que la cuerda se doble sin esfuerzo. Esta es la carga que se
             sostiene, en veces la fuerza de la mano:</p>
-        <div class="scroll"><table class="data" id="theory-capstan"></table></div>
+        <div class="scroll">
+            <table class="data" id="theory-capstan"></table>
+        </div>
         <h3>Que la carga haga de mano</h3>
         <p>Si nadie sostiene la cola, <i>T</i><sub>0</sub> es cero, y cero por cualquier número sigue siendo cero: con
             vueltas solas, la cuerda se corre. Un nudo que aguanta tiene que hacer el trabajo de la mano, con una hebra
@@ -627,7 +914,9 @@
         <h2>Los nudos del panel</h2>
         <p>Calculados recién, a partir de cada curva. En el símbolo de un enlace, el número de arriba es la cantidad de
             cuerdas.</p>
-        <div class="scroll"><table class="data" id="theory-catalog"></table></div>
+        <div class="scroll">
+            <table class="data" id="theory-catalog"></table>
+        </div>
         <p>El género mínimo es la cota que da el polinomio de Alexander: en estos casos coincide con el verdadero. No
             figura la cadena brunniana: su polinomio de Alexander es 0, y no da ninguna cota.</p>
     </section>
@@ -638,13 +927,17 @@
             <li>Colin Adams, <cite>The Knot Book</cite>. La mejor entrada: pide poca matemática y llega lejos.</li>
             <li>Charles Livingston, <cite>Knot Theory</cite>. Más formal, con mucho sobre coloreos y polinomios.</li>
             <li>Dale Rolfsen, <cite>Knots and Links</cite>. El clásico, con las tablas que dan nombre a los nudos y
-                enlaces de acá.</li>
+                enlaces de acá.
+            </li>
             <li>Kenneth Perko, <cite>On the Classification of Knots</cite> (1974). El artículo que descubrió el nudo
-                repetido.</li>
+                repetido.
+            </li>
             <li>Jonathan Gross y Thomas Tucker, <cite>A Celtic Framework for Knots and Links</cite> (2011). Por qué todo
-                enlace alternante sale de una grilla céltica.</li>
+                enlace alternante sale de una grilla céltica.
+            </li>
             <li>Jarke van Wijk y Arjeh Cohen, <cite>Visualization of Seifert Surfaces</cite> (2006). Cómo dibujar esas
-                superficies a partir de un diagrama.</li>
+                superficies a partir de un diagrama.
+            </li>
         </ul>
     </section>
 </main>

@@ -151,13 +151,17 @@ test('lo que se dice de cada dibujo', () => {
     const cinquefoil = (t) => [Math.cos(2 * t), Math.sin(2 * t)].map((v) => v * (1 + 0.4 * Math.cos(5 * t)) / 1.4);
     assert.equal(say(draw(stroke(cinquefoil))), 'Es este: Cinquefoil (5₁).');
     const unknown = {entries: [], others: [], unlinked: false, certain: false};
-    assert.match(identityText([{...unknown, components: 1, entries: [findEntry('trefoil')],
-        others: [[findEntry('figureEight')]]}]),
+    assert.match(identityText([{
+            ...unknown, components: 1, entries: [findEntry('trefoil')],
+            others: [[findEntry('figureEight')]]
+        }]),
         /que Trébol \(3₁\), o Ocho \(4₁\):/);
     assert.match(identityText([{...unknown, components: 1}]), /más/);
     assert.match(identityText([{...unknown, components: 2}]), /no está en el catálogo/);
-    assert.match(identityText([{...unknown, components: 1, entries: [ENCYCLOPEDIA[1], ENCYCLOPEDIA[1]],
-        certain: true}]),
+    assert.match(identityText([{
+            ...unknown, components: 1, entries: [ENCYCLOPEDIA[1], ENCYCLOPEDIA[1]],
+            certain: true
+        }]),
         /a continuación/);
 });
 

@@ -9,7 +9,9 @@ export default async (p) => {
     p.exigir(!seccion.checkVisibility(), 'sin ofrecimiento no se muestra');
     let pedidos = 0;
     const ofrecer = () => window.dispatchEvent(Object.assign(new Event('beforeinstallprompt'), {
-        prompt: () => { pedidos++; },
+        prompt: () => {
+            pedidos++;
+        },
     }));
     ofrecer();
     p.exigir(boton.checkVisibility() && !p.$('install-ios').checkVisibility(), 'el botón, sin lo de iPhone');

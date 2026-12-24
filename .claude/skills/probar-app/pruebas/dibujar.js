@@ -1,7 +1,8 @@
 /** Dibujar un nudo a mano: trazos, cruces que se cambian al tocarlos, qué nudo es, y verlo en 3D. */
 export default async (p) => {
     const {session} = p.app, tablero = p.$('drawing-board'), estado = () => p.$('drawing-status').textContent;
-    tablero.setPointerCapture = () => {};
+    tablero.setPointerCapture = () => {
+    };
     const puntero = (tipo, [x, y]) => {
         const {left, top, width, height} = tablero.getBoundingClientRect();
         tablero.dispatchEvent(new PointerEvent(tipo, {

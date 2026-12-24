@@ -167,9 +167,10 @@
     justify-content: space-between;
     margin-top: 16px;
     padding-top: 12px;
-    background:
-        linear-gradient(90deg, var(--tension-low), var(--tension-middle), var(--tension-high))
-        top / 100% 8px no-repeat;
+    background-image: linear-gradient(90deg, var(--tension-low), var(--tension-middle), var(--tension-high));
+    background-position: top;
+    background-repeat: no-repeat;
+    background-size: 100% 8px;
     color: var(--muted);
     font-size: 13px;
 }

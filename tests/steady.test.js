@@ -26,7 +26,8 @@ const reach = ({positions}) => positions.reduce((most, v) => Math.max(most, Math
 
 test('la cuerda mide siempre lo mismo: acomodada, tirando de ella, con pulsos o con mucha repulsión', () => {
     const treatments = {
-        settled: () => {},
+        settled: () => {
+        },
         pulled: (relaxer) => {
             relaxer.pull = {vertex: 0, target: [FAR, FAR, 0]};
         },

@@ -32,9 +32,11 @@ class Prueba {
         this._reloj = 1000;
         // Desde acá los cuadros los pide la prueba; el que ya estaba pedido cae en esta función vacía
         this._cuadro = app._onFrame.bind(app);
-        app._onFrame = () => {};
+        app._onFrame = () => {
+        };
         // Los eventos de prueba no tienen un puntero real que capturar
-        app.renderer.canvas.setPointerCapture = () => {};
+        app.renderer.canvas.setPointerCapture = () => {
+        };
     }
 
     $(id) {

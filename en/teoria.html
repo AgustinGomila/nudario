@@ -111,7 +111,7 @@
         <div class="playback">
             <button disabled id="theory-perko-play" type="button"></button>
             <input aria-label="Point along the path" autocomplete="off" disabled id="theory-perko-position" min="0"
-                type="range" value="0">
+                   type="range" value="0">
         </div>
         <p class="playback-state" id="theory-perko-result"></p>
         <p>The path is not drawn by hand. The app relaxes both separately, without cutting them, until they have almost
@@ -161,13 +161,37 @@
             way around, brings it to the one underneath.</p>
         <p>In a link of two ropes, the linking number is half the sum of the signs, counting only the crossings between
             one and the other:</p>
-        <math display="block"><mi>lk</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><munder><mo>∑</mo><mi>c</mi>
-            </munder><msub><mi>ε</mi><mi>c</mi></msub><mspace width="0.8em"/>
-            <mtext>with each</mtext><mspace width="0.3em"/><msub><mi>ε</mi><mi>c</mi></msub><mo>=</mo>
-            <mo form="prefix">±</mo><mn>1</mn></math>
+        <math display="block">
+            <mi>lk</mi>
+            <mo>=</mo>
+            <mfrac>
+                <mn>1</mn>
+                <mn>2</mn>
+            </mfrac>
+            <munder>
+                <mo>∑</mo>
+                <mi>c</mi>
+            </munder>
+            <msub>
+                <mi>ε</mi>
+                <mi>c</mi>
+            </msub>
+            <mspace width="0.8em"/>
+            <mtext>with each</mtext>
+            <mspace width="0.3em"/>
+            <msub>
+                <mi>ε</mi>
+                <mi>c</mi>
+            </msub>
+            <mo>=</mo>
+            <mo form="prefix">±</mo>
+            <mn>1</mn>
+        </math>
         <p>It counts how many times one winds around the other. R1 only affects crossings of a rope with itself, R2 adds
             one + and one −, and R3 does not change any sign: it is an invariant.</p>
-        <div class="scroll"><table class="data" id="theory-linking"></table></div>
+        <div class="scroll">
+            <table class="data" id="theory-linking"></table>
+        </div>
         <p>If it is not zero, the ropes cannot be separated. If it is zero, that may still be the case: the Whitehead
             link and the Borromean rings show it.</p>
     </section>
@@ -190,29 +214,113 @@
         <p>In 1928 James Alexander published an invariant that gives a polynomial instead of a yes or a no. Each arc is
             assigned an unknown, and each crossing gives an equation. Standing on the arc on top and facing in its
             direction:</p>
-        <math display="block"><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="false">)</mo>
-            <mo>·</mo><mtext>over</mtext><mo>+</mo><mi>t</mi><mo>·</mo><mtext>right</mtext><mo>−</mo>
-            <mtext>left</mtext><mo>=</mo><mn>0</mn></math>
+        <math display="block">
+            <mo stretchy="false">(</mo>
+            <mn>1</mn>
+            <mo>−</mo>
+            <mi>t</mi>
+            <mo stretchy="false">)</mo>
+            <mo>·</mo>
+            <mtext>over</mtext>
+            <mo>+</mo>
+            <mi>t</mi>
+            <mo>·</mo>
+            <mtext>right</mtext>
+            <mo>−</mo>
+            <mtext>left</mtext>
+            <mo>=</mo>
+            <mn>0</mn>
+        </math>
         <p>The trefoil has three crossings and three arcs. Each arc passes over once, and with the right numbering this
             is the matrix:</p>
-        <math display="block"><mrow><mo>(</mo><mtable>
-            <mtr><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd><mtd><mi>t</mi></mtd><mtd><mo>−</mo><mn>1</mn></mtd></mtr>
-            <mtr><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd><mtd><mi>t</mi></mtd></mtr>
-            <mtr><mtd><mi>t</mi></mtd><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>1</mn><mo>−</mo><mi>t</mi></mtd></mtr>
-        </mtable><mo>)</mo></mrow></math>
+        <math display="block">
+            <mrow>
+                <mo>(</mo>
+                <mtable>
+                    <mtr>
+                        <mtd>
+                            <mn>1</mn>
+                            <mo>−</mo>
+                            <mi>t</mi>
+                        </mtd>
+                        <mtd>
+                            <mi>t</mi>
+                        </mtd>
+                        <mtd>
+                            <mo>−</mo>
+                            <mn>1</mn>
+                        </mtd>
+                    </mtr>
+                    <mtr>
+                        <mtd>
+                            <mo>−</mo>
+                            <mn>1</mn>
+                        </mtd>
+                        <mtd>
+                            <mn>1</mn>
+                            <mo>−</mo>
+                            <mi>t</mi>
+                        </mtd>
+                        <mtd>
+                            <mi>t</mi>
+                        </mtd>
+                    </mtr>
+                    <mtr>
+                        <mtd>
+                            <mi>t</mi>
+                        </mtd>
+                        <mtd>
+                            <mo>−</mo>
+                            <mn>1</mn>
+                        </mtd>
+                        <mtd>
+                            <mn>1</mn>
+                            <mo>−</mo>
+                            <mi>t</mi>
+                        </mtd>
+                    </mtr>
+                </mtable>
+                <mo>)</mo>
+            </mrow>
+        </math>
         <p>Each row adds up to zero, so the full determinant says nothing. One row and one column are struck out, here
             the last ones, and the determinant of what is left is calculated:</p>
-        <math display="block"><mi mathvariant="normal">Δ</mi><mo stretchy="false">(</mo><mi>t</mi>
-            <mo stretchy="false">)</mo><mo>=</mo><msup><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>t</mi>
-            <mo stretchy="false">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>t</mi><mo>=</mo><mn>1</mn><mo>−</mo>
-            <mi>t</mi><mo>+</mo><msup><mi>t</mi><mn>2</mn></msup></math>
+        <math display="block">
+            <mi mathvariant="normal">Δ</mi>
+            <mo stretchy="false">(</mo>
+            <mi>t</mi>
+            <mo stretchy="false">)</mo>
+            <mo>=</mo>
+            <msup>
+                <mrow>
+                    <mo stretchy="false">(</mo>
+                    <mn>1</mn>
+                    <mo>−</mo>
+                    <mi>t</mi>
+                    <mo stretchy="false">)</mo>
+                </mrow>
+                <mn>2</mn>
+            </msup>
+            <mo>+</mo>
+            <mi>t</mi>
+            <mo>=</mo>
+            <mn>1</mn>
+            <mo>−</mo>
+            <mi>t</mi>
+            <mo>+</mo>
+            <msup>
+                <mi>t</mi>
+                <mn>2</mn>
+            </msup>
+        </math>
         <p>With another diagram, or another row and column, the result can only change sign or be multiplied by a power
             of <i>t</i>. Apart from that, it is always the same. Some properties:</p>
         <ul>
             <li>It reads the same forwards and backwards, except for the sign.</li>
             <li>For a knot, Δ(1) is 1 or −1. For a link, 0.</li>
             <li>The value |Δ(−1)| is called the determinant of the knot, and it is always odd. The knot can be colored
-                with three colors exactly when it is a multiple of 3.</li>
+                with three colors exactly when it is a multiple of 3.
+            </li>
         </ul>
         <p>That of the circle is 1. But there are real knots, such as the Conway knot, with eleven crossings, that also
             give 1: this invariant does not tell everything apart either. In the app, “See the polynomial step by step”
@@ -226,22 +334,64 @@
             in two ways: it is cut and the ends are joined in pairs, without crossing. In <i>D</i>₁, the two regions
             swept by the strand on top when it is turned counterclockwise to the one underneath are joined, and in
             <i>D</i>₂, the other two. This replaces one diagram with two others that have one crossing fewer:</p>
-        <math display="block"><mo stretchy="false">⟨</mo><mi>D</mi><mo stretchy="false">⟩</mo><mo>=</mo><mi>A</mi>
-            <mo stretchy="false">⟨</mo><msub><mi>D</mi><mn>1</mn></msub><mo stretchy="false">⟩</mo><mo>+</mo>
-            <msup><mi>A</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup>
-            <mo stretchy="false">⟨</mo><msub><mi>D</mi><mn>2</mn></msub><mo stretchy="false">⟩</mo></math>
+        <math display="block">
+            <mo stretchy="false">⟨</mo>
+            <mi>D</mi>
+            <mo stretchy="false">⟩</mo>
+            <mo>=</mo>
+            <mi>A</mi>
+            <mo stretchy="false">⟨</mo>
+            <msub>
+                <mi>D</mi>
+                <mn>1</mn>
+            </msub>
+            <mo stretchy="false">⟩</mo>
+            <mo>+</mo>
+            <msup>
+                <mi>A</mi>
+                <mrow>
+                    <mo>−</mo>
+                    <mn>1</mn>
+                </mrow>
+            </msup>
+            <mo stretchy="false">⟨</mo>
+            <msub>
+                <mi>D</mi>
+                <mn>2</mn>
+            </msub>
+            <mo stretchy="false">⟩</mo>
+        </math>
         <p>Once they are all opened, only loose circles remain. A single one is worth 1, and each additional one
             multiplies by −<i>A</i>² − <i>A</i>⁻². Adding up all the combinations gives the bracket of the diagram. R2
             and R3 do not change it. R1 does, and this is corrected with <i>w</i>, the sum of the signs of all the
             crossings:</p>
-        <math display="block"><mi>V</mi><mo>=</mo><msup>
-            <mrow><mo stretchy="false">(</mo><mo>−</mo><msup><mi>A</mi><mn>3</mn></msup><mo stretchy="false">)</mo>
-            </mrow>
-            <mrow><mo>−</mo><mi>w</mi></mrow></msup>
-            <mo stretchy="false">⟨</mo><mi>D</mi><mo stretchy="false">⟩</mo></math>
+        <math display="block">
+            <mi>V</mi>
+            <mo>=</mo>
+            <msup>
+                <mrow>
+                    <mo stretchy="false">(</mo>
+                    <mo>−</mo>
+                    <msup>
+                        <mi>A</mi>
+                        <mn>3</mn>
+                    </msup>
+                    <mo stretchy="false">)</mo>
+                </mrow>
+                <mrow>
+                    <mo>−</mo>
+                    <mi>w</mi>
+                </mrow>
+            </msup>
+            <mo stretchy="false">⟨</mo>
+            <mi>D</mi>
+            <mo stretchy="false">⟩</mo>
+        </math>
         <p>To write it in terms of <i>t</i>, each <i>A</i>⁴ is replaced by <i>t</i>⁻¹. In the mirror image, <i>t</i> and
             <i>t</i>⁻¹ swap places. If the polynomial does not stay the same, the knot and its image are different:</p>
-        <div class="scroll"><table class="data" id="theory-jones"></table></div>
+        <div class="scroll">
+            <table class="data" id="theory-jones"></table>
+        </div>
         <p>The Alexander polynomial never distinguishes a knot from its mirror image. Nor does it distinguish 8₂₀ from
             two equal trefoils tied in the same rope, while the Jones polynomial does.</p>
         <p>It is not known whether any knot, apart from the circle, has a Jones polynomial equal to 1. Robert Tuzun and
@@ -321,17 +471,43 @@
             in 1934 Herbert Seifert gave a way to build one from a diagram. The number of holes in that surface, like
             those of a doughnut, is its genus <i>g</i>. It comes from counting the vertices, edges and faces of a
             mesh:</p>
-        <math display="block"><mi>V</mi><mo>−</mo><mi>E</mi><mo>+</mo><mi>F</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>2</mn>
-            <mi>g</mi><mo>−</mo><mi>μ</mi></math>
+        <math display="block">
+            <mi>V</mi>
+            <mo>−</mo>
+            <mi>E</mi>
+            <mo>+</mo>
+            <mi>F</mi>
+            <mo>=</mo>
+            <mn>2</mn>
+            <mo>−</mo>
+            <mn>2</mn>
+            <mi>g</mi>
+            <mo>−</mo>
+            <mi>μ</mi>
+        </math>
         <p>where μ is the number of ropes, and the surface is in one piece. The genus of a knot is the lowest among all
             its surfaces: only the circle has genus 0. The Alexander polynomial gives a bound, because its degree cannot
             exceed 2<i>g</i> + μ − 1.</p>
         <p>The app does not build the surface from a diagram. From each point in space it measures the solid angle Ω at
             which the rope is seen, that is, how much of the sky it encloses. Going once around the rope changes Ω by
             4π. The points where it has the same value form a surface with the rope as its edge:</p>
-        <math display="block"><mi>S</mi><mo>=</mo><mo stretchy="false">{</mo><mi>x</mi><mo>:</mo>
-            <mi mathvariant="normal">Ω</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>=</mo>
-            <msub><mi mathvariant="normal">Ω</mi><mn>0</mn></msub><mo stretchy="false">}</mo></math>
+        <math display="block">
+            <mi>S</mi>
+            <mo>=</mo>
+            <mo stretchy="false">{</mo>
+            <mi>x</mi>
+            <mo>:</mo>
+            <mi mathvariant="normal">Ω</mi>
+            <mo stretchy="false">(</mo>
+            <mi>x</mi>
+            <mo stretchy="false">)</mo>
+            <mo>=</mo>
+            <msub>
+                <mi mathvariant="normal">Ω</mi>
+                <mn>0</mn>
+            </msub>
+            <mo stretchy="false">}</mo>
+        </math>
         <p>It can also be read physically: the direction in which Ω changes fastest is that of the magnetic field that
             an electric current along the rope would produce. The surface is perpendicular to that field. This gives a
             surface for any position, one that follows the knot as it moves, although it is not always the one with the
@@ -395,18 +571,69 @@
             around a plane, and two rotations can happen at once. “Rotate in 4D” lays the knot on a sphere in
             four-dimensional space and combines one in the <i>xw</i> plane with another, twice as fast, in the <i>yw</i>
             plane. After 2π everything is back in place. This is the first one:</p>
-        <math display="block"><mi>x</mi><mo lspace="0" rspace="0">′</mo><mo>=</mo><mi>x</mi><mspace width="0.17em"/>
-            <mi>cos</mi><mspace width="0.17em"/><mi>θ</mi><mo>−</mo><mi>w</mi><mspace width="0.17em"/><mi>sin</mi>
-            <mspace width="0.17em"/><mi>θ</mi></math>
-        <math display="block"><mi>w</mi><mo lspace="0" rspace="0">′</mo><mo>=</mo><mi>x</mi><mspace width="0.17em"/>
-            <mi>sin</mi><mspace width="0.17em"/><mi>θ</mi><mo>+</mo><mi>w</mi><mspace width="0.17em"/><mi>cos</mi>
-            <mspace width="0.17em"/><mi>θ</mi></math>
+        <math display="block">
+            <mi>x</mi>
+            <mo lspace="0" rspace="0">′</mo>
+            <mo>=</mo>
+            <mi>x</mi>
+            <mspace width="0.17em"/>
+            <mi>cos</mi>
+            <mspace width="0.17em"/>
+            <mi>θ</mi>
+            <mo>−</mo>
+            <mi>w</mi>
+            <mspace width="0.17em"/>
+            <mi>sin</mi>
+            <mspace width="0.17em"/>
+            <mi>θ</mi>
+        </math>
+        <math display="block">
+            <mi>w</mi>
+            <mo lspace="0" rspace="0">′</mo>
+            <mo>=</mo>
+            <mi>x</mi>
+            <mspace width="0.17em"/>
+            <mi>sin</mi>
+            <mspace width="0.17em"/>
+            <mi>θ</mi>
+            <mo>+</mo>
+            <mi>w</mi>
+            <mspace width="0.17em"/>
+            <mi>cos</mi>
+            <mspace width="0.17em"/>
+            <mi>θ</mi>
+        </math>
         <p>To see it, it is projected in perspective, just as a photo takes three dimensions to two. With the eye at a
             distance <i>e</i> along the <i>w</i> axis, whatever is closer looks bigger:</p>
-        <math display="block"><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo>,</mo>
-            <mi>w</mi><mo stretchy="false">)</mo><mo>→</mo><mfrac><mi>e</mi><mrow><mi>e</mi><mo>−</mo><mi>w</mi></mrow>
-            </mfrac><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo
-                    stretchy="false">)</mo></math>
+        <math display="block">
+            <mo stretchy="false">(</mo>
+            <mi>x</mi>
+            <mo>,</mo>
+            <mi>y</mi>
+            <mo>,</mo>
+            <mi>z</mi>
+            <mo>,</mo>
+            <mi>w</mi>
+            <mo stretchy="false">)</mo>
+            <mo>→</mo>
+            <mfrac>
+                <mi>e</mi>
+                <mrow>
+                    <mi>e</mi>
+                    <mo>−</mo>
+                    <mi>w</mi>
+                </mrow>
+            </mfrac>
+            <mo stretchy="false">(</mo>
+            <mi>x</mi>
+            <mo>,</mo>
+            <mi>y</mi>
+            <mo>,</mo>
+            <mi>z</mi>
+            <mo
+                stretchy="false">)
+            </mo>
+        </math>
         <p>The rotation is rigid: the knot is not deformed and does not touch itself. What is deformed is its
             projection.</p>
         <h3>Untying</h3>
@@ -431,8 +658,20 @@
             guarantee is geometric. Between two edges separated by a distance <i>d</i> there fits a strip of that
             width, with one edge on each side. If in one step no vertex moves towards the other edge by more than a
             fraction <i>s</i> of that distance,</p>
-        <math display="block"><mtext>advance</mtext><mo>≤</mo><mi>s</mi><mi>d</mi><mo>,</mo><mspace width="1em"/>
-            <mi>s</mi><mo>&lt;</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>
+        <math display="block">
+            <mtext>advance</mtext>
+            <mo>≤</mo>
+            <mi>s</mi>
+            <mi>d</mi>
+            <mo>,</mo>
+            <mspace width="1em"/>
+            <mi>s</mi>
+            <mo>&lt;</mo>
+            <mfrac>
+                <mn>1</mn>
+                <mn>2</mn>
+            </mfrac>
+        </math>
         <p>the strip narrows but does not close: the edges never touch. Step by step, the knot is always the same. The
             “Still the same knot” value checks this in another way, by comparing the polynomial with the initial one.
             “Pin points” does not change it either: a vertex that stays still does not move towards any strand.</p>
@@ -461,7 +700,13 @@
             trefoil.</p>
         <p>With an even number, one can count how many times one edge goes around the other. It is their linking
             number <i>Lk</i>, with both traveled in the same direction, and it splits into two parts:</p>
-        <math display="block"><mi>Lk</mi><mo>=</mo><mi>Tw</mi><mo>+</mo><mi>Wr</mi></math>
+        <math display="block">
+            <mi>Lk</mi>
+            <mo>=</mo>
+            <mi>Tw</mi>
+            <mo>+</mo>
+            <mi>Wr</mi>
+        </math>
         <p><i>Tw</i> is the twist: how many turns the ribbon makes around its middle line. <i>Wr</i> is the writhe of
             that line: the sum of the signs of its crossings, averaged over all the directions it can be looked at
             from. Gheorghe Călugăreanu found the formula between 1959 and 1961, and James White proved it in general
@@ -509,7 +754,8 @@
         <p>The simplest composite knots have six crossings, and there are two. Two identical trefoils make the granny
             knot; a right-handed one and a left-handed one make the square knot, which does not come loose as easily.
             From seven to ten crossings there are 40 more, counted the same way. The <a
-            href="enciclopedia.html">catalog</a> can show only the prime ones, or only the composite ones: 3₁ + 3₁* is
+                href="enciclopedia.html">catalog</a> can show only the prime ones, or only the composite ones: 3₁ + 3₁*
+            is
             the square knot, and the asterisk indicates the mirror image.</p>
         <h3>Mirror images</h3>
         <p>A knot and its mirror image have the same crossings, with over and under swapped. Even when they are
@@ -526,9 +772,28 @@
         <p>John Conway found a short way to write two-bridge knots and many others: they are built by twisting two
             strands, then turning everything and twisting again. The number of crossings made each time is written down.
             The trefoil is 3, and the knot 6₂ is 312. The digits also give a fraction:</p>
-        <math display="block"><mn>312</mn><mo>→</mo><mn>2</mn><mo>+</mo>
-            <mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mfrac><mn>1</mn><mn>3</mn></mfrac></mrow></mfrac>
-            <mo>=</mo><mfrac><mn>11</mn><mn>4</mn></mfrac></math>
+        <math display="block">
+            <mn>312</mn>
+            <mo>→</mo>
+            <mn>2</mn>
+            <mo>+</mo>
+            <mfrac>
+                <mn>1</mn>
+                <mrow>
+                    <mn>1</mn>
+                    <mo>+</mo>
+                    <mfrac>
+                        <mn>1</mn>
+                        <mn>3</mn>
+                    </mfrac>
+                </mrow>
+            </mfrac>
+            <mo>=</mo>
+            <mfrac>
+                <mn>11</mn>
+                <mn>4</mn>
+            </mfrac>
+        </math>
         <p>The numerator is the determinant: that of 6₂ is 11.</p>
     </section>
 
@@ -539,13 +804,17 @@
         <ul>
             <li>If it is a knot and the drawing has up to ten crossings, it almost always is, because they are all on
                 the list. Only in six cases are there two with the same polynomials, such as 5₁ and 10₁₃₂: if the
-                drawing is not enough to decide, the app names both.</li>
+                drawing is not enough to decide, the app names both.
+            </li>
             <li>With more crossings, it is not: it may be one that is not on the list. That is why the app says it is
-                not a proof.</li>
+                not a proof.
+            </li>
             <li>If there is a single rope and the Jones polynomial is 1, it is a circle, by the result of Tuzun and
-                Sikora: the app accepts drawings with up to 20 crossings.</li>
+                Sikora: the app accepts drawings with up to 20 crossings.
+            </li>
             <li>For a link, the Jones polynomial depends on the direction of each rope. Its coefficients and the linking
-                number are compared, ignoring the sign, and the answer is never given as certain.</li>
+                number are compared, ignoring the sign, and the answer is never given as certain.
+            </li>
         </ul>
         <p>If it matches none, that is indeed a proof: it is none of them.</p>
     </section>
@@ -601,7 +870,12 @@
         <p>The simplest law is the one Guillaume Amontons published in 1699. If two things are pressed together with a
             force <i>N</i>, friction <i>F</i> can stop one from sliding over the other up to a limit proportional to
             that force:</p>
-        <math display="block"><mi>F</mi><mo>≤</mo><mi>μ</mi><mi>N</mi></math>
+        <math display="block">
+            <mi>F</mi>
+            <mo>≤</mo>
+            <mi>μ</mi>
+            <mi>N</mi>
+        </math>
         <p>The number <i>μ</i>, which here does not count ropes, depends on the materials, and not on the size of the
             contact. It is an approximation, and real ropes only follow it more or less.</p>
         <h3>Around a post</h3>
@@ -609,12 +883,27 @@
             little piece, then, friction lets the tension grow by the same proportion, and not by the same amount.
             Something that grows like that is an exponential. If the hand holds the tail with a force
             <i>T</i><sub>0</sub>, the rope does not slip as long as the load <i>T</i> satisfies</p>
-        <math display="block"><mi>T</mi><mo>≤</mo><msub><mi>T</mi><mn>0</mn></msub>
-            <msup><mi>e</mi><mrow><mi>μ</mi><mi>θ</mi></mrow></msup></math>
+        <math display="block">
+            <mi>T</mi>
+            <mo>≤</mo>
+            <msub>
+                <mi>T</mi>
+                <mn>0</mn>
+            </msub>
+            <msup>
+                <mi>e</mi>
+                <mrow>
+                    <mi>μ</mi>
+                    <mi>θ</mi>
+                </mrow>
+            </msup>
+        </math>
         <p>where <i>θ</i> is the angle it goes around, in radians: 2<i>π</i> per turn. Leonhard Euler studied it in
             1769. The thickness of the post does not appear, as long as the rope bends without effort. This is the load
             that is held, in times the force of the hand:</p>
-        <div class="scroll"><table class="data" id="theory-capstan"></table></div>
+        <div class="scroll">
+            <table class="data" id="theory-capstan"></table>
+        </div>
         <h3>Letting the load act as the hand</h3>
         <p>If nobody holds the tail, <i>T</i><sub>0</sub> is zero, and zero times any number is still zero: with turns
             alone, the rope slips. A knot that holds has to do the work of the hand, with a tight strand that presses on
@@ -630,7 +919,9 @@
     <section id="tabla">
         <h2>The knots in the panel</h2>
         <p>Just calculated, from each curve. In the symbol of a link, the superscript is the number of ropes.</p>
-        <div class="scroll"><table class="data" id="theory-catalog"></table></div>
+        <div class="scroll">
+            <table class="data" id="theory-catalog"></table>
+        </div>
         <p>The minimum genus is the bound given by the Alexander polynomial: in these cases it matches the true one.
             The Brunnian chain is not listed: its Alexander polynomial is 0, which gives no bound.</p>
     </section>
@@ -639,17 +930,23 @@
         <h2>Further reading</h2>
         <ul>
             <li>Colin Adams, <cite>The Knot Book</cite>. The best way in: it asks for little mathematics and goes
-                far.</li>
+                far.
+            </li>
             <li>Charles Livingston, <cite>Knot Theory</cite>. More formal, with plenty on colorings and
-                polynomials.</li>
+                polynomials.
+            </li>
             <li>Dale Rolfsen, <cite>Knots and Links</cite>. The classic, with the tables that give the knots and links
-                here their names.</li>
+                here their names.
+            </li>
             <li>Kenneth Perko, <cite>On the Classification of Knots</cite> (1974). The paper that uncovered the repeated
-                knot.</li>
+                knot.
+            </li>
             <li>Jonathan Gross and Thomas Tucker, <cite>A Celtic Framework for Knots and Links</cite> (2011). Why every
-                alternating link comes from a Celtic grid.</li>
+                alternating link comes from a Celtic grid.
+            </li>
             <li>Jarke van Wijk and Arjeh Cohen, <cite>Visualization of Seifert Surfaces</cite> (2006). How to draw those
-                surfaces from a diagram.</li>
+                surfaces from a diagram.
+            </li>
         </ul>
     </section>
 </main>

@@ -61,7 +61,9 @@ function openCrossings(corners, shift) {
                 for (const [from, to] of pairs) if (join(joined, from, to)) term = addCircle(term);
                 const key = [...joined].filter(([from, to]) => from < to).sort(([p], [q]) => p - q).join(' ');
                 const same = following.get(key);
-                if (same) term.forEach((v, i) => { same.sum[i] += v; });
+                if (same) term.forEach((v, i) => {
+                    same.sum[i] += v;
+                });
                 else following.set(key, {ends: joined, sum: term});
             }
         }

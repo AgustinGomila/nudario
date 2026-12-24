@@ -70,8 +70,10 @@ async function servir(leer, sueltas) {
             const cuerpo = ruta.startsWith('__probar/suelta/') ? readFileSync(sueltas[parseInt(basename(ruta), 10)])
                 : ruta.startsWith('__probar/') ? leerDisco(AQUI, ruta.slice(9))
                     : await leer(ruta);
-            res.writeHead(200, {'Content-Type': TIPOS[extname(ruta)] ?? 'application/octet-stream',
-                'Cache-Control': 'no-store'});
+            res.writeHead(200, {
+                'Content-Type': TIPOS[extname(ruta)] ?? 'application/octet-stream',
+                'Cache-Control': 'no-store'
+            });
             res.end(cuerpo);
         } catch {
             res.writeHead(404).end();
@@ -80,7 +82,10 @@ async function servir(leer, sueltas) {
     await new Promise(r => servidor.listen(0, '127.0.0.1', r));
     return {
         url: `http://127.0.0.1:${servidor.address().port}/`,
-        cerrar: () => { servidor.close(); servidor.closeAllConnections(); },
+        cerrar: () => {
+            servidor.close();
+            servidor.closeAllConnections();
+        },
     };
 }
 
@@ -151,13 +156,15 @@ class Chrome {
 
     async cerrar() {
         const fin = new Promise(r => this.proceso.once('exit', r));
-        this.navegador?.pedir('Browser.close').catch(() => {});
+        this.navegador?.pedir('Browser.close').catch(() => {
+        });
         await Promise.race([fin, dormir(3000)]);
         this.proceso.kill();
         // En Windows los procesos hijos sueltan el perfil un poco después
         try {
             rmSync(this.perfil, {recursive: true, force: true, maxRetries: 10, retryDelay: 200});
-        } catch { /* queda en la carpeta temporal */ }
+        } catch { /* queda en la carpeta temporal */
+        }
     }
 }
 
@@ -168,7 +175,8 @@ class Sesion {
         s.ws = new WebSocket(url);
         s.id = 0;
         s.pendientes = new Map();
-        s.alEvento = () => {};
+        s.alEvento = () => {
+        };
         await new Promise((ok, mal) => {
             s.ws.addEventListener('open', ok, {once: true});
             s.ws.addEventListener('error', () => mal(new Error('No se pudo conectar con Chrome')), {once: true});
@@ -241,7 +249,8 @@ async function correr(chrome, url, {modulo, ventana, pagina}) {
         return {salida: null, dibujos: {}, errores, captura: null};
     } finally {
         clearTimeout(reloj);
-        await p.cerrar().catch(() => {});
+        await p.cerrar().catch(() => {
+        });
     }
 }
 
@@ -320,13 +329,17 @@ async function main() {
     const pruebas = elegidas.map(n => {
         if (nombres.includes(n)) {
             const archivo = join(AQUI, 'pruebas', `${n}.js`);
-            return {nombre: n, modulo: `/__probar/pruebas/${n}.js`, ventana: ventanaDe(archivo),
-                pagina: paginaDe(archivo)};
+            return {
+                nombre: n, modulo: `/__probar/pruebas/${n}.js`, ventana: ventanaDe(archivo),
+                pagina: paginaDe(archivo)
+            };
         }
         if (!existsSync(n)) throw new Error(`No existe la prueba "${n}". Hay: ${nombres.join(', ')}`);
         sueltas.push(resolve(n));
-        return {nombre: basename(n, '.js'), modulo: `/__probar/suelta/${sueltas.length - 1}.js`, ventana: ventanaDe(n),
-            pagina: paginaDe(n)};
+        return {
+            nombre: basename(n, '.js'), modulo: `/__probar/suelta/${sueltas.length - 1}.js`, ventana: ventanaDe(n),
+            pagina: paginaDe(n)
+        };
     });
 
     const comparar = !op['sin-base'];

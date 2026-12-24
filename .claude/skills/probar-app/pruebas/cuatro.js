@@ -21,7 +21,10 @@ export default async (p) => {
     p.cuadros(120);   // al entrar se acomoda una vez al tamaño de toda la vuelta
     const lado = p.app.room.halfSize;
     const {steps} = session;
-    const centro = () => { const {positions: q, next} = session.knot; return ropeCenter(q, next); };
+    const centro = () => {
+        const {positions: q, next} = session.knot;
+        return ropeCenter(q, next);
+    };
     const inicial = centro();
     let corrido = 0;
     for (let k = 0; k < 120; k++) {

@@ -17,6 +17,7 @@ import {FIRST_BRAID} from '../src/ui/braid-bench.js';
 import {BRAIDS} from '../src/ui/theory-page.js';
 
 const VERTICES = 240;
+
 /** Qué es la trenza cerrada: sus símbolos, o ninguno si no se la reconoce. */
 function closureOf({strands, word}) {
     const knot = Knot.fromCurves(closedBraid(strands, word), VERTICES);
@@ -68,8 +69,10 @@ function randomBraids(count) {
     const [least, most] = STRAND_LIMITS;
     return Array.from({length: count}, () => {
         const strands = least + upTo(most - least + 1);
-        return {strands, word: Array.from({length: 1 + upTo(MAX_LETTERS)}, () => (
-            (1 + upTo(strands - 1)) * (upTo(2) ? 1 : -1)))};
+        return {
+            strands, word: Array.from({length: 1 + upTo(MAX_LETTERS)}, () => (
+                (1 + upTo(strands - 1)) * (upTo(2) ? 1 : -1)))
+        };
     });
 }
 

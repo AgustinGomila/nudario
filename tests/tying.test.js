@@ -18,10 +18,12 @@ const CROSSINGS = {
 /** Vueltas al poste al terminar cada paso. */
 const TURNS = {
     [PracticalKnot.CONSTRICTOR]: [0, 1, 1.5, 2, 2.75],
-    [PracticalKnot.CLOVE]: [0, 1, 1.5, 2, 2.5], [PracticalKnot.TURNS]: [0, 1, 2, 2.4]};
+    [PracticalKnot.CLOVE]: [0, 1, 1.5, 2, 2.5], [PracticalKnot.TURNS]: [0, 1, 2, 2.4]
+};
 
 /** Lleva el nudo hasta el final de un paso, y avisa cada posición del camino. */
-function follow(tying, step, onMove = () => {}) {
+function follow(tying, step, onMove = () => {
+}) {
     tying.goTo(step);
     while (tying.isMoving) {
         // La velocidad mayor es 18: así no se avanza más que STRIDE

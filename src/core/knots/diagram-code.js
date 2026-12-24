@@ -114,7 +114,9 @@ export function codedTopology(code) {
  */
 function previousPasses(strands) {
     const before = [];
-    for (const passes of strands) passes.forEach((pass, i) => { before[pass] = passes.at(i - 1); });
+    for (const passes of strands) passes.forEach((pass, i) => {
+        before[pass] = passes.at(i - 1);
+    });
     return before;
 }
 

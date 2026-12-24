@@ -107,10 +107,12 @@ export function resized(pattern, columns, rows) {
     const {layout} = pattern, plain = plainPattern(layout, columns, rows);
     const known = new Map(spotsOf(pattern).map(({x, y}, k) => [spotKey(x, y), pattern.marks[k]]));
     const fromEdge = (v, half, oldHalf) => (v <= half ? v : v - 2 * half + 2 * oldHalf);
-    return {...plain, marks: spotsOf(plain).map(({x, y}) => {
-        const oldX = layout === Layout.WHEEL ? x % (2 * pattern.columns) : fromEdge(x, columns, pattern.columns);
-        return known.get(spotKey(oldX, fromEdge(y, rows, pattern.rows))) ?? Mark.CROSSING;
-    })};
+    return {
+        ...plain, marks: spotsOf(plain).map(({x, y}) => {
+            const oldX = layout === Layout.WHEEL ? x % (2 * pattern.columns) : fromEdge(x, columns, pattern.columns);
+            return known.get(spotKey(oldX, fromEdge(y, rows, pattern.rows))) ?? Mark.CROSSING;
+        })
+    };
 }
 
 /** Cuántas cuerdas tiene la trama sin muros. @param {{layout: string, columns: number, rows: number}} size */

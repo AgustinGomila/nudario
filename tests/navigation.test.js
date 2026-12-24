@@ -16,11 +16,19 @@ function open(hash) {
         listeners.forEach((listener) => listener());
     };
     const window = {
-        location: {get hash() { return entries[at].hash; }},
+        location: {
+            get hash() {
+                return entries[at].hash;
+            }
+        },
         history: {
-            get state() { return entries[at].state; },
+            get state() {
+                return entries[at].state;
+            },
             pushState: (state, _, address) => entries.splice(++at, Infinity, {hash: address, state}),
-            replaceState: (state, _, address) => { entries[at] = {hash: address, state}; },
+            replaceState: (state, _, address) => {
+                entries[at] = {hash: address, state};
+            },
             back: () => travel(-1),
         },
         addEventListener: (_, listener) => listeners.push(listener),
@@ -32,12 +40,24 @@ function open(hash) {
             loads.push(next);
             navigation.update();
         },
-        show: (name, section) => { page = section ? `${name}/${section}` : name; },
-        hide: () => { page = null; },
+        show: (name, section) => {
+            page = section ? `${name}/${section}` : name;
+        },
+        hide: () => {
+            page = null;
+        },
     });
     navigation.follow();
-    return {navigation, loads, travel, get hash() { return window.location.hash; }, get id() { return id; },
-        get page() { return page; }};
+    return {
+        navigation, loads, travel, get hash() {
+            return window.location.hash;
+        }, get id() {
+            return id;
+        },
+        get page() {
+            return page;
+        }
+    };
 }
 
 test('al entrar: el nudo de la dirección, o el primero', () => {

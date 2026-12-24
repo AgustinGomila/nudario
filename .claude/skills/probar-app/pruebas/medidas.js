@@ -20,7 +20,8 @@ export default async (p) => {
     const puntero = (tipo, x, y) => titulo.dispatchEvent(new PointerEvent(tipo, {
         clientX: x, clientY: y, isPrimary: true, pointerId: 1, bubbles: true, cancelable: true,
     }));
-    titulo.setPointerCapture = () => {};
+    titulo.setPointerCapture = () => {
+    };
     const antesDeMover = cuadro();
     puntero('pointerdown', 900, 100);
     puntero('pointermove', 800, 150);

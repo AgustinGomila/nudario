@@ -226,7 +226,9 @@ test('los compuestos: están todos, sin repetir, y cada uno es la suma que dice'
 /** El producto de dos polinomios de Jones. */
 function times(a, b) {
     const coefficients = Array(a.coefficients.length + b.coefficients.length - 1).fill(0);
-    a.coefficients.forEach((x, i) => b.coefficients.forEach((y, j) => { coefficients[i + j] += x * y; }));
+    a.coefficients.forEach((x, i) => b.coefficients.forEach((y, j) => {
+        coefficients[i + j] += x * y;
+    }));
     return {lowest: a.lowest + b.lowest, coefficients};
 }
 
