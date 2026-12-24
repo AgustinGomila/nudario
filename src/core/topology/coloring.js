@@ -20,7 +20,7 @@ export const COLORS = 3;
 export function threeColorings(knot, crossings) {
     const {relations, arcCount} = arcRelations(knot, crossings);
     const rows = relations.map(({over, incoming, outgoing}) => {
-        const row = new Array(arcCount).fill(0);
+        const row = new Uint8Array(arcCount);
         for (const arc of [over, incoming, outgoing]) row[arc] = (row[arc] + 1) % COLORS;
         return row;
     });
@@ -39,7 +39,7 @@ export function usesOneColor(coloring) {
 
 /**
  * Base de las soluciones de rows · x = 0 módulo 3 (Gauss–Jordan). Modifica `rows`.
- * @param {number[][]} rows — coeficientes 0..2
+ * @param {Uint8Array[]} rows — coeficientes 0..2
  * @param {number} columns — cantidad de incógnitas
  */
 function kernel(rows, columns) {
@@ -53,11 +53,14 @@ function kernel(rows, columns) {
         }
         [rows[rank], rows[found]] = [rows[found], rows[rank]];
         const inverse = rows[rank][column];   // módulo 3, 1 y 2 son su propio inverso
-        const pivot = rows[rank] = rows[rank].map((v) => v * inverse % COLORS);
-        rows.forEach((row, r) => {
-            const factor = row[column];
-            if (r !== rank && factor !== 0) rows[r] = row.map((v, c) => (v + (COLORS - factor) * pivot[c]) % COLORS);
-        });
+        const pivot = rows[rank];
+        // Antes de esta columna ya no le queda nada. En el lugar: se hace en cada cuadro, y con muchos cruces son miles
+        for (let c = column; c < columns; c++) pivot[c] = pivot[c] * inverse % COLORS;
+        for (const row of rows) {
+            if (row === pivot || row[column] === 0) continue;
+            const factor = COLORS - row[column];
+            for (let c = column; c < columns; c++) row[c] = (row[c] + factor * pivot[c]) % COLORS;
+        }
         pivots.push(column);
     }
     return free.map((column) => {

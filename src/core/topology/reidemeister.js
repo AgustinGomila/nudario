@@ -11,10 +11,10 @@
  * intermedio, y así hasta separarlos.
  */
 
-import {shortWay} from '../geometry/curves.js';
+import {shortWay, wrap} from '../geometry/curves.js';
 import {findCrossings, nearbySides} from './crossings.js';
 
-/** Cuánto puede correrse un cruce sobre la cuerda, en lados, para seguir siendo el mismo. */
+/** Cuánto puede correrse un cruce sobre la cuerda, en lados, para seguir siendo el mismo. Menos de 1: ver match(). */
 const MAX_SLIDE = 0.75;
 /** Tamaño máximo, en lados, de lo que recién aparece: el rulo de 1 o la separación entre los cruces de 2. */
 const NEWBORN = 2.5;
@@ -130,14 +130,22 @@ function singleMove(knot, before, after) {
  * @param {import('./crossings.js').Crossing[]} after
  */
 function match(knot, before, after) {
-    const candidates = [];
-    before.forEach((a, i) => after.forEach((b, j) => {
-        if (a.sign !== b.sign || a.overComponent !== b.overComponent || a.underComponent !== b.underComponent) return;
-        const over = slide(knot, a.overComponent, a.over, b.over);
-        const under = slide(knot, a.underComponent, a.under, b.under);
-        const size = Math.max(Math.abs(over), Math.abs(under));
-        if (size < MAX_SLIDE) candidates.push({i, j, over, under, size});
-    }));
+    const sideOf = ({over, overComponent}, step = 0) => {
+        const {start, count} = knot.components[overComponent];
+        return start + wrap(Math.floor(over) - start + step, count);
+    };
+    const candidates = [], places = Map.groupBy(after.keys(), (j) => sideOf(after[j]));
+    before.forEach((a, i) => {
+        // Lo que se corre menos de un lado sigue en el mismo, o pasa al de al lado
+        for (const j of [-1, 0, 1].flatMap((step) => places.get(sideOf(a, step)) ?? [])) {
+            const b = after[j];
+            if (a.sign !== b.sign || a.underComponent !== b.underComponent) continue;
+            const over = slide(knot, a.overComponent, a.over, b.over);
+            const under = slide(knot, a.underComponent, a.under, b.under);
+            const size = Math.max(Math.abs(over), Math.abs(under));
+            if (size < MAX_SLIDE) candidates.push({i, j, over, under, size});
+        }
+    });
     candidates.sort((p, q) => p.size - q.size);
     const usedBefore = new Set(), usedAfter = new Set(), pairs = [];
     for (const {i, j, over, under} of candidates) {
@@ -158,15 +166,18 @@ function match(knot, before, after) {
  */
 function swappedPairs(knot, pairs) {
     const swaps = [];
-    knot.components.forEach((_, component) => {
+    knot.components.forEach(({count}, component) => {
         const events = [];
         pairs.forEach(({before, over, under}, id) => {
             if (before.overComponent === component) events.push({id, at: before.over, moved: over});
             if (before.underComponent === component) events.push({id, at: before.under, moved: under});
         });
+        events.sort((a, b) => a.at - b.at);
         events.forEach((a, k) => {
-            for (const b of events.slice(k + 1)) {
-                const gap = slide(knot, component, a.at, b.at);
+            for (let ahead = 1; ahead < events.length; ahead++) {
+                const b = events[(k + ahead) % events.length], gap = wrap(b.at - a.at, count);
+                // Cada uno se corrió menos de MAX_SLIDE: más lejos no pudieron cambiar de orden
+                if (gap >= 2 * MAX_SLIDE) break;
                 if (gap * (gap + b.moved - a.moved) < 0) swaps.push([a.id, b.id]);
             }
         });
