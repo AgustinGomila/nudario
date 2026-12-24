@@ -1,6 +1,6 @@
 /** writhe.js — Cuánto se enrosca la cuerda sobre sí misma, y cómo se reparte con lo que se tuerce una cinta. */
 
-import {seenArea} from './average-crossings.js';
+import {seenAreas} from './average-crossings.js';
 
 const TURN = 2 * Math.PI;
 
@@ -10,16 +10,8 @@ const TURN = 2 * Math.PI;
  * @param {import('../knots/knot.js').Knot} knot
  * @returns {number[]}
  */
-export function writhes({positions: p, next, components}) {
-    return components.map(({start, count}) => {
-        let total = 0;
-        for (let i = start; i < start + count; i++) {
-            for (let j = i + 1; j < start + count; j++) {
-                if (next[i] !== j && next[j] !== i) total += seenArea(p, 3 * i, 3 * next[i], 3 * j, 3 * next[j]);
-            }
-        }
-        return total / TURN;
-    });
+export function writhes(knot) {
+    return knot.components.map(({start, count}) => seenAreas(knot, start, start + count).signed / TURN);
 }
 
 /**

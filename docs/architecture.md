@@ -640,6 +640,9 @@ Las pruebas recorren el catálogo: comprueban el polinomio, la relajación, los 
   muchos cruces o una trama céltica grande, las partes lejanas se calculan de a cuatro vértices: la fuerza se aparta
   entre 1 y 4 %, y un paso lleva 1 ms con 500 vértices y 3 ms con 1250. Si no alcanza el tiempo, se dan menos pasos por
   cuadro. La búsqueda de apoyos saltea los lados que no pueden estar cerca, y da exactamente lo mismo.
+- Los cruces promedio y el enroscamiento también miran todos los pares, y no se aproximan (`seenAreas`): con 612
+  vértices
+  son 3 ms por muestra. Los cruces se toman diez veces por segundo; el enroscamiento, con la cinta, en cada cuadro.
 - Con inercia de menos de 0,5 la cuerda puede vibrar sin acomodarse: su control no baja de ahí. Con 0,98 el círculo
   enredado se desenreda en unos 3700 pasos, y no en 18 000. Agitarlo no lo ayuda: con mucha fuerza casi nunca llega.
 - Con repulsión lejana algunos nudos siguen moviéndose muy despacio sin llegar a acomodarse.

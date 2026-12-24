@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {KnotSession} from '../src/app/knot-session.js';
-import {averageCrossings} from '../src/core/geometry/average-crossings.js';
+import {averageCrossings, seenAreas} from '../src/core/geometry/average-crossings.js';
 import {totalTurns} from '../src/core/geometry/curvature.js';
+import {cross, dot} from '../src/core/geometry/vectors.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {ENCYCLOPEDIA} from '../src/core/knots/encyclopedia.js';
 import {findEntry, minimumCrossings} from '../src/core/knots/entries.js';
@@ -23,6 +24,31 @@ test('los cruces promedio son los que se cuentan mirando desde muchas direccione
             seen += findCrossings(knot, [r * Math.cos(angle), r * Math.sin(angle), z]).length;
         }
         assert.ok(Math.abs(averageCrossings(knot) / (seen / views) - 1) < 0.01, id);
+    }
+});
+
+test('las áreas de los pares de lados son las del ángulo sólido, calculado triángulo por triángulo', () => {
+    const minus = (a, b) => a.map((v, c) => v - b[c]);
+    const triangle = (a, b, c) => {
+        const [la, lb, lc] = [a, b, c].map((v) => Math.hypot(...v));
+        return 2 * Math.atan2(dot(a, cross(b, c)), la * lb * lc + dot(a, b) * lc + dot(a, c) * lb + dot(b, c) * la);
+    };
+    for (const id of ['threeTwist', 'borromean', 'tangledCircle']) {
+        const knot = buildKnot(catalogEntry(id)), {next, vertexCount: n} = knot;
+        const at = (i) => [...knot.positions.subarray(3 * i, 3 * i + 3)];
+        let total = 0, signed = 0;
+        for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+                if (next[i] === j || next[j] === i) continue;
+                const [a, b, c, d] = [i, next[i], j, next[j]].map(at);
+                const [ac, ad, bc, bd] = [minus(c, a), minus(d, a), minus(c, b), minus(d, b)];
+                const area = triangle(ac, bd, ad) + triangle(ac, bc, bd);
+                total += Math.abs(area);
+                signed += area;
+            }
+        }
+        const areas = seenAreas(knot, 0, n);
+        assert.ok(Math.abs(areas.total - total) < 1e-9 && Math.abs(areas.signed - signed) < 1e-9, id);
     }
 });
 
