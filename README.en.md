@@ -47,6 +47,7 @@ screen and works offline.
   Its strength and the inertia of the rope can be changed, and wave pulses can be sent
   traveling along it.
 - Three walls behind the knot, one per axis, with the flat diagram seen from each one and its number of crossings.
+  The opacity of the walls can be changed, and the diagrams can be drawn in a single color.
 - Changing crossings on the walls: one strand passes through the other, and the app says which knot is left.
 - Pinning points: the rope stays fixed where you let go of it, to open up a knot bit by bit.
 - Gravity: the knot falls to the floor and flattens, or hangs from the pinned points.

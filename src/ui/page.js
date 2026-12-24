@@ -107,6 +107,8 @@ export const ElementId = Object.freeze({
     LIVE_MARBLE: 'live-marble',
     LIVE_DATA: 'live-data',
     WALLS: 'walls',
+    WALL_OPACITY: 'wall-opacity',
+    PLAIN_DIAGRAMS: 'plain-diagrams',
     COLOR_ARCS: 'color-arcs',
     SIGNS: 'signs',
     CHANGE_CROSSINGS: 'change-crossings',

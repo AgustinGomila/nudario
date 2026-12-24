@@ -9,6 +9,8 @@ import {LiveFold} from './live-panel.js';
  * @typedef {Object} ViewOptions
  * @property {number} radius — de la cuerda, en lados
  * @property {boolean} walls — las tres paredes con sus diagramas
+ * @property {number} wallOpacity — 0..1; los diagramas se ven igual
+ * @property {boolean} plainDiagrams — diagramas de un solo color, y no de los de la cuerda
  * @property {boolean} colorArcs — diagramas con tres colores
  * @property {boolean} signs — signos de los cruces
  * @property {boolean} changeCrossings — botones en los cruces de las paredes, para cambiarlos
@@ -54,6 +56,8 @@ import {LiveFold} from './live-panel.js';
 export const DEFAULT_VIEW = Object.freeze({
     radius: 0.36,
     walls: true,
+    wallOpacity: 1,
+    plainDiagrams: false,
     colorArcs: false,
     signs: false,
     changeCrossings: false,

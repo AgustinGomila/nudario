@@ -55,20 +55,17 @@ export class RoomRenderer {
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         for (const wall of room.walls) {
             if (wall.fade === 0) continue;
-            const color = style.wall.map((v) => v * SHADES[wall.axis]);
+            const color = wallColor(style, wall.axis);
             this._useOnWall(this._wall, room, wall, viewProjection, color, style);
-            gl.uniform3fv(this._wall.uniforms.uGrid, style.grid);
+            gl.uniform3fv(this._wall.uniforms.uGrid, faded(style.grid, style));
             gl.bindVertexArray(this._emptyArray);
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, QUAD_CORNERS);
         }
         for (const wall of room.walls) {
             if (wall.fade === 0) continue;
-            const color = style.wall.map((v) => v * SHADES[wall.axis]);
+            const color = wallColor(style, wall.axis);
             this._useOnWall(this._stroke, room, wall, viewProjection, color, style);
-            setStrandColor(gl, this._stroke.uniforms, wall.coloring ? {
-                colors: style.arcColors,
-                colorAlong: false
-            } : style);
+            setStrandColor(gl, this._stroke.uniforms, diagramColors(style, wall.coloring !== null));
             const {axis, diagram: {arcs}, coloring, signs} = wall, {lineRadius} = room;
             this._drawStrokes(diagramStrokes(knot, arcs, axis, coloring), lineRadius);
             if (!signs) continue;
@@ -115,4 +112,33 @@ export class RoomRenderer {
         gl.uniform3fv(uniforms.uBackground, style.background);
         gl.uniform1f(uniforms.uFade, fade);
     }
+}
+
+/**
+ * Un color de las paredes, mezclado con el fondo según lo opacas que sean: detrás no hay otra cosa.
+ * @param {number[]} color — RGB 0..1
+ * @param {import('./knot-renderer.js').KnotStyle} style
+ */
+function faded(color, {background, wallOpacity}) {
+    return color.map((v, i) => background[i] + wallOpacity * (v - background[i]));
+}
+
+/**
+ * El color con que se ve una pared.
+ * @param {import('./knot-renderer.js').KnotStyle} style
+ * @param {number} axis — 0, 1 o 2
+ */
+function wallColor(style, axis) {
+    return faded(style.wall.map((v) => v * SHADES[axis]), style);
+}
+
+/**
+ * Los colores de los trazos de un diagrama. Los tres del coloreo mandan sobre el color único: ahí el color es el dato.
+ * @param {import('./knot-renderer.js').KnotStyle} style
+ * @param {boolean} isColored — con los tres colores
+ * @returns {{colors: number[][], colorAlong: boolean}}
+ */
+function diagramColors(style, isColored) {
+    if (isColored) return {colors: style.arcColors, colorAlong: false};
+    return style.diagram ? {colors: [style.diagram], colorAlong: false} : style;
 }

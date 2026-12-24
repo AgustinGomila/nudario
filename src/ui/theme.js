@@ -11,7 +11,7 @@ export const ThemeChoice = Object.freeze({AUTO: 'auto', LIGHT: 'light', DARK: 'd
 
 /** Propiedades de styles/main.css con los colores que usa el dibujo; las listas, en el orden de sus índices. */
 export const ColorProperty = Object.freeze({
-    BACKGROUND: '--stage', WALL: '--wall', GRID: '--wall-grid', ARROW: '--arrow',
+    BACKGROUND: '--stage', WALL: '--wall', GRID: '--wall-grid', DIAGRAM: '--diagram', ARROW: '--arrow',
     PANEL: '--panel', MARBLE: '--marble', PAINTED_ARROW: '--painted-arrow',
     STRANDS: Object.freeze(['--strand-1', '--strand-2', '--strand-3', '--strand-4']),
     ARCS: Object.freeze(['--arc-1', '--arc-2', '--arc-3']),
@@ -62,7 +62,7 @@ export function watchTheme(document, onChange) {
  * @returns {{background: number[], strands: number[][], strandsCss: string[], arcs: number[][], signs: number[][],
  *   seifert: number[][], heights: number[][], tensions: number[][], curvatures: number[][],
  *   stripe: number[], post: number[], arrow: number[], paintedArrow: number[], marble: number[], wall: number[],
- *   grid: number[], panelCss: string}}
+ *   grid: number[], diagram: number[], panelCss: string}}
  */
 export function readTheme(document) {
     // light-dark() se resuelve recién al usarse en una propiedad: hace falta un elemento
@@ -77,6 +77,7 @@ export function readTheme(document) {
     const strandsCss = ColorProperty.STRANDS.map(css);
     const theme = {
         background: rgb(ColorProperty.BACKGROUND), wall: rgb(ColorProperty.WALL), grid: rgb(ColorProperty.GRID),
+        diagram: rgb(ColorProperty.DIAGRAM),
         strands: strandsCss.map(parseRgb), strandsCss,
         arcs: ColorProperty.ARCS.map(rgb),
         signs: ColorProperty.SIGNS.map(rgb), arrow: rgb(ColorProperty.ARROW),

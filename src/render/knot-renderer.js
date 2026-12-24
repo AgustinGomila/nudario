@@ -43,6 +43,8 @@ const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
  * @property {number[]} background — RGB 0..1
  * @property {number[]} wall — RGB 0..1 de las paredes
  * @property {number[]} grid — ídem, de su cuadrícula
+ * @property {number} wallOpacity — 0..1, de las paredes y su cuadrícula, pero no de los diagramas
+ * @property {number[]|null} diagram — RGB 0..1 de todos los trazos de los diagramas; null: los de la cuerda
  * @property {number[][]} seifertColors — ídem, uno por cara de la superficie
  * @property {number} seifertOpacity — 0..1
  * @property {{point: number[], radius: number}|null} highlight

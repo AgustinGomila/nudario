@@ -73,6 +73,9 @@ arcos sirven para contar cruces, colorear o armar relaciones. `ProjectionRoom` u
 lado opuesto a la cámara, y muestra lo que vería alguien mirándola de frente desde la habitación. Por eso al pasar al
 otro lado el diagrama se invierte: tiene los mismos cruces, con arriba y abajo cambiados.
 
+La opacidad de las paredes no necesita transparencia: detrás solo está el fondo, así que `RoomRenderer` mezcla los dos
+colores. Los diagramas quedan enteros. Si van de un solo color, los del coloreo con tres colores mandan igual.
+
 ## Coloreo con tres colores
 
 Cada arco lleva un color 0, 1 o 2, y en cada cruce los tres que se tocan tienen que ser todos iguales o todos

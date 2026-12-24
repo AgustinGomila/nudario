@@ -369,7 +369,11 @@ export class App {
             orientation: view.orientation, arrowSize: view.arrowSize,
             paintedArrow: this.theme.paintedArrow,
             pins: session.graspable ? [...session.pins] : [],
-            wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
+            wall: this.theme.wall, grid: this.theme.grid,
+            // Sin las paredes, lo que puede quedar es el piso, que va entero
+            wallOpacity: view.walls ? view.wallOpacity : 1,
+            diagram: view.plainDiagrams ? this.theme.diagram : null,
+            highlight: this._highlight(),
         };
     }
 

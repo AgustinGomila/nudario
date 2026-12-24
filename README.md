@@ -47,6 +47,7 @@ completa y funciona sin conexión.
   puede cambiar su intensidad y la inercia de la cuerda, y también hacer
   viajar por ella pulsos en forma de onda.
 - Tres paredes detrás del nudo, una por eje, con el diagrama plano que se ve desde cada una y su cantidad de cruces.
+  Se elige la opacidad de las paredes, y si los diagramas van de un solo color.
 - Cambiar cruces en las paredes: la hebra atraviesa a la otra, y la app dice qué nudo queda.
 - Fijar puntos: la cuerda queda clavada donde se la suelta, para abrir un nudo de a poco.
 - Gravedad: el nudo cae al piso y se aplasta, o cuelga de los puntos fijos.

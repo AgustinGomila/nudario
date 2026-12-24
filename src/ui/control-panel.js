@@ -33,6 +33,7 @@ const VIEW_NUMBERS = Object.freeze([
     [ElementId.HALF_TURNS, 'halfTurns'],
     [ElementId.MARBLE_SPEED, 'marbleSpeed'],
     [ElementId.ARROW_SIZE, 'arrowSize'],
+    [ElementId.WALL_OPACITY, 'wallOpacity'],
     [ElementId.SPEED, 'stepsPerFrame'],
     [ElementId.REPULSION_STRENGTH, 'repulsionStrength'],
     [ElementId.INERTIA, 'inertia'],
@@ -48,6 +49,7 @@ const VIEW_NUMBERS = Object.freeze([
 /** Casillas, ídem. */
 const VIEW_CHECKS = Object.freeze([
     [ElementId.WALLS, 'walls'],
+    [ElementId.PLAIN_DIAGRAMS, 'plainDiagrams'],
     [ElementId.COLOR_ARCS, 'colorArcs'],
     [ElementId.SIGNS, 'signs'],
     [ElementId.CHANGE_CROSSINGS, 'changeCrossings'],
@@ -72,8 +74,9 @@ const VIEW_CHECKS = Object.freeze([
 const EXCLUSIVE = Object.freeze([
     [ElementId.COLOR_ALONG, ElementId.COLOR_CURVATURE], [ElementId.BEADS, ElementId.RIBBON],
 ]);
-/** Los que marcan algo en las paredes. */
-const WALL_CHECKS = Object.freeze([
+/** Los que cambian algo en las paredes. */
+const WALL_CONTROLS = Object.freeze([
+    ElementId.WALL_OPACITY, ElementId.PLAIN_DIAGRAMS,
     ElementId.COLOR_ARCS, ElementId.SIGNS, ElementId.CHANGE_CROSSINGS, ElementId.MOVES,
 ]);
 /** Los que dan forma a los pulsos. */
@@ -398,7 +401,7 @@ export class ControlPanel {
     _enableControls() {
         const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature, ribbon, live} = this._view;
         const {marble, orientation} = this._view;
-        for (const id of WALL_CHECKS) this._element(id).disabled = !walls;
+        for (const id of WALL_CONTROLS) this._element(id).disabled = !walls;
         this._live.show(live);
         this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
         this._element(ElementId.SEIFERT_OPACITY).disabled = !seifert;

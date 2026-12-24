@@ -5,6 +5,8 @@
     --stage: light-dark(#ece8df, #14171b);
     --wall: light-dark(#f6f3ec, #232830);
     --wall-grid: light-dark(#ddd7ca, #353c47);
+    /* los diagramas de las paredes, si van de un solo color */
+    --diagram: light-dark(#4d5157, #b9bdc4);
     --panel: light-dark(#f7f5f0, #1b1f25);
     --surface: light-dark(#ffffff, #272d36);
     --ink: light-dark(#23262b, #e6e4de);
