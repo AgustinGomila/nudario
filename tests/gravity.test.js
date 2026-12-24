@@ -29,7 +29,7 @@ const fall = (id, gravity = DEFAULT_VIEW.gravityStrength) => {
     const run = (frames) => {
         for (let k = 0; k < frames; k++) {
             session.advance(DEFAULT_VIEW.stepsPerFrame, Infinity);
-            room.fitStanding(session.knot, session.grabbedVertex === null);
+            room.fitStanding(session.knot, session.grabbedVertex === null, session.pins.size > 0);
             session.floor = -room.halfSize;
         }
     };
@@ -67,19 +67,54 @@ test('cae, se aplasta y se queda quieto, adentro de la habitación', () => {
     assert.equal(session.phase, Phase.SETTLED, 'mover el piso no lo despierta');
 });
 
-test('con un punto fijo queda colgado, y al soltarlo cae', () => {
-    const {session, run} = fall('trefoil'), all = [...heights(session.knot)], top = all.indexOf(Math.max(...all));
+test('con un punto fijo queda colgado, quieto en el espacio, y al soltarlo cae', () => {
+    const {session, room, run} = fall('trefoil'), all = [...heights(session.knot)], top = all.indexOf(Math.max(...all));
     session.pinning = true;
     session.grab(top, [...session.knot.positions.subarray(3 * top, 3 * top + 3)]);
     session.drop();
-    const height = heights(session.knot)[top] - session.floor;
+    const place = () => [...session.knot.positions.subarray(3 * top, 3 * top + 3)], pinned = place(), {floor} = session;
     run(200);
-    assert.ok(Math.abs(heights(session.knot)[top] - session.floor - height) < TINY, 'a la misma altura del piso');
+    assert.deepEqual(place(), pinned);
+    assert.equal(session.floor, floor, 'el piso tampoco se mueve');
+    assert.ok(lowest(session.knot) >= floor && session.knot.positions.every((v) => Math.abs(v) < room.halfSize));
+    session.floor = null;
+    session.advance(200, Infinity);
+    session.floor = floor;
+    run(100);
+    assert.deepEqual(place(), pinned, 'ni al apagar y prender la gravedad');
     assert.ok(session.knot.middle[1] < heights(session.knot)[top], 'lo demás cuelga');
     session.pinning = false;
     run(200);
-    assert.ok(highest(session.knot) - session.floor < height / 2, 'cae');
+    assert.ok(highest(session.knot) - session.floor < (pinned[1] - floor) / 2, 'cae');
     assert.ok(session.measure().intact);
+});
+
+test('sin gravedad vuelve al centro de a poco, también en pausa', () => {
+    for (const relaxing of [true, false]) {
+        const {session, run} = fall('trefoil');
+        run(200);
+        session.relaxing = relaxing;
+        const {steps} = session, away = () => Math.hypot(...session.knot.middle), before = away();
+        assert.ok(before > 5);
+        session.floor = null;
+        for (let last = before, k = 0; session.gliding; k++) {
+            session.advance(DEFAULT_VIEW.stepsPerFrame, Infinity);
+            assert.ok(away() < last && last - away() < before / 10, 'sin saltos');
+            assert.ok(k < 150, 'llega');
+            last = away();
+        }
+        assert.ok(away() < TINY);
+        assert.equal(session.steps > steps, relaxing, 'en pausa no se relaja');
+    }
+});
+
+test('entrar en 4D mientras vuelve lo lleva al centro de una vez', () => {
+    const {session, run} = fall('trefoil');
+    run(100);
+    session.floor = null;
+    session.advance(1, Infinity);
+    session.setFour(true);
+    assert.ok(Math.hypot(...session.restingKnot.middle) < TINY);
 });
 
 test('girarlo no lo mete en el piso', () => {

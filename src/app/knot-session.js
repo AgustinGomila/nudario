@@ -343,11 +343,16 @@ export class KnotSession {
         this._relaxation.floor = height;
     }
 
-    /** En 4D se gira alrededor del centro: el nudo deja el piso. */
+    /** Está volviendo al centro: se apagó la gravedad, o se liberó el último punto fijo. */
+    get gliding() {
+        return this.graspable && this._relaxation.gliding;
+    }
+
+    /** En 4D se gira alrededor del centro: el nudo deja el piso. Con puntos fijos, queda donde está. */
     _leaveFloor() {
-        if (this._floor === null) return;
+        if (this._floor === null && !this._relaxation.gliding) return;
         this.floor = null;
-        this.restingKnot.center();
+        this._relaxation.arrive();
     }
 
     /**

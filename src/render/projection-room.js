@@ -77,13 +77,19 @@ export class ProjectionRoom {
      * Ajusta el tamaño a un nudo que está sobre el piso, y no en el centro. El piso es la pared de abajo.
      * @param {import('../core/knots/knot.js').Knot} knot
      * @param {boolean} follow — si no, solo crece cuando el nudo llega a una pared
+     * @param {boolean} [anchored] — tiene puntos fijos: no sube ni baja con el piso, que entonces queda quieto
      */
-    fitStanding(knot, follow) {
+    fitStanding(knot, follow, anchored = false) {
         const {positions: p} = knot;
-        let across = 0, top = -Infinity;
+        let across = 0, top = -Infinity, bottom = Infinity;
         for (let a = 0; a < p.length; a += 3) {
             across = Math.max(across, Math.abs(p[a]), Math.abs(p[a + 2]));
             top = Math.max(top, p[a + 1]);
+            bottom = Math.min(bottom, p[a + 1]);
+        }
+        if (anchored) {
+            this.halfSize = Math.max(this.halfSize, MIN_SIZE * across, MIN_SIZE * top, -bottom);
+            return;
         }
         // El nudo sube y baja con el piso: lo que no cambia es su altura sobre él
         const height = top + this.halfSize;

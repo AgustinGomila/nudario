@@ -14,6 +14,9 @@ import {fromFrame, toFrame} from '../core/geometry/rotation.js';
 /** Movimiento por paso (en lados) por debajo del cual el nudo se da por acomodado. */
 const SETTLED_MOVEMENT = 2e-4;
 
+/** Al volver al centro: la parte del camino que hace por cuadro, y a cuánto, en lados, se da por llegado. */
+const GLIDE = 0.08, ARRIVED = 0.01;
+
 /** En 4D hay tramos que se estiran: cada lado se parte en tantos. */
 const FOUR_DETAIL = 2;
 
@@ -74,6 +77,8 @@ export class Relaxation {
         this._relaxer = new Relaxer(knot);
         this._relaxer.pinned = new Set(pins);
         this._settled = false;
+        /** Quedó lejos del centro y está volviendo de a poco. */
+        this._gliding = false;
     }
 
     get grabbedVertex() {
@@ -88,7 +93,17 @@ export class Relaxation {
 
     /** @param {boolean} running */
     active(running) {
+        return this._gliding || this._simulates(running);
+    }
+
+    /** Hay pasos que dar. @param {boolean} running */
+    _simulates(running) {
         return this._relaxer.pull !== null || (running && !this._settled);
+    }
+
+    /** Está volviendo al centro. */
+    get gliding() {
+        return this._gliding;
     }
 
     /**
@@ -121,18 +136,25 @@ export class Relaxation {
     /** @param {number} vertex */
     unpin(vertex) {
         this._relaxer.pinned.delete(vertex);
-        this._center();
+        this._gliding = this.pins.size === 0;
         this.wake();
     }
 
     /** Con algún punto fijo no se recentra: lo correría de lugar. Con piso, solo de costado. */
     _center() {
-        if (this.pins.size > 0) return;
-        if (this.floor === null) this.knot.center();
-        else {
-            const [x, , z] = this.knot.middle;
-            this.knot.move([-x, 0, -z]);
+        if (this.pins.size > 0) {
+            this._gliding = false;
+            return;
         }
+        const [x, y, z] = this.knot.middle, offset = [-x, this.floor === null ? -y : 0, -z];
+        if (Math.hypot(...offset) < ARRIVED) this._gliding = false;
+        this.knot.move(this._gliding ? offset.map((v) => GLIDE * v) : offset);
+    }
+
+    /** Termina de volver al centro, de una vez. */
+    arrive() {
+        this._gliding = false;
+        this._center();
     }
 
     /** Altura del piso; null: no hay, ni tampoco gravedad. */
@@ -140,21 +162,22 @@ export class Relaxation {
         return this._relaxer.floor;
     }
 
-    /** @param {number|null} height — si ya había, el nudo sube o baja con él */
+    /** @param {number|null} height — si ya había, el nudo sube o baja con él, salvo que tenga puntos fijos */
     set floor(height) {
         const before = this.floor;
         if (height === before) return;
         this._relaxer.floor = height;
-        if (height !== null && before !== null) this.knot.move([0, height - before, 0]);
+        if (height !== null && before !== null && this.pins.size === 0) this.knot.move([0, height - before, 0]);
         else {
+            if (height === null) this._gliding = this.pins.size === 0;
             this._lift();
             this.wake();
         }
     }
 
-    /** Si algo quedó debajo del piso, sube el nudo entero. */
+    /** Si algo quedó debajo del piso, sube el nudo entero. Con puntos fijos no: baja el piso (ver ProjectionRoom). */
     _lift() {
-        if (this.floor === null) return;
+        if (this.floor === null || this.pins.size > 0) return;
         const p = this.knot.positions;
         let lowest = Infinity;
         for (let a = 1; a < p.length; a += 3) lowest = Math.min(lowest, p[a]);
@@ -173,7 +196,7 @@ export class Relaxation {
      * @param {number} angle — radianes
      */
     rotate(axis, angle) {
-        if (this.floor === null) {
+        if (this.floor === null && !this._gliding) {
             this._relaxer.rotate(axis, angle);
             return;
         }
@@ -182,7 +205,7 @@ export class Relaxation {
         this._relaxer.rotate(axis, angle);
         this.knot.move(middle);
         this._lift();
-        this._settled = false;
+        if (this.floor !== null) this._settled = false;
     }
 
     /**
@@ -198,7 +221,7 @@ export class Relaxation {
         relaxer.inertia = inertia;
         relaxer.shake = running ? shake : 0;
         relaxer.gravity = running && this.floor !== null ? gravity : 0;
-        for (let k = 0; k < maxSteps && this.active(running); k++) {
+        for (let k = 0; k < maxSteps && this._simulates(running); k++) {
             relaxer.step();
             this.steps++;
             if (relaxer.pull === null && shake === 0 && relaxer.lastMovement < SETTLED_MOVEMENT) this._settled = true;

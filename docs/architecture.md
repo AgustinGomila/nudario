@@ -413,7 +413,11 @@ sin él la cuerda no termina de quedarse quieta.
   sesión. Cuando cambia, el nudo entero sube o baja con él; si no, cada ajuste lo despertaría.
 - Ese tamaño se mide desde el centro del nudo (`fitStanding`). Desde el origen, cuanto más baja el piso más lejos queda
   el nudo, y la habitación crecería sin parar.
+- Con puntos fijos el nudo no se mueve con el piso: un clavo no baja. Entonces la habitación queda quieta, y solo crece
+  si el nudo llega a una pared.
 - Con piso, el nudo se recentra solo de costado, y gira alrededor de su centro.
+- Al apagar la gravedad, o al liberar el último punto fijo, vuelve al centro de a poco (`Relaxation.gliding`), también
+  en pausa.
 - En 4D no hay piso: el giro es alrededor del origen. Al volver, cae de nuevo.
 
 ## Cambiar un cruce

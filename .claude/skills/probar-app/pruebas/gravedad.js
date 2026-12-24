@@ -2,6 +2,7 @@
 export default async (p) => {
     const {session, camera, room, view} = p.app, salida = {};
     const alturas = () => session.knot.positions.filter((_, a) => a % 3 === 1);
+    const lugar = (vertice) => [...session.knot.positions.subarray(3 * vertice, 3 * vertice + 3)];
     const apoyado = () => Math.abs(Math.min(...alturas()) - (view.radius - room.halfSize)) < 0.05;
     p.$('topic-motion-tab').click();
     p.exigir(p.$('gravity-strength').disabled, 'sin gravedad no hay fuerza que elegir');
@@ -32,10 +33,15 @@ export default async (p) => {
     p.exigir(session.pins.size === 1, 'queda fijo');
     p.puntero('pointermove', -0.95, -0.9);
     p.cuadros(200);
-    const [fijo] = session.pins;
+    const [fijo] = session.pins, clavo = lugar(fijo);
     p.exigir(Math.max(...alturas()) - alturas()[fijo] < 1, 'cuelga de ahí');
     p.exigir(session.knot.positions.every((v) => Math.abs(v) < room.halfSize), 'adentro de la habitación');
     salida.colgado = p.foto();
+    p.cambiar('gravity', false);
+    p.cuadros(60);
+    p.cambiar('gravity', true);
+    p.cuadros(200);
+    p.exigir(lugar(fijo).join() === clavo.join(), 'el punto fijo no se mueve al prender ni al apagar la gravedad');
 
     p.cambiar('four', true);
     p.cuadros(5);
@@ -44,8 +50,11 @@ export default async (p) => {
     p.cambiar('pinning', false);
     p.cuadros(200);
     p.exigir(apoyado(), 'al volver cae otra vez');
+    const abajo = session.knot.middle[1];
     p.cambiar('gravity', false);
     p.cuadros(2);
+    p.exigir(session.knot.middle[1] < 0.7 * abajo, 'sube de a poco');
+    p.cuadros(150);
     p.exigir(session.knot.middle.every((v) => Math.abs(v) < 1e-6), 'sin gravedad flota en el centro');
     return salida;
 };

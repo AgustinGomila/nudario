@@ -350,11 +350,13 @@ export class App {
      * @param {boolean} [immediate] — sin acercarse de a poco
      */
     _fitView(immediate = false) {
-        const {session, room, view} = this, radius = session.four?.radius ?? session.knot.radius();
+        const {session, room, view} = this, {knot} = session;
+        // Mientras vuelve al centro, desde el origen parecería más grande
+        const radius = session.four?.radius ?? knot.radius(session.gliding ? knot.middle : undefined);
         const held = session.grabbedVertex !== null, stands = view.gravity && (session.graspable || session.changing);
         // Recién puesto el piso, el nudo todavía está en el centro. Mientras cambia un cruce, queda todo quieto
         if (!stands || session.floor === null) room.fit(radius, immediate);
-        else if (!session.changing) room.fitStanding(session.knot, !held);
+        else if (!session.changing) room.fitStanding(knot, !held, session.pins.size > 0);
         session.floor = stands ? -room.halfSize : null;
         // Con la cuerda en la mano, mover la cámara cambiaría el punto que se arrastra
         if (!held) this.camera.follow(view.walls || stands ? room.viewRadius : radius, immediate);
