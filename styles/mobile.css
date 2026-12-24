@@ -3,7 +3,7 @@
 @media (max-width: 800px) {
     /* El dibujo es chico: solo lo principal */
     .live-room {
-        margin: 8px;
+        margin: 8px 8px var(--footer);
     }
 
     #live-body {
@@ -161,10 +161,12 @@
 
     /* El nombre y las etiquetas, en su propia franja: no hay lugar para ponerlos sobre el nudo */
     .stage {
+        --footer: 60px;
+
         grid-template-rows: auto minmax(0, 1fr) auto;
     }
 
-    .stage canvas, .wall-labels, .keys-hint, .live-room {
+    .stage canvas, .wall-labels, .keys-hint, .live-room, .stage footer {
         grid-area: 2 / 1;
     }
 
@@ -216,6 +218,15 @@
         white-space: normal;
     }
 
+    /* El de la pared de abajo, que es la segunda, entra entre el estado y los botones */
+    #wall-labels > span:nth-child(2) {
+        --half-width: 43px;
+        --height: 64px;
+        /* Apoyado abajo, crece hacia arriba: puede tener cuatro renglones */
+        top: clamp(var(--height), var(--y), 100% - 8px);
+        transform: translate(-50%, -100%);
+    }
+
     .wall-labels > span > span {
         display: inline-block;
     }
@@ -237,14 +248,24 @@
         padding: 0 8px 8px 16px;
     }
 
+    /* En dos renglones: en el medio va el cartel de la pared de abajo */
     .status {
+        max-width: 100px;
         font-size: 12px;
+        line-height: 1.3;
+    }
+
+    #steps {
+        display: block;
+    }
+
+    #steps::before {
+        content: none;
     }
 
     .toolbar button {
-        min-width: 0;
-        padding: 6px 8px;
-        font-size: 14px;
+        width: 36px;
+        height: 36px;
     }
 
     /* En un solo renglón, que se desliza */

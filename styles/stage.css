@@ -1,7 +1,10 @@
 /** El dibujo, con lo que lleva encima: carteles, etiquetas, botones y recorridos. */
 
-/* El dibujo, y debajo una franja con el estado y los botones, para que no tapen nada */
+/* El dibujo ocupa todo, con el estado y los botones encima, en las esquinas de abajo */
 .stage {
+    /* Alto que ocupan, para no poner otra cosa ahí */
+    --footer: 72px;
+
     position: relative;
     display: grid;
     grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
@@ -36,7 +39,7 @@
     grid-area: 1 / 1;
     place-self: end center;
     z-index: 1;
-    margin: 0 16px;
+    margin: 0 16px var(--footer);
     padding: 6px 12px;
     border-radius: 8px;
     background: var(--panel);
@@ -72,18 +75,27 @@
     color: var(--muted);
 }
 
+/* Transparente, también para el puntero: en el medio se ve el dibujo y se puede arrastrar */
 .stage footer {
+    grid-area: 1 / 1;
+    align-self: end;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 6px 16px;
     padding: 0 14px 14px 28px;
+    pointer-events: none;
 }
 
 .status {
     color: var(--muted);
     font-variant-numeric: tabular-nums;
+}
+
+#steps::before {
+    content: " · ";
 }
 
 .wall-labels {
@@ -301,20 +313,41 @@
     gap: 4px;
     margin-left: auto;
     padding: 5px;
-    border: 1px solid var(--line);
+    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
     border-radius: 12px;
-    background: var(--panel);
+    background: color-mix(in srgb, var(--panel) 72%, transparent);
+    pointer-events: auto;
 }
 
 .toolbar button {
-    min-width: 84px;
-    padding: 7px 12px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     border: 0;
     border-radius: 8px;
     background: none;
     color: inherit;
-    font: inherit;
     cursor: pointer;
+}
+
+.toolbar svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.toolbar .solid {
+    fill: currentColor;
+}
+
+.toolbar button:not(.is-paused) .when-paused, .toolbar .is-paused .when-relaxing {
+    display: none;
 }
 
 .toolbar button:hover {

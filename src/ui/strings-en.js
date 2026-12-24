@@ -683,6 +683,8 @@ export const ENGLISH = Object.freeze({
     halfPowers: ', with s = √t',
     pause: 'Pause',
     relax: 'Relax',
+    /** Al pasar por encima del botón: lo que hace, y su tecla. */
+    relaxHint: (action) => `${action} (Space)`,
     intact: 'Yes',
     broken: 'No: the rope passed through itself',
     untangled: 'No: it was untied in 4D',

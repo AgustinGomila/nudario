@@ -765,6 +765,8 @@ export const SPANISH = Object.freeze({
     halfPowers: ', con s = √t',
     pause: 'Pausar',
     relax: 'Relajar',
+    /** Al pasar por encima del botón: lo que hace, y su tecla. */
+    relaxHint: (action) => `${action} (Espacio)`,
     intact: 'Sí',
     broken: 'No: la cuerda se atravesó',
     /** En lugar de `broken`, cuando se lo desató a propósito. */

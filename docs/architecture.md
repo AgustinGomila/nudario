@@ -232,6 +232,9 @@ pone una etiqueta sobre el dibujo por cada cosa prendida, y tocarla la apaga. En
 panel es una hoja que se esconde con su manija o tocando el tema abierto. El nombre y las etiquetas tienen ahí su propia
 franja, arriba del dibujo, y las etiquetas van en un solo renglón que se desliza.
 
+El estado y los botones de la simulación van sobre el dibujo, en las esquinas de abajo; entre ellos el puntero llega al
+lienzo. `--footer`, en `styles/stage.css`, es el alto que se les reserva para que los datos en vivo no los tapen.
+
 `ui/settings.js` guarda en el navegador las opciones de la vista y la repulsión. Cada una se guarda recién cuando se la
 cambia a mano: las que prende un recorrido no reemplazan a las elegidas. El giro en 4D y desatar no se guardan, porque
 son del nudo que se está viendo. Un valor que ya no existe se ignora, y un número fuera de rango lo corrige su control.

@@ -192,7 +192,16 @@ export class ControlPanel {
     showPhase(phase, steps) {
         this._text(ElementId.PHASE, STRINGS.phases[phase]);
         this._text(ElementId.STEPS, STRINGS.steps(steps));
-        this._text(ElementId.RELAX_TOGGLE, this._session.relaxing ? STRINGS.pause : STRINGS.relax);
+        this._showRelaxing(this._session.relaxing);
+    }
+
+    /** El botón muestra un ícono, y dice lo que hace. @param {boolean} on */
+    _showRelaxing(on) {
+        const button = this._element(ElementId.RELAX_TOGGLE), action = on ? STRINGS.pause : STRINGS.relax;
+        if (button.ariaLabel === action) return;
+        button.ariaLabel = action;
+        button.title = STRINGS.relaxHint(action);
+        button.classList.toggle(CssClass.PAUSED, !on);
     }
 
     /** @param {Measures} measures */

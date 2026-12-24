@@ -12,7 +12,17 @@ export default async (p) => {
     p.exigir(barra.scrollWidth <= barra.clientWidth, 'entran todos los temas');
     const lienzo = p.app.renderer.canvas.getBoundingClientRect();
     const botones = document.querySelector('.toolbar').getBoundingClientRect();
-    p.exigir(botones.top >= lienzo.bottom && botones.bottom <= innerHeight, 'los botones se ven y no tapan el dibujo');
+    p.exigir(botones.top > lienzo.top && botones.bottom <= lienzo.bottom, 'los botones, sobre el dibujo');
+    const sinChoques = () => {
+        const cajas = ['.toolbar', '.status'].map((s) => document.querySelector(s).getBoundingClientRect());
+        for (const cartel of document.querySelectorAll('#wall-labels > span:not([hidden])')) {
+            const {left, right, top, bottom} = cartel.getBoundingClientRect();
+            p.exigir(cajas.every((caja) => (
+                right <= caja.left || left >= caja.right || bottom <= caja.top || top >= caja.bottom
+            )), `el cartel «${cartel.textContent}» no choca con lo de abajo`);
+        }
+    };
+    sinChoques();
     p.exigir(barra.getBoundingClientRect().bottom <= innerHeight && raiz.scrollHeight <= innerHeight,
         'los temas, abajo y a la vista');
     // Con todo prendido, nada tapa el nudo ni se corta
@@ -29,6 +39,7 @@ export default async (p) => {
         p.exigir(left >= -1 && right <= innerWidth + 1 && top >= dibujo.top - 1 && bottom <= dibujo.bottom + 1,
             `el cartel «${cartel.textContent}» entra entero`);
     }
+    sinChoques();
     for (const id of ['auto-rotate', 'signs', 'moves', 'seifert']) p.cambiar(id, false);
     // La hoja se esconde y le deja el lugar al nudo
     const panel = p.$('panel'), alto = p.app.renderer.canvas.clientHeight;

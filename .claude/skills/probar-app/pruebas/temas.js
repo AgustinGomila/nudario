@@ -4,6 +4,17 @@ export default async (p) => {
     const temas = [...document.querySelectorAll('[role="tab"]')], salida = {};
     p.cargar('figureEight');
     p.cuadros(80);
+    // Entre el estado y los botones se ve el dibujo, y se lo puede arrastrar
+    const pie = document.querySelector('.stage footer').getBoundingClientRect(), {canvas} = p.app.renderer;
+    p.exigir(document.elementFromPoint(pie.left + pie.width / 2, pie.top + pie.height / 2) === canvas
+        && canvas.getBoundingClientRect().bottom >= pie.bottom, 'el dibujo llega hasta abajo');
+    const boton = p.$('relax-toggle');
+    p.exigir(boton.ariaLabel === 'Pausar' && boton.title === 'Pausar (Espacio)', 'el ícono dice qué hace');
+    boton.click();
+    p.cuadros(1);
+    p.exigir(boton.ariaLabel === 'Relajar' && boton.querySelector('.when-paused').checkVisibility()
+        && !boton.querySelector('.when-relaxing').checkVisibility(), 'en pausa cambia');
+    boton.click();
     for (const tema of temas) {
         tema.click();
         const paneles = [...document.querySelectorAll('[role="tabpanel"]')].filter((panel) => panel.checkVisibility());
