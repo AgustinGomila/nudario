@@ -13,6 +13,7 @@ import {ElementId, OverlayPage, Topic} from './page.js';
  * @property {string} topic — Topic a la vista en el panel
  * @property {string} repulsion — Repulsion
  * @property {boolean} relaxing — false: en pausa
+ * @property {Readonly<Record<string, number>>} numbers — controles deslizantes, por ElementId
  */
 
 /**
@@ -20,15 +21,27 @@ import {ElementId, OverlayPage, Topic} from './page.js';
  * @param {string} knot
  * @param {string} topic
  * @param {string[]} [layers]
- * @param {{repulsion?: string, relaxing?: boolean}} [options]
+ * @param {{repulsion?: string, relaxing?: boolean, numbers?: Record<string, number>}} [options]
  * @returns {Readonly<TourStep>}
  */
-export const step = (knot, topic, layers = [], {repulsion = Repulsion.NEAR, relaxing = true} = {}) =>
-    Object.freeze({knot, topic, layers: Object.freeze(layers), repulsion, relaxing});
+export const step = (
+    knot, topic, layers = [], {repulsion = Repulsion.NEAR, relaxing = true, numbers = {}} = {},
+) => Object.freeze({knot, topic, layers: Object.freeze(layers), repulsion, relaxing, numbers: Object.freeze(numbers)});
+
+/** Los pulsos que más rápido aflojan el círculo enredado, de los que se probaron: ver tests/tour-wave.test.js. */
+const LOOSENING_WAVE = Object.freeze({
+    [ElementId.WAVE_AMPLITUDE]: 2, [ElementId.WAVE_LENGTH]: 30, [ElementId.WAVE_PERIOD]: 100,
+    [ElementId.WAVE_PULSES]: 2,
+});
+/** Con el período mínimo la cuerda vibra, y a ratos el trébol se aprieta. */
+const TIGHTENING_WAVE = Object.freeze({
+    [ElementId.WAVE_AMPLITUDE]: 3, [ElementId.WAVE_LENGTH]: 40, [ElementId.WAVE_PERIOD]: 20,
+    [ElementId.WAVE_PULSES]: 1,
+});
 
 /** @enum {string} */
 export const TourId = Object.freeze({
-    TREFOIL: 'trefoil', CIRCLE: 'circle', RINGS: 'rings', FOUR: 'four', LOOSE: 'loose',
+    TREFOIL: 'trefoil', CIRCLE: 'circle', RINGS: 'rings', FOUR: 'four', LOOSE: 'loose', SHAKE: 'shake',
 });
 
 /**
@@ -70,6 +83,16 @@ export const TOURS = Object.freeze({
             step('trefoil', Topic.DIAGRAMS, [ElementId.CHANGE_CROSSINGS]),
             step('cinquefoil', Topic.DIAGRAMS, [ElementId.CHANGE_CROSSINGS]),
             step('brunnianChain', Topic.KNOTS),
+        ],
+    },
+    [TourId.SHAKE]: {
+        section: 'relajacion', steps: [
+            step('tangledCircle', Topic.MOTION, [ElementId.WAVE], {numbers: LOOSENING_WAVE}),
+            step('tangledCircle', Topic.MOTION, [ElementId.WAVE], {
+                repulsion: Repulsion.FAR, numbers: LOOSENING_WAVE,
+            }),
+            step('trefoil', Topic.MOTION, [ElementId.WAVE], {numbers: LOOSENING_WAVE}),
+            step('trefoil', Topic.MOTION, [ElementId.WAVE], {numbers: TIGHTENING_WAVE}),
         ],
     },
 });

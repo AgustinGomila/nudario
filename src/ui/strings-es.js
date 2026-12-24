@@ -281,6 +281,19 @@ export const SPANISH = Object.freeze({
                 + 'de «Quitar una cuerda», y se sueltan todas.',
             ],
         },
+        shake: {
+            title: '¿Se puede desatar sacudiéndolo?',
+            steps: [
+                'Este enredo parece un nudo. Dos pulsos recorren la cuerda y la sacuden: esperá unos segundos, y mirá '
+                + 'cómo se va aflojando.',
+                'Ahora, además, la repulsión lejana separa las partes de la cuerda. En unos segundos se abre: era un '
+                + 'círculo, sin nada atado.',
+                'El trébol, con los mismos pulsos. Se mueve igual, pero no se suelta por más que esperes: sin cortar '
+                + 'la cuerda no hay manera.',
+                'Con el período al mínimo la cuerda vibra, y a ratos el nudo se aprieta en un tramo corto. Apagá '
+                + '«Pulsos»: se va aflojando, pero sigue atado.',
+            ],
+        },
     }),
     tourStep: (step, total) => `${step} de ${total}`,
     tourNext: 'Siguiente',

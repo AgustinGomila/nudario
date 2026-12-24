@@ -247,6 +247,19 @@ export const ENGLISH = Object.freeze({
                 + 'rope”, and they all come apart.',
             ],
         },
+        shake: {
+            title: 'Can you untie it by shaking it?',
+            steps: [
+                'This tangle looks like a knot. Two pulses run along the rope and shake it: wait a few seconds, and '
+                + 'watch it loosen.',
+                'Now far repulsion also pushes the parts of the rope away from each other. Within seconds it opens up: '
+                + 'it was a circle, with nothing tied.',
+                'The trefoil, with the same pulses. It moves just as much, but it never comes loose however long '
+                + 'you wait: without cutting the rope there is no way.',
+                'With the shortest period the rope vibrates, and now and then the knot tightens into a short stretch. '
+                + 'Turn off “Pulses”: it slowly loosens, but it is still tied.',
+            ],
+        },
     }),
     tourStep: (step, total) => `${step} of ${total}`,
     tourNext: 'Next',

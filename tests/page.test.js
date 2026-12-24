@@ -81,10 +81,16 @@ test('cada paso de un recorrido tiene su texto, y pide cosas que existen', () =>
     for (const [id, {section, steps}] of Object.entries(TOURS)) {
         assert.equal(STRINGS.tours[id].steps.length, steps.length, id);
         assert.ok(theory.includes(`<section id="${section}">`), section);
-        for (const {knot, topic, layers, repulsion} of steps) {
+        for (const {knot, topic, layers, repulsion, numbers} of steps) {
             assert.ok(CATALOG.some((entry) => entry.id === knot), knot);
             assert.ok(Object.values(Topic).includes(topic) && Object.values(Repulsion).includes(repulsion), id);
             for (const layer of layers) assert.ok(LAYERS.includes(layer), layer);
+            for (const [control, value] of Object.entries(numbers)) {
+                const [tag] = new RegExp(`<input[^>]*id="${control}"[^>]*>`).exec(html);
+                const [min, max, by] = ['min', 'max', 'step']
+                    .map((name) => Number(new RegExp(`${name}="([^"]*)"`).exec(tag)[1]));
+                assert.ok(value >= min && value <= max && Number.isInteger((value - min) / by), `${control}: ${value}`);
+            }
         }
     }
 });

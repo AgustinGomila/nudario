@@ -58,9 +58,11 @@ const VIEW_CHECKS = Object.freeze([
 ]);
 /** La cuerda tiene un color por vez: prender una de estas casillas apaga la otra. */
 const ROPE_COLORS = Object.freeze([ElementId.COLOR_ALONG, ElementId.COLOR_CURVATURE]);
-/** Los que cambian cómo se acomoda el nudo: un recorrido los necesita en su valor inicial. */
+/** Los que cambian cómo se acomoda el nudo: un recorrido que no los elige los necesita en su valor inicial. */
 const TOUR_NUMBERS = Object.freeze([
     [ElementId.REPULSION_STRENGTH, 'repulsionStrength'], [ElementId.INERTIA, 'inertia'],
+    [ElementId.WAVE_AMPLITUDE, 'waveAmplitude'], [ElementId.WAVE_LENGTH, 'waveLength'],
+    [ElementId.WAVE_PERIOD, 'wavePeriod'], [ElementId.WAVE_PULSES, 'wavePulses'],
 ]);
 /** Son del nudo que se está viendo: al terminar un recorrido se apagan, aunque antes estuvieran prendidas en otro. */
 const KNOT_CHECKS = Object.freeze([ElementId.FOUR, ElementId.UNTANGLE]);
@@ -242,9 +244,9 @@ export class ControlPanel {
      * Deja las opciones como las pide un paso de un recorrido.
      * @param {import('./tours.js').TourStep} step
      */
-    arrange({layers, topic, repulsion, relaxing}) {
+    arrange({layers, topic, repulsion, relaxing, numbers}) {
         for (const id of [ElementId.WALLS, ElementId.FOUR_PLAY, ...layers]) this._check(id, true);
-        for (const [id, option] of TOUR_NUMBERS) this._setNumber(id, DEFAULT_VIEW[option]);
+        for (const [id, option] of TOUR_NUMBERS) this._setNumber(id, numbers[id] ?? DEFAULT_VIEW[option]);
         const {repulsion: chosen, relaxing: wasRelaxing} = this._session;
         if (chosen !== repulsion) this._undoLater(OptionGroup.REPULSION, () => this._setRepulsion(chosen));
         this._setRepulsion(repulsion);

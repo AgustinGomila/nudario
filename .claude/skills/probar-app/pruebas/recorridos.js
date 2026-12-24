@@ -2,6 +2,7 @@
 export const conBienvenida = true;
 
 export default async (p) => {
+    const {averageCrossings} = await import('/src/core/geometry/average-crossings.js');
     const visible = (id) => p.$(id).checkVisibility();
     const texto = (id) => p.$(id).textContent, {session, view} = p.app;
     const paredes = () => [...document.querySelectorAll('#wall-labels > span')].filter((s) => !s.hidden)
@@ -136,4 +137,29 @@ export default async (p) => {
         `${texto('knot-name')}, ${session.steps} pasos`);
     siguiente();
     p.exigir(!visible('tour'), 'y termina');
+
+    // Sacudir: el círculo se suelta, el trébol no; y los pulsos elegidos antes vuelven
+    const pulsos = () => ['amplitude', 'length', 'period', 'pulses'].map((n) => p.$(`wave-${n}`).valueAsNumber).join();
+    const antes = pulsos();
+    recorrido(5);
+    p.exigir(view.waving && pulsos() === '2,30,100,2' && session.entry.id === 'tangledCircle', `pulsos ${pulsos()}`);
+    const cruces = () => averageCrossings(session.knot), enredado = cruces();
+    while (session.steps < 3000) p.cuadros(20);
+    p.exigir(cruces() < enredado / 2, `se afloja: ${enredado} → ${cruces()}`);
+    siguiente();
+    p.exigir(session.repulsion === 'far' && session.steps >= 3000, 'sigue desde donde estaba, con la lejana');
+    while (cruces() > 2 && session.steps < 8000) p.cuadros(20);
+    p.exigir(cruces() <= 2, `se abre: ${cruces()}`);
+    siguiente();
+    p.cuadros(300);
+    p.exigir(session.entry.id === 'trefoil' && session.repulsion === 'near' && session.measure().intact,
+        'el trébol sigue atado');
+    siguiente();
+    p.cuadros(300);
+    p.exigir(pulsos() === '3,40,20,1' && session.measure().intact, 'vibra, y sigue atado');
+    [...document.querySelectorAll('#layers .chip')].find((e) => e.textContent === 'Pulsos').click();
+    p.cuadros(2);
+    p.exigir(!view.waving && visible('tour'), 'se apagan, y el recorrido sigue');
+    siguiente();
+    p.exigir(!visible('tour') && !view.waving && pulsos() === antes, 'y vuelven los de antes');
 };

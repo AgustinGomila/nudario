@@ -226,6 +226,9 @@ recorrido, el nudo y las opciones que hacen falta; los textos están en `STRINGS
   pausa. Lo que se tocó a mano mientras tanto queda como se lo dejó, igual que en lo guardado. El nudo es el del
   último paso, y el giro en 4D y desatar se apagan.
 - Si el nudo es el mismo, el paso siguiente conserva su forma. Elegir otro termina el recorrido.
+- Un paso puede elegir también los controles deslizantes (`numbers`). Los de «¿Se puede desatar sacudiéndolo?» están
+  medidos: a los 4000 pasos el círculo enredado tiene la mitad de los cruces promedio que sin pulsos. Solos no terminan
+  de abrirlo; con la repulsión lejana, unos 1500 pasos más alcanzan.
 - `recorridos.js`, en la skill, comprueba que en cada paso se vea lo que dice su texto.
 
 ## Páginas sobre el simulador
