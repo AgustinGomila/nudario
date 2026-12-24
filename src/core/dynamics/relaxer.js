@@ -46,6 +46,22 @@ const CLEARANCE = 0.74;
 /** Aire que queda entre dos hebras apoyadas. */
 const AIR = 0.02;
 
+/**
+ * Una cuerda gruesa engorda de a poco, lo que da GROWTH por paso, y solo mientras las hebras se hagan lugar: a menos de
+ * GROWTH_SLACK de apoyarse, y sin estirarse. Exigirle todo el grosor de golpe a un enlace apretado la arruga.
+ */
+const GROWTH = 0.02, GROWTH_SLACK = 0.02;
+/** Lo que cede de más cuando no entra: justo en el límite, quedaría temblando. */
+const ROOM = 0.1;
+/**
+ * Largo del lado más largo, que en una cuerda holgada no pasa de 1,03. Con menos de SLACK_EDGE puede engordar. Con más
+ * de TIGHT_EDGE no le alcanza el largo para ese grosor, y cede: si no, se sigue estirando hasta arrugarse en puntas.
+ * Con más de STRAINED_EDGE, y ya fina o en la mano, la que la estira es la repulsión o la mano, y ceden ellas.
+ */
+const SLACK_EDGE = 1.04, TIGHT_EDGE = 1.06, STRAINED_EDGE = 1.1;
+/** Lo que se aflojan la repulsión y la mano en cada paso, y lo que se recupera después. */
+const EASING = 0.98, RECOVERY = 1.001;
+
 /** Vueltas para acomodar el movimiento de un vértice a todos sus apoyos. */
 const PROJECTION_PASSES = 6;
 
@@ -136,6 +152,13 @@ export class Relaxer {
         this.lastMovement = Infinity;
         /** Distancia mínima entre lados no vecinos antes del último paso, hasta GUARD_RANGE + el apoyo. */
         this.clearance = Infinity;
+        /** Si en el último paso la cuerda engordó: todavía no terminó de acomodarse. */
+        this.growing = false;
+        /** A cuánta distancia se apoyan hoy las hebras, y a cuánta se apoyarían con todo el grosor que entra. */
+        this._rest = CLEARANCE;
+        this._fullRest = CLEARANCE;
+        /** La parte de la repulsión y del tirón que la cuerda aguanta sin estirarse, 0..1. */
+        this._bearable = 1;
         this.diameter = 0;
 
         const n = knot.vertexCount;
@@ -155,15 +178,25 @@ export class Relaxer {
         this._grip = new Float64Array(n);
     }
 
-    /** Grosor de la cuerda, en lados: sus hebras se apoyan en lugar de meterse una en la otra. */
+    /**
+     * Grosor de la cuerda, en lados: sus hebras se apoyan en lugar de meterse una en la otra. Llega a él de a poco, y
+     * si no entra, se queda en lo que entra.
+     */
     get diameter() {
         return this._diameter;
     }
 
     /** @param {number} value */
     set diameter(value) {
+        if (value === this._diameter) return;
         this._diameter = value;
-        this._rest = Math.max(CLEARANCE, value + AIR);
+        this._fullRest = Math.max(CLEARANCE, value + AIR);
+        this._setRest(Math.min(this._rest, this._fullRest));
+    }
+
+    /** @param {number} rest — a cuánta distancia se apoyan dos hebras */
+    _setRest(rest) {
+        this._rest = rest;
         /**
          * Hasta cuántos lados más allá, un tramo está cerca de otro solo por ser su continuación: la media vuelta
          * más cerrada que puede dar una cuerda de ese grosor. Entre dos lados que están a g hay g − 1: de ahí el 1. Sin
@@ -172,10 +205,11 @@ export class Relaxer {
         this._bend = Math.floor(Math.PI / 2 * this._rest) + 1;
     }
 
-    /** Olvida la inercia: el próximo paso arranca en reposo. */
+    /** Olvida la inercia: el próximo paso arranca en reposo. También vuelve a probar si entra todo el grosor. */
     rest() {
         this._velocity.fill(0);
         this.lastMovement = Infinity;
+        this._fullRest = Math.max(CLEARANCE, this._diameter + AIR);
     }
 
     /**
@@ -192,7 +226,7 @@ export class Relaxer {
         this._force.fill(0);
         this._addElasticity();
         if (this.repulsion) {
-            const strength = this.repulsionStrength * REPULSION_STRENGTH[this.repulsion];
+            const strength = this._bearable * this.repulsionStrength * REPULSION_STRENGTH[this.repulsion];
             this._addRepulsion(strength, this.repulsion === Repulsion.NEAR);
         }
         if (this.shake > 0) this._addShake();
@@ -287,7 +321,7 @@ export class Relaxer {
         const {start, count} = components[componentOf[vertex]];
         const pull = target.map((v, c) => PULL_STRENGTH * (v - p[3 * vertex + c]));
         const size = Math.hypot(...pull);
-        const scale = size > MAX_PULL ? MAX_PULL / size : 1;
+        const scale = this._bearable * (size > MAX_PULL ? MAX_PULL / size : 1);
         const reach = Math.min(PULL_SPREAD, (count - 1) >> 1);
         for (let k = -reach; k <= reach; k++) {
             const i = start + (vertex - start + k + count) % count;
@@ -312,7 +346,8 @@ export class Relaxer {
             for (let c = 0; c < 3; c++) m[a + c] = (p[a + c] + p[b + c]) / 2;
             half[i] = Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]) / 2;
         }
-        let clearance = range;
+        const longest = 2 * half.reduce((most, v) => Math.max(most, v), 0);
+        let clearance = range, apart = Infinity;
         for (let i = 0; i < n; i++) {
             const i2 = next[i], {start, count} = components[componentOf[i]];
             const x = m[3 * i], y = m[3 * i + 1], z = m[3 * i + 2], reach = half[i] + range;
@@ -328,6 +363,7 @@ export class Relaxer {
                 const rest = isBend ? CLEARANCE : thick;
                 if (d < rest + CONTACT_MARGIN && d > 0) this._addContact({i, i2, j, j2, d, rest});
                 if (d < clearance) clearance = d;
+                if (!isBend && d < apart) apart = d;
                 if (d >= GUARD_RANGE + rest) continue;
                 this._addLimit(i, d, rest, -1);
                 this._addLimit(i2, d, rest, -1);
@@ -336,6 +372,29 @@ export class Relaxer {
             }
         }
         this.clearance = clearance;
+        if (this.maxEdge < Infinity) this._fit(apart, longest);
+    }
+
+    /**
+     * Acerca el grosor y la repulsión a lo pedido, o los achica si la cuerda no los aguanta.
+     * @param {number} apart — distancia mínima entre dos lados que no son de la misma vuelta
+     * @param {number} longest — el lado más largo
+     */
+    _fit(apart, longest) {
+        const isThick = this._rest > CLEARANCE;
+        this.growing = false;
+        // Con la cuerda en la mano, la que la estira es la mano: si cediera, las hebras se meterían una en la otra
+        if (isThick && !this.pull && (longest > TIGHT_EDGE || this._rest > this._fullRest)) {
+            this._setRest(Math.max(CLEARANCE, this._rest - GROWTH));
+            // Lo recuerda: si no, engordaría y cedería sin parar. Pero un pulso o una sacudida la estiran solo un rato
+            const steady = !this.wave && this.shake === 0;
+            if (steady && longest > TIGHT_EDGE) this._fullRest = Math.max(CLEARANCE, this._rest - ROOM);
+        } else if (this._rest < this._fullRest && apart >= this._rest - GROWTH_SLACK && longest < SLACK_EDGE) {
+            this._setRest(Math.min(this._fullRest, this._rest + GROWTH));
+            this.growing = true;
+        }
+        if ((!isThick || this.pull) && longest > STRAINED_EDGE) this._bearable *= EASING;
+        else if (longest < SLACK_EDGE) this._bearable = Math.min(1, this._bearable * RECOVERY);
     }
 
     /**

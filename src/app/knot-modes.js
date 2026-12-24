@@ -242,7 +242,8 @@ export class Relaxation {
         for (let k = 0; k < maxSteps && this._simulates(running); k++) {
             relaxer.step();
             this.steps++;
-            if (relaxer.pull === null && !moved && relaxer.lastMovement < SETTLED_MOVEMENT) this._settled = true;
+            const still = relaxer.lastMovement < SETTLED_MOVEMENT && !relaxer.growing;
+            if (relaxer.pull === null && !moved && still) this._settled = true;
             if (now() >= deadline) break;
         }
         // Mientras se arrastra, recentrar movería la cuerda bajo el puntero

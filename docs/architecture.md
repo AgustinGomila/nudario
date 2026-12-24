@@ -42,6 +42,11 @@ garantía viene del límite, no de las fuerzas:
 - Otro tope igual, a una distancia mayor, le da cuerpo a la cuerda: las hebras se apoyan en lugar de atravesarse a la
   vista. Sigue al grosor elegido (`Relaxer.diameter`). Con una cuerda gruesa, los lados que siguen en la misma vuelta
   quedan más cerca que eso sin estar apoyados: a esos no se los separa.
+- Una cuerda gruesa, o una cinta ancha, no toma todo su grosor de golpe: engorda de a poco mientras las hebras se hacen
+  lugar (`Relaxer._fit`). Si no le alcanza el largo, sus lados se estiran, y de ahí sale la falla que tenían la cadena
+  brunniana y otros enlaces: se arrugaban en puntas que no se calmaban nunca. Por eso, cuando un lado pasa de 1,06 la
+  cuerda cede grosor, y si ya es fina, cede la repulsión. La cinta se dibuja igual con el ancho elegido: donde no entra,
+  se mete un poco en la de al lado.
 - En pausa solo se mueve lo que se tira. Si ahí se engrosa la cuerda, las hebras que ya estaban cerca quedan metidas una
   en la otra hasta que se tire de ella o se siga relajando.
 
