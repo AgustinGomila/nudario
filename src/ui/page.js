@@ -40,6 +40,15 @@ export const ElementId = Object.freeze({
     TOUR_PREVIOUS: 'tour-previous',
     TOUR_NEXT: 'tour-next',
     TOUR_CLOSE: 'tour-close',
+    UNKNOTTING_OPEN: 'unknotting-open',
+    UNKNOTTING: 'unknotting',
+    UNKNOTTING_COUNT: 'unknotting-count',
+    UNKNOTTING_TEXT: 'unknotting-text',
+    UNKNOTTING_LEVELS: 'unknotting-levels',
+    UNKNOTTING_MORE: 'unknotting-more',
+    UNKNOTTING_AGAIN: 'unknotting-again',
+    UNKNOTTING_NEXT: 'unknotting-next',
+    UNKNOTTING_CLOSE: 'unknotting-close',
     OVERLAY: 'overlay',
     OVERLAY_BODY: 'overlay-body',
     OVERLAY_APART: 'overlay-apart',
@@ -252,7 +261,7 @@ export const OptionGroup = Object.freeze({
 
 /** @enum {string} — clases que pone el código */
 export const CssClass = Object.freeze({
-    CROSSING_BUTTON: 'crossing-button', SHAPE_CHART: 'shape-chart', SHAPE_VALUE: 'shape-value',
+    CROSSING_BUTTON: 'crossing-button', LEVEL: 'level-chip', SHAPE_CHART: 'shape-chart', SHAPE_VALUE: 'shape-value',
     SHAPE_LINE: 'shape-line', SHAPE_DOT: 'shape-dot', SHAPE_FLOOR: 'shape-floor', SHAPE_POINTER: 'shape-pointer',
     CARD: 'card', CARDS: 'cards', CHIP: 'chip', COLLAPSED: 'is-collapsed', MOVE: 'move', HINT: 'hint', SCROLL: 'scroll',
     MATRIX: 'matrix', VIEWS: 'views', EQUATION: 'equation', RESULT: 'result', ARC: 'arc', CROSSING: 'crossing',

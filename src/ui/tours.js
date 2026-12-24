@@ -16,13 +16,14 @@ import {ElementId, OverlayPage, Topic} from './page.js';
  */
 
 /**
+ * Un paso; sin `options`, con la repulsión cercana y en movimiento.
  * @param {string} knot
  * @param {string} topic
  * @param {string[]} [layers]
  * @param {{repulsion?: string, relaxing?: boolean}} [options]
  * @returns {Readonly<TourStep>}
  */
-const step = (knot, topic, layers = [], {repulsion = Repulsion.NEAR, relaxing = true} = {}) =>
+export const step = (knot, topic, layers = [], {repulsion = Repulsion.NEAR, relaxing = true} = {}) =>
     Object.freeze({knot, topic, layers: Object.freeze(layers), repulsion, relaxing});
 
 /** @enum {string} */

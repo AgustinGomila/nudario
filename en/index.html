@@ -193,6 +193,20 @@
             <button class="primary" id="tour-next" type="button">Next</button>
         </div>
     </section>
+    <section aria-labelledby="unknotting-title" class="guide" hidden id="unknotting">
+        <header>
+            <h2 id="unknotting-title">Unknot it</h2>
+            <span id="unknotting-count"></span>
+            <button aria-label="Close the challenge" id="unknotting-close" type="button">×</button>
+        </header>
+        <p aria-live="polite" id="unknotting-text"></p>
+        <div aria-label="Knots in the challenge" class="levels" id="unknotting-levels" role="group"></div>
+        <div class="actions">
+            <a href="teoria.html" id="unknotting-more">In the theory</a>
+            <button id="unknotting-again" type="button">Try again</button>
+            <button class="primary" id="unknotting-next" type="button">Next knot</button>
+        </div>
+    </section>
     <footer>
         <p class="status"><span id="phase"></span> · <span id="steps"></span></p>
         <div aria-label="Simulation" class="toolbar" role="toolbar">
@@ -216,6 +230,10 @@
         <div class="catalog" id="catalog"></div>
         <h3>Tours</h3>
         <div class="tours" id="tours"></div>
+        <h3>Challenge</h3>
+        <div class="tours">
+            <button id="unknotting-open" type="button">Unknot with few changes</button>
+        </div>
         <h3>More knots</h3>
         <p class="more"><a href="enciclopedia.html">See the catalog</a></p>
         <p class="more"><a href="nudos-practicos.html">Practical knots: which ones hold and which ones slip</a></p>

@@ -407,6 +407,16 @@ el dibujo no cambia, y alcanza con buscar de nuevo los cruces para comprobar que
   menos.
 - `entry.changes` dice de qué nudo salió: «Reiniciar» vuelve a ese.
 
+### El desafío de desanudar
+
+`core/games/unknotting.js` tiene los niveles, con su número de desanudado, y dice cómo va cada intento. `UnknottingCard`
+es el cartel. No lleva la cuenta: sale de `entry.changes`, así «Reiniciar» también empieza el nivel de nuevo.
+
+- Un nivel se muestra como un paso de un recorrido, y al terminar las opciones vuelven igual. Uno cierra al otro.
+- El mínimo recién se dice al alcanzarlo. En el navegador quedan los niveles resueltos con el mínimo.
+- Para sumar un nivel hace falta saber su mínimo: si es 1, alcanza con que la prueba llegue; si no, hay que tener con
+  qué respaldarlo, como la fórmula de los tóricos.
+
 ## El gráfico de la forma
 
 `ShapeCharts` muestra dos medidas de la cuerda mientras se relaja. Cada una va en su gráfico, con su mínimo como piso.

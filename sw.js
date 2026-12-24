@@ -38,6 +38,7 @@ const FILES = [
     'src/core/dynamics/relaxer.js',
     'src/core/dynamics/untangler.js',
     'src/core/games/knotting-game.js',
+    'src/core/games/unknotting.js',
     'src/core/geometry/average-crossings.js',
     'src/core/geometry/curvature.js',
     'src/core/geometry/curves.js',
@@ -153,6 +154,7 @@ const FILES = [
     'src/ui/topic-tabs.js',
     'src/ui/tour-guide.js',
     'src/ui/tours.js',
+    'src/ui/unknotting-card.js',
     'src/ui/view-options.js',
     'src/ui/welcome.js',
 ];

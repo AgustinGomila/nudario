@@ -200,6 +200,20 @@
             <button class="primary" id="tour-next" type="button">Siguiente</button>
         </div>
     </section>
+    <section aria-labelledby="unknotting-title" class="guide" hidden id="unknotting">
+        <header>
+            <h2 id="unknotting-title">Desanudar</h2>
+            <span id="unknotting-count"></span>
+            <button aria-label="Cerrar el desafío" id="unknotting-close" type="button">×</button>
+        </header>
+        <p aria-live="polite" id="unknotting-text"></p>
+        <div aria-label="Nudos del desafío" class="levels" id="unknotting-levels" role="group"></div>
+        <div class="actions">
+            <a href="teoria.html" id="unknotting-more">En la teoría</a>
+            <button id="unknotting-again" type="button">Otra vez</button>
+            <button class="primary" id="unknotting-next" type="button">Siguiente nudo</button>
+        </div>
+    </section>
     <footer>
         <p class="status"><span id="phase"></span> · <span id="steps"></span></p>
         <div aria-label="Simulación" class="toolbar" role="toolbar">
@@ -223,6 +237,10 @@
         <div class="catalog" id="catalog"></div>
         <h3>Recorridos</h3>
         <div class="tours" id="tours"></div>
+        <h3>Desafío</h3>
+        <div class="tours">
+            <button id="unknotting-open" type="button">Desanudar con pocos cambios</button>
+        </div>
         <h3>Más nudos</h3>
         <p class="more"><a href="enciclopedia.html">Ver el catálogo</a></p>
         <p class="more"><a href="nudos-practicos.html">Nudos prácticos: cuáles aguantan y cuáles se corren</a></p>

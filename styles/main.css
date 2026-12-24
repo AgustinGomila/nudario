@@ -410,7 +410,7 @@ h1, h2, p, dl, dd, fieldset, figure {
     cursor: pointer;
 }
 
-#tour-count {
+.guide header span {
     color: var(--muted);
     font-size: 13px;
     white-space: nowrap;
@@ -420,6 +420,39 @@ h1, h2, p, dl, dd, fieldset, figure {
 #tour-text {
     min-height: 3lh;
     margin-top: 6px;
+}
+
+#unknotting-text {
+    min-height: 2lh;
+    margin-top: 6px;
+}
+
+.levels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.level-chip {
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.level-chip:hover {
+    border-color: var(--accent);
+}
+
+.level-chip[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--panel);
 }
 
 .guide ol {
@@ -1446,6 +1479,23 @@ dl + .actions {
 
     #tour-text {
         min-height: 5lh;
+    }
+
+    #unknotting-text {
+        min-height: 3lh;
+    }
+
+    /* En una fila, para dejarle lugar al nudo; el margen es para que no se corte el contorno del foco */
+    .levels {
+        flex-wrap: nowrap;
+        margin: 4px -4px 0;
+        padding: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .level-chip {
+        flex: none;
     }
 
     .grip {

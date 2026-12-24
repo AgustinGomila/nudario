@@ -16,12 +16,13 @@ import {ExportDialog} from '../ui/export-dialog.js';
 import {FloatingLabels} from '../ui/floating-labels.js';
 import {knotText} from '../ui/knot-text.js';
 import {PageOverlay} from '../ui/page-overlay.js';
-import {CssClass, ElementId, findElement} from '../ui/page.js';
+import {CssClass, ElementId, findElement, Topic} from '../ui/page.js';
 import {savedSettings} from '../ui/settings.js';
 import {STRINGS} from '../ui/strings.js';
 import {chooseTheme, paintBar, readTheme, watchTheme} from '../ui/theme.js';
 import {TourGuide} from '../ui/tour-guide.js';
-import {TourId} from '../ui/tours.js';
+import {step as tourStep, TourId} from '../ui/tours.js';
+import {UnknottingCard} from '../ui/unknotting-card.js';
 import {Welcome} from '../ui/welcome.js';
 import {FourSurface} from './four-surface.js';
 import {Phase} from './knot-modes.js';
@@ -107,11 +108,18 @@ export class App {
             isOpen: () => this.overlay.isOpen,
         });
         this.tour = new TourGuide(document, {
-            onStep: (step, fresh) => this._showStep(step, fresh),
-            onEnd: () => {
-                this.panel.restore();
-                this.panel.collapse(false);
+            onStep: (step, fresh) => {
+                this.unknotting.end();
+                this._showStep(step, fresh);
             },
+            onEnd: () => this._restoreOptions(),
+        });
+        this.unknotting = new UnknottingCard(document, {
+            onLevel: (id) => {
+                this.tour.end();
+                this._showStep(tourStep(id, Topic.DIAGRAMS, [ElementId.CHANGE_CROSSINGS]), true);
+            },
+            onEnd: () => this._restoreOptions(),
         });
         this.welcome = new Welcome(document, {
             onTour: () => this.tour.start(TourId.TREFOIL), onClose: () => this.panel.collapse(false),
@@ -152,6 +160,7 @@ export class App {
         this.panel.restartShape(this.session.shapeFloors);
         this.navigation.update();
         this.tour.knotChanged(id);
+        this.unknotting.knotChanged(this.session.entry);
     }
 
     /** El nudo pasó a ser otro sin cargarlo: se cambió un cruce, o ahora se sabe mejor cuál es. */
@@ -169,6 +178,7 @@ export class App {
         panel.showEntry(entry);
         this.navigation.update();
         this.tour.knotChanged(entry.id);
+        this.unknotting.knotChanged(entry);
     }
 
     /** Los botones de los cruces, en las paredes que se ven bien. */
@@ -188,8 +198,14 @@ export class App {
         this._notice = changed ? null : {text: STRINGS.changed.refused, until: performance.now() + NOTICE_MS};
     }
 
+    /** Terminó un recorrido o el desafío. */
+    _restoreOptions() {
+        this.panel.restore();
+        this.panel.collapse(false);
+    }
+
     /**
-     * Un paso de un recorrido. Si sigue con el mismo nudo, conserva su forma.
+     * Un paso de un recorrido, o un nivel del desafío. Si sigue con el mismo nudo, conserva su forma.
      * @param {import('../ui/tours.js').TourStep} step
      * @param {boolean} fresh — cargarlo aunque sea el mismo
      */

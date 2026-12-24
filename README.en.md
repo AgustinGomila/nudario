@@ -47,6 +47,7 @@ screen and works offline.
   Its strength and the inertia of the rope can be changed, and the rope can be shaken too.
 - Three walls behind the knot, one per axis, with the flat diagram seen from each one and its number of crossings.
 - Changing crossings on the walls: one strand passes through the other, and the app says which knot is left.
+- A challenge: unknotting ten knots with the fewest changes.
 - A live chart of how it settles: the average crossings and the total curvature, with their theoretical minimum.
 - The rope colored by how much it bends, as beads and sticks, or with arrows that show its orientation.
 - Coloring of the diagrams with three colors, to see why the trefoil cannot be undone.

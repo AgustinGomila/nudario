@@ -260,6 +260,21 @@ export const SPANISH = Object.freeze({
     tourStep: (step, total) => `${step} de ${total}`,
     tourNext: 'Siguiente',
     tourEnd: 'Terminar',
+    /** El desafío de desanudar. `progress`: por Progress (core/games/unknotting.js), según los cambios hechos. */
+    unknotting: Object.freeze({
+        count: (count) => plural(count, 'cambio', 'cambios'),
+        level: (symbol, solved) => (solved ? `${symbol} ✓` : symbol),
+        levelLabel: (name, solved) => (solved ? `${name}, resuelto` : name),
+        progress: Object.freeze({
+            start: () => 'Tocá un cruce: la hebra de arriba pasa abajo. ¿Con cuántos cambios, como mínimo, queda un '
+                + 'círculo?',
+            knotted: () => 'Todavía está anudado. No todos los cruces sirven: algunos lo enredan más.',
+            minimum: (count) => `¡Quedó un círculo! Fue con ${plural(count, 'cambio', 'cambios')}, y con menos no se `
+                + 'puede.',
+            more: (count) => `¡Quedó un círculo! Fue con ${plural(count, 'cambio', 'cambios')}, pero se puede con `
+                + 'menos.',
+        }),
+    }),
     turnOff: (name) => `Apagar: ${name}`,
     /** Por OverlayPage: el nombre de la página, para quien no la ve. */
     overlay: Object.freeze({

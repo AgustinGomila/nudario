@@ -887,6 +887,18 @@
     ]
   },
   {
+    "seccion": "cambiar",
+    "comienzo": "En el 7₁ y en",
+    "huella": "7f8814738928",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/Unknotting_number",
+      "src/core/games/unknotting.js",
+      "tests/unknotting.test.js: con menos no se puede: ninguno es el círculo, y los de más de uno son tóricos",
+      "razón: fórmula (p − 1)(q − 1)/2 con T(2,7) y T(3,4); que algunos cambios dejan el mismo nudo u otro con más cruces se midió jugando"
+    ]
+  },
+  {
     "seccion": "clasificar",
     "comienzo": "Las tablas ordenan los nudos",
     "huella": "f636c7b05468",

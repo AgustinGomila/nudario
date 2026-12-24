@@ -227,6 +227,20 @@ export const ENGLISH = Object.freeze({
     tourStep: (step, total) => `${step} of ${total}`,
     tourNext: 'Next',
     tourEnd: 'Finish',
+    unknotting: Object.freeze({
+        count: (count) => plural(count, 'change', 'changes'),
+        level: (symbol, solved) => (solved ? `${symbol} ✓` : symbol),
+        levelLabel: (name, solved) => (solved ? `${name}, solved` : name),
+        progress: Object.freeze({
+            start: () => 'Tap a crossing: the strand on top goes underneath. What is the smallest number of changes '
+                + 'that leaves a circle?',
+            knotted: () => 'It is still knotted. Not every crossing helps: some tangle it further.',
+            minimum: (count) => `It is a circle! It took ${plural(count, 'change', 'changes')}, and it cannot be done `
+                + 'with fewer.',
+            more: (count) => `It is a circle! It took ${plural(count, 'change', 'changes')}, but it can be done with `
+                + 'fewer.',
+        }),
+    }),
     turnOff: (name) => `Turn off: ${name}`,
     overlay: Object.freeze({
         enciclopedia: 'Catalog of knots and links', 'nudos-practicos': 'Practical knots',
