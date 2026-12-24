@@ -110,9 +110,13 @@ export class Rope {
         this._holdEnds();
         this._contacts.rub(this._hold);
         for (let i = 0; i < count; i++) {
-            const a = 3 * i, speed = Math.hypot(v[a], v[a + 1], v[a + 2]);
-            const scale = speed > MAX_SPEED ? MAX_SPEED / speed : 1;
-            for (let c = a; c < a + 3; c++) p[c] += TIME_STEP * (v[c] *= scale);
+            const a = 3 * i, x = v[a], y = v[a + 1], z = v[a + 2];
+            // Casi nunca hace falta: con el cuadrado alcanza para saberlo
+            if (x * x + y * y + z * z > MAX_SPEED * MAX_SPEED) {
+                const scale = Math.min(1, MAX_SPEED / Math.hypot(x, y, z));
+                for (let c = a; c < a + 3; c++) v[c] *= scale;
+            }
+            for (let c = a; c < a + 3; c++) p[c] += TIME_STEP * v[c];
         }
         if (this.twists) this._turnMarks();
     }

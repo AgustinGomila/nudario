@@ -26,6 +26,11 @@ const ROLLING = 0.05;
 /** Seno al cuadrado del ángulo entre dos lados, por debajo del cual se toman por paralelos. */
 const PARALLEL = 1e-9;
 const SLOWEST_ROLL = 1e-9;
+/**
+ * Holgura al comparar cuadrados, que se calculan más rápido que una distancia. Lo que queda cerca del límite se mide
+ * con la distancia: así el resultado es exactamente el mismo.
+ */
+const SLACK = 1 + 1e-9;
 
 /** Al intervalo 0..1. @param {number} v */
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -46,6 +51,8 @@ const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
  * @property {number} rollLimit — ídem, para frenar el giro
  * @property {number} rolled — lo que ya se usó de `rollLimit` en este paso
  * @property {number} depth — cuánto se meten
+ * @property {number[]} alongI — dirección del lado `i`, unitaria
+ * @property {number[]} alongJ — ídem, la de `j`; en el poste, cero
  * @property {number[]} other — hacia donde va la superficie de `j` si gira
  * @property {number} spinI — cuánto mueve la superficie el giro de `i`, sobre `first`
  * @property {number} spinJ1 — ídem, el de `j`
@@ -141,6 +148,7 @@ export class Contacts {
         return this._contacts[this._count++] ??= {
             i: 0, j: 0, a: 0, b: 0, s: 0, t: 0, limit: 0, rollLimit: 0, rolled: 0, depth: 0,
             normal: [0, 0, 0], first: [0, 0, 0], second: [0, 0, 0], other: [0, 0, 0],
+            alongI: [0, 0, 0], alongJ: [0, 0, 0],
             spinI: 0, spinJ1: 0, spinJ2: 0, impulse1: 0, impulse2: 0, inv11: 0, inv12: 0, inv22: 0,
         };
     }
@@ -153,7 +161,13 @@ export class Contacts {
             const ux = p[a + 3] - p[a], uy = p[a + 4] - p[a + 1], uz = p[a + 5] - p[a + 2];
             const wx = p[b + 3] - p[b], wy = p[b + 4] - p[b + 1], wz = p[b + 5] - p[b + 2];
             const rx = p[a] - p[b], ry = p[a + 1] - p[b + 1], rz = p[a + 2] - p[b + 2];
-            const uu = ux * ux + uy * uy + uz * uz, ww = wx * wx + wy * wy + wz * wz, uw = ux * wx + uy * wy + uz * wz;
+            const uu = ux * ux + uy * uy + uz * uz, ww = wx * wx + wy * wy + wz * wz;
+            // Entre los puntos medios, por 2. Un lado mide a lo sumo (1 + su cuadrado) / 2: si ni así llegan, no hay
+            // contacto
+            const mx = 2 * rx + ux - wx, my = 2 * ry + uy - wy, mz = 2 * rz + uz - wz;
+            const reach = 2 * ROPE_DIAMETER + 1 + (uu + ww) / 2;
+            if (mx * mx + my * my + mz * mz > SLACK * reach * reach) continue;
+            const uw = ux * wx + uy * wy + uz * wz;
             const ur = ux * rx + uy * ry + uz * rz, wr = wx * rx + wy * ry + wz * rz, det = uu * ww - uw * uw;
             // Si son paralelos cualquier punto sirve: el del medio no salta de una punta a la otra
             let s = det > PARALLEL ? clamp01((uw * wr - ur * ww) / det) : 0.5, t = (uw * s + wr) / ww;
@@ -162,6 +176,7 @@ export class Contacts {
                 s = clamp01((uw * t - ur) / uu);
             }
             const x = rx + s * ux - t * wx, y = ry + s * uy - t * wy, z = rz + s * uz - t * wz;
+            if (x * x + y * y + z * z > SLACK * ROPE_DIAMETER * ROPE_DIAMETER) continue;
             const distance = Math.hypot(x, y, z);
             if (distance >= ROPE_DIAMETER || distance === 0) continue;
             const contact = this._nextContact(), {normal} = contact;
@@ -193,7 +208,9 @@ export class Contacts {
     _pushPost(dt) {
         const {count, positions: p} = this._rope, rest = this._post + ROPE_RADIUS;
         for (let i = 0; i < count; i++) {
-            const x = p[3 * i], y = p[3 * i + 1], distance = Math.hypot(x, y);
+            const x = p[3 * i], y = p[3 * i + 1];
+            if (x * x + y * y > SLACK * rest * rest) continue;
+            const distance = Math.hypot(x, y);
             if (distance < rest && distance > 0) this._pushFixed(i, rest - distance, x / distance, y / distance, 0, dt);
         }
     }
@@ -268,7 +285,7 @@ export class Contacts {
      */
     _prepare(contact, mobility) {
         const {normal: n, first, second, other, i, j} = contact, spins = this._rope.twists;
-        this._surfaceDirection(i, n, first);
+        this._surfaceDirection(i, n, contact.alongI, first);
         const length = Math.hypot(first[0], first[1], first[2]) || 1;
         for (let c = 0; c < 3; c++) first[c] /= length;
         second[0] = n[1] * first[2] - n[2] * first[1];
@@ -277,10 +294,10 @@ export class Contacts {
         contact.spinI = length;
         contact.spinJ1 = contact.spinJ2 = 0;
         if (j >= 0) {
-            this._surfaceDirection(j, n, other);
+            this._surfaceDirection(j, n, contact.alongJ, other);
             contact.spinJ1 = other[0] * first[0] + other[1] * first[1] + other[2] * first[2];
             contact.spinJ2 = other[0] * second[0] + other[1] * second[1] + other[2] * second[2];
-        }
+        } else contact.alongJ.fill(0);
         const {spinI, spinJ1, spinJ2} = contact, h = spins ? ROPE_RADIUS * ROPE_RADIUS / SPIN_INERTIA : 0;
         const k11 = mobility + h * (spinI * spinI + spinJ1 * spinJ1), k22 = mobility + h * spinJ2 * spinJ2;
         const k12 = h * spinJ1 * spinJ2, det = k11 * k22 - k12 * k12;
@@ -293,11 +310,15 @@ export class Contacts {
      * Tangente del lado × normal: hacia dónde va la superficie cuando el lado gira.
      * @param {number} edge
      * @param {number[]} n — normal
+     * @param {number[]} along — recibe la dirección del lado
      * @param {number[]} out
      */
-    _surfaceDirection(edge, n, out) {
+    _surfaceDirection(edge, n, along, out) {
         const p = this._rope.positions, a = 3 * edge;
         const x = p[a + 3] - p[a], y = p[a + 4] - p[a + 1], z = p[a + 5] - p[a + 2], length = Math.hypot(x, y, z);
+        along[0] = x / length;
+        along[1] = y / length;
+        along[2] = z / length;
         out[0] = (y * n[2] - z * n[1]) / length;
         out[1] = (z * n[0] - x * n[2]) / length;
         out[2] = (x * n[1] - y * n[0]) / length;
@@ -324,10 +345,12 @@ export class Contacts {
         }
         let total1 = contact.impulse1 - contact.inv11 * slip1 - contact.inv12 * slip2;
         let total2 = contact.impulse2 - contact.inv12 * slip1 - contact.inv22 * slip2;
-        const size = Math.hypot(total1, total2);
-        if (size > contact.limit) {
-            total1 *= contact.limit / size;
-            total2 *= contact.limit / size;
+        if (SLACK * (total1 * total1 + total2 * total2) > contact.limit * contact.limit) {
+            const size = Math.hypot(total1, total2);
+            if (size > contact.limit) {
+                total1 *= contact.limit / size;
+                total2 *= contact.limit / size;
+            }
         }
         const given1 = total1 - contact.impulse1, given2 = total2 - contact.impulse2;
         contact.impulse1 = total1;
@@ -348,8 +371,8 @@ export class Contacts {
 
     /** Frena el giro de un lado respecto del otro, o del poste. @param {Contact} contact */
     _slowRolling(contact) {
-        const {spins: w} = this._rope, {i, j} = contact;
-        const [ax, ay, az] = this._rope.direction(i), [bx, by, bz] = j >= 0 ? this._rope.direction(j) : [0, 0, 0];
+        const {spins: w} = this._rope, {i, j, alongI, alongJ} = contact;
+        const ax = alongI[0], ay = alongI[1], az = alongI[2], bx = alongJ[0], by = alongJ[1], bz = alongJ[2];
         const wi = w[i], wj = j >= 0 ? w[j] : 0, x = wi * ax - wj * bx, y = wi * ay - wj * by, z = wi * az - wj * bz;
         const speed = Math.hypot(x, y, z);
         if (speed < SLOWEST_ROLL) return;
