@@ -6,24 +6,20 @@ export const pagina = 'en/index.html';
 export const conBienvenida = true;
 
 export default async (p) => {
-    const hasta = async (condicion, texto) => {
-        for (let k = 0; k < 300 && !condicion(); k++) await new Promise((r) => setTimeout(r, 30));
-        p.exigir(condicion(), texto);
-    };
     p.exigir(p.$('knot-name').textContent === 'Trefoil', 'el nudo se llama en inglés');
     await enCelular(p);
     const temas = p.$('topics');
     p.exigir(temas.scrollWidth <= temas.clientWidth, 'entran todos los temas');
 
     // Las páginas de adentro
-    const marco = () => p.$('overlay').querySelector('iframe:not([hidden])')?.contentDocument;
+    const marco = () => p.marcoAbierto?.contentDocument;
     document.querySelector('.topbar a[href="teoria.html"]').click();
-    await hasta(() => marco()?.querySelector('#theory-catalog td'), 'la teoría calcula sus tablas');
+    await p.hasta(() => marco()?.querySelector('#theory-catalog td'), 'la teoría calcula sus tablas');
     p.exigir(marco().documentElement.lang === 'en' && marco().getElementById('theory-linking').textContent
         .includes('Linking number'), 'la teoría, en inglés');
     p.$('overlay-close').click();
     document.querySelector('.topbar a[href="enciclopedia.html"]').click();
-    await hasta(() => marco()?.getElementById('encyclopedia-groups')?.textContent.includes('3 crossings'),
+    await p.hasta(() => marco()?.getElementById('encyclopedia-groups')?.textContent.includes('3 crossings'),
         'la enciclopedia, en inglés');
     p.$('overlay-close').click();
 
@@ -44,17 +40,17 @@ export default async (p) => {
     document.body.append(app);
     const idioma = () => app.contentDocument?.readyState === 'complete' && app.contentWindow.nudario
         && app.contentDocument.documentElement.lang;
-    await hasta(() => idioma() === 'en', 'carga en inglés');
+    await p.hasta(() => idioma() === 'en', 'carga en inglés');
     entraLaBarra();
     app.contentDocument.querySelector('#language-choice a[hreflang="es"]').click();
-    await hasta(() => idioma() === 'es', 'pasa al español');
+    await p.hasta(() => idioma() === 'es', 'pasa al español');
     entraLaBarra();
     p.exigir(app.contentWindow.location.hash === '#hopf' && localStorage.getItem('nudario-language') === 'es',
         'con el mismo nudo, y lo recuerda');
     app.contentDocument.querySelector('#language-choice a[hreflang="en"]').click();
-    await hasta(() => idioma() === 'en', 'y vuelve');
+    await p.hasta(() => idioma() === 'en', 'y vuelve');
     app.src = '../index.html#hopf';
-    await hasta(() => idioma() === 'en' && app.contentWindow.location.hash === '#hopf',
+    await p.hasta(() => idioma() === 'en' && app.contentWindow.location.hash === '#hopf',
         'elegido el inglés, la página en español pasa a él');
     app.remove();
 };

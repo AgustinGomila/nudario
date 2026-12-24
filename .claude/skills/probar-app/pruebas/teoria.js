@@ -1,12 +1,6 @@
 /** Página de teoría: figuras, tablas y coloreo a mano, en pantalla ancha y de celular. */
 export default async (p) => {
-    const marco = document.createElement('iframe');
-    marco.style.cssText = 'position: fixed; inset: 0; z-index: 9; width: 100%; height: 100%; border: 0';
-    document.body.append(marco);
-    await new Promise((listo) => {
-        marco.onload = listo;
-        marco.src = 'teoria.html';
-    });
+    const marco = await p.abrirPagina('teoria.html');
     const doc = marco.contentDocument, $ = (id) => doc.getElementById(id);
     p.exigir($('theory-error').hidden, 'la página arma sus figuras');
     const filas = (id) => [...$(id).rows].map((fila) => [...fila.cells].map((celda) => celda.textContent).join(' | '));

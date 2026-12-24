@@ -1,16 +1,10 @@
 /** Atar un nudo práctico paso a paso: los pasos, volver, cambiar de nudo, saltear, y cargarlo al terminar. */
 export default async (p) => {
     const MAX_CUADROS = 4000, CUADROS_DEL_PASO = 440;
-    const marco = document.createElement('iframe');
-    marco.style.cssText = 'position: fixed; inset: 0; z-index: 9; width: 100%; height: 100%; border: 0';
-    document.body.append(marco);
     const salida = {};
-    let avanzar;
+    let avanzar, marco;
     for (const pagina of ['en/nudos-practicos.html', 'nudos-practicos.html']) {
-        await new Promise((listo) => {
-            marco.onload = listo;
-            marco.src = pagina;
-        });
+        marco = await p.abrirPagina(pagina, marco);
         avanzar = await p.detener(marco.contentWindow);
         const doc = marco.contentDocument, $ = (id) => doc.getElementById(`practical-${id}`);
         const elegir = (nudo) => doc.querySelector(`input[name="practical-knot"][value="${nudo}"]`).click();

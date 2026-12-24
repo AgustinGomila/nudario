@@ -1,19 +1,11 @@
 /** Nudos prácticos: cada nudo con la cuerda del comienzo, los controles, el celular, y la ventana sobre la app. */
 export default async (p) => {
-    const marco = document.createElement('iframe');
-    marco.style.cssText = 'position: fixed; inset: 0; z-index: 9; width: 100%; height: 100%; border: 0';
-    document.body.append(marco);
-    await new Promise((listo) => {
-        marco.onload = listo;
-        marco.src = 'nudos-practicos.html';
-    });
+    const marco = await p.abrirPagina('nudos-practicos.html');
     const doc = marco.contentDocument, $ = (id) => doc.getElementById(`practical-${id}`);
     p.exigir($('error').hidden, 'la página muestra el nudo');
     const estado = () => $('outcome').dataset.outcome;
-    const hasta = async (esperado, texto) => {
-        for (let k = 0; k < 400 && estado() !== esperado; k++) await new Promise((r) => setTimeout(r, 50));
-        p.exigir(estado() === esperado, `${texto}: ${esperado}, y está ${estado()}`);
-    };
+    const hasta = (esperado, texto) => p.hasta(() => estado() === esperado,
+        () => `${texto}: ${esperado}, y está ${estado()}`, 30_000);
     const mover = (id, valor) => {
         $(id).value = valor;
         $(id).dispatchEvent(new Event('input'));
@@ -60,9 +52,8 @@ export default async (p) => {
 
     // Desde la app: el enlace al nudo cerrado cierra la ventana y lo muestra
     document.querySelector('.topbar a[href="nudos-practicos.html"]').click();
-    const ventana = () => p.$('overlay').querySelector('iframe:not([hidden])')?.contentDocument;
-    const enlace = () => ventana()?.getElementById('practical-closed-link');
-    for (let k = 0; k < 200 && !enlace()?.textContent; k++) await new Promise((r) => setTimeout(r, 30));
+    const enlace = () => p.marcoAbierto?.contentDocument?.getElementById('practical-closed-link');
+    await p.hasta(() => enlace()?.textContent, 'se abre la ventana');
     p.exigir(location.hash === '#nudos-practicos', 'la dirección lo dice');
     enlace().click();
     p.exigir(!p.app.overlay.isOpen && location.hash === salida.cerrado, 'se ve el nudo cerrado en la app');

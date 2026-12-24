@@ -9,12 +9,17 @@
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 const FRAME_MS = 16;
 
-/** Espera a que se cumpla una condición; falla con su texto si no llega. */
-async function hasta(condicion, ms = 10_000) {
+/**
+ * Espera a que se cumpla una condición; falla si no llega.
+ * @param {function(): *} condicion
+ * @param {string|function(): string} [texto] — qué se esperaba; función: se arma al fallar, con lo que haya entonces
+ * @param {number} [ms]
+ */
+async function hasta(condicion, texto = String(condicion), ms = 15_000) {
     for (const fin = performance.now() + ms; performance.now() < fin; await esperar(30)) {
         if (condicion()) return;
     }
-    throw new Error(`no se cumplió en ${ms} ms: ${condicion}`);
+    throw new Error(`no se cumplió en ${ms} ms: ${typeof texto === 'function' ? texto() : texto}`);
 }
 
 /** FNV-1a de los bytes, en hexadecimal: compara estados y dibujos sin guardarlos. */
@@ -47,6 +52,32 @@ class Prueba {
 
     exigir(condicion, texto) {
         if (!condicion) throw new Error(`no se cumple: ${texto}`);
+    }
+
+    /** Para lo que no se puede avanzar con cuadros(n), como una página que carga: ver hasta(), arriba. */
+    hasta(condicion, texto, ms) {
+        return hasta(condicion, texto, ms);
+    }
+
+    /**
+     * Abre una página en un marco que tapa la app.
+     * @param {string} pagina
+     * @param {HTMLIFrameElement} [marco] — uno ya abierto, para cambiarle la página
+     * @returns {Promise<HTMLIFrameElement>} con la página cargada
+     */
+    async abrirPagina(pagina, marco = document.createElement('iframe')) {
+        marco.style.cssText = 'position: fixed; inset: 0; z-index: 9; width: 100%; height: 100%; border: 0';
+        if (!marco.isConnected) document.body.append(marco);
+        await new Promise((listo) => {
+            marco.onload = listo;
+            marco.src = pagina;
+        });
+        return marco;
+    }
+
+    /** El marco de la página abierta en la ventana sobre la app; null si no hay. */
+    get marcoAbierto() {
+        return this.$('overlay').querySelector('iframe:not([hidden])');
     }
 
     /** Carga un nudo del catálogo desde cero, como al tocar su tarjeta. */

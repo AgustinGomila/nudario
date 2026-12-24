@@ -1,12 +1,6 @@
 /** Catálogo: las categorías, los filtros, cada agrupación, una ficha abierta, el celular, y abrir uno en la app. */
 export default async (p) => {
-    const marco = document.createElement('iframe');
-    marco.style.cssText = 'position: fixed; inset: 0; z-index: 9; width: 100%; height: 100%; border: 0';
-    document.body.append(marco);
-    await new Promise((listo) => {
-        marco.onload = listo;
-        marco.src = 'enciclopedia.html';
-    });
+    const marco = await p.abrirPagina('enciclopedia.html');
     const doc = marco.contentDocument, $ = (id) => doc.getElementById(`encyclopedia-${id}`);
     p.exigir($('error').hidden, 'la página arma sus fichas');
     const pintada = (canvas) => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data
@@ -17,10 +11,8 @@ export default async (p) => {
     p.exigir(pintada($('detail-drawing')), 'una ficha abierta enseguida ya tiene su dibujo');
     $('detail-close').click();
     const todas = () => fichas().every((ficha) => pintada(ficha.querySelector('canvas')));
-    const dibujadas = async (donde) => {
-        for (let k = 0; k < 200 && !todas(); k++) await new Promise((r) => setTimeout(r, 50));
-        p.exigir(todas(), `todas tienen su dibujo: ${donde}`);
-    };
+    // Son cientos, y se dibujan de a poco: unos 10 s, y más con la máquina ocupada
+    const dibujadas = (donde) => p.hasta(todas, `todas tienen su dibujo: ${donde}`, 40_000);
     await dibujadas('nudos');
 
     const clasificar = (valor) => {

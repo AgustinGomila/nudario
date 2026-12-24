@@ -1,13 +1,7 @@
 /** El Prusik con cuerda resbalosa y mucha carga: lo frena la traba de abajo, y la mano lo vuelve a subir. */
 export default async (p) => {
     const MAX_CUADROS = 4000;
-    const marco = document.createElement('iframe');
-    marco.style.cssText = 'position: fixed; inset: 0; z-index: 9; width: 100%; height: 100%; border: 0';
-    document.body.append(marco);
-    await new Promise((listo) => {
-        marco.onload = listo;
-        marco.src = 'nudos-practicos.html';
-    });
+    const marco = await p.abrirPagina('nudos-practicos.html');
     const doc = marco.contentDocument, $ = (id) => doc.getElementById(`practical-${id}`), salida = {};
     const avanzar = await p.detener(marco.contentWindow);
     const hasta = (esperado) => {

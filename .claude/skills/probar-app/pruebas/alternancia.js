@@ -1,12 +1,6 @@
 /** Alternancia en la teoría: los dos nudos dibujados, con lo que dice de cada uno, y la sección a la vista. */
 export default async (p) => {
-    const marco = document.createElement('iframe');
-    marco.style.cssText = 'position: fixed; inset: 0; z-index: 9; width: 100%; height: 100%; border: 0';
-    document.body.append(marco);
-    await new Promise((listo) => {
-        marco.onload = listo;
-        marco.src = 'teoria.html';
-    });
+    const marco = await p.abrirPagina('teoria.html');
     const doc = marco.contentDocument, figura = doc.getElementById('theory-alternation');
     const textos = [...figura.querySelectorAll('figcaption')].map((e) => e.textContent);
     p.exigir(textos.length === 2 && textos[0].includes('siempre alterna'), 'el primero alterna, el segundo no');

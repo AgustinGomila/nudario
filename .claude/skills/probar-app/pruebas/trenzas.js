@@ -1,10 +1,9 @@
 /** El banco de trenzas de la teoría: agregar, invertir y sacar cruces, y ver la trenza cerrada en 3D. */
 export default async (p) => {
     document.querySelector('.topbar a[href="teoria.html"]').click();
-    const marco = () => p.$('overlay').querySelector('iframe:not([hidden])');
-    const $ = (id) => marco()?.contentDocument?.getElementById(`theory-braid-${id}`);
-    for (let k = 0; k < 200 && !$('result')?.textContent; k++) await new Promise((r) => setTimeout(r, 30));
-    const doc = marco().contentDocument, texto = () => $('result').textContent;
+    const $ = (id) => p.marcoAbierto?.contentDocument?.getElementById(`theory-braid-${id}`);
+    await p.hasta(() => $('result')?.textContent, 'carga');
+    const doc = p.marcoAbierto.contentDocument, texto = () => $('result').textContent;
     const boton = (letra) => [...$('letters').children].find((b) => b.textContent === letra);
     const cruces = () => [...$('board').querySelectorAll('.switch')];
     const salida = {comienzo: texto()};
@@ -31,7 +30,7 @@ export default async (p) => {
     p.exigir(boton('σ₁').disabled && cruces().length === 10, 'hasta diez cruces');
     salida.llena = texto();
     for (const ancho of ['360px', '']) {
-        marco().style.width = ancho;
+        p.marcoAbierto.style.width = ancho;
         const {scrollWidth, clientWidth} = doc.documentElement;
         p.exigir(scrollWidth <= clientWidth, `no se desborda con ${ancho || 'todo el ancho'}`);
     }

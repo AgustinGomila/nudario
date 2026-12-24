@@ -18,13 +18,8 @@ export default async (p) => {
     p.foto();
     p.exigir(!p.$('arcs').hidden && cantidad() === '5 arcos', 'vuelve');
 
-    const marco = document.createElement('iframe');
-    marco.style.cssText = 'position: fixed; inset: 0 auto 0 0; z-index: 9; width: 70%; height: 100%; border: 0';
-    document.body.append(marco);
-    await new Promise((listo) => {
-        marco.onload = listo;
-        marco.src = 'teoria.html';
-    });
+    const marco = await p.abrirPagina('teoria.html');
+    marco.style.width = '70%';   // los datos del nudo quedan a la vista
     const doc = marco.contentDocument;
     salida.teoria = [...doc.querySelectorAll('#theory-arcs figcaption')].map((e) => e.textContent);
     p.exigir(salida.teoria.length === 3, 'tres figuras');

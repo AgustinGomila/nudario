@@ -1,16 +1,11 @@
 /** El juego: una partida contra la máquina y otra entre dos personas, el teclado, el celular y el final en 3D. */
 export default async (p) => {
     document.querySelector('.topbar a[href="juego.html"]').click();
-    const marco = () => p.$('overlay').querySelector('iframe:not([hidden])');
-    const $ = (id) => marco()?.contentDocument?.getElementById(`game-${id}`);
-    const esperar = async (listo, texto) => {
-        for (let k = 0; k < 200 && !listo(); k++) await new Promise((r) => setTimeout(r, 30));
-        p.exigir(listo(), texto);
-    };
-    await esperar(() => $('status')?.textContent, 'carga');
+    const $ = (id) => p.marcoAbierto?.contentDocument?.getElementById(`game-${id}`);
+    await p.hasta(() => $('status')?.textContent, 'carga');
     p.exigir(location.hash === '#juego' && $('error').hidden, 'se abre en la ventana');
-    const doc = marco().contentDocument;
-    marco().contentWindow.Math.random = () => 0;   // la máquina juega siempre igual
+    const doc = p.marcoAbierto.contentDocument;
+    p.marcoAbierto.contentWindow.Math.random = () => 0;   // la máquina juega siempre igual
     const elegir = (grupo, valor) => doc.querySelector(`input[name="game-${grupo}"][value="${valor}"]`).click();
     const cruces = () => [...doc.querySelectorAll('#game-board .switch')];
     const abiertos = () => cruces().filter((c) => c.classList.contains('is-open'));
@@ -32,14 +27,14 @@ export default async (p) => {
     $('play').click();
     tocar(abiertos()[0]);
     p.exigir($('play').disabled, 'mientras juega la máquina no se puede jugar');
-    await esperar(() => abiertos().length === 5, 'la máquina responde');
+    await p.hasta(() => abiertos().length === 5, 'la máquina responde');
     $('undo').click();
     p.exigir(abiertos().length === 7, 'deshacer vuelve a la jugada propia');
     while (!terminada()) {
         tocar(abiertos()[0]);
         $('play').click();
         const quedan = abiertos().length;
-        await esperar(() => terminada() || abiertos().length < quedan, 'la máquina juega');
+        await p.hasta(() => terminada() || abiertos().length < quedan, 'la máquina juega');
     }
 
     // Entre dos personas, con el teclado: el trébol, alternando
@@ -55,9 +50,9 @@ export default async (p) => {
     p.exigir(terminada(), 'termina');
     salida.trebol = [$('status').textContent, $('detail').textContent];
     entra('en la ventana');
-    marco().style.width = '360px';
+    p.marcoAbierto.style.width = '360px';
     entra('en el celular');
-    marco().style.width = '';
+    p.marcoAbierto.style.width = '';
 
     // El final, en la app
     const {hash} = $('final-link');

@@ -2,17 +2,10 @@
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export default async (p) => {
-    const marco = document.createElement('iframe');
-    marco.style.cssText = 'position: fixed; inset: 0; z-index: 9; width: 100%; height: 100%; border: 0';
-    document.body.append(marco);
-    await new Promise((listo) => {
-        marco.onload = listo;
-        marco.src = 'teoria.html';
-    });
+    const marco = await p.abrirPagina('teoria.html');
     const doc = marco.contentDocument, $ = (id) => doc.getElementById(`theory-perko${id}`);
     const control = $('-position'), boton = $('-play'), texto = () => $('-result').textContent;
-    for (let k = 0; k < 400 && control.disabled; k++) await esperar(30);
-    p.exigir(!control.disabled, 'el recorrido se calcula');
+    await p.hasta(() => !control.disabled, 'el recorrido se calcula');
     const ir = (donde) => {
         control.value = donde;
         control.dispatchEvent(new Event('input'));

@@ -1,15 +1,9 @@
 /** Las opciones del panel vuelven al reabrir la app, y un recorrido no las reemplaza. */
 export default async (p) => {
     const abrir = async (pagina) => {
-        const marco = document.createElement('iframe');
-        marco.style.cssText = 'position: fixed; inset: 0; width: 100%; height: 100%; border: 0';
-        marco.src = pagina;
-        document.body.append(marco);
-        for (let k = 0; k < 300 && !marco.contentWindow.nudario?.session.knot; k++) {
-            await new Promise((r) => setTimeout(r, 30));
-        }
+        const marco = await p.abrirPagina(pagina);
+        await p.hasta(() => marco.contentWindow.nudario?.session.knot, `${pagina} abre`);
         const {nudario: app, document: doc} = marco.contentWindow;
-        p.exigir(app, `${pagina} abre`);
         return {app, $: (id) => doc.getElementById(id), doc, cerrar: () => marco.remove()};
     };
     const {view, session} = p.app;

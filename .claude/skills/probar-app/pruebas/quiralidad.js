@@ -1,20 +1,9 @@
 /** Quiralidad en la teoría: cada trébol da la vuelta, frena a la mitad y vuelve, en pantalla ancha y de celular. */
-const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
-
 export default async (p) => {
-    const marco = document.createElement('iframe');
-    marco.style.cssText = 'position: fixed; inset: 0; z-index: 9; width: 100%; height: 100%; border: 0';
-    document.body.append(marco);
-    await new Promise((listo) => {
-        marco.onload = listo;
-        marco.src = 'teoria.html';
-    });
+    const marco = await p.abrirPagina('teoria.html');
     const doc = marco.contentDocument, $ = (id) => doc.getElementById(id);
     const texto = () => $('theory-chirality-result').textContent;
-    const hasta = async (inicio) => {
-        for (let k = 0; k < 200 && !texto().startsWith(inicio); k++) await esperar(30);
-        p.exigir(texto().startsWith(inicio), `llega a «${inicio}»: ${texto()}`);
-    };
+    const hasta = (inicio) => p.hasta(() => texto().startsWith(inicio), () => `llega a «${inicio}»: ${texto()}`);
     const lienzos = [...doc.querySelectorAll('.mirror canvas')], botones = [...doc.querySelectorAll('.mirror button')];
     /** Por lienzo, la opacidad de cada píxel, 0..255. */
     const pintados = () => lienzos.map((lienzo) => {
