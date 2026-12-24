@@ -63,11 +63,15 @@ export const Phase = Object.freeze({
 
 /** El nudo en reposo, su relajación y los tirones. */
 export class Relaxation {
-    /** @param {import('../core/knots/knot.js').Knot} knot — se modifica en el lugar */
-    constructor(knot) {
+    /**
+     * @param {import('../core/knots/knot.js').Knot} knot — se modifica en el lugar
+     * @param {Iterable<number>} [pins] — vértices fijos
+     */
+    constructor(knot, pins = []) {
         this.knot = knot;
         this.steps = 0;
         this._relaxer = new Relaxer(knot);
+        this._relaxer.pinned = new Set(pins);
         this._settled = false;
     }
 
@@ -98,8 +102,31 @@ export class Relaxation {
     release() {
         this._relaxer.pull = null;
         // También en pausa: los giros son alrededor del origen
-        this.knot.center();
+        this._center();
         this.wake();
+    }
+
+    /** Vértices fijos. @returns {ReadonlySet<number>} */
+    get pins() {
+        return this._relaxer.pinned;
+    }
+
+    /** @param {number} vertex */
+    pin(vertex) {
+        this._relaxer.pinned.add(vertex);
+        this.wake();
+    }
+
+    /** @param {number} vertex */
+    unpin(vertex) {
+        this._relaxer.pinned.delete(vertex);
+        this._center();
+        this.wake();
+    }
+
+    /** Con algún punto fijo no se recentra: lo correría de lugar. */
+    _center() {
+        if (this.pins.size === 0) this.knot.center();
     }
 
     /** Algo cambió: aunque estuviera acomodado, hay que volver a relajarlo. */
@@ -136,7 +163,7 @@ export class Relaxation {
             if (now() >= deadline) break;
         }
         // Mientras se arrastra, recentrar movería la cuerda bajo el puntero
-        if (relaxer.pull === null) this.knot.center();
+        if (relaxer.pull === null) this._center();
     }
 }
 

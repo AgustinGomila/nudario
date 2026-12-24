@@ -27,6 +27,7 @@ import {Axis} from '../render/projection-room.js';
  * @property {number} repulsionStrength — cuántas veces la de siempre
  * @property {number} inertia — parte de su movimiento que conserva la cuerda de un paso al otro
  * @property {boolean} shaking — agitar la cuerda
+ * @property {boolean} pinning — lo que se suelta queda fijo
  * @property {number} shakeStrength — ver Relaxer.shake
  */
 
@@ -54,5 +55,6 @@ export const DEFAULT_VIEW = Object.freeze({
     repulsionStrength: 1,
     inertia: DEFAULT_INERTIA,
     shaking: false,
+    pinning: false,
     shakeStrength: 0.04,
 });

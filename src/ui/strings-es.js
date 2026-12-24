@@ -131,6 +131,7 @@ export const SPANISH = Object.freeze({
         'color-along': 'Color a lo largo', 'color-curvature': 'Curvatura', beads: 'Cuentas', orientation: 'Orientación',
         'auto-rotate': 'Girando', shake: 'Agitando',
         'color-arcs': 'Tres colores', signs: 'Signos',
+        pinning: 'Fijar puntos',
         'change-crossings': 'Cambiar cruces',
         moves: 'Movimientos', seifert: 'Superficie', four: 'Giro en 4D', untangle: 'Desatar en 4D',
     }),

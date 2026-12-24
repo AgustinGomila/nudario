@@ -859,11 +859,12 @@
   {
     "seccion": "relajacion",
     "comienzo": "la franja se achica, pero",
-    "huella": "232b0a60ac95",
-    "revisado": "2026-12-23",
+    "huella": "c66d7d94dbf2",
+    "revisado": "2026-12-24",
     "respaldo": [
       "tests/relaxer.test.js: relajar no cambia el nudo: ",
-      "tests/session.test.js: avisa si el nudo cambió"
+      "tests/session.test.js: avisa si el nudo cambió",
+      "tests/pins.test.js: un vértice fijo no se mueve, y tironear del resto no rompe ningún nudo"
     ]
   },
   {

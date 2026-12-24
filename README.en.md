@@ -47,6 +47,7 @@ screen and works offline.
   Its strength and the inertia of the rope can be changed, and the rope can be shaken too.
 - Three walls behind the knot, one per axis, with the flat diagram seen from each one and its number of crossings.
 - Changing crossings on the walls: one strand passes through the other, and the app says which knot is left.
+- Pinning points: the rope stays fixed where you let go of it, to open up a knot bit by bit.
 - Removing a rope from a link, to see whether the others come apart, as in the Borromean rings.
 - A challenge: unknotting ten knots with the fewest changes.
 - A live chart of how it settles: the average crossings and the total curvature, with their theoretical minimum.

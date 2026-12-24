@@ -15,7 +15,7 @@ export default async (p) => {
     const {view, session} = p.app;
     const numeros = {radius: 0.8, speed: 12, 'seifert-opacity': 0.8, 'four-speed': 1.5, 'rotation-speed': 1};
     const casillas = ['color-arcs', 'signs', 'change-crossings', 'moves', 'hold-moves', 'seifert', 'color-along',
-        'beads', 'orientation', 'auto-rotate'];
+        'beads', 'orientation', 'auto-rotate', 'pinning'];
     for (const [id, valor] of Object.entries(numeros)) p.cambiar(id, valor);
     for (const id of casillas) p.cambiar(id, true);
     document.querySelector('input[name="rotation-axis"][value="z"]').click();

@@ -393,6 +393,16 @@ acostado. Sigue las hebras en diagonal hasta que se cierran y da un `Drawing`, e
 - `CelticEditor` es la grilla que se toca. La usan la ventana de la app (`CelticDialog`) y la teoría (`CelticBench`).
 - `strand-paths.js` dibuja las cuerdas cortadas en los cruces, también las de los dibujos a mano.
 
+## Fijar puntos
+
+`Relaxer.pinned` tiene los vértices que no se mueven: su velocidad se anula después de acomodarla a los topes. Achicar
+un movimiento siempre cumple los topes, así que el nudo sigue intacto.
+
+- El gesto es el de siempre, y lo decide `KnotSession`: `drop` es soltar la cuerda a propósito, y ahí fija o libera.
+  `release` la suelta sin fijar nada: otro nudo, un segundo dedo, Escape.
+- Cerca de un punto fijo se toma ese punto, para poder correrlo o liberarlo.
+- Con alguno fijo, el nudo no se recentra: lo movería.
+
 ## Cambiar un cruce
 
 Es lo único que atraviesa la cuerda. `changeCrossing` mueve los vértices solo en la dirección en que se mira la pared:

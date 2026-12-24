@@ -98,7 +98,9 @@ export class PointerControls {
     /** @param {PointerEvent} e */
     _up(e) {
         if (!this._pointers.delete(e.pointerId)) return;
-        if (this._session.grabbedVertex !== null) this._session.release();
+        // Si el navegador cortó el gesto, no se la soltó ahí
+        if (e.type === 'pointerup') this._session.drop();
+        else this._session.release();
         this._updateCursor();
     }
 

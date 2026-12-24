@@ -1,5 +1,6 @@
 /**
- * knot-pieces.js — Las piezas que se dibujan sobre el nudo: cuentas, varillas y flechas. Sin WebGL: solo arrays.
+ * knot-pieces.js — Las piezas que se dibujan sobre el nudo: cuentas, varillas, flechas y puntos fijos. Sin WebGL: solo
+ * arrays.
  *
  * Hay una forma de cada una, un sólido de revolución de radio 1 entre z = 0 y z = 1. Cada pieza la estira entre dos
  * puntos y le da su radio.
@@ -19,6 +20,8 @@ const SIDES = 16, BEAD_STEPS = 10;
 const STICK_RADIUS = 0.35;
 /** Flechas: cuánto sobresalen de la cuerda y cada cuánto hay una, en lados; y su largo, en radios de su base. */
 const ARROW_MARGIN = 0.5, ARROW_SPACING = 15, ARROW_LENGTH = 2.4;
+/** Cuánto sobresale un punto fijo de la cuerda, en lados. */
+const PIN_MARGIN = 0.9;
 
 /**
  * Los perfiles, como tramos: cada uno une dos puntos {radio, z, normal}.
@@ -104,6 +107,20 @@ export function arrowPieces(knot, radius) {
         }
     });
     return Float32Array.from(out);
+}
+
+/**
+ * Una bolita en cada vértice fijo, más grande que la cuerda.
+ * @param {import('../core/knots/knot.js').Knot} knot
+ * @param {number} radius — de la cuerda, en lados
+ * @param {Iterable<number>} vertices
+ */
+export function pinPieces(knot, radius, vertices) {
+    const size = radius + PIN_MARGIN;
+    return Float32Array.from([...vertices].flatMap((vertex) => {
+        const [x, y, z] = pointOf(knot, vertex);
+        return [x - size, y, z, x + size, y, z, size, 0, knot.componentOf[vertex], 0];
+    }));
 }
 
 /**

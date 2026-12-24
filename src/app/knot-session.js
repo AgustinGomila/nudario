@@ -26,6 +26,11 @@ import {CrossingChange, FourTurning, Phase, Relaxation, Untangling} from './knot
 const LOOSENING = Object.freeze({repulsion: Repulsion.FAR, repulsionStrength: 4, inertia: 0.98, shake: 0.05});
 const LOOSENING_STEPS = 4000;
 
+/** Al tomar la cuerda, a cuántos lados de un punto fijo se toma ese punto. */
+const PIN_REACH = 2;
+/** Cuánto hay que llevar la cuerda para que sea un tirón y no un toque, en lados. */
+const TOUCH_REACH = 0.5;
+
 export class KnotSession {
     constructor() {
         this.entry = null;
@@ -46,6 +51,10 @@ export class KnotSession {
         /** Por cuerda, cuál era en el nudo que se cargó: así conserva su color. @type {number[]} */
         this.ropes = [];
         this._relaxing = true;
+        this._pinning = false;
+        /** Desde dónde se empezó a tirar, y si ya se llevó la cuerda a otro lado. */
+        this._pullStart = null;
+        this._dragged = false;
         /** @type {import('./knot-modes.js').Rope} */
         this._rope = {
             repulsion: Repulsion.NEAR, repulsionStrength: 1, diameter: 0, inertia: DEFAULT_INERTIA, shake: 0,
@@ -147,11 +156,15 @@ export class KnotSession {
         this.ropes = this.knot.components.map((_, c) => c);
     }
 
-    /** Empieza a relajar un nudo. @param {import('../core/knots/knot.js').Knot} knot */
-    _start(knot) {
+    /**
+     * Empieza a relajar un nudo.
+     * @param {import('../core/knots/knot.js').Knot} knot
+     * @param {Iterable<number>} [pins] — vértices fijos
+     */
+    _start(knot, pins = []) {
         this._change = null;
         this._loosening = false;
-        this._relaxation = new Relaxation(knot);
+        this._relaxation = new Relaxation(knot, pins);
         this._reference = alexanderPolynomial(knot);
         // Al relajarse sigue siendo el mismo nudo: alcanza con una, y así no cambia sola
         this._arcs = arcPresentation(knot);
@@ -177,7 +190,7 @@ export class KnotSession {
         if (!positions) return false;
         const changed = knot.clone();
         changed.positions.set(positions);
-        changed.center();
+        if (this.pins.size === 0) changed.center();
         const next = redraw(changed);
         if (!next) return false;
         const {from, count, removed} = this._changes;
@@ -195,7 +208,7 @@ export class KnotSession {
     _finishChange() {
         if (!this._change) return;
         this.entry = this._nextEntry;
-        this._start(this._change.changed);
+        this._start(this._change.changed, this._relaxation.pins);
     }
 
     /**
@@ -223,14 +236,17 @@ export class KnotSession {
     removeRope(index) {
         if (!this.graspable || this.knot.components.length < 2) return false;
         this.release();
+        const {start, count: gone} = this.knot.components[index];
+        const pins = [...this.pins].filter((pin) => pin < start || pin >= start + gone)
+            .map((pin) => (pin < start ? pin : pin - gone));
         const rest = this.restingKnot.without(index);
-        rest.center();
+        if (pins.length === 0) rest.center();
         const next = redraw(rest);
         if (!next) return false;
         const {from, count, removed} = this._changes;
         this.entry = {...next, changes: {from, count, removed: removed + 1}};
         this.ropes = this.ropes.filter((_, c) => c !== index);
-        this._start(rest);
+        this._start(rest, pins);
         this._loosening = hasLoose(next);
         this._relaxing = true;
         return true;
@@ -258,11 +274,55 @@ export class KnotSession {
      * @param {number[]} target — xyz
      */
     grab(vertex, target) {
-        if (this.graspable) this._relaxation.grab(vertex, target);
+        if (!this.graspable) return;
+        if (this.grabbedVertex === null) {
+            this._pullStart = target;
+            this._dragged = false;
+            vertex = this._pinNear(vertex) ?? vertex;
+        }
+        this._dragged ||= distance(target, this._pullStart) > TOUCH_REACH;
+        this._relaxation.grab(vertex, target);
     }
 
+    /** La suelta, sin fijar nada. */
     release() {
         this._relaxation.release();
+    }
+
+    /** La suelta quien tiraba de ella. Si se están fijando puntos, queda ahí; con solo tocar uno fijo, se libera. */
+    drop() {
+        const vertex = this.grabbedVertex;
+        if (vertex === null) return;
+        const frees = this._pinning && !this._dragged && this.pins.has(vertex);
+        if (frees) this._relaxation.unpin(vertex);
+        else if (this._pinning) this._relaxation.pin(vertex);
+        this.release();
+    }
+
+    // ─── Puntos fijos ─────────────────────────────────────────────────────
+
+    /** Lo que se suelta queda fijo. */
+    get pinning() {
+        return this._pinning;
+    }
+
+    /** @param {boolean} on — al apagarlo se liberan todos */
+    set pinning(on) {
+        this._pinning = on;
+        if (!on) for (const pin of [...this.pins]) this._relaxation.unpin(pin);
+    }
+
+    /** Los vértices fijos del nudo en reposo. @returns {ReadonlySet<number>} */
+    get pins() {
+        return this._relaxation?.pins ?? NO_PINS;
+    }
+
+    /** El punto fijo que está al lado de un vértice, o null. @param {number} vertex */
+    _pinNear(vertex) {
+        const {components, componentOf} = this.knot, {start, count} = components[componentOf[vertex]];
+        const gap = (pin) => Math.min(Math.abs(pin - vertex), count - Math.abs(pin - vertex));
+        return [...this.pins].filter((pin) => pin >= start && pin < start + count && gap(pin) <= PIN_REACH)
+            .sort((a, b) => gap(a) - gap(b))[0] ?? null;
     }
 
     // ─── Movimiento ───────────────────────────────────────────────────────
@@ -394,5 +454,11 @@ export class KnotSession {
  * @param {import('../core/knots/entries.js').DrawnEntry} entry
  */
 const hasLoose = ({identity: pieces}) => pieces.some(({unlinked}) => unlinked);
+
+/** @type {ReadonlySet<number>} */
+const NO_PINS = new Set();
+
+/** @param {number[]} a — xyz @param {number[]} b */
+const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 const identity = () => Float64Array.of(1, 0, 0, 0, 1, 0, 0, 0, 1);

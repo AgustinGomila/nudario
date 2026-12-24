@@ -113,7 +113,8 @@ export class KeyboardControls {
     /** Toma la cuerda del vértice elegido, o la suelta. */
     _toggle() {
         if (this._pulling) {
-            this._release();
+            this._session.drop();
+            this._target = null;
             return;
         }
         this._inUse = true;

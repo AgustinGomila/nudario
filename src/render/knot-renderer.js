@@ -5,7 +5,7 @@
  */
 
 import {createProgram, describeAttributes, fitCanvas, lightOf} from './gl-program.js';
-import {arrowPieces, beadPieces, PieceShape, stickPieces} from './knot-pieces.js';
+import {arrowPieces, beadPieces, PieceShape, pinPieces, stickPieces} from './knot-pieces.js';
 import {PieceRenderer} from './piece-renderer.js';
 import {RoomRenderer} from './room-renderer.js';
 import {setStrandColor} from './strand-color.js';
@@ -28,7 +28,8 @@ const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
  * @property {number[][]} arcColors — ídem, los tres del coloreo de los diagramas
  * @property {boolean} beads — cuentas y varillas en lugar del tubo
  * @property {boolean} orientation — flechas en el sentido en que se recorre la cuerda
- * @property {number[]} arrow — RGB 0..1 de las flechas, sobre la cuerda y sobre los diagramas
+ * @property {Iterable<number>} pins — vértices fijos: se marcan con una bolita
+ * @property {number[]} arrow — RGB 0..1 de las flechas, sobre la cuerda y sobre los diagramas, y de los puntos fijos
  * @property {number[][]} signColors — ídem, cruce positivo y negativo
  * @property {number[]} background — RGB 0..1
  * @property {number[]} wall — RGB 0..1 de las paredes
@@ -93,7 +94,11 @@ export class KnotRenderer {
         gl.enable(gl.DEPTH_TEST);
         if (style.beads) this._drawBeads(camera, style);
         else this._drawTube(camera, style);
-        if (style.orientation) this._drawArrows(camera, style);
+        if (style.orientation) {
+            this._drawMarks(camera, style, PieceShape.ARROW, arrowPieces(this._knot, style.radius));
+        }
+        const pins = pinPieces(this._knot, style.radius, style.pins);
+        if (pins.length) this._drawMarks(camera, style, PieceShape.BEAD, pins);
         if (!seifert) return;
         this._surfaceRenderer.render(seifert.surface, {
             frame: seifert.frame, viewProjection, eye: camera.eye, light: lightOf(camera),
@@ -120,11 +125,17 @@ export class KnotRenderer {
         pieces.draw(PieceShape.BEAD, beadPieces(this._knot, radius, values));
     }
 
-    /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
-    _drawArrows(camera, style) {
+    /**
+     * Flechas o puntos fijos.
+     * @param {import('./orbit-camera.js').OrbitCamera} camera
+     * @param {KnotStyle} style
+     * @param {Float32Array} shape — PieceShape
+     * @param {Float32Array} marks — una pieza por marca
+     */
+    _drawMarks(camera, style, shape, marks) {
         const pieces = this._pieceRenderer;
         this._use(pieces.shader, camera, {...style, colors: [style.arrow], colorAlong: false, scale: null});
-        pieces.draw(PieceShape.ARROW, arrowPieces(this._knot, style.radius));
+        pieces.draw(shape, marks);
     }
 
     /**

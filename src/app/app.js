@@ -281,6 +281,7 @@ export class App {
             diameter: 2 * view.radius, repulsionStrength: view.repulsionStrength, inertia: view.inertia,
             shake: view.shaking ? view.shakeStrength : 0,
         });
+        if (session.pinning !== view.pinning) session.pinning = view.pinning;
         const active = session.active;
         if (active && !held) session.advance(view.stepsPerFrame, performance.now() + FRAME_BUDGET_MS);
         if (view.autoRotate && !held && session.grabbedVertex === null) {
@@ -315,6 +316,7 @@ export class App {
             seifertColors: this.theme.seifert, seifertOpacity: view.seifertOpacity,
             signColors: this.theme.signs, arrow: this.theme.arrow, background: this.theme.background,
             scale: this._colorScale(), beads: view.beads, orientation: view.orientation,
+            pins: session.graspable ? session.pins : [],
             wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
         }, view.walls ? this.room : null, this._updateSurface());
         this._showWallLabels();

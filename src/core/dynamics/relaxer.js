@@ -9,6 +9,7 @@
  *     puntos más próximos, como si tuviera cuerpo;
  *   - tirón opcional de un vértice hacia un punto (arrastre con el puntero);
  *   - agitación opcional: un empujón al azar en cada vértice, distinto en cada paso.
+ * Los vértices fijos no se mueven, sea cual sea la fuerza.
  * Se integra con inercia, que acorta la relajación varias veces.
  *
  * ─── Por qué no puede romper el nudo ───────────────────────────────────
@@ -105,6 +106,8 @@ export class Relaxer {
         this.random = Math.random;
         /** @type {Pull|null} */
         this.pull = null;
+        /** Vértices que no se mueven, salvo el del tirón. @type {Set<number>} */
+        this.pinned = new Set();
         /** Movimiento del vértice que más se movió en el último paso. */
         this.lastMovement = Infinity;
         /** Distancia mínima entre lados no vecinos antes del último paso, hasta GUARD_RANGE + el apoyo. */
@@ -358,6 +361,8 @@ export class Relaxer {
                 v[at + 2] -= excess * z;
             }
         }
+        // Quedarse quieto cumple cualquier tope: fijar un vértice no puede romper el nudo
+        for (const i of this.pinned) if (i !== this.pull?.vertex) v.fill(0, 3 * i, 3 * i + 3);
         scale.fill(1);
         for (let k = 0; k < limitCount; k++) {
             const {at, x, y, z, safe} = limits[k];

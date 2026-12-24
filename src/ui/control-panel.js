@@ -49,6 +49,7 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.ORIENTATION, 'orientation'],
     [ElementId.AUTO_ROTATE, 'autoRotate'],
     [ElementId.SHAKE, 'shaking'],
+    [ElementId.PINNING, 'pinning'],
 ]);
 /** La cuerda tiene un color por vez: prender una de estas casillas apaga la otra. */
 const ROPE_COLORS = Object.freeze([ElementId.COLOR_ALONG, ElementId.COLOR_CURVATURE]);
