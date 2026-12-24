@@ -1,5 +1,5 @@
 /**
- * KnotRenderer — Dibuja la escena en WebGL2: el nudo como tubo o como cuentas y varillas y, si hay, las paredes.
+ * KnotRenderer — Dibuja la escena en WebGL2: el nudo como tubo, cinta o cuentas y varillas y, si hay, las paredes.
  *
  * No conoce la simulación ni la interfaz: recibe el nudo, la cámara y un estilo por cuadro.
  */
@@ -7,6 +7,7 @@
 import {createProgram, describeAttributes, fitCanvas, lightOf} from './gl-program.js';
 import {arrowPieces, beadPieces, PieceShape, pinPieces, stickPieces} from './knot-pieces.js';
 import {PieceRenderer} from './piece-renderer.js';
+import {RibbonMesh} from './ribbon-mesh.js';
 import {RoomRenderer} from './room-renderer.js';
 import {setStrandColor} from './strand-color.js';
 import {SurfaceRenderer} from './surface-renderer.js';
@@ -27,6 +28,7 @@ const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
  * @property {number[][]} colors — RGB 0..1 por componente
  * @property {number[][]} arcColors — ídem, los tres del coloreo de los diagramas
  * @property {boolean} beads — cuentas y varillas en lugar del tubo
+ * @property {import('./ribbon-mesh.js').Ribbon|null} ribbon — una cinta en lugar del tubo
  * @property {boolean} orientation — flechas en el sentido en que se recorre la cuerda
  * @property {Iterable<number>} pins — vértices fijos: se marcan con una bolita
  * @property {number[]} arrow — RGB 0..1 de las flechas, sobre la cuerda y sobre los diagramas, y de los puntos fijos
@@ -60,9 +62,33 @@ export class KnotRenderer {
 
     /** @param {import('../core/knots/knot.js').Knot} knot */
     setKnot(knot) {
-        const gl = this._gl;
         this._knot = knot;
-        this._mesh = new TubeMesh(knot);
+        // La malla se arma al dibujar: depende de si es un tubo o una cinta
+        this._mesh = null;
+    }
+
+    /** Lo que se tuerce cada cuerda de la cinta sin contar los medios giros, en radianes; null si no hay cinta. */
+    get ribbonTwists() {
+        return this._mesh instanceof RibbonMesh ? this._mesh.twists : null;
+    }
+
+    /**
+     * La malla para dibujar, nueva si cambió la forma de la cuerda.
+     * @param {import('./ribbon-mesh.js').Ribbon|null} ribbon
+     */
+    _meshFor(ribbon) {
+        const plane = ribbon?.plane ?? null;
+        if (!this._mesh || (this._mesh.plane ?? null) !== plane) {
+            this._mesh = ribbon ? new RibbonMesh(this._knot, plane) : new TubeMesh(this._knot);
+            this._allocate();
+        }
+        if (ribbon) this._mesh.setHalfTurns(ribbon.halfTurns);
+        return this._mesh;
+    }
+
+    /** Reserva lugar para la malla en la placa de video. */
+    _allocate() {
+        const gl = this._gl;
         gl.bindVertexArray(this._vertexArray);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._vertexBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, this._mesh.vertices.byteLength, gl.DYNAMIC_DRAW);
@@ -84,7 +110,7 @@ export class KnotRenderer {
      */
     render(camera, style, room = null, seifert = null) {
         const gl = this._gl;
-        if (!this._mesh || gl.isContextLost()) return;
+        if (!this._knot || gl.isContextLost()) return;
 
         gl.viewport(0, 0, this.canvas.width, this.canvas.height);
         gl.clearColor(...style.background, 1);
@@ -108,13 +134,13 @@ export class KnotRenderer {
 
     /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
     _drawTube(camera, style) {
-        const gl = this._gl;
-        this._mesh.update(style.radius, style.scale?.values);
+        const gl = this._gl, {ribbon} = style, mesh = this._meshFor(ribbon);
+        mesh.update(ribbon ? ribbon.width / 2 : style.radius, style.scale?.values);
         this._use(this._tube, camera, style);
         gl.bindVertexArray(this._vertexArray);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._vertexBuffer);
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this._mesh.vertices);
-        gl.drawElements(gl.TRIANGLES, this._mesh.indices.length, gl.UNSIGNED_INT, 0);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh.vertices);
+        gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_INT, 0);
     }
 
     /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */

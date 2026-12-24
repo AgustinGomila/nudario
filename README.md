@@ -53,6 +53,7 @@ completa y funciona sin conexión.
 - Quitar una cuerda de un enlace, y ver si las demás se sueltan, como en los anillos borromeos.
 - Un desafío: desanudar diez nudos con la menor cantidad de cambios.
 - Un gráfico en vivo de cómo se acomoda: los cruces promedio y la curvatura total, con su mínimo teórico.
+- La cuerda como una cinta, con los medios giros que uno elija: con una cantidad impar es una banda de Möbius.
 - La cuerda coloreada según cuánto se dobla, como cuentas y varillas, o con flechas que muestran su orientación.
 - Coloreo de los diagramas con tres colores, para ver por qué el trébol no se deshace.
 - Signos de los cruces y número de enlace, con la suma que se ve desde cada pared.

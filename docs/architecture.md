@@ -501,6 +501,20 @@ El tubo sale de `TubeMesh`. Las cuentas, las varillas y las flechas son formas d
 - Las paredes no se colorean por curvatura: la del diagrama no es la de la cuerda.
 - Las flechas van en el sentido de los vértices, el mismo con que se calculan los signos de los cruces.
 
+## Cinta
+
+`render/ribbon-mesh.js` es la malla del tubo con otra sección (`Section`): un rectángulo, o una cruz. El ancho de la
+cinta es también el diámetro que respeta la relajación, así que dos tramos no se atraviesan.
+
+- Tiene que quedar pegada a la cuerda. En cada cuadro se busca el giro del nudo entero (`bestTurn`), y después el ángulo
+  que más se parece al cuadro anterior. Si se orientara de nuevo cada vez, rodaría sobre sí misma.
+- `twists` sigue sin saltos lo que se tuerce para cerrar. Así se conserva el número de enlace de los bordes: al
+  desenredarse el círculo, lo que se pierde de enroscamiento aparece como torsión.
+- Al prenderla o cambiar los medios giros se cuenta desde lo menos torcida que puede estar, y queda lo más acostada
+  posible sobre el plano de su cuerda.
+- La exportación usa los mismos `twists`: sale la cinta que se ve. Con medios giros impares, el último anillo se une con
+  el primero dado vuelta.
+
 ## Exportar
 
 `render/solid.js` arma la cuerda como sólido, con la misma malla del dibujo pero sin la costura de cada cuerda, en

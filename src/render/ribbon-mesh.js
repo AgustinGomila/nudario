@@ -1,0 +1,215 @@
+/**
+ * RibbonMesh — La cuerda como una cinta con medios giros, o como dos cruzadas en ángulo recto. Sin WebGL: solo arrays.
+ *
+ * Es la malla del tubo con otra sección. Con una cantidad impar de medios giros, la cinta cierra al revés de como
+ * salió: es una banda de Möbius.
+ *
+ * El tubo es igual de todos lados, y se lo puede orientar de nuevo en cada cuadro. La cinta no: tiene que quedar pegada
+ * a la cuerda. Por eso acompaña al nudo cuando gira entero, y sigue la cuenta de lo que se tuerce cuando se deforma.
+ */
+
+import {rotateVectors} from '../core/geometry/rotation.js';
+import {bestTurn} from '../core/geometry/superpose.js';
+import {axisVector, cross, dot, unit} from '../core/geometry/vectors.js';
+import {SUBDIVISIONS, TubeMesh} from './tube-mesh.js';
+
+/**
+ * Cómo va la cinta. Acostada y de canto son perpendiculares; en cruz son las dos a la vez.
+ * @enum {string}
+ */
+export const RibbonPlane = Object.freeze({FLAT: 'flat', UPRIGHT: 'upright', CROSS: 'cross'});
+
+/** Espesor de la cinta respecto de su ancho. */
+export const THICKNESS = 0.14;
+const TURN = 2 * Math.PI, QUARTER = Math.PI / 2;
+
+/** @typedef {import('./tube-mesh.js').Section} Section */
+
+/** Contornos, en sentido antihorario; de punta a punta miden 2. */
+const BAND = [[1, -THICKNESS], [1, THICKNESS], [-1, THICKNESS], [-1, -THICKNESS]];
+const PLUS = [0, 1, 2, 3].flatMap((k) => {
+    const turn = ([x, y]) => [[x, y], [-y, x], [-x, -y], [y, -x]][k];
+    return [[1, -THICKNESS], [1, THICKNESS], [THICKNESS, THICKNESS]].map(turn);
+});
+
+/** @type {Readonly<Record<string, Section>>} por RibbonPlane */
+const SECTIONS = Object.freeze({
+    [RibbonPlane.FLAT]: outline(BAND),
+    [RibbonPlane.UPRIGHT]: outline(BAND.map(([x, y]) => [-y, x])),
+    [RibbonPlane.CROSS]: outline(PLUS),
+});
+
+/**
+ * @typedef {Object} Ribbon
+ * @property {number} width — en lados
+ * @property {number} halfTurns — en cada cuerda; positivos, como un tornillo común
+ * @property {string} plane — RibbonPlane
+ * @property {number[]} [twists] — ver RibbonMesh.twists: para repetir una cinta que ya se torció con el nudo
+ */
+
+export class RibbonMesh extends TubeMesh {
+    /**
+     * @param {import('../core/knots/knot.js').Knot} knot
+     * @param {string} plane — RibbonPlane
+     */
+    constructor(knot, plane) {
+        super(knot, SECTIONS[plane]);
+        this.plane = plane;
+        this.halfTurns = 0;
+        this._twists = knot.components.map(() => 0);
+        /** Cómo quedó en el cuadro anterior: los vértices, y el costado de la cinta en cada anillo. */
+        this._lastPositions = null;
+        this._sides = new Float64Array(this._normal.length);
+    }
+
+    /** Por cuerda, lo que se tuerce la cinta sin contar los medios giros, en radianes. @returns {number[]} */
+    get twists() {
+        return [...this._twists];
+    }
+
+    /** @param {number[]} twists */
+    set twists(twists) {
+        this._twists = [...twists];
+    }
+
+    /**
+     * @param {number} radius — medio ancho, en lados
+     * @param {Float64Array|null} [values] — ver TubeMesh.update
+     */
+    update(radius, values = null) {
+        const {positions} = this._knot;
+        if (this._lastPositions) {
+            const {axis, angle} = bestTurn(centered(this._lastPositions), centered(positions), [1, 0, 0, 0]);
+            rotateVectors(this._sides, axis, angle);
+        }
+        super.update(radius, values);
+        this._lastPositions = positions.slice();
+    }
+
+    /**
+     * Cambia los medios giros. Lo demás se cuenta de nuevo, desde lo menos torcida que puede estar.
+     * @param {number} halfTurns
+     */
+    setHalfTurns(halfTurns) {
+        if (halfTurns === this.halfTurns) return;
+        this.halfTurns = halfTurns;
+        this._twists.fill(0);
+    }
+
+    /**
+     * Además de cerrar, da los medios giros, y elige desde qué ángulo empieza.
+     * @param {number} component
+     * @param {number} from — primer anillo
+     * @param {number} rings
+     */
+    _twistOf(component, from, rings) {
+        const closing = this._closingTwist(from, rings);
+        // El mismo cierre se consigue con una vuelta de más: se sigue con la cuenta más parecida a la de antes
+        const twist = closing + TURN * Math.round((this._twists[component] - closing) / TURN);
+        this._twists[component] = twist;
+        const total = twist + Math.PI * this.halfTurns;
+        const start = this._lastPositions ? this._followed(from, rings, total) : this._laidDown(component, total);
+        this._keepSides(from, rings, start, total);
+        return {start, total};
+    }
+
+    /**
+     * El ángulo que más se parece a la cinta del cuadro anterior.
+     * @param {number} from
+     * @param {number} rings
+     * @param {number} total — lo que se tuerce, en radianes
+     */
+    _followed(from, rings, total) {
+        let along = 0, across = 0;
+        for (let k = 0; k < rings; k++) {
+            const {side, other} = this._frameAt(from + k, total * k / rings), o = 3 * (from + k);
+            const before = this._sides.subarray(o, o + 3);
+            along += dot(side, before);
+            across += dot(other, before);
+        }
+        return Math.atan2(across, along);
+    }
+
+    /**
+     * El ángulo con que la cinta queda lo más acostada posible sobre el plano de su cuerda.
+     * @param {number} component
+     * @param {number} total — lo que se tuerce, en radianes
+     */
+    _laidDown(component, total) {
+        const {start, count} = this._knot.components[component], rings = count * SUBDIVISIONS;
+        const axis = this._planeOf(component);
+        let difference = 0, product = 0;
+        for (let k = 0; k < rings; k++) {
+            const {side, other} = this._frameAt(start * SUBDIVISIONS + k, total * k / rings);
+            const a = dot(side, axis), b = dot(other, axis);
+            difference += a * a - b * b;
+            product += 2 * a * b;
+        }
+        return Math.atan2(product, difference) / 2 + QUARTER;
+    }
+
+    /**
+     * La perpendicular al plano en que más área encierra una cuerda; si no encierra ninguna, la vertical.
+     * @param {number} component
+     */
+    _planeOf(component) {
+        const {positions: p, next, components: {[component]: {start, count}}} = this._knot, area = [0, 0, 0];
+        for (let i = start; i < start + count; i++) {
+            const a = 3 * i, b = 3 * next[i];
+            cross([p[a], p[a + 1], p[a + 2]], [p[b], p[b + 1], p[b + 2]]).forEach((v, c) => {
+                area[c] += v;
+            });
+        }
+        return Math.hypot(...area) > Number.EPSILON ? unit(area) : axisVector(1);
+    }
+
+    /**
+     * Los dos costados de un anillo, girados desde su normal.
+     * @param {number} ring
+     * @param {number} angle — radianes
+     */
+    _frameAt(ring, angle) {
+        const o = 3 * ring, normal = [...this._normal.subarray(o, o + 3)];
+        const binormal = cross([...this._tangent.subarray(o, o + 3)], normal);
+        const cos = Math.cos(angle), sin = Math.sin(angle);
+        return {
+            side: normal.map((v, c) => cos * v + sin * binormal[c]),
+            other: binormal.map((v, c) => cos * v - sin * normal[c]),
+        };
+    }
+
+    /**
+     * Guarda cómo queda, para el cuadro siguiente.
+     * @param {number} from
+     * @param {number} rings
+     * @param {number} start — ángulo del primer anillo
+     * @param {number} total — lo que se tuerce, en radianes
+     */
+    _keepSides(from, rings, start, total) {
+        for (let k = 0; k < rings; k++) {
+            this._sides.set(this._frameAt(from + k, start + total * k / rings).side, 3 * (from + k));
+        }
+    }
+}
+
+/**
+ * Sección con aristas vivas: cada lado del contorno tiene sus dos vértices, con su normal.
+ * @param {number[][]} corners — en sentido antihorario
+ * @returns {Section}
+ */
+function outline(corners) {
+    const points = corners.flatMap((corner, k) => {
+        const end = corners[(k + 1) % corners.length], normal = unit([end[1] - corner[1], corner[0] - end[0]]);
+        return [corner, end].map((at) => ({at, normal}));
+    });
+    return Object.freeze({points, faces: corners.map((_, k) => [2 * k, 2 * k + 1])});
+}
+
+/** Las posiciones respecto de su centro. @param {Float64Array} positions — xyz de cada una */
+function centered(positions) {
+    const middle = [0, 0, 0], count = positions.length / 3;
+    positions.forEach((v, a) => {
+        middle[a % 3] += v / count;
+    });
+    return positions.map((v, a) => v - middle[a % 3]);
+}

@@ -2,6 +2,7 @@
 
 import {DEFAULT_INERTIA} from '../core/dynamics/relaxer.js';
 import {Axis} from '../render/projection-room.js';
+import {RibbonPlane} from '../render/ribbon-mesh.js';
 
 /**
  * @typedef {Object} ViewOptions
@@ -15,6 +16,10 @@ import {Axis} from '../render/projection-room.js';
  * @property {boolean} colorAlong — color a lo largo de la cuerda
  * @property {boolean} colorCurvature — color según cuánto se dobla; no va junto con el anterior
  * @property {boolean} beads — cuentas y varillas en lugar del tubo
+ * @property {boolean} ribbon — una cinta en lugar del tubo; no va junto con lo anterior
+ * @property {number} ribbonWidth — en lados
+ * @property {number} halfTurns — medios giros de la cinta en cada cuerda
+ * @property {string} ribbonPlane — RibbonPlane
  * @property {boolean} orientation — flechas en el sentido en que se recorre la cuerda
  * @property {boolean} moves — marcar los movimientos de Reidemeister
  * @property {boolean} holdMoves — frenar en cada uno
@@ -48,6 +53,10 @@ export const DEFAULT_VIEW = Object.freeze({
     colorAlong: false,
     colorCurvature: false,
     beads: false,
+    ribbon: false,
+    ribbonWidth: 1.8,
+    halfTurns: 1,
+    ribbonPlane: RibbonPlane.FLAT,
     orientation: false,
     moves: false,
     holdMoves: false,

@@ -23,16 +23,36 @@ export const VERTEX_FLOATS = floatsOf(VERTEX_LAYOUT);
 /** Dos triángulos por cara. */
 const FACE_INDICES = 6;
 
+/**
+ * Lo que se ve al cortar la cuerda de través.
+ * @typedef {Object} Section
+ * @property {{at: number[], normal: number[]}[]} points — en sentido antihorario: lugar, en radios, y normal
+ * @property {number[][]} faces — pares de puntos: cada uno, extendido a lo largo de la cuerda, es una cara
+ */
+
+/** @type {Section} */
+const ROUND = Object.freeze({
+    points: Array.from({length: SIDES}, (_, s) => {
+        const angle = 2 * Math.PI * s / SIDES, at = [Math.cos(angle), Math.sin(angle)];
+        return {at, normal: at};
+    }),
+    faces: Array.from({length: SIDES}, (_, s) => [s, (s + 1) % SIDES]),
+});
+
 export class TubeMesh {
-    /** @param {import('../core/knots/knot.js').Knot} knot */
-    constructor(knot) {
+    /**
+     * @param {import('../core/knots/knot.js').Knot} knot
+     * @param {Section} [section]
+     */
+    constructor(knot, section = ROUND) {
         this._knot = knot;
+        this.section = section;
         const rings = knot.vertexCount * SUBDIVISIONS;
         // Uno más por componente: el de cierre repite el primero con avance 1. Si el último tramo volviera al
         // avance 0, el color a lo largo pasaría por todos los tonos en ese solo tramo
         const emitted = rings + knot.components.length;
-        this.vertices = new Float32Array(emitted * SIDES * VERTEX_FLOATS);
-        this.indices = buildIndices(knot, rings);
+        this.vertices = new Float32Array(emitted * section.points.length * VERTEX_FLOATS);
+        this.indices = buildIndices(knot, rings, section);
         this._path = new Float64Array(3 * rings);
         this._normal = new Float64Array(3 * rings);
         this._tangent = new Float64Array(3 * rings);
@@ -48,7 +68,7 @@ export class TubeMesh {
         this._knot.components.forEach(({start, count}, c) => {
             const from = start * SUBDIVISIONS, rings = count * SUBDIVISIONS;
             this._transport(from, rings);
-            this._emit(from, rings, c, radius, this._closingTwist(from, rings), values);
+            this._emit(from, rings, c, radius, this._twistOf(c, from, rings), values);
         });
     }
 
@@ -82,6 +102,17 @@ export class TubeMesh {
     }
 
     /**
+     * Cuánto se tuerce una componente. Acá, lo justo para cerrar.
+     * @param {number} component
+     * @param {number} from — su primer anillo
+     * @param {number} rings — cuántos tiene
+     * @returns {{start: number, total: number}} ángulo del primer anillo, y lo que gira hasta volver a él, en radianes
+     */
+    _twistOf(component, from, rings) {
+        return {start: 0, total: this._closingTwist(from, rings)};
+    }
+
+    /**
      * Ángulo entre el primer anillo y el último ya transportado hasta él.
      * @param {number} from — primer anillo de la componente
      * @param {number} rings — cuántos tiene
@@ -102,25 +133,27 @@ export class TubeMesh {
      * @param {number} rings — cuántos tiene
      * @param {number} component
      * @param {number} radius — del tubo
-     * @param {number} twist — lo que hay que torcerlo en total para que cierre, en radianes
+     * @param {{start: number, total: number}} twist — de _twistOf()
      * @param {Float64Array|null} values — de update()
      */
-    _emit(from, rings, component, radius, twist, values) {
-        const {_path: p, _tangent: t, _normal: n, vertices: out} = this;
-        let v = (from + component) * SIDES * VERTEX_FLOATS;
+    _emit(from, rings, component, radius, {start, total}, values) {
+        const {_path: p, _tangent: t, _normal: n, vertices: out, section: {points}} = this;
+        // El de cierre se dibuja sobre el primero, ya con lo que le faltaba para cerrar
+        const beyond = total - this._closingTwist(from, rings);
+        let v = (from + component) * points.length * VERTEX_FLOATS;
         for (let k = 0; k <= rings; k++) {
             const closing = k === rings, o = 3 * (closing ? from : from + k);
             const [bx, by, bz] = binormal(t, n, o), value = values ? this._valueAt(values, o / 3) : 0;
-            for (let s = 0; s < SIDES; s++) {
-                const angle = 2 * Math.PI * s / SIDES + (closing ? 0 : twist * k / rings);
-                const cos = Math.cos(angle), sin = Math.sin(angle);
-                const nx = cos * n[o] + sin * bx, ny = cos * n[o + 1] + sin * by, nz = cos * n[o + 2] + sin * bz;
-                out[v++] = p[o] + radius * nx;
-                out[v++] = p[o + 1] + radius * ny;
-                out[v++] = p[o + 2] + radius * nz;
-                out[v++] = nx;
-                out[v++] = ny;
-                out[v++] = nz;
+            const angle = start + (closing ? beyond : total * k / rings), cos = Math.cos(angle), sin = Math.sin(angle);
+            const ax = cos * n[o] + sin * bx, ay = cos * n[o + 1] + sin * by, az = cos * n[o + 2] + sin * bz;
+            const cx = cos * bx - sin * n[o], cy = cos * by - sin * n[o + 1], cz = cos * bz - sin * n[o + 2];
+            for (const {at: [a, b], normal: [na, nb]} of points) {
+                out[v++] = p[o] + radius * (a * ax + b * cx);
+                out[v++] = p[o + 1] + radius * (a * ay + b * cy);
+                out[v++] = p[o + 2] + radius * (a * az + b * cz);
+                out[v++] = na * ax + nb * cx;
+                out[v++] = na * ay + nb * cy;
+                out[v++] = na * az + nb * cz;
                 out[v++] = k / rings;
                 out[v++] = component;
                 out[v++] = value;
@@ -143,16 +176,16 @@ export class TubeMesh {
  * Triángulos del tubo.
  * @param {import('../core/knots/knot.js').Knot} knot
  * @param {number} rings — en total
+ * @param {Section} section
  */
-function buildIndices(knot, rings) {
-    const indices = new Uint32Array(rings * SIDES * FACE_INDICES);
+function buildIndices(knot, rings, {points, faces}) {
+    const indices = new Uint32Array(rings * faces.length * FACE_INDICES);
     let o = 0;
     knot.components.forEach(({start, count}, component) => {
         const from = start * SUBDIVISIONS + component, total = count * SUBDIVISIONS;
         for (let k = 0; k < total; k++) {
-            const a = (from + k) * SIDES, b = a + SIDES;
-            for (let s = 0; s < SIDES; s++) {
-                const s2 = (s + 1) % SIDES;
+            const a = (from + k) * points.length, b = a + points.length;
+            for (const [s, s2] of faces) {
                 indices.set([a + s, a + s2, b + s, b + s, a + s2, b + s2], o);
                 o += FACE_INDICES;
             }

@@ -344,6 +344,29 @@
                 signs of the crossings come from that.</p>
         </div>
         <div class="option">
+            <label class="check"><input id="ribbon" type="checkbox"><span>Ribbon</span></label>
+            <div class="dependent wide-labels">
+                <label class="field"><span>Width</span>
+                    <input aria-label="Ribbon width" id="ribbon-width" max="3" min="0.6" step="0.1"
+                           type="range"></label>
+                <label class="field"><span>Half twists</span>
+                    <input id="half-turns" max="8" min="-8" step="1" type="range"></label>
+                <fieldset class="segmented is-inline">
+                    <legend class="visually-hidden">Ribbon position</legend>
+                    <label><input name="ribbon-plane" type="radio" value="flat"><span>Flat</span></label>
+                    <label><input name="ribbon-plane" type="radio" value="upright"><span>Upright</span></label>
+                    <label><input name="ribbon-plane" type="radio" value="cross"><span>Crossed</span></label>
+                </fieldset>
+                <p aria-live="polite" class="hint" id="ribbon-sides"></p>
+                <details class="more-info">
+                    <summary>Learn more</summary>
+                    <p>The half twists are made before joining the ends. After that they do not change: if the knot
+                        moves, the ribbon twists or coils to make up for it. <a href="teoria.html#cintas">In the
+                        theory</a></p>
+                </details>
+            </div>
+        </div>
+        <div class="option">
             <div class="actions">
                 <button id="export-open" type="button">Export or print in 3D</button>
             </div>

@@ -94,7 +94,7 @@ export class App {
             onRecenter: () => this.camera.recenter(),
             onDraw: () => this.drawing.open(this.session.entry.drawing ?? null),
             onCeltic: () => this.celtic.open(this.session.entry.pattern ?? null),
-            onExport: () => this.exporter.open(this.session.knot, this.view.radius, knotText(this.session.entry).name),
+            onExport: () => this._export(),
             onExplain: () => this.alexander.show(this.session.studiedKnot, knotText(this.session.entry).name),
             onTheme: (choice) => {
                 chooseTheme(document, choice);
@@ -280,8 +280,8 @@ export class App {
         const held = !session.changing && view.walls && view.moves && view.holdMoves && session.grabbedVertex === null
             && time < this._heldUntil;
         session.adjustRope({
-            diameter: 2 * view.radius, repulsionStrength: view.repulsionStrength, inertia: view.inertia,
-            gravity: view.gravityStrength, waveAmplitude: view.waving ? view.waveAmplitude : 0,
+            diameter: view.ribbon ? view.ribbonWidth : 2 * view.radius, repulsionStrength: view.repulsionStrength,
+            inertia: view.inertia, gravity: view.gravityStrength, waveAmplitude: view.waving ? view.waveAmplitude : 0,
             waveLength: view.waveLength, wavePeriod: view.wavePeriod, wavePulses: view.wavePulses,
         });
         if (session.pinning !== view.pinning) session.pinning = view.pinning;
@@ -298,6 +298,7 @@ export class App {
         this.panel.showFour(session.four !== null, session.fourAngle);
         this.panel.showUntangling(session.untangler !== null);
         this.panel.showLayers();
+        this.panel.showRibbon();
         this._showKeys();
         if (session.knot !== this._drawnKnot) {
             this._drawnKnot = session.knot;
@@ -317,7 +318,8 @@ export class App {
             colors: this._ropeColors(), arcColors: this.theme.arcs,
             seifertColors: this.theme.seifert, seifertOpacity: view.seifertOpacity,
             signColors: this.theme.signs, arrow: this.theme.arrow, background: this.theme.background,
-            scale: this._colorScale(), beads: view.beads, orientation: view.orientation,
+            scale: this._colorScale(), beads: view.beads, ribbon: this._ribbon(),
+            orientation: view.orientation,
             pins: session.graspable ? session.pins : [],
             wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
         }, view.walls || session.floor !== null ? this.room : null, this._updateSurface());
@@ -328,6 +330,19 @@ export class App {
 
         this._report(time, active, held);
         requestAnimationFrame(this._frame);
+    }
+
+    /** La cinta que se dibuja en lugar de la cuerda; null si no se pidió. */
+    _ribbon() {
+        const {ribbon, ribbonWidth: width, halfTurns, ribbonPlane: plane} = this.view;
+        return ribbon ? {width, halfTurns, plane} : null;
+    }
+
+    /** Abre la ventana para exportar lo que se ve. */
+    _export() {
+        const ribbon = this._ribbon(), {knot, entry} = this.session;
+        if (ribbon) ribbon.twists = this.renderer.ribbonTwists ?? undefined;
+        this.exporter.open(knot, this.view.radius, knotText(entry).name, ribbon);
     }
 
     /** Colores según la altura en 4D, que es lo que se está mostrando al desatar, o según la curvatura. */

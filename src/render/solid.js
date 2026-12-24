@@ -3,7 +3,8 @@
  */
 
 import {segmentDistance} from '../core/geometry/segments.js';
-import {SIDES, SUBDIVISIONS, TubeMesh, VERTEX_FLOATS} from './tube-mesh.js';
+import {RibbonMesh} from './ribbon-mesh.js';
+import {SUBDIVISIONS, TubeMesh, VERTEX_FLOATS} from './tube-mesh.js';
 
 /** Lugar de la normal en cada vértice de la malla. */
 const NORMAL_AT = 3;
@@ -24,15 +25,19 @@ const HALF_TURN = 2 / Math.PI;
  * @param {import('../core/knots/knot.js').Knot} knot
  * @param {number} radius — de la cuerda, en lados
  * @param {number} size — milímetros que mide el lado más largo de la caja que lo contiene
+ * @param {import('./ribbon-mesh.js').Ribbon|null} [ribbon] — una cinta en lugar del tubo
  * @returns {Solid}
  */
-export function buildSolid(knot, radius, size) {
-    const mesh = new TubeMesh(knot), positions = [], normals = [];
-    mesh.update(radius);
+export function buildSolid(knot, radius, size, ribbon = null) {
+    const mesh = ribbon ? ribbonMesh(knot, ribbon) : new TubeMesh(knot), positions = [], normals = [];
+    mesh.update(ribbon ? ribbon.width / 2 : radius);
+    const ringSize = mesh.section.points.length;
+    // Con una cantidad impar de medios giros, cada punto cierra con el del otro lado
+    const shift = ribbon && ribbon.halfTurns % 2 !== 0 ? ringSize / 2 : 0;
     const parts = knot.components.map(({start, count}, c) => {
         // La malla repite el primer anillo de cada cuerda para cerrarla. Acá se usa el mismo: si no, quedaría una
         // costura abierta
-        const ringSize = SIDES, rings = count * SUBDIVISIONS, own = rings * ringSize;
+        const rings = count * SUBDIVISIONS, own = rings * ringSize;
         const from = (start * SUBDIVISIONS + c) * ringSize, first = positions.length / 3;
         for (let v = from; v < from + own; v++) {
             const o = v * VERTEX_FLOATS;
@@ -40,7 +45,10 @@ export function buildSolid(knot, radius, size) {
             normals.push(...mesh.vertices.subarray(o + NORMAL_AT, o + NORMAL_AT + 3));
         }
         const perVertex = mesh.indices.length / knot.vertexCount;
-        return mesh.indices.slice(start * perVertex, (start + count) * perVertex).map((v) => first + (v - from) % own);
+        return mesh.indices.slice(start * perVertex, (start + count) * perVertex).map((v) => {
+            const k = v - from;
+            return first + (k < own ? k : (k - own + shift) % ringSize);
+        });
     });
     const [low, high] = [Math.min, Math.max].map((pick) => [0, 1, 2].map((c) => (
         positions.reduce((best, v, i) => (i % 3 === c ? pick(best, v) : best), positions[c]))));
@@ -51,6 +59,18 @@ export function buildSolid(knot, radius, size) {
         normals: Float64Array.from(normals),
         parts, scale,
     };
+}
+
+/**
+ * La cinta tal como se la ve, con lo que se fue torciendo.
+ * @param {import('../core/knots/knot.js').Knot} knot
+ * @param {import('./ribbon-mesh.js').Ribbon} ribbon
+ */
+function ribbonMesh(knot, {plane, halfTurns, twists}) {
+    const mesh = new RibbonMesh(knot, plane);
+    mesh.setHalfTurns(halfTurns);
+    if (twists) mesh.twists = twists;
+    return mesh;
 }
 
 /**

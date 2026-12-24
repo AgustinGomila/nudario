@@ -772,9 +772,14 @@ h1, h2, p, dl, dd, fieldset, figure {
 
 .field {
     display: grid;
-    grid-template-columns: 80px 1fr;
+    grid-template-columns: var(--label-width, 80px) 1fr;
     align-items: center;
     margin-top: 12px;
+}
+
+/* Con nombres más largos, para que no se partan en dos renglones */
+.wide-labels {
+    --label-width: 104px;
 }
 
 .field input {

@@ -1,0 +1,143 @@
+/** La cuerda como cinta: que cierre, sus bordes, y que quede pegada al nudo cuando se mueve. */
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {Relaxer, Repulsion} from '../src/core/dynamics/relaxer.js';
+import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
+import {Knot} from '../src/core/knots/knot.js';
+import {alexanderPolynomial} from '../src/core/topology/alexander.js';
+import {findCrossings, linkingNumber} from '../src/core/topology/crossings.js';
+import {RibbonMesh, RibbonPlane} from '../src/render/ribbon-mesh.js';
+import {buildSolid} from '../src/render/solid.js';
+import {VERTEX_FLOATS} from '../src/render/tube-mesh.js';
+
+const HALF_WIDTH = 0.6;
+/** Puntos de la sección en una esquina de la cinta y en la opuesta. */
+const CORNERS = Object.freeze([0, 4]);
+
+const circle = () => Knot.fromCurves([Array.from({length: 100}, (_, i) => (
+    [Math.cos(2 * Math.PI * i / 100), Math.sin(2 * Math.PI * i / 100), 0]))], 100);
+const ribbonOf = (knot, halfTurns, plane = RibbonPlane.FLAT) => {
+    const mesh = new RibbonMesh(knot, plane);
+    mesh.setHalfTurns(halfTurns);
+    mesh.update(HALF_WIDTH);
+    return mesh;
+};
+const point = ({vertices, section}, ring, corner, from = 0) => {
+    const o = (ring * section.points.length + corner) * VERTEX_FLOATS + from;
+    return [...vertices.subarray(o, o + 3)];
+};
+const edge = (mesh, corner) => {
+    const rings = mesh.vertices.length / VERTEX_FLOATS / mesh.section.points.length - 1;
+    return Array.from({length: rings}, (_, ring) => point(mesh, ring, corner));
+};
+/** Cuántas vueltas da un borde alrededor del otro. */
+const edgesLinking = (mesh) => {
+    const edges = Knot.fromCurves(CORNERS.map((corner) => edge(mesh, corner)), 1200);
+    return linkingNumber(findCrossings(edges, [0.31, 0.52, 0.79]), 0, 1);
+};
+
+/** Enroscamiento: la suma de los signos de los cruces, promediada entre direcciones repartidas en la esfera. */
+const writhe = (knot, directions = 600) => {
+    let sum = 0;
+    for (let k = 0; k < directions; k++) {
+        const z = 1 - (2 * k + 1) / directions, angle = k * Math.PI * (3 - Math.sqrt(5)), r = Math.sqrt(1 - z * z);
+        const crossings = findCrossings(knot, [r * Math.cos(angle), r * Math.sin(angle), z]);
+        sum += crossings.reduce((total, {sign}) => total + sign, 0);
+    }
+    return sum / directions;
+};
+
+test('la cinta cierra: con medios giros impares, un borde sigue en el otro', () => {
+    for (const {id} of CATALOG) {
+        for (const plane of Object.values(RibbonPlane)) {
+            for (const halfTurns of [-3, 0, 1, 2, 8]) {
+                const mesh = ribbonOf(buildKnot(catalogEntry(id)), halfTurns, plane), size = mesh.section.points.length;
+                const last = mesh.vertices.length / VERTEX_FLOATS / size - 1;
+                const first = last - 3 * mesh._knot.components.at(-1).count;
+                for (let corner = 0; corner < size; corner++) {
+                    const other = (corner + (halfTurns % 2 ? size / 2 : 0)) % size;
+                    point(mesh, last, corner).forEach((v, c) => (
+                        assert.ok(Math.abs(v - point(mesh, first, other)[c]) < 1e-4, `${id}, ${halfTurns}`)));
+                }
+            }
+        }
+    }
+});
+
+test('el borde de una cinta circular con tres medios giros es un trébol; con uno, un círculo', () => {
+    const border = (halfTurns) => {
+        const mesh = ribbonOf(circle(), halfTurns);
+        return alexanderPolynomial(Knot.fromCurves([CORNERS.flatMap((corner) => edge(mesh, corner))], 600));
+    };
+    assert.deepEqual(border(3), catalogEntry('trefoil').alexander);
+    assert.deepEqual(border(-3), catalogEntry('trefoil').alexander);
+    assert.deepEqual(border(1), [1]);
+});
+
+test('los medios giros se cuentan a la derecha: dos son una vuelta de un borde alrededor del otro', () => {
+    for (const halfTurns of [-4, -2, 0, 2, 6]) {
+        assert.equal(edgesLinking(ribbonOf(circle(), halfTurns)), halfTurns / 2);
+    }
+});
+
+test('enlace = torsión + enroscamiento, también mientras el círculo se desenreda', () => {
+    const knot = buildKnot(catalogEntry('tangledCircle')), relaxer = new Relaxer(knot), mesh = ribbonOf(knot, 0);
+    const linking = edgesLinking(mesh), [before] = mesh.twists;
+    const check = () => {
+        const sum = mesh.twists[0] / (2 * Math.PI) + writhe(knot);
+        assert.equal(edgesLinking(mesh), linking);
+        assert.ok(Math.abs(sum - linking) < 0.1, `${sum}, ${linking}`);
+    };
+    check();
+    relaxer.repulsion = Repulsion.FAR;
+    for (let k = 0; k < 500; k++) {
+        for (let step = 0; step < 6; step++) relaxer.step();
+        mesh.update(HALF_WIDTH);
+    }
+    check();
+    assert.ok(Math.abs(mesh.twists[0]) > Math.abs(before) + Math.PI, `${before} → ${mesh.twists[0]}`);
+});
+
+test('gira con el nudo entero, y quieto no rueda', () => {
+    const knot = buildKnot(catalogEntry('trefoil')), relaxer = new Relaxer(knot);
+    for (let k = 0; k < 600; k++) relaxer.step();
+    const mesh = ribbonOf(knot, 1), before = mesh.vertices.slice(), size = Math.max(...before.map(Math.abs));
+    const drift = () => Math.max(...mesh.vertices.map((v, k) => (k % VERTEX_FLOATS < 3 ? Math.abs(v - before[k]) : 0)));
+    for (let k = 0; k < 200; k++) mesh.update(HALF_WIDTH);
+    assert.ok(drift() < 1e-5 * size, `quieto: ${drift()}`);
+    const axis = [0.6, 0, 0.8];
+    for (let k = 0; k < 90; k++) {
+        knot.rotate(axis, Math.PI / 45);
+        mesh.update(HALF_WIDTH);
+    }
+    assert.ok(drift() < 0.01, `una vuelta entera: ${drift()}`);
+});
+
+test('acostada queda sobre el plano de la cuerda, y de canto, perpendicular', () => {
+    const across = (plane) => {
+        const mesh = ribbonOf(circle(), 0, plane), xs = edge(mesh, 0).map(([, , z]) => Math.abs(z));
+        return Math.max(...xs) / HALF_WIDTH;
+    };
+    assert.ok(across(RibbonPlane.FLAT) < 0.2 && across(RibbonPlane.UPRIGHT) > 0.9);
+});
+
+test('se exporta como un sólido cerrado, también la banda de Möbius', () => {
+    for (const id of ['trefoil', 'hopf']) {
+        for (const plane of Object.values(RibbonPlane)) {
+            for (const halfTurns of [0, 1, 2, 3]) {
+                const {positions, parts} = buildSolid(buildKnot(catalogEntry(id)), 0.3, 80,
+                    {width: 2 * HALF_WIDTH, halfTurns, plane});
+                const name = (v) => [...positions.subarray(3 * v, 3 * v + 3)].map((x) => x.toFixed(3)).join(' ');
+                for (const part of parts) {
+                    const sides = new Set();
+                    for (let k = 0; k < part.length; k++) {
+                        const key = `${name(part[k])}>${name(part[k % 3 === 2 ? k - 2 : k + 1])}`;
+                        assert.ok(!sides.has(key), 'lado repetido');
+                        sides.add(key);
+                    }
+                    for (const key of sides) assert.ok(sides.has(key.split('>').reverse().join('>')), 'lado abierto');
+                }
+            }
+        }
+    }
+});

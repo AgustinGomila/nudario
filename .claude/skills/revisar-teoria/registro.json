@@ -894,6 +894,68 @@
     ]
   },
   {
+    "seccion": "cintas",
+    "comienzo": "Si en lugar de una",
+    "huella": "687f8976dad2",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "https://en.wikipedia.org/wiki/M%C3%B6bius_strip",
+      "https://mathworld.wolfram.com/MoebiusStrip.html",
+      "https://brilliant.org/wiki/mobius-strips/",
+      "tests/ribbon.test.js: la cinta cierra: con medios giros impares, un borde sigue en el otro"
+    ]
+  },
+  {
+    "seccion": "cintas",
+    "comienzo": "El borde puede ser un",
+    "huella": "e71db9c37fdf",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "tests/ribbon.test.js: el borde de una cinta circular con tres medios giros es un trébol; con uno, un círculo"
+    ]
+  },
+  {
+    "seccion": "cintas",
+    "comienzo": "Con una cantidad par se",
+    "huella": "8a24d0f259d3",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "tests/ribbon.test.js: los medios giros se cuentan a la derecha: dos son una vuelta de un borde alrededor del otro",
+      "tests/ribbon.test.js: enlace = torsión + enroscamiento, también mientras el círculo se desenreda"
+    ]
+  },
+  {
+    "seccion": "cintas",
+    "comienzo": "Lk = Tw + Wr",
+    "huella": "13d98599dfe7",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "https://ar5iv.labs.arxiv.org/html/math-ph/0503012",
+      "tests/ribbon.test.js: enlace = torsión + enroscamiento, también mientras el círculo se desenreda"
+    ]
+  },
+  {
+    "seccion": "cintas",
+    "comienzo": "Tw es la torsión: cuántas",
+    "huella": "7abf9496644d",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "https://arxiv.org/pdf/1009.3561",
+      "https://ar5iv.labs.arxiv.org/html/math-ph/0503012",
+      "https://en.wikipedia.org/wiki/Writhe"
+    ]
+  },
+  {
+    "seccion": "cintas",
+    "comienzo": "Lk es un número entero",
+    "huella": "2ebb4f968017",
+    "revisado": "2026-12-24",
+    "respaldo": [
+      "tests/ribbon.test.js: enlace = torsión + enroscamiento, también mientras el círculo se desenreda",
+      "https://ar5iv.labs.arxiv.org/html/math-ph/0503012"
+    ]
+  },
+  {
     "seccion": "cambiar",
     "comienzo": "Con «Cambiar cruces», en «Diagramas»,",
     "huella": "51ca9a2f7df8",

@@ -108,7 +108,7 @@ export const ENGLISH = Object.freeze({
             + 'knots with the same polynomial.',
     }),
     layers: Object.freeze({
-        'color-along': 'Color along the rope', 'color-curvature': 'Curvature', beads: 'Beads',
+        'color-along': 'Color along the rope', 'color-curvature': 'Curvature', beads: 'Beads', ribbon: 'Ribbon',
         orientation: 'Orientation', 'auto-rotate': 'Rotating', wave: 'Pulses',
         'color-arcs': 'Three colors', signs: 'Signs',
         pinning: 'Pin points', gravity: 'Gravity',
@@ -180,13 +180,25 @@ export const ENGLISH = Object.freeze({
             removed && `without ${plural(removed, 'rope', 'ropes')}`,
         ].filter(Boolean).join(', ') + '.',
     }),
+    /** @param {number} halfTurns @param {boolean} crossed @param {boolean} link */
+    ribbon: (halfTurns, crossed, link) => {
+        const count = Math.abs(halfTurns), odd = count % 2 === 1;
+        const turns = count === 0 ? 'No half twists' : count === 1 ? 'One half twist' : `${count} half twists`;
+        const side = count === 0 ? '' : halfTurns > 0 ? ' to the right' : ' to the left';
+        const each = crossed ? 'each plane has ' : link ? 'each ribbon has ' : '';
+        return `${turns}${side}: ${each}${odd
+            ? 'a single side and a single edge. It is a Möbius band.'
+            : 'two sides and two edges.'}`;
+    },
     export: Object.freeze({
-        sizes: ({size, thickness, gap}) => [
-            `The longest side measures ${size} mm, and the rope is ${millimeters(thickness)} thick.`,
+        sizes: ({size, thickness, gap, width = 0}) => [
+            `The longest side measures ${size} mm, and the ${width === 0 ? 'rope is '
+                : `ribbon is ${millimeters(width)} wide and `}${millimeters(thickness)} thick.`,
             gap === Infinity ? '' : gap < 0 ? 'Some strands overlap: they will be printed fused together.'
                 : gap < PRINTABLE_GAP ? 'Some strands almost touch: they may be printed fused together.'
                     : `There are at least ${millimeters(gap)} between strands.`,
-            ...(gap < PRINTABLE_GAP ? ['To separate them, reduce the thickness or use near repulsion.'] : []),
+            gap < PRINTABLE_GAP
+                ? `To separate them, reduce the ${width === 0 ? 'thickness' : 'width'} or use near repulsion.` : '',
         ].filter(Boolean).join(' '),
     }),
     tours: Object.freeze({

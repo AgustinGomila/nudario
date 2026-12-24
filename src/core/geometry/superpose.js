@@ -2,6 +2,8 @@
 
 /** Vueltas para encontrar el mejor giro: con curvas parecidas alcanzan muchas menos. */
 const POWER_ROUNDS = 60;
+/** Cuaternión para empezar a buscar: cualquiera sirve, si no es perpendicular a la respuesta. */
+const ANY_TURN = Object.freeze([0.8, 0.5, 0.3, 0.1]);
 
 /**
  * Cómo poner una curva sobre otra: el vértice i de la segunda va con el `shift + step · i` de la primera.
@@ -52,9 +54,10 @@ export function reindex(positions, step, shift) {
  * El giro que más acerca unos puntos a otros (Horn): el cuaternión que es autovector del mayor autovalor de una matriz.
  * @param {Float64Array} from
  * @param {Float64Array} to
+ * @param {readonly number[]} [first] — cuaternión por el que empieza. Con [1, 0, 0, 0], si nada giró da justo 0
  * @returns {{axis: number[], angle: number, overlap: number}} `overlap`: suma de los productos escalares, ya girados
  */
-function bestTurn(from, to) {
+export function bestTurn(from, to, first = ANY_TURN) {
     const m = new Float64Array(9);
     for (let i = 0; i < from.length; i += 3) {
         for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) m[3 * a + b] += from[i + a] * to[i + b];
@@ -66,7 +69,7 @@ function bestTurn(from, to) {
     ];
     // Corridos para que el mayor sea también el de mayor módulo
     const offset = Math.max(...matrix.map((row) => row.reduce((sum, v) => sum + Math.abs(v), 0)));
-    let quaternion = [0.8, 0.5, 0.3, 0.1], value = 0;
+    let quaternion = [...first], value = 0;
     for (let k = 0; k < POWER_ROUNDS; k++) {
         const image = matrix.map((row, i) => (
             row.reduce((sum, v, j) => sum + v * quaternion[j], offset * quaternion[i])));

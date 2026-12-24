@@ -121,6 +121,10 @@ export const ElementId = Object.freeze({
     COLOR_CURVATURE: 'color-curvature',
     CURVATURE_SCALE: 'curvature-scale',
     BEADS: 'beads',
+    RIBBON: 'ribbon',
+    RIBBON_WIDTH: 'ribbon-width',
+    HALF_TURNS: 'half-turns',
+    RIBBON_SIDES: 'ribbon-sides',
     ORIENTATION: 'orientation',
     RECENTER: 'recenter',
     MEASURE_COMPONENTS: 'measure-components',
@@ -261,8 +265,9 @@ export const MOVE_COUNTERS = Object.freeze({
 
 /** @enum {string} — name de cada grupo de opciones, de las que se elige una */
 export const OptionGroup = Object.freeze({
-    REPULSION: 'repulsion', ROTATION_AXIS: 'rotation-axis', THEME: 'theme', ALEXANDER_STAGE: 'alexander-stage',
-    THEORY_KNOT: 'theory-knot', ENCYCLOPEDIA_KIND: 'encyclopedia-kind', CELTIC_LAYOUT: 'celtic-layout',
+    REPULSION: 'repulsion', ROTATION_AXIS: 'rotation-axis', RIBBON_PLANE: 'ribbon-plane', THEME: 'theme',
+    ALEXANDER_STAGE: 'alexander-stage', THEORY_KNOT: 'theory-knot',
+    ENCYCLOPEDIA_KIND: 'encyclopedia-kind', CELTIC_LAYOUT: 'celtic-layout',
     THEORY_CELTIC_LAYOUT: 'theory-celtic-layout', PRACTICAL_KNOT: 'practical-knot',
     GAME_BOARD: 'game-board', GAME_RIVAL: 'game-rival', GAME_ROLE: 'game-role', GAME_FIRST: 'game-first',
     GAME_LEVEL: 'game-level',

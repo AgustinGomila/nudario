@@ -7,6 +7,7 @@
 import {DEGREE} from '../core/geometry/rotation.js';
 import {buildKnot, CATALOG, catalogEntry} from '../core/knots/catalog.js';
 import {MoveType} from '../core/topology/reidemeister.js';
+import {RibbonPlane} from '../render/ribbon-mesh.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {ActiveLayers, LAYERS} from './active-layers.js';
 import {arcPairs, drawArcs} from './arc-figure.js';
@@ -25,6 +26,8 @@ const THUMBNAIL_SIZE = 128;
 /** Controles deslizantes, con la opción de ViewOptions que cambia cada uno. */
 const VIEW_NUMBERS = Object.freeze([
     [ElementId.RADIUS, 'radius'],
+    [ElementId.RIBBON_WIDTH, 'ribbonWidth'],
+    [ElementId.HALF_TURNS, 'halfTurns'],
     [ElementId.SPEED, 'stepsPerFrame'],
     [ElementId.REPULSION_STRENGTH, 'repulsionStrength'],
     [ElementId.INERTIA, 'inertia'],
@@ -50,14 +53,17 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.COLOR_ALONG, 'colorAlong'],
     [ElementId.COLOR_CURVATURE, 'colorCurvature'],
     [ElementId.BEADS, 'beads'],
+    [ElementId.RIBBON, 'ribbon'],
     [ElementId.ORIENTATION, 'orientation'],
     [ElementId.AUTO_ROTATE, 'autoRotate'],
     [ElementId.WAVE, 'waving'],
     [ElementId.PINNING, 'pinning'],
     [ElementId.GRAVITY, 'gravity'],
 ]);
-/** La cuerda tiene un color por vez: prender una de estas casillas apaga la otra. */
-const ROPE_COLORS = Object.freeze([ElementId.COLOR_ALONG, ElementId.COLOR_CURVATURE]);
+/** La cuerda tiene un color y una forma por vez: prender una casilla apaga la otra de su grupo. */
+const EXCLUSIVE = Object.freeze([
+    [ElementId.COLOR_ALONG, ElementId.COLOR_CURVATURE], [ElementId.BEADS, ElementId.RIBBON],
+]);
 /** Los que cambian cómo se acomoda el nudo: un recorrido que no los elige los necesita en su valor inicial. */
 const TOUR_NUMBERS = Object.freeze([
     [ElementId.REPULSION_STRENGTH, 'repulsionStrength'], [ElementId.INERTIA, 'inertia'],
@@ -290,6 +296,14 @@ export class ControlPanel {
         this._tabs.collapse(on);
     }
 
+    /** Cuántas caras tiene la cinta. */
+    showRibbon() {
+        const {ribbon, halfTurns, ribbonPlane} = this._view;
+        if (!ribbon) return;
+        const link = this._session.knot.components.length > 1;
+        this._text(ElementId.RIBBON_SIDES, STRINGS.ribbon(halfTurns, ribbonPlane === RibbonPlane.CROSS, link));
+    }
+
     /** Etiquetas de lo que está prendido. */
     showLayers() {
         this._layers.update();
@@ -347,6 +361,7 @@ export class ControlPanel {
 
         for (const [id, option] of VIEW_NUMBERS) this._bindNumber(id, view[option], (v) => this._setView(option, v));
         for (const [id, option] of VIEW_CHECKS) this._bindCheck(id, view[option], (v) => this._setView(option, v));
+        this._bindChoice(OptionGroup.RIBBON_PLANE, view.ribbonPlane, (v) => this._setView('ribbonPlane', v));
         this._bindChoice(OptionGroup.ROTATION_AXIS, view.rotationAxis, (v) => this._setView('rotationAxis', v));
         this._enableControls();
 
@@ -387,7 +402,7 @@ export class ControlPanel {
 
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
     _enableControls() {
-        const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature} = this._view;
+        const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature, ribbon} = this._view;
         for (const id of WALL_CHECKS) this._element(id).disabled = !walls;
         this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
         this._element(ElementId.SEIFERT_OPACITY).disabled = !seifert;
@@ -395,6 +410,9 @@ export class ControlPanel {
         for (const id of WAVE_CONTROLS) this._element(id).disabled = !waving;
         this._element(ElementId.GRAVITY_STRENGTH).disabled = !gravity;
         this._element(ElementId.CURVATURE_SCALE).hidden = !colorCurvature;
+        // La cinta tiene su ancho
+        this._element(ElementId.RADIUS).disabled = ribbon;
+        for (const id of [ElementId.RIBBON_WIDTH, ElementId.HALF_TURNS]) this._element(id).disabled = !ribbon;
     }
 
     /**
@@ -440,17 +458,18 @@ export class ControlPanel {
             // Elegida a mano, ya no vuelve al terminar el recorrido
             if (!this._arranging) this._undo.delete(id);
             apply(input.checked);
-            if (input.checked && ROPE_COLORS.includes(id)) this._turnOffOthers(id);
+            if (input.checked) this._turnOffOthers(id);
         });
     }
 
     /**
-     * Apaga el otro color de la cuerda, también para la próxima vez.
+     * Apaga el otro color, o la otra forma, de la cuerda; también para la próxima vez.
      * @param {string} chosen — id de la casilla que se prendió
      */
     _turnOffOthers(chosen) {
+        const group = EXCLUSIVE.find((ids) => ids.includes(chosen)) ?? [];
         for (const [id, option] of VIEW_CHECKS) {
-            if (id === chosen || !ROPE_COLORS.includes(id)) continue;
+            if (id === chosen || !group.includes(id)) continue;
             if (!this._arranging) this._undo.delete(id);
             if (!this._view[option]) continue;
             this._element(id).checked = false;

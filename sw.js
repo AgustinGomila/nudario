@@ -100,6 +100,7 @@ const FILES = [
     'src/render/orbit-camera.js',
     'src/render/piece-renderer.js',
     'src/render/projection-room.js',
+    'src/render/ribbon-mesh.js',
     'src/render/room-renderer.js',
     'src/render/room-shaders.js',
     'src/render/rope-mesh.js',

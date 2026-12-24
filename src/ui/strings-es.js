@@ -128,7 +128,8 @@ export const SPANISH = Object.freeze({
     }),
     /** Por id de la casilla: su etiqueta sobre el dibujo (ui/active-layers.js). */
     layers: Object.freeze({
-        'color-along': 'Color a lo largo', 'color-curvature': 'Curvatura', beads: 'Cuentas', orientation: 'Orientación',
+        'color-along': 'Color a lo largo', 'color-curvature': 'Curvatura', beads: 'Cuentas', ribbon: 'Cinta',
+        orientation: 'Orientación',
         'auto-rotate': 'Girando', wave: 'Pulsos',
         'color-arcs': 'Tres colores', signs: 'Signos',
         pinning: 'Fijar puntos', gravity: 'Gravedad',
@@ -212,14 +213,31 @@ export const SPANISH = Object.freeze({
             removed && `sin ${plural(removed, 'cuerda', 'cuerdas')}`,
         ].filter(Boolean).join(', ') + '.',
     }),
-    /** La ventana para exportar. Todo en milímetros; `gap`: entre hebras. */
+    /**
+     * Las caras de la cinta.
+     * @param {number} halfTurns
+     * @param {boolean} crossed — dos cintas en cruz
+     * @param {boolean} link — hay más de una cuerda
+     */
+    ribbon: (halfTurns, crossed, link) => {
+        const count = Math.abs(halfTurns), odd = count % 2 === 1;
+        const turns = count === 0 ? 'Sin medios giros' : count === 1 ? 'Un medio giro' : `${count} medios giros`;
+        const side = count === 0 ? '' : halfTurns > 0 ? ' a la derecha' : ' a la izquierda';
+        const each = crossed ? 'cada plano tiene ' : link ? 'cada cinta tiene ' : '';
+        return `${turns}${side}: ${each}${odd
+            ? 'una sola cara y un solo borde. Es una banda de Möbius.'
+            : 'dos caras y dos bordes.'}`;
+    },
+    /** La ventana para exportar. Todo en milímetros; `gap`: entre hebras; `width`: de la cinta, 0 si es una cuerda. */
     export: Object.freeze({
-        sizes: ({size, thickness, gap}) => [
-            `El lado más largo mide ${size} mm, y la cuerda, ${millimeters(thickness)} de grosor.`,
+        sizes: ({size, thickness, gap, width = 0}) => [
+            `El lado más largo mide ${size} mm, y la ${width === 0 ? `cuerda, ${millimeters(thickness)} de grosor`
+                : `cinta, ${millimeters(width)} de ancho y ${millimeters(thickness)} de espesor`}.`,
             gap === Infinity ? '' : gap < 0 ? 'Hay hebras que se superponen: impresas salen pegadas.'
                 : gap < PRINTABLE_GAP ? 'Hay hebras que casi se tocan: impresas pueden quedar pegadas.'
                     : `Entre hebras quedan al menos ${millimeters(gap)}.`,
-            ...(gap < PRINTABLE_GAP ? ['Para separarlas, bajá el grosor o usá la repulsión cercana.'] : []),
+            gap < PRINTABLE_GAP
+                ? `Para separarlas, bajá el ${width === 0 ? 'grosor' : 'ancho'} o usá la repulsión cercana.` : '',
         ].filter(Boolean).join(' '),
     }),
     /** Por TourId (ui/tours.js): un texto por paso. */

@@ -55,6 +55,7 @@
             <li><a href="#cuatro">La cuarta dimensión</a></li>
             <li><a href="#relajacion">Relajar sin cortar</a></li>
             <li><a href="#medidas">Medir la forma</a></li>
+            <li><a href="#cintas">Cintas y medios giros</a></li>
             <li><a href="#cambiar">Cambiar un cruce</a></li>
             <li><a href="#clasificar">Clasificar nudos</a></li>
             <li><a href="#identificar">Identificar un dibujo</a></li>
@@ -446,6 +447,28 @@
             y ninguna curva cerrada da menos. Un nudo que no se puede deshacer da siempre más de dos: lo demostraron
             István Fáry (1949) y John Milnor (1950). Al revés no vale: una cuerda enredada pero sin nudo también puede
             dar más de dos.</p>
+    </section>
+
+    <section id="cintas">
+        <h2>Cintas y medios giros</h2>
+        <p>Si en lugar de una cuerda se usa una cinta, antes de unir las puntas se le pueden dar medios giros. Con uno
+            queda la banda de Möbius, que August Möbius y Johann Listing encontraron por separado en 1858. Con una
+            cantidad impar, quien camina a lo largo de la cinta vuelve al punto de partida del otro lado: hay una sola
+            cara y un solo borde. Con una cantidad par hay dos caras y dos bordes. Que la cinta esté anudada no cambia
+            nada de esto.</p>
+        <p>El borde puede ser un nudo aunque la cinta no lo sea: el de una cinta circular con tres medios giros es un
+            trébol.</p>
+        <p>Con una cantidad par se puede contar cuántas vueltas da un borde alrededor del otro. Es su número de enlace
+            <i>Lk</i>, con los dos recorridos en el mismo sentido, y se reparte en dos partes:</p>
+        <math display="block"><mi>Lk</mi><mo>=</mo><mi>Tw</mi><mo>+</mo><mi>Wr</mi></math>
+        <p><i>Tw</i> es la torsión: cuántas vueltas da la cinta alrededor de su línea del medio. <i>Wr</i> es el
+            enroscamiento de esa línea: la suma de los signos de sus cruces, promediada entre todas las direcciones
+            desde donde se la puede mirar. La fórmula la encontró Gheorghe Călugăreanu entre 1959 y 1961, y James
+            White la demostró en general en 1969.</p>
+        <p><i>Lk</i> es un número entero y no cambia si la cinta no se corta. Las otras dos partes sí, y lo que pierde
+            una lo gana la otra. Pasa con un cable enrulado: si se lo estira, se desenrosca y queda torcido. En la app
+            se ve con el círculo enredado y una «Cinta» sin medios giros: al abrirse, queda más torcida que al
+            empezar.</p>
     </section>
 
     <section id="cambiar">
