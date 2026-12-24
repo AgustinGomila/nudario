@@ -25,6 +25,8 @@ Necesita Node 22 o posterior y Chrome (o `CHROME_PATH`). No hace falta levantar 
 
 - Una diferencia viene del código: las dos versiones avanzan los mismos cuadros. Un cambio de aspecto debe mover
   `dibujo` pero no `cuerda`, la huella de las posiciones; un refactor no debe mover nada.
+- No avisa si cambian hasta 1000 píxeles por un nivel de color, o hasta 20 por más: es ruido de la placa de video. Un
+  cambio más chico hay que buscarlo en las capturas.
 - Informar por separado las diferencias esperadas y las inesperadas; no dar por buena una sin explicarla.
 - Mirar las capturas (la ruta sale al final) si cambió el dibujo o el panel.
 - `(no corre en la base: sin comparar)`: la prueba usa algo que la base no tiene. Ahí solo se comprueba que ande.

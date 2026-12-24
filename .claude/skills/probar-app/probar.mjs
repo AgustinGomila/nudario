@@ -33,8 +33,11 @@ const dormir = (ms) => new Promise(r => setTimeout(r, ms));
 /** Chromes a la vez: cada prueba usa GPU, y más de 4 se estorban. */
 const PARALELO = 4;
 const TOPE_PRUEBA_MS = 90_000;
-/** Píxeles que pueden diferir: en un borde, la GPU no siempre elige igual al redibujar lo mismo. */
-const TOLERANCIA = 20;
+/**
+ * Píxeles que pueden cambiar sin avisar. El mismo código contra sí mismo da hasta 437 distintos, siempre por un nivel
+ * de color sobre 255: es ruido de la placa de video. Medido en una sola máquina.
+ */
+const TOLERANCIA = 20, TOLERANCIA_UN_NIVEL = 1000;
 const VENTANA = '1600,900';
 
 const TIPOS = {
@@ -266,15 +269,18 @@ function aplanar(valor, ruta = '', out = new Map()) {
     return out;
 }
 
-/** Píxeles que cambian entre dos dibujos, o null si no son comparables (otro tamaño). */
+/** Píxeles que cambian entre dos dibujos, por un nivel de color y por más; null si son de otro tamaño. */
 function pixelesDistintos(a, b) {
     const [x, y] = [a, b].map(d => gunzipSync(Buffer.from(d, 'base64')));
     if (x.length !== y.length) return null;
-    let n = 0;
+    let unNivel = 0, mas = 0;
     for (let i = 0; i < x.length; i += 4) {
-        if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2] || x[i + 3] !== y[i + 3]) n++;
+        let cambio = 0;
+        for (let c = i; c < i + 4; c++) cambio = Math.max(cambio, Math.abs(x[c] - y[c]));
+        if (cambio > 1) mas++;
+        else if (cambio) unNivel++;
     }
-    return {n, de: x.length / 4};
+    return {unNivel, mas, de: x.length / 4};
 }
 
 function diferencias(base, nueva) {
@@ -285,8 +291,8 @@ function diferencias(base, nueva) {
         if (antes === ahora) continue;
         const [da, db] = [base.dibujos[a.has(k) && JSON.parse(antes)], nueva.dibujos[b.has(k) && JSON.parse(ahora)]];
         const px = da && db && pixelesDistintos(da, db);
-        if (px && px.n <= TOLERANCIA) continue;
-        out.push(px ? `${k}: cambian ${px.n} píxeles de ${px.de}`
+        if (px && px.mas <= TOLERANCIA && px.unNivel <= TOLERANCIA_UN_NIVEL) continue;
+        out.push(px ? `${k}: cambian ${px.mas + px.unNivel} píxeles de ${px.de}, ${px.unNivel} por un nivel de color`
             : `${k}: ${antes ?? '(no estaba)'} → ${ahora ?? '(ya no está)'}`);
     }
     return out;
