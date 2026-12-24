@@ -77,6 +77,25 @@ class Prueba {
         }
     }
 
+    /**
+     * Detiene el bucle de una página abierta en un marco: con el reloj de verdad, lo que avanza depende de lo ocupada
+     * que esté la máquina.
+     * @param {Window} ventana
+     * @returns {Promise<function(number=): void>} avanza n cuadros
+     */
+    async detener(ventana) {
+        let reloj = 1e6, pedido = null;   // más que el reloj de verdad: el primer cuadro no va hacia atrás
+        ventana.requestAnimationFrame = (cuadro) => {
+            pedido = cuadro;
+        };
+        ventana.performance.now = () => reloj;
+        // El último que pidió con el reloj de verdad
+        await hasta(() => pedido);
+        return (n = 1) => {
+            for (let k = 0; k < n; k++) pedido(reloj += FRAME_MS);
+        };
+    }
+
     /** Evento de mouse sobre el lienzo. `x`, `y`: −1..1, como los da camera.project(). */
     puntero(tipo, x, y, opciones = {}) {
         const {canvas} = this.app.renderer, {left, top, width, height} = canvas.getBoundingClientRect();

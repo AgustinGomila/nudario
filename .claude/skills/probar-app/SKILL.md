@@ -34,7 +34,8 @@ Necesita Node 22 o posterior y Chrome (o `CHROME_PATH`). No hace falta levantar 
 Un archivo en `pruebas/` que exporta `async (p) => salida`; la primera línea, `/** … */`, es su descripción en
 `--lista`. `ayuda.js` documenta lo que ofrece `p`: `cargar`, `cambiar`, `cuadros`, `puntero`, `foto`.
 
-- La salida no puede depender del tiempo: `cuadros(n)` en vez de esperar.
+- La salida no puede depender del tiempo: `cuadros(n)` en vez de esperar, y `detener(ventana)` en una página abierta
+  en un marco.
 - Lo que tiene que valer siempre se comprueba con `p.exigir`: comparar solo avisa que algo cambió, no que está mal.
 - La bienvenida se cierra antes de empezar, salvo con `export const conBienvenida = true;`.
 - Otro tamaño de pantalla: `export const ventana = [390, 844];`. Otra página: `export const pagina = 'en/index.html';`

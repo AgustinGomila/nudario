@@ -10,6 +10,7 @@ export default async (p) => {
     await esperar(() => $('status')?.textContent, 'carga');
     p.exigir(location.hash === '#juego' && $('error').hidden, 'se abre en la ventana');
     const doc = marco().contentDocument;
+    marco().contentWindow.Math.random = () => 0;   // la máquina juega siempre igual
     const elegir = (grupo, valor) => doc.querySelector(`input[name="game-${grupo}"][value="${valor}"]`).click();
     const cruces = () => [...doc.querySelectorAll('#game-board .switch')];
     const abiertos = () => cruces().filter((c) => c.classList.contains('is-open'));
@@ -63,5 +64,6 @@ export default async (p) => {
     p.exigir(!$('final').hidden && hash.startsWith('#dibujo-'), 'hay enlace al nudo');
     $('final-link').click();
     p.exigir(!p.app.overlay.isOpen && location.hash === hash, 'se ve en 3D');
+    p.cuadros(60);
     return salida;
 };

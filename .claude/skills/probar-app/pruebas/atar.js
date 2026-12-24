@@ -1,14 +1,17 @@
 /** Atar un nudo práctico paso a paso: los pasos, volver, cambiar de nudo, saltear, y cargarlo al terminar. */
 export default async (p) => {
+    const MAX_CUADROS = 4000, CUADROS_DEL_PASO = 440;
     const marco = document.createElement('iframe');
     marco.style.cssText = 'position: fixed; inset: 0; z-index: 9; width: 100%; height: 100%; border: 0';
     document.body.append(marco);
     const salida = {};
+    let avanzar;
     for (const pagina of ['en/nudos-practicos.html', 'nudos-practicos.html']) {
         await new Promise((listo) => {
             marco.onload = listo;
             marco.src = pagina;
         });
+        avanzar = await p.detener(marco.contentWindow);
         const doc = marco.contentDocument, $ = (id) => doc.getElementById(`practical-${id}`);
         const elegir = (nudo) => doc.querySelector(`input[name="practical-knot"][value="${nudo}"]`).click();
         const atando = () => $('trial').hidden && !$('tying').hidden;
@@ -43,9 +46,8 @@ export default async (p) => {
         p.exigir(atando() && $('step-previous').disabled, 'al cambiar de nudo se ata el otro, desde el comienzo');
         for (let paso = 0; paso < 5; paso++) $('step-next').click();
         p.exigir(probando(), 'al final se lo carga');
-        for (let k = 0; k < 400 && $('outcome').dataset.outcome === 'pulling'; k++) {
-            await new Promise((r) => setTimeout(r, 50));
-        }
+        for (let k = 0; k < MAX_CUADROS && $('outcome').dataset.outcome !== 'held'; k++) avanzar();
+        p.exigir($('outcome').dataset.outcome === 'held', 'cargado, se queda quieto');
         salida[pagina] = [...textos, $('name').textContent, $('outcome').textContent];
     }
     // Para la captura: el as de guía, por la mitad
@@ -53,6 +55,6 @@ export default async (p) => {
     doc.querySelector('input[value="as-de-guia"]').click();
     doc.getElementById('practical-tie').click();
     for (let paso = 0; paso < 3; paso++) doc.getElementById('practical-step-next').click();
-    await new Promise((r) => setTimeout(r, 7000));
+    avanzar(CUADROS_DEL_PASO);
     return salida;
 };
