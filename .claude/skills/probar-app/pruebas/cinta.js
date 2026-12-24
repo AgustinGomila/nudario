@@ -37,6 +37,11 @@ export default async (p) => {
     p.exigir(canica().includes('del otro lado'), canica());
     p.cuadros(60);
     fotos.vuelta = p.foto();
+    p.cambiar('marble-trail', false);
+    p.cuadros(1);
+    fotos.sinEstela = p.foto();
+    p.exigir(fotos.sinEstela.dibujo !== fotos.vuelta.dibujo, 'la estela se puede apagar');
+    p.cambiar('marble-trail', true);
     p.cambiar('half-turns', 2);
     p.cuadros(2);
     p.exigir(canica().includes('con una vuelta'), canica());

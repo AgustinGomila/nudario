@@ -6,13 +6,14 @@
 
 import {createProgram, describeAttributes, fitCanvas, lightOf} from './gl-program.js';
 import {arrowPieces, beadPieces, PieceShape, pinPieces, stickPieces} from './knot-pieces.js';
-import {marblePieces, trailPieces} from './marble.js';
+import {marblePieces, paintedTrail} from './marble.js';
+import {paintedArrows} from './paint.js';
 import {PieceRenderer} from './piece-renderer.js';
 import {RibbonMesh} from './ribbon-mesh.js';
 import {RoomRenderer} from './room-renderer.js';
 import {setStrandColor} from './strand-color.js';
 import {SurfaceRenderer} from './surface-renderer.js';
-import {TubeMesh, VERTEX_LAYOUT} from './tube-mesh.js';
+import {TubeMesh, VERTEX_FLOATS, VERTEX_LAYOUT} from './tube-mesh.js';
 import {FRAGMENT_SHADER, VERTEX_SHADER} from './tube-shaders.js';
 
 /**
@@ -31,8 +32,11 @@ const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
  * @property {boolean} beads — cuentas y varillas en lugar del tubo
  * @property {import('./ribbon-mesh.js').Ribbon|null} ribbon — una cinta en lugar del tubo
  * @property {number|null} travelled — lo que rodó la canica sobre la cinta, en lados; null si no hay
- * @property {number[]} marble — RGB 0..1 de la canica y de lo que pinta
+ * @property {number[]} marble — RGB 0..1 de la canica y de su estela
+ * @property {boolean} trail — la canica deja una estela
  * @property {boolean} orientation — flechas en el sentido en que se recorre la cuerda
+ * @property {number[]} paintedArrow — RGB 0..1 de las pintadas en una cuerda de un solo color; si no, van con `arrow`
+ * @property {number} arrowSize — largo de cada una, en lados
  * @property {Iterable<number>} pins — vértices fijos: se marcan con una bolita
  * @property {number[]} arrow — RGB 0..1 de las flechas, sobre la cuerda y sobre los diagramas, y de los puntos fijos
  * @property {number[][]} signColors — ídem, cruce positivo y negativo
@@ -128,7 +132,12 @@ export class KnotRenderer {
         else this._drawTube(camera, style);
         if (style.ribbon && style.travelled !== null) this._drawMarble(camera, style);
         if (style.orientation) {
-            this._drawMarks(camera, style, PieceShape.ARROW, arrowPieces(this._knot, style.radius));
+            const {beads, radius, arrowSize, colorAlong, scale, arrow, paintedArrow} = style;
+            if (beads) this._drawMarks(camera, style, PieceShape.ARROW, arrowPieces(this._knot, radius, arrowSize));
+            else {
+                const color = colorAlong || scale ? arrow : paintedArrow;
+                this._drawPaint(camera, style, paintedArrows(this._mesh, arrowSize, camera.eye), color);
+            }
         }
         const pins = pinPieces(this._knot, style.radius, style.pins);
         if (pins.length) this._drawMarks(camera, style, PieceShape.BEAD, pins);
@@ -160,14 +169,36 @@ export class KnotRenderer {
 
     /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
     _drawMarble(camera, style) {
-        const {ribbon: {width}, travelled, marble} = style, mesh = this._mesh;
-        const trail = trailPieces(mesh, width, travelled);
-        if (trail.length) this._drawMarks(camera, style, PieceShape.STICK, trail, marble);
+        const {ribbon: {width}, travelled, trail, marble} = style, mesh = this._mesh;
+        if (trail) this._drawPaint(camera, style, paintedTrail(mesh, width, travelled), marble);
         this._drawMarks(camera, style, PieceShape.BEAD, marblePieces(mesh, width, travelled), marble);
     }
 
     /**
-     * Flechas, puntos fijos o la canica.
+     * Lo pintado sobre la cuerda.
+     * @param {import('./orbit-camera.js').OrbitCamera} camera
+     * @param {KnotStyle} style
+     * @param {Float32Array} vertices — de paint.js
+     * @param {number[]} color — RGB 0..1
+     */
+    _drawPaint(camera, style, vertices, color) {
+        const gl = this._gl, {uniforms} = this._tube;
+        this._use(this._tube, camera, {...style, colors: [color], colorAlong: false, scale: null});
+        gl.uniform1i(uniforms.uPainted, 1);
+        gl.bindVertexArray(this._paintArray);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this._paintBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STREAM_DRAW);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        gl.drawArrays(gl.TRIANGLES, 0, vertices.length / VERTEX_FLOATS);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+        gl.uniform1i(uniforms.uPainted, 0);
+    }
+
+    /**
+     * Flechas de las cuentas, puntos fijos o la canica.
      * @param {import('./orbit-camera.js').OrbitCamera} camera
      * @param {KnotStyle} style
      * @param {Float32Array} shape — PieceShape
@@ -213,6 +244,11 @@ export class KnotRenderer {
         this._indexBuffer = gl.createBuffer();
         gl.bindVertexArray(this._vertexArray);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._vertexBuffer);
+        describeAttributes(gl, VERTEX_LAYOUT);
+        this._paintArray = gl.createVertexArray();
+        this._paintBuffer = gl.createBuffer();
+        gl.bindVertexArray(this._paintArray);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this._paintBuffer);
         describeAttributes(gl, VERTEX_LAYOUT);
     }
 }

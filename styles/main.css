@@ -19,7 +19,9 @@
     --arc-3: light-dark(#c9407a, #ec6a9f);
     /* sobre la cuerda: tiene que contrastar con todos sus colores */
     --arrow: light-dark(#16181c, #ffffff);
-    /* la canica que rueda por la cinta: ídem */
+    /* la flecha pintada en una cuerda de un solo color, que es más oscuro */
+    --painted-arrow: #ffffff;
+    /* la canica que rueda por la cinta: tiene que contrastar con todos los colores de la cuerda */
     --marble: light-dark(#ffc933, #ffd95e);
     --sign-plus: light-dark(#0f7a63, #45c9a8);
     --sign-minus: light-dark(#7a3aa8, #c08bf0);
@@ -1492,9 +1494,7 @@ dl + .actions {
     display: flex;
     justify-content: space-between;
     padding-top: 12px;
-    background:
-        linear-gradient(90deg, var(--ramp))
-        top / 100% 8px no-repeat;
+    background: linear-gradient(90deg, var(--ramp)) top / 100% 8px no-repeat;
     color: var(--muted);
     font-size: 13px;
 }

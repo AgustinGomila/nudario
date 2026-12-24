@@ -10,8 +10,11 @@ export default async (p) => {
     p.cuadros(2);
     p.exigir(!view.colorAlong && !p.$('color-along').checked, 'los colores de la cuerda se excluyen');
     p.exigir(pasa('color-curvature').every(Boolean), 'y aparece la escala');
+    p.exigir(!p.$('arrow-size').checkVisibility(), 'sin flechas no hay tamaño que elegir');
     p.cambiar('orientation', true);
+    p.cambiar('arrow-size', 4);
     p.cuadros(2);
+    p.exigir(p.$('arrow-size').checkVisibility() && view.arrowSize === 4, 'aparece el tamaño');
     fotos.curvatura = p.foto();
     p.cambiar('beads', true);
     p.cuadros(300);

@@ -1,14 +1,17 @@
 /**
- * marble.js — Una canica que rueda por una cara de la cinta y deja pintado por donde pasó. Sin WebGL: solo arrays.
+ * marble.js — Una canica que rueda por una cara de la cinta, y la estela que deja pintada. Sin WebGL: solo arrays.
  *
  * Nunca cruza el borde. Si la cinta tiene una sola cara, después de una vuelta está del otro lado, y recién después de
  * dos vuelve a donde empezó.
  */
 
+import {cuts, PAINT_LIFT, paintBand} from './paint.js';
 import {RibbonPlane, THICKNESS} from './ribbon-mesh.js';
 
-/** Radio de la canica y de la línea que deja, respecto de medio ancho de cinta. */
-const MARBLE_RADIUS = 0.6, CORNER_RADIUS = 0.42, TRAIL_RADIUS = 0.2;
+/** Radio de la canica y medio ancho de su estela, respecto de medio ancho de cinta. */
+const MARBLE_RADIUS = 0.6, CORNER_RADIUS = 0.42, TRAIL_WIDTH = 0.2;
+/** El tramo final de la estela, donde se desvanece, en vueltas a la cuerda. */
+const FADE = 0.25;
 
 /** Vueltas a la cuerda para volver al comienzo. @param {number} halfTurns */
 export const lapsToReturn = (halfTurns) => (halfTurns % 2 === 0 ? 1 : 2);
@@ -29,25 +32,25 @@ export function marblePieces(mesh, width, travelled) {
 }
 
 /**
- * Lo pintado: tramos seguidos, de un lado (de vértice a vértice) cada uno. Después de volver al comienzo no crece más.
+ * La estela. Si la canica vuelve por el otro lado, dura una vuelta entera y se desvanece en el tramo siguiente: así se
+ * ve que debajo de ella, del otro lado, ya había pasado. Si vuelve por el mismo, se termina justo antes de alcanzarla.
  * @param {import('./ribbon-mesh.js').RibbonMesh} mesh — ya actualizada
  * @param {number} width — de la cinta, en lados
  * @param {number} travelled — lo que rodaron las canicas, en lados
+ * @returns {Float32Array} en el formato de paint.js
  */
-export function trailPieces(mesh, width, travelled) {
-    const half = width / 2, radius = half * TRAIL_RADIUS, laps = lapsToReturn(mesh.halfTurns);
-    // Apoyada, y no hundida: la mitad de la línea queda adentro de la cinta
-    const over = height(half, 0, mesh.plane === RibbonPlane.CROSS);
-    return Float32Array.from(mesh.lengths.flatMap((length, component) => {
-        const end = Math.min(travelled, laps * length), out = [];
-        let from = mesh.above(component, 0, over);
-        for (let at = 0; at < end; at++) {
-            const to = mesh.above(component, Math.min(at + 1, end), over);
-            out.push(...from, ...to, radius, 0, component, 0);
-            from = to;
-        }
-        return out;
-    }));
+export function paintedTrail(mesh, width, travelled) {
+    const half = width / 2, crossed = mesh.plane === RibbonPlane.CROSS, reach = half * TRAIL_WIDTH, out = [];
+    // En un rincón va de una cinta a la otra
+    const lift = height(half, crossed ? reach / Math.SQRT2 : 0, crossed) + PAINT_LIFT;
+    mesh.lengths.forEach((length, component) => {
+        const longest = (lapsToReturn(mesh.halfTurns) === 1 ? 1 : 1 + FADE) * length;
+        const slices = cuts(Math.max(0, travelled - longest), travelled).map((at) => ({
+            at, half: reach, strength: Math.min(1, (longest - travelled + at) / (FADE * length)),
+        }));
+        paintBand(out, mesh, component, mesh.track, lift, slices);
+    });
+    return Float32Array.from(out);
 }
 
 /**

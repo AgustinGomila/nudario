@@ -355,9 +355,17 @@
         </div>
         <div class="option">
             <label class="check"><input id="beads" type="checkbox"><span>Cuentas y varillas</span></label>
+            <p class="hint">La cuerda es una cadena de tramos rectos.</p>
+        </div>
+        <div class="option">
             <label class="check"><input id="orientation" type="checkbox"><span>Flechas de orientación</span></label>
-            <p class="hint">La cuerda es una cadena de tramos rectos. Las flechas muestran en qué sentido se la
-                recorre: de eso salen los signos de los cruces.</p>
+            <div class="dependent">
+                <label class="field"><span>Tamaño</span>
+                    <input aria-label="Tamaño de las flechas" id="arrow-size" max="5" min="1" step="0.25"
+                           type="range"></label>
+            </div>
+            <p class="hint">Muestran en qué sentido se recorre la cuerda: de eso salen los signos de los
+                cruces.</p>
         </div>
         <div class="option">
             <label class="check"><input id="ribbon" type="checkbox"><span>Cinta</span></label>
@@ -386,9 +394,10 @@
                         <label class="field"><span>Velocidad</span>
                             <input aria-label="Velocidad de la canica" id="marble-speed" max="60" min="2" step="2"
                                    type="range"></label>
+                        <label class="check"><input id="marble-trail" type="checkbox"><span>Estela</span></label>
                     </div>
-                    <p class="hint">Pinta por donde pasa, sin cruzar nunca el borde. Si la cinta tiene una sola
-                        cara, termina pintada de los dos lados.</p>
+                    <p class="hint">Rueda sin cruzar nunca el borde. Si la cinta tiene una sola cara, después de
+                        una vuelta pasa por el otro lado de su propia estela.</p>
                 </div>
             </div>
         </div>

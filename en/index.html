@@ -298,7 +298,7 @@
                 <p>The average crossings are the ones seen from every direction. The total curvature is how much the
                     rope turns: a circle makes one turn, and a knot that cannot be undone, always more than two.
                     They are not invariants: they change with the shape. <a href="teoria.html#medidas">In the
-                    theory</a></p>
+                        theory</a></p>
             </details>
         </div>
         <div class="option">
@@ -350,9 +350,15 @@
         </div>
         <div class="option">
             <label class="check"><input id="beads" type="checkbox"><span>Beads and sticks</span></label>
+            <p class="hint">The rope is a chain of straight stretches.</p>
+        </div>
+        <div class="option">
             <label class="check"><input id="orientation" type="checkbox"><span>Orientation arrows</span></label>
-            <p class="hint">The rope is a chain of straight stretches. The arrows show which way it is traveled: the
-                signs of the crossings come from that.</p>
+            <div class="dependent">
+                <label class="field"><span>Size</span>
+                    <input aria-label="Arrow size" id="arrow-size" max="5" min="1" step="0.25" type="range"></label>
+            </div>
+            <p class="hint">They show which way the rope is traveled: the signs of the crossings come from that.</p>
         </div>
         <div class="option">
             <label class="check"><input id="ribbon" type="checkbox"><span>Ribbon</span></label>
@@ -381,9 +387,10 @@
                         <label class="field"><span>Speed</span>
                             <input aria-label="Marble speed" id="marble-speed" max="60" min="2" step="2"
                                    type="range"></label>
+                        <label class="check"><input id="marble-trail" type="checkbox"><span>Trail</span></label>
                     </div>
-                    <p class="hint">It paints its path and never crosses the edge. If the ribbon has a single side,
-                        it ends up painted on both.</p>
+                    <p class="hint">It rolls without ever crossing the edge. If the ribbon has a single side, after
+                        one lap it goes past the other side of its own trail.</p>
                 </div>
             </div>
         </div>

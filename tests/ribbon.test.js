@@ -2,14 +2,15 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {Relaxer, Repulsion} from '../src/core/dynamics/relaxer.js';
+import {cross, dot} from '../src/core/geometry/vectors.js';
 import {splitTwist, writhes} from '../src/core/geometry/writhe.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {alexanderPolynomial} from '../src/core/topology/alexander.js';
 import {findCrossings, linkingNumber} from '../src/core/topology/crossings.js';
-import {lapsToReturn, marblePieces, trailPieces} from '../src/render/marble.js';
-import {PIECE_FLOATS} from '../src/render/knot-pieces.js';
-import {RibbonMesh, RibbonPlane} from '../src/render/ribbon-mesh.js';
+import {lapsToReturn, marblePieces, paintedTrail} from '../src/render/marble.js';
+import {paintedArrows} from '../src/render/paint.js';
+import {RibbonMesh, RibbonPlane, THICKNESS} from '../src/render/ribbon-mesh.js';
 import {buildSolid} from '../src/render/solid.js';
 import {VERTEX_FLOATS} from '../src/render/tube-mesh.js';
 
@@ -195,11 +196,48 @@ test('la canica vuelve al comienzo con dos vueltas si hay una sola cara, y con u
     }
 });
 
-test('lo pintado crece hasta volver al comienzo, y queda sobre la cinta', () => {
-    const mesh = ribbonOf(circle(), 1), [length] = mesh.lengths, width = 2 * HALF_WIDTH;
-    const pieces = (travelled) => trailPieces(mesh, width, travelled).length / PIECE_FLOATS;
-    assert.deepEqual([0, 0.5, 10, length, 2 * length, 5 * length].map(pieces),
-        [0, 1, 10, length, 2 * length, 2 * length]);
+test('la estela dura una vuelta y se desvanece; si hay dos caras, no se pisa', () => {
+    const width = 2 * HALF_WIDTH;
+    for (const plane of Object.values(RibbonPlane)) {
+        for (const [halfTurns, laps] of [[1, 1.25], [2, 1]]) {
+            const mesh = ribbonOf(circle(), halfTurns, plane), [length] = mesh.lengths;
+            // Lo que mide el medio de la franja, y su opacidad en cada punta
+            const trail = (travelled) => {
+                const paint = paintedTrail(mesh, width, travelled), vertices = paint.length / VERTEX_FLOATS;
+                const opacity = (v) => paint[v * VERTEX_FLOATS + VERTEX_FLOATS - 1];
+                return {pieces: vertices, tail: opacity(0), head: opacity(vertices - 1)};
+            };
+            const perSide = trail(10).pieces / 10;
+            assert.equal(trail(0.5).head, 1);
+            for (const travelled of [length, 2 * length, 7.3 * length]) {
+                const {pieces, tail, head} = trail(travelled), expected = Math.min(travelled, laps * length);
+                assert.ok(Math.abs(pieces / perSide - expected) < 1, `${plane}, ${halfTurns}: ${pieces / perSide}`);
+                assert.equal(head, 1);
+                assert.ok(expected < laps * length || tail < 1e-6, `${tail}`);
+            }
+        }
+    }
+});
+
+test('las flechas van en todas las caras de la cinta, apoyadas y sin pasarse del borde', () => {
+    const knot = circle(), half = HALF_WIDTH;
+    for (const [plane, faces] of [[RibbonPlane.FLAT, 2], [RibbonPlane.UPRIGHT, 2], [RibbonPlane.CROSS, 8]]) {
+        const mesh = ribbonOf(knot, 1, plane), long = 5;
+        assert.equal(mesh.faces().length, faces);
+        for (const face of mesh.faces()) {
+            for (const across of [-face.reach, 0, face.reach]) {
+                const at = mesh.on(0, 20, face, across, 0), o = 3 * 60, side = [...mesh._sides.subarray(o, o + 3)];
+                const other = cross([...mesh._tangent.subarray(o, o + 3)], side);
+                const away = [0, 1, 2].map((c) => at[c] - mesh._path[o + c]);
+                const [x, y] = [side, other].map((axis) => Math.abs(dot(away, axis)) / half);
+                const [thin, wide] = x < y ? [x, y] : [y, x];
+                assert.ok(wide < 1 && (plane === RibbonPlane.CROSS ? wide > THICKNESS : true), `${plane}: ${wide}`);
+                assert.ok(Math.abs((plane === RibbonPlane.FLAT ? y : plane === RibbonPlane.UPRIGHT ? x : thin)
+                    - THICKNESS) < 1e-6, plane);
+            }
+        }
+        assert.ok(paintedArrows(mesh, long, [0, 0, 9]).every(Number.isFinite));
+    }
 });
 
 test('se exporta como un sólido cerrado, también la banda de Möbius', () => {

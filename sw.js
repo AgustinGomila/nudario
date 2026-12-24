@@ -100,6 +100,7 @@ const FILES = [
     'src/render/marble.js',
     'src/render/matrix.js',
     'src/render/orbit-camera.js',
+    'src/render/paint.js',
     'src/render/piece-renderer.js',
     'src/render/projection-room.js',
     'src/render/ribbon-mesh.js',

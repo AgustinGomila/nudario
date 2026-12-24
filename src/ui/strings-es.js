@@ -423,7 +423,7 @@ export const SPANISH = Object.freeze({
                     'Una se dobla y vuelve: esa curva se llama seno.',
                     'La otra entra en el seno, y rodea sus dos ramas.',
                     'Vuelve a pasar por el seno. Su punta sale en diagonal con la otra: en el llano, las '
-                        + 'dos salen del mismo lado.',
+                    + 'dos salen del mismo lado.',
                 ]),
             },
             escota: {
@@ -473,7 +473,7 @@ export const SPANISH = Object.freeze({
                     'La punta cruza por encima de la primera vuelta. Hasta acá, es igual que el ballestrinque.',
                     'Otra vuelta, para el mismo lado, más arriba.',
                     'La punta pasa por debajo de la diagonal, y ahí se enrosca con el comienzo de la '
-                        + 'cuerda. Se aprieta tirando de las dos.',
+                    + 'cuerda. Se aprieta tirando de las dos.',
                 ]),
             },
             vueltas: {
@@ -544,7 +544,7 @@ export const SPANISH = Object.freeze({
                     'Baja por encima de las vueltas: ese tramo es el puente.',
                     'Otras dos vueltas, desde abajo hacia el medio.',
                     'La punta sale por debajo del puente, al lado de la otra. Si el cordín es un anillo, se '
-                        + 'lo pasa por adentro de sí mismo.',
+                    + 'lo pasa por adentro de sí mismo.',
                 ]),
             },
         }),
@@ -590,7 +590,7 @@ export const SPANISH = Object.freeze({
             /** `share`: qué parte de la carga sostiene la traba de abajo, de 0 a 1. */
             stopped: (share) => (share >= 1 ? 'Resbaló hasta abajo, y la traba sostiene toda la carga.'
                 : `Resbaló hasta abajo: la traba sostiene cerca del ${Math.round(100 * share)} % de la carga, y la `
-                    + 'fricción, el resto.'),
+                + 'fricción, el resto.'),
         }),
     }),
     /** La página de teoría. */

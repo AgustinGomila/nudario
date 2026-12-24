@@ -329,7 +329,9 @@ export class App {
             seifertColors: this.theme.seifert, seifertOpacity: view.seifertOpacity,
             signColors: this.theme.signs, arrow: this.theme.arrow, background: this.theme.background,
             scale: this._colorScale(), beads: view.beads, ribbon: this._ribbon(), travelled,
-            marble: this.theme.marble, orientation: view.orientation,
+            marble: this.theme.marble, trail: view.marbleTrail,
+            orientation: view.orientation, arrowSize: view.arrowSize,
+            paintedArrow: this.theme.paintedArrow,
             pins: session.graspable ? session.pins : [],
             wall: this.theme.wall, grid: this.theme.grid, highlight: this._highlight(),
         }, view.walls || session.floor !== null ? this.room : null, this._updateSurface());

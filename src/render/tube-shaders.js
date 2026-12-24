@@ -50,6 +50,7 @@ uniform vec4 uHighlight;      // centro y radio; radio 0 = nada señalado
 uniform vec2 uDepthRange;     // distancia al ojo donde empieza y termina el velo
 uniform bool uByScale;        // color según el valor
 uniform vec3 uScaleColors[3];   // en −1, 0 y 1
+uniform bool uPainted;        // el valor es la opacidad: ver paint.js
 out vec4 outColor;
 
 ${STRAND_COLOR}
@@ -69,5 +70,5 @@ void main() {
         color = mix(color, vec3(1.0), 0.45 * near);
     }
     float veil = smoothstep(uDepthRange.x, uDepthRange.y, distance(uEye, vPosition));
-    outColor = vec4(mix(color, uBackground, 0.45 * veil), 1.0);
+    outColor = vec4(mix(color, uBackground, 0.45 * veil), uPainted ? smoothstep(0.0, 1.0, vValue) : 1.0);
 }`;

@@ -6,6 +6,7 @@ import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {OrbitCamera} from '../src/render/orbit-camera.js';
 import {arrowPieces, beadPieces, PIECE_FLOATS, PieceShape, stickPieces} from '../src/render/knot-pieces.js';
+import {paintedArrows} from '../src/render/paint.js';
 import {TubeMesh, VERTEX_FLOATS} from '../src/render/tube-mesh.js';
 
 test('la malla no se retuerce: los anillos vecinos quedan alineados, también al cerrar', () => {
@@ -55,7 +56,7 @@ test('el avance no vuelve atrás en ningún triángulo: si no, ahí se verían t
 test('la altura en 4D pasa a la malla, pareja entre vértices', () => {
     const knot = buildKnot(catalogEntry('trefoil')), mesh = new TubeMesh(knot);
     const height = (ring) => mesh.vertices[ring * (mesh.indices[2] - mesh.indices[0]) * VERTEX_FLOATS
-        + VERTEX_FLOATS - 1];
+    + VERTEX_FLOATS - 1];
     mesh.update(0.3);
     assert.equal(height(3), 0);
     mesh.update(0.3, Float64Array.from({length: knot.vertexCount}, (_, i) => (i === 1 ? 0.75 : 0)));
@@ -84,7 +85,7 @@ test('hay una cuenta por vértice y una varilla por lado, y las flechas siguen e
             assert.deepEqual([...sticks.subarray(o + 3, o + 6)], at(knot.next[i]));
             at(i).forEach((v, c) => assert.ok(Math.abs((beads[o + c] + beads[o + 3 + c]) / 2 - v) < 1e-5));
         }
-        const arrows = arrowPieces(knot, 0.4), found = new Set();
+        const arrows = arrowPieces(knot, 0.4, 2), found = new Set();
         for (let o = 0; o < arrows.length; o += PIECE_FLOATS) {
             const {start, count} = knot.components[arrows[o + 8]], i = start + Math.round(arrows[o + 7] * count);
             const side = at(knot.next[i]).map((v, c) => v - at(knot.previous[i])[c]);
@@ -94,4 +95,29 @@ test('hay una cuenta por vértice y una varilla por lado, y las flechas siguen e
         assert.equal(found.size, knot.components.length, 'todas las cuerdas tienen flechas');
     }
     for (const shape of Object.values(PieceShape)) assert.ok(shape.every(Number.isFinite));
+});
+
+test('la flecha pintada en el tubo queda apoyada, mira a la cámara y apunta en el sentido de la cuerda', () => {
+    const knot = buildKnot(catalogEntry('trefoil')), mesh = new TubeMesh(knot), radius = 0.4, eye = [3, 5, 90];
+    mesh.update(radius);
+    const near = ([x, y, z]) => {
+        let best = 0, least = Infinity;
+        for (let o = 0; o < mesh._path.length; o += 3) {
+            const gap = Math.hypot(x - mesh._path[o], y - mesh._path[o + 1], z - mesh._path[o + 2]);
+            if (gap < least) [best, least] = [o, gap];
+        }
+        return {ring: best / 3, gap: least};
+    };
+    const paint = paintedArrows(mesh, 2, eye);
+    const point = (v) => [...paint.subarray(v * VERTEX_FLOATS, v * VERTEX_FLOATS + 6)];
+    assert.ok(paint.length > 0 && paint.every(Number.isFinite));
+    for (let v = 0; v < paint.length / VERTEX_FLOATS; v++) {
+        const at = point(v), {gap} = near(at);
+        assert.ok(gap > radius && gap < radius + 0.1, `${gap}`);
+        assert.ok(at.slice(3).reduce((sum, n, c) => sum + n * (eye[c] - at[c]), 0) > 0, 'del lado que se ve');
+    }
+    // El último triángulo termina en la punta, y el primero empieza en la cola
+    const rings = mesh._path.length / 3, last = paint.length / VERTEX_FLOATS - 1;
+    const [tip] = [near(point(last)).ring], before = near(point(last - 2)).ring;
+    assert.ok((tip - before + rings) % rings < rings / 2);
 });

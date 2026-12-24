@@ -504,7 +504,7 @@ cinta, dos más.
 
 ## La cuerda a la vista
 
-El tubo sale de `TubeMesh`. Las cuentas, las varillas y las flechas son formas de revolución repetidas
+El tubo sale de `TubeMesh`. Las cuentas, las varillas y los puntos fijos son formas de revolución repetidas
 (`knot-pieces.js`) y usan el mismo sombreado (`PieceRenderer`).
 
 - `KnotStyle.scale` colorea según un valor por vértice, de −1 a 1. Lo usan la altura en 4D y la curvatura; al desatar en
@@ -513,6 +513,9 @@ El tubo sale de `TubeMesh`. Las cuentas, las varillas y las flechas son formas d
   color toda la cuerda al acomodarse una sola punta.
 - Las paredes no se colorean por curvatura: la del diagrama no es la de la cuerda.
 - Las flechas van en el sentido de los vértices, el mismo con que se calculan los signos de los cruces.
+- `render/paint.js` arma lo que se ve pintado: triángulos apoyados en la superficie, cortados en los mismos anillos que
+  la malla. `TubeMesh.on` dice dónde queda cada punto. Una cinta tiene caras fijas, y la flecha va en todas; el tubo es
+  igual de todos lados, así que va en el que mira a la cámara. Las cuentas no tienen dónde: ahí son conos.
 
 ## Cinta
 
@@ -530,7 +533,9 @@ cinta es también el diámetro que respeta la relajación, así que dos tramos n
 - Al prenderla o cambiar los medios giros se cuenta desde lo menos torcida que puede estar, y queda lo más acostada
   posible sobre el plano de su cuerda.
 - `RibbonMesh.above` da un punto sobre una cara, y a la vuelta siguiente sigue por donde continúe. Con eso
-  `render/marble.js` ubica la canica y lo que pintó. Hay una por cuerda, y ruedan aunque la relajación esté en pausa.
+  `render/marble.js` ubica la canica y su estela. Hay una por cuerda, y ruedan aunque la relajación esté en pausa.
+- La estela es opcional. Con una sola cara mide una vuelta más un tramo en que se desvanece, para que se vea del otro
+  lado de donde va la canica. Con dos caras, una vuelta como mucho: si no, se pisaría.
 - La exportación usa los mismos `twists`: sale la cinta que se ve. Con medios giros impares, el último anillo se une con
   el primero dado vuelta.
 

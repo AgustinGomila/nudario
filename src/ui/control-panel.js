@@ -14,7 +14,7 @@ import {ActiveLayers, LAYERS} from './active-layers.js';
 import {arcPairs, drawArcs} from './arc-figure.js';
 import {knotText} from './knot-text.js';
 import {LivePanel} from './live-panel.js';
-import {CssClass, ElementId, findElement, MOVE_COUNTERS, optionsOf, OptionGroup} from './page.js';
+import {CssClass, ElementId, findElement, MOVE_COUNTERS, OptionGroup, optionsOf} from './page.js';
 import {polynomialText} from './polynomial-text.js';
 import {rememberSetting} from './settings.js';
 import {ShapeCharts} from './shape-charts.js';
@@ -32,6 +32,7 @@ const VIEW_NUMBERS = Object.freeze([
     [ElementId.RIBBON_WIDTH, 'ribbonWidth'],
     [ElementId.HALF_TURNS, 'halfTurns'],
     [ElementId.MARBLE_SPEED, 'marbleSpeed'],
+    [ElementId.ARROW_SIZE, 'arrowSize'],
     [ElementId.SPEED, 'stepsPerFrame'],
     [ElementId.REPULSION_STRENGTH, 'repulsionStrength'],
     [ElementId.INERTIA, 'inertia'],
@@ -59,6 +60,7 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.BEADS, 'beads'],
     [ElementId.RIBBON, 'ribbon'],
     [ElementId.MARBLE, 'marble'],
+    [ElementId.MARBLE_TRAIL, 'marbleTrail'],
     [ElementId.ORIENTATION, 'orientation'],
     [ElementId.AUTO_ROTATE, 'autoRotate'],
     [ElementId.LIVE_DATA, 'live'],
@@ -440,7 +442,8 @@ export class ControlPanel {
 
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
     _enableControls() {
-        const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature, ribbon, live, marble} = this._view;
+        const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature, ribbon, live} = this._view;
+        const {marble, orientation} = this._view;
         for (const id of WALL_CHECKS) this._element(id).disabled = !walls;
         this._live.show(live);
         this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
@@ -454,7 +457,10 @@ export class ControlPanel {
         for (const id of [ElementId.RIBBON_WIDTH, ElementId.HALF_TURNS, ElementId.MARBLE]) {
             this._element(id).disabled = !ribbon;
         }
-        this._element(ElementId.MARBLE_SPEED).disabled = !ribbon || !marble;
+        for (const id of [ElementId.MARBLE_SPEED, ElementId.MARBLE_TRAIL]) {
+            this._element(id).disabled = !ribbon || !marble;
+        }
+        this._element(ElementId.ARROW_SIZE).disabled = !orientation;
     }
 
     /**

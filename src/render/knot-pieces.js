@@ -18,8 +18,11 @@ export const PIECE_FLOATS = floatsOf(PIECE_LAYOUT);
 const SIDES = 16, BEAD_STEPS = 10;
 /** Radio de la varilla respecto del de la cuenta. */
 const STICK_RADIUS = 0.35;
-/** Flechas: cuánto sobresalen de la cuerda y cada cuánto hay una, en lados; y su largo, en radios de su base. */
-const ARROW_MARGIN = 0.5, ARROW_SPACING = 15, ARROW_LENGTH = 2.4;
+/**
+ * Flechas: cuánto sobresalen de las cuentas, respecto de su tamaño; cada cuánto hay una, en lados; y su largo, en
+ * radios de su base.
+ */
+const ARROW_MARGIN = 0.12, ARROW_SPACING = 15, ARROW_LENGTH = 2.4;
 /** Cuánto sobresale un punto fijo de la cuerda, en lados. */
 const PIN_MARGIN = 0.9;
 
@@ -89,12 +92,14 @@ export function stickPieces(knot, radius, values) {
 }
 
 /**
- * Flechas repartidas a lo largo de cada curva, en el sentido en que se la recorre.
+ * Flechas repartidas a lo largo de cada curva, en el sentido en que se la recorre. Son para las cuentas, que no tienen
+ * dónde pintarlas: ver paintedArrows().
  * @param {import('../core/knots/knot.js').Knot} knot
- * @param {number} radius — de la cuerda, en lados
+ * @param {number} radius — de las cuentas, en lados
+ * @param {number} size — el de las flechas pintadas, en lados
  */
-export function arrowPieces(knot, radius) {
-    const base = radius + ARROW_MARGIN, half = ARROW_LENGTH * base / 2, out = [];
+export function arrowPieces(knot, radius, size) {
+    const base = radius + ARROW_MARGIN * size, half = ARROW_LENGTH * base / 2, out = [];
     knot.components.forEach(({start, count}, component) => {
         const total = Math.max(1, Math.round(count / ARROW_SPACING));
         for (let k = 0; k < total; k++) {

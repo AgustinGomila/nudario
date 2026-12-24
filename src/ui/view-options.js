@@ -23,7 +23,9 @@ import {LiveFold} from './live-panel.js';
  * @property {string} ribbonPlane — RibbonPlane
  * @property {boolean} marble — una canica que rueda por la cinta
  * @property {number} marbleSpeed — lados por segundo
+ * @property {boolean} marbleTrail — deja una estela
  * @property {boolean} orientation — flechas en el sentido en que se recorre la cuerda
+ * @property {number} arrowSize — largo de cada una, en lados
  * @property {boolean} moves — marcar los movimientos de Reidemeister
  * @property {boolean} holdMoves — frenar en cada uno
  * @property {boolean} fourPlay — en 4D, girar solo
@@ -66,7 +68,9 @@ export const DEFAULT_VIEW = Object.freeze({
     ribbonPlane: RibbonPlane.FLAT,
     marble: false,
     marbleSpeed: 16,
+    marbleTrail: true,
     orientation: false,
+    arrowSize: 2,
     moves: false,
     holdMoves: false,
     fourPlay: true,

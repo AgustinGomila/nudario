@@ -13,13 +13,16 @@ export default async (p) => {
         return {app, $: (id) => doc.getElementById(id), doc, cerrar: () => marco.remove()};
     };
     const {view, session} = p.app;
-    const numeros = {radius: 0.8, speed: 12, 'seifert-opacity': 0.8, 'four-speed': 1.5, 'rotation-speed': 1,
+    const numeros = {
+        radius: 0.8, speed: 12, 'seifert-opacity': 0.8, 'four-speed': 1.5, 'rotation-speed': 1,
         'gravity-strength': 0.012, 'wave-amplitude': 2.5, 'wave-length': 14, 'wave-period': 100, 'wave-pulses': 3,
-        'ribbon-width': 2.4, 'half-turns': -3, 'marble-speed': 30};
+        'ribbon-width': 2.4, 'half-turns': -3, 'marble-speed': 30, 'arrow-size': 3.5
+    };
     const casillas = ['color-arcs', 'signs', 'change-crossings', 'moves', 'hold-moves', 'seifert', 'color-along',
         'ribbon', 'marble', 'orientation', 'auto-rotate', 'pinning', 'gravity', 'wave'];
     for (const [id, valor] of Object.entries(numeros)) p.cambiar(id, valor);
     for (const id of casillas) p.cambiar(id, true);
+    p.cambiar('marble-trail', false);
     document.querySelector('input[name="ribbon-plane"][value="cross"]').click();
     document.querySelector('input[name="rotation-axis"][value="z"]').click();
     document.querySelector('input[name="repulsion"][value="far"]').click();

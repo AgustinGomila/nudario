@@ -349,7 +349,7 @@ export const ENGLISH = Object.freeze({
                     'The first half knot: each working end makes a turn around the other rope.',
                     'The working ends come back and make the second half knot, the other way round.',
                     'Each end comes out next to the standing part of its own rope. That is how to recognize a'
-                        + ' reef knot.',
+                    + ' reef knot.',
                 ]),
             },
             abuela: {
@@ -372,7 +372,7 @@ export const ENGLISH = Object.freeze({
                     'One of them bends back: that curve is called a bight.',
                     'The other one goes into the bight, and around both of its legs.',
                     'It passes through the bight again. Its end comes out diagonally from the other one: in'
-                        + ' the reef knot, both come out on the same side.',
+                    + ' the reef knot, both come out on the same side.',
                 ]),
             },
             escota: {
@@ -422,7 +422,7 @@ export const ENGLISH = Object.freeze({
                     'The working end crosses over the first turn. Up to here, it is the same as the clove hitch.',
                     'Another turn, the same way, higher up.',
                     'The working end goes under the diagonal, and there it twists around the beginning of '
-                        + 'the rope. Pulling both tightens it.',
+                    + 'the rope. Pulling both tightens it.',
                 ]),
             },
             vueltas: {
@@ -493,7 +493,7 @@ export const ENGLISH = Object.freeze({
                     'It comes down over the wraps: this stretch is the bridge.',
                     'Two more wraps, from the bottom toward the middle.',
                     'The end comes out under the bridge, next to the other one. If the cord is a ring, it is '
-                        + 'passed through itself.',
+                    + 'passed through itself.',
                 ]),
             },
         }),
@@ -531,7 +531,7 @@ export const ENGLISH = Object.freeze({
             }),
             stopped: (share) => (share >= 1 ? 'It slid to the bottom, and the crossbar carries the whole load.'
                 : `It slid to the bottom: the crossbar carries about ${Math.round(100 * share)}% of the load, and `
-                    + 'friction, the rest.'),
+                + 'friction, the rest.'),
         }),
     }),
     theory: Object.freeze({

@@ -7,7 +7,7 @@
  */
 
 import {smoothPoint} from '../core/geometry/curves.js';
-import {axisVector} from '../core/geometry/vectors.js';
+import {axisVector, cross} from '../core/geometry/vectors.js';
 import {floatsOf} from './vertex-layout.js';
 
 /** Puntos por lado y vértices por anillo. */
@@ -29,6 +29,19 @@ const FACE_INDICES = 6;
  * @property {{at: number[], normal: number[]}[]} points — en sentido antihorario: lugar, en radios, y normal
  * @property {number[][]} faces — pares de puntos: cada uno, extendido a lo largo de la cuerda, es una cara
  */
+
+/**
+ * Dónde se puede pintar. La del tubo, que es igual de todos lados, es la que mira a la cámara; la de una cinta está
+ * fija.
+ * @typedef {Object} Face
+ * @property {number} reach — hasta dónde se puede pintar a cada lado de su medio, en lados
+ * @property {number[]} [eye] — en el tubo, desde dónde se mira
+ * @property {number[]} [center] — en la cinta, el medio de la cara, en radios sobre la sección
+ * @property {number[]} [normal] — ídem, hacia dónde mira
+ */
+
+/** Lo que se ve bien de frente en un tubo, hacia cada lado: en radianes. */
+const FRONT = 1;
 
 /** @type {Section} */
 const ROUND = Object.freeze({
@@ -56,6 +69,58 @@ export class TubeMesh {
         this._path = new Float64Array(3 * rings);
         this._normal = new Float64Array(3 * rings);
         this._tangent = new Float64Array(3 * rings);
+        /** El del último update(), en lados. */
+        this._radius = 0;
+    }
+
+    /** Largo de cada cuerda, en lados. @returns {number[]} */
+    get lengths() {
+        return this._knot.components.map(({count}) => count);
+    }
+
+    /**
+     * Las caras donde pintar.
+     * @param {number[]} eye — desde dónde se mira
+     * @returns {Face[]}
+     */
+    faces(eye) {
+        return [{eye, reach: FRONT * this._radius}];
+    }
+
+    /**
+     * Un punto sobre una cara, y hacia dónde mira ahí la superficie.
+     * @param {number} component
+     * @param {number} advance — desde el primer vértice, en lados; más de una vuelta sigue por donde continúe la cara
+     * @param {Face} face
+     * @param {number} across — desde el medio de la cara, a lo ancho, en lados
+     * @param {number} lift — separación de la cara, en lados
+     * @returns {number[]} xyz del punto, y xyz de la normal
+     */
+    on(component, advance, face, across, lift) {
+        const {start, count} = this._knot.components[component], rings = count * SUBDIVISIONS;
+        const ring = Math.floor(advance * SUBDIVISIONS), t = advance * SUBDIVISIONS - ring;
+        const [from, to] = [ring, ring + 1].map((k) => {
+            const lap = Math.floor(k / rings);
+            return this._onRing(3 * (start * SUBDIVISIONS + k - lap * rings), lap, face, across, lift);
+        });
+        return from.map((v, c) => (1 - t) * v + t * to[c]);
+    }
+
+    /**
+     * Lo mismo, sobre un anillo.
+     * @param {number} o — dónde empieza su xyz
+     * @param {number} _lap — cuántas vueltas se dieron antes; al tubo no le importa
+     * @param {Face} face
+     * @param {number} across
+     * @param {number} lift
+     */
+    _onRing(o, _lap, {eye}, across, lift) {
+        const at = [...this._path.subarray(o, o + 3)], tangent = [...this._tangent.subarray(o, o + 3)];
+        const front = [0, 0, 0], angle = across / this._radius, reach = this._radius + lift;
+        perpendicular(eye.map((v, c) => v - at[c]), tangent, 0, front, 0);
+        const side = cross(tangent, front);
+        const normal = front.map((v, c) => Math.cos(angle) * v + Math.sin(angle) * side[c]);
+        return [...at.map((v, c) => v + reach * normal[c]), ...normal];
     }
 
     /**
@@ -64,6 +129,7 @@ export class TubeMesh {
      * @param {Float64Array|null} [values] — de cada vértice del nudo, −1..1, para la escala de color; null: todos 0
      */
     update(radius, values = null) {
+        this._radius = radius;
         this._smooth();
         this._knot.components.forEach(({start, count}, c) => {
             const from = start * SUBDIVISIONS, rings = count * SUBDIVISIONS;

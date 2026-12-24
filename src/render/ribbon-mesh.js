@@ -22,6 +22,8 @@ export const RibbonPlane = Object.freeze({FLAT: 'flat', UPRIGHT: 'upright', CROS
 
 /** Espesor de la cinta respecto de su ancho. */
 export const THICKNESS = 0.14;
+/** En cruz, del centro al medio de un brazo, respecto de medio ancho. */
+const ARM = (1 + THICKNESS) / 2;
 const TURN = 2 * Math.PI, QUARTER = Math.PI / 2;
 
 /** @typedef {import('./tube-mesh.js').Section} Section */
@@ -38,6 +40,29 @@ const SECTIONS = Object.freeze({
     [RibbonPlane.FLAT]: outline(BAND),
     [RibbonPlane.UPRIGHT]: outline(BAND.map(([x, y]) => [-y, x])),
     [RibbonPlane.CROSS]: outline(PLUS),
+});
+
+/** Lo que queda sin pintar en cada borde, respecto de lo que mide la cara. */
+const EDGE = 0.15;
+
+/**
+ * Las caras de cada sección: la de arriba de una cinta y la de abajo; en cruz, las dos de cada brazo.
+ * @type {Readonly<Record<string, {center: number[], normal: number[], half: number}[]>>} por RibbonPlane; en radios
+ */
+const FACES = Object.freeze({
+    [RibbonPlane.FLAT]: [1, -1].map((k) => ({center: [0, k * THICKNESS], normal: [0, k], half: 1})),
+    [RibbonPlane.UPRIGHT]: [1, -1].map((k) => ({center: [k * THICKNESS, 0], normal: [k, 0], half: 1})),
+    [RibbonPlane.CROSS]: [[1, 0], [0, 1], [-1, 0], [0, -1]].flatMap(([x, y]) => [1, -1].map((k) => ({
+        center: [x * ARM - k * y * THICKNESS, y * ARM + k * x * THICKNESS], normal: [-k * y, k * x],
+        half: 1 - ARM,
+    }))),
+});
+
+/** Por dónde rueda la canica: una cara, o un rincón, desde el medio de la cinta. Por RibbonPlane. */
+const TRACKS = Object.freeze({
+    [RibbonPlane.FLAT]: {center: [0, 0], normal: [0, 1]},
+    [RibbonPlane.UPRIGHT]: {center: [0, 0], normal: [1, 0]},
+    [RibbonPlane.CROSS]: {center: [0, 0], normal: [Math.SQRT1_2, Math.SQRT1_2]},
 });
 
 /**
@@ -82,11 +107,6 @@ export class RibbonMesh extends TubeMesh {
         this._lastWrithes = null;
     }
 
-    /** Largo de cada cuerda, en lados. @returns {number[]} */
-    get lengths() {
-        return this._knot.components.map(({count}) => count);
-    }
-
     /**
      * Un punto sobre una cara de la cinta. En cruz, sobre un rincón.
      * @param {number} component
@@ -94,23 +114,36 @@ export class RibbonMesh extends TubeMesh {
      * @param {number} height — desde el medio de la cinta
      */
     above(component, advance, height) {
-        const {start, count} = this._knot.components[component], rings = count * SUBDIVISIONS;
-        const ring = Math.floor(advance * SUBDIVISIONS), t = advance * SUBDIVISIONS - ring;
-        const [from, to] = [ring, ring + 1].map((k) => {
-            const lap = Math.floor(k / rings), o = 3 * (start * SUBDIVISIONS + k - lap * rings);
-            // Con medios giros impares, a la vuelta siguiente la cara sigue del otro lado
-            const reach = lap * this.halfTurns % 2 === 0 ? height : -height, out = this._outward(o);
-            return out.map((v, c) => this._path[o + c] + reach * v);
-        });
-        return from.map((v, c) => (1 - t) * v + t * to[c]);
+        return this.on(component, advance, this.track, 0, height).slice(0, 3);
     }
 
-    /** Hacia dónde mira una cara de la cinta. @param {number} o — dónde empieza el xyz de su anillo */
-    _outward(o) {
-        const side = [...this._sides.subarray(o, o + 3)];
-        if (this.plane === RibbonPlane.UPRIGHT) return side;
+    /** Por dónde rueda la canica. @returns {import('./tube-mesh.js').Face} */
+    get track() {
+        return {...TRACKS[this.plane], reach: this._radius};
+    }
+
+    /** Las dos caras, o las ocho de una cruz: no dependen de desde dónde se mire. */
+    faces() {
+        return FACES[this.plane].map(({half, ...face}) => ({...face, reach: (1 - EDGE) * half * this._radius}));
+    }
+
+    /**
+     * Con medios giros impares, a la vuelta siguiente la cara sigue del otro lado.
+     * @param {number} o — dónde empieza el xyz del anillo
+     * @param {number} lap — cuántas vueltas se dieron antes
+     * @param {import('./tube-mesh.js').Face} face
+     * @param {number} across
+     * @param {number} lift
+     */
+    _onRing(o, lap, {center, normal: [nx, ny]}, across, lift) {
+        const turned = lap * this.halfTurns % 2 === 0 ? 1 : -1, r = this._radius;
+        const side = [...this._sides.subarray(o, o + 3)].map((v) => turned * v);
         const other = cross([...this._tangent.subarray(o, o + 3)], side);
-        return this.plane === RibbonPlane.FLAT ? other : unit(side.map((v, c) => v + other[c]));
+        const x = r * center[0] + lift * nx - across * ny, y = r * center[1] + lift * ny + across * nx;
+        return [
+            ...side.map((v, c) => this._path[o + c] + x * v + y * other[c]),
+            ...side.map((v, c) => nx * v + ny * other[c]),
+        ];
     }
 
     /**
