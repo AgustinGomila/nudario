@@ -44,7 +44,7 @@ export const Filter = Object.freeze({
 });
 
 /** Los de sí o no: 0 es sí, para que en los grupos vaya primero. */
-export const YES_NO = Object.freeze([0, 1]);
+const YES_NO = Object.freeze([0, 1]);
 
 /** @enum {number} — valor de una ficha en PRIME, en el orden en que se muestran. El círculo no es ni uno ni otro. */
 export const Primality = Object.freeze({PRIME: 0, COMPOSITE: 1, NEITHER: 2});

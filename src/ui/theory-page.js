@@ -30,7 +30,7 @@ const VIEWED_KNOT = 'trefoil';
 /** Los que se comparan con su imagen en el espejo: dos distintos de ella y dos iguales. */
 const MIRRORED_KNOTS = Object.freeze(['trefoil', 'cinquefoil', 'figureEight', 'sixThree']);
 /** De los que se muestra la presentación de arcos: dos alternantes y uno que no. */
-export const ARC_KNOTS = Object.freeze(['3₁', '4₁', '8₁₉']);
+const ARC_KNOTS = Object.freeze(['3₁', '4₁', '8₁₉']);
 /** Trenzas que se cierran en un nudo o un enlace conocido. */
 export const BRAIDS = Object.freeze([
     {symbol: '3₁', strands: 2, word: [1, 1, 1]},

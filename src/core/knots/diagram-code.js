@@ -42,7 +42,7 @@ const STEPS = 6;
  * @param {string} code
  * @returns {CodedDiagram}
  */
-export function readCode(code) {
+function readCode(code) {
     const strands = [];
     let count = 0;
     for (const {length} of code.replace(/[+-]/g, '').split('|')) {

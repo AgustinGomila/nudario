@@ -10,7 +10,7 @@ import {knotText} from './knot-text.js';
 import {CssClass, ElementId, findElement, OverlayPage} from './page.js';
 import {STRINGS} from './strings.js';
 
-export const UNKNOTTING_KEY = 'nudario-unknotting';
+const UNKNOTTING_KEY = 'nudario-unknotting';
 /** La sección de la teoría que sigue el tema. */
 const SECTION = 'cambiar';
 

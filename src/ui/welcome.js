@@ -3,7 +3,7 @@
 import {ElementId, findElement} from './page.js';
 
 /** Está en el almacenamiento del navegador desde que se cerró la bienvenida. */
-export const WELCOME_KEY = 'nudario-welcome';
+const WELCOME_KEY = 'nudario-welcome';
 const SEEN = 'seen';
 
 export class Welcome {

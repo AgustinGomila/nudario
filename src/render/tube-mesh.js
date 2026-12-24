@@ -12,7 +12,7 @@ import {floatsOf} from './vertex-layout.js';
 
 /** Puntos por lado y vértices por anillo. */
 export const SUBDIVISIONS = 3;
-export const SIDES = 16;
+const SIDES = 16;
 
 /**
  * Cada vértice: posición; normal; avance 0..1 sobre la curva, componente y valor para la escala de color. En floats por

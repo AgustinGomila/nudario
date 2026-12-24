@@ -24,7 +24,7 @@ export const Rival = Object.freeze({MACHINE: 'machine', PERSON: 'person'});
 export const CARE = Object.freeze({beginner: 0.3, middle: 0.75, perfect: 1});
 
 /** El tablero del comienzo. */
-export const FIRST_BOARD = '7-4';
+const FIRST_BOARD = '7-4';
 
 /** Lo que espera la máquina, para que se vea qué jugó. */
 const MACHINE_DELAY_MS = 800;

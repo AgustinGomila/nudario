@@ -1,7 +1,7 @@
 /** strand-color.js — El color de la cuerda, igual en el tubo y en las paredes. */
 
 /** Componentes con color propio; las siguientes repiten. */
-export const MAX_COLORS = 6;
+const MAX_COLORS = 6;
 
 /** GLSL: vec3 strandColor(avance 0..1, componente). */
 export const STRAND_COLOR = `

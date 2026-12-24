@@ -17,7 +17,7 @@ const WIDTH = 280, HEIGHT = 52, MARGIN = 4;
 const MIN_RANGE = 0.5;
 
 /** @enum {string} — las medidas, con el nombre que tienen en ShapeSample */
-export const ShapeMeasure = Object.freeze({CROSSINGS: 'crossings', TURNS: 'turns'});
+const ShapeMeasure = Object.freeze({CROSSINGS: 'crossings', TURNS: 'turns'});
 
 /**
  * @typedef {Object} ShapeSample

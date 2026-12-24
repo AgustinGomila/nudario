@@ -9,7 +9,7 @@ import {ShapeCharts} from './shape-charts.js';
 import {STRINGS} from './strings.js';
 
 /** @enum {string} — las medidas, con el nombre que tienen en TwistSample */
-export const TwistMeasure = Object.freeze({WRITHE: 'writhe', TWIST: 'twist'});
+const TwistMeasure = Object.freeze({WRITHE: 'writhe', TWIST: 'twist'});
 
 /** @typedef {import('../core/geometry/writhe.js').TwistSplit & {step: number, ropes: number}} TwistSample */
 
