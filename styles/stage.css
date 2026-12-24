@@ -1,0 +1,332 @@
+/** El dibujo, con lo que lleva encima: carteles, etiquetas, botones y recorridos. */
+
+/* El dibujo, y debajo una franja con el estado y los botones, para que no tapen nada */
+.stage {
+    position: relative;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* Los carteles se ubican en el lienzo: tienen que cubrir lo mismo */
+.stage canvas, .wall-labels {
+    grid-area: 1 / 1;
+}
+
+.stage canvas {
+    display: block;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+.stage canvas:focus-visible, #drawing-board:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
+}
+
+.keys-help {
+    margin-top: 16px;
+}
+
+/* Vacía no se ve, pero sigue ahí: si no, los lectores de pantalla no avisan cuando cambia */
+.keys-hint {
+    grid-area: 1 / 1;
+    place-self: end center;
+    z-index: 1;
+    margin: 0 16px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 14px;
+    text-align: center;
+    pointer-events: none;
+}
+
+.keys-hint:empty {
+    padding: 0;
+}
+
+.caption {
+    position: absolute;
+    top: 24px;
+    left: 28px;
+    max-width: 340px;
+    pointer-events: none;
+}
+
+.caption-symbol {
+    font: 18px var(--serif);
+    color: var(--muted);
+}
+
+.caption h2 {
+    font: 34px/1.15 var(--serif);
+}
+
+#knot-note {
+    margin-top: 6px;
+    color: var(--muted);
+}
+
+.stage footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    padding: 0 14px 14px 28px;
+}
+
+.status {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.wall-labels {
+    position: relative;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.wall-labels > span {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%);
+    color: var(--muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.wall-labels .move {
+    padding: 1px 7px;
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.crossing-button {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    transform: translate(-50%, -50%);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: none;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.crossing-button:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.crossing-button[hidden] {
+    display: none;
+}
+
+#ropes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    color: var(--muted);
+}
+
+#ropes[hidden] {
+    display: none;
+}
+
+.rope-button {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 2px solid var(--panel);
+    border-radius: 50%;
+    background: var(--rope);
+    outline: 1px solid var(--line);
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.rope-button:is(:hover, :focus-visible) {
+    outline: 2px solid var(--accent);
+}
+
+.rope-button[hidden] {
+    display: none;
+}
+
+#layers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.chip {
+    padding: 3px 10px;
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    background: var(--panel);
+    color: var(--ink);
+    font: 13px/1.4 system-ui, sans-serif;
+    pointer-events: auto;
+    cursor: pointer;
+}
+
+.chip::after {
+    content: "×";
+    margin-left: 7px;
+    color: var(--muted);
+}
+
+.chip:hover {
+    background: var(--surface);
+}
+
+.chip[hidden] {
+    display: none;
+}
+
+/* Bienvenida y recorridos: en su propia franja, para que no tapen el nudo */
+.guide {
+    max-height: 45dvh;
+    margin: 0 14px 10px 28px;
+    padding: 14px 18px;
+    overflow: auto;
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    background: var(--panel);
+}
+
+.guide header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.guide h2 {
+    margin-right: auto;
+    font: 20px/1.2 var(--serif);
+}
+
+.guide header button {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.guide header span {
+    color: var(--muted);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+/* Fijo, para que el dibujo no cambie de tamaño entre un paso y otro */
+#tour-text {
+    min-height: 3lh;
+    margin-top: 6px;
+}
+
+#unknotting-text {
+    min-height: 2lh;
+    margin-top: 6px;
+}
+
+.levels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.level-chip {
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.level-chip:hover {
+    border-color: var(--accent);
+}
+
+.level-chip[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--panel);
+}
+
+.guide ol {
+    margin: 8px 0 0;
+    padding-left: 20px;
+}
+
+.guide .actions {
+    align-items: center;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.guide .actions button {
+    flex: none;
+}
+
+.guide a {
+    margin-right: auto;
+    color: var(--accent);
+    text-underline-offset: 3px;
+}
+
+/* Lo que hace falta con cualquier tema abierto */
+.toolbar {
+    display: flex;
+    gap: 4px;
+    margin-left: auto;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+}
+
+.toolbar button {
+    min-width: 84px;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.toolbar button:hover {
+    background: var(--stage);
+}
+
+.toolbar .primary, .toolbar .primary:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.toolbar button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}

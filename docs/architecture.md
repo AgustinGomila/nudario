@@ -562,6 +562,15 @@ milímetros. `solid-files.js` lo escribe: STL binario, con la z para arriba como
 arriba. Se exporta lo que se ve, también en 4D. Si dos hebras se superponen, el archivo tiene las dos enteras: las une
 el programa que lo abre.
 
+## Estilos
+
+Una hoja por parte de la página: `main.css` (colores y lo básico), `topbar.css`, `stage.css`, `panel.css` (con los
+controles), `dialogs.css` (con las figuras), `overlay.css`, `live.css` y `mobile.css`. El simulador las carga todas; las
+demás páginas, solo `main`, `panel`, `dialogs` y `mobile`, y después la propia.
+
+- El orden importa: con la misma precisión gana la última regla. `mobile.css` va al final porque corrige a las demás.
+- Lo que usan todas las páginas va en una de esas cuatro.
+
 ## Tema
 
 `styles/main.css` define cada color una vez, con `light-dark()`. `readTheme` los resuelve para WebGL y las miniaturas,

@@ -40,8 +40,28 @@ const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf
 const html = read('index.html'), theory = read('teoria.html'), encyclopedia = read('enciclopedia.html');
 const practical = read('nudos-practicos.html'), game = read('juego.html');
 const mainCss = read('styles/main.css');
-const css = mainCss + ['theory', 'encyclopedia', 'practical', 'game']
+/** Las hojas de estilos de una página, en orden. */
+const sheetsOf = (page) => [...page.matchAll(/<link href="(?:\.\.\/)?styles\/([\w-]+)\.css" rel="stylesheet">/g)]
+    .map(([, name]) => name);
+const css = [...new Set([html, theory, encyclopedia, practical, game].flatMap(sheetsOf))]
     .map((name) => read(`styles/${name}.css`)).join('');
+
+test('cada página carga las hojas en el mismo orden, y la de pantallas angostas después de las que corrige', () => {
+    const all = sheetsOf(html);
+    assert.deepEqual([all[0], all.at(-1)], ['main', 'mobile']);
+    for (const [name, own] of Object.entries({
+        'index.html': [], 'teoria.html': ['theory'], 'enciclopedia.html': ['encyclopedia'],
+        'nudos-practicos.html': ['practical'], 'juego.html': ['practical', 'game'],
+    })) {
+        for (const folder of ['', 'en/']) {
+            const sheets = sheetsOf(read(folder + name)), shared = sheets.slice(0, sheets.length - own.length);
+            assert.deepEqual(sheets.slice(shared.length), own, folder + name);
+            const expected = name === 'index.html' ? all : ['main', 'panel', 'dialogs', 'mobile'];
+            assert.deepEqual(shared, expected, folder + name);
+            assert.deepEqual(shared, all.filter((sheet) => shared.includes(sheet)), folder + name);
+        }
+    }
+});
 
 test('cada id está una sola vez en la página', () => {
     const counters = Object.values(MoveType).map((type) => MOVE_COUNTERS[type]);

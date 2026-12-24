@@ -1,0 +1,323 @@
+/** Pantallas angostas. Va después de las demás hojas del simulador, porque las corrige. */
+
+@media (max-width: 800px) {
+    /* El dibujo es chico: solo lo principal */
+    .live-room {
+        margin: 8px;
+    }
+
+    #live-body {
+        width: 190px;
+    }
+
+    #live-body .hint {
+        display: none;
+    }
+
+    #live-body svg {
+        height: 24px;
+    }
+
+    /* Más chicos, para que se vea el cruce; alrededor se pueden tocar igual */
+    .crossing-button {
+        width: 15px;
+        height: 15px;
+        border-width: 1.5px;
+    }
+
+    .crossing-button::after {
+        position: absolute;
+        inset: -8px;
+        content: "";
+    }
+
+    .explainer {
+        padding: 14px;
+    }
+
+    .explainer-content {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
+        gap: 12px;
+    }
+
+    .explainer .segmented label {
+        flex: 1 0 auto;
+    }
+
+    .explainer .segmented label > span {
+        padding: 6px 4px;
+        font-size: 12px;
+    }
+
+    .segmented .number {
+        display: none;
+    }
+
+    /* Barra, nudo, hoja con las opciones y temas abajo, al alcance del pulgar */
+    body {
+        grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+        padding-bottom: 50px;
+    }
+
+    .topbar {
+        gap: 0;
+        padding: 0 4px 0 16px;
+    }
+
+    .topbar .full-label {
+        display: none;
+    }
+
+    .topbar .short-label {
+        display: inline;
+    }
+
+    .topbar-end :is(button, a) {
+        padding: 12px 6px 10px;
+        font-size: 14px;
+    }
+
+    .topbar nav {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 1;
+        height: 50px;
+        border-top: 1px solid var(--line);
+        background: var(--panel);
+    }
+
+    .topbar nav button {
+        flex: 1 0 auto;
+        padding: 0 5px;
+        border-top: 2px solid transparent;
+        border-bottom: 0;
+        font-size: 13px;
+    }
+
+    .panel {
+        height: 40dvh;
+        padding-top: 0;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+    }
+
+    .panel.is-collapsed {
+        display: none;
+    }
+
+    /* Con la hoja abierta no hay lugar para los dos: vuelve al esconderla */
+    body:has(.panel:not(.is-collapsed)) .guide {
+        display: none;
+    }
+
+    .guide {
+        margin: 0 8px 8px;
+        padding: 8px 14px;
+    }
+
+    #tour-text {
+        min-height: 5lh;
+    }
+
+    #unknotting-text {
+        min-height: 3lh;
+    }
+
+    /* En una fila, para dejarle lugar al nudo; el margen es para que no se corte el contorno del foco */
+    .levels {
+        flex-wrap: nowrap;
+        margin: 4px -4px 0;
+        padding: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .level-chip {
+        flex: none;
+    }
+
+    .grip {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        height: 26px;
+        border: 0;
+        background: var(--panel);
+        cursor: pointer;
+    }
+
+    .grip::before {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 4px;
+        margin: 0 auto;
+        border-radius: 2px;
+        background: var(--muted);
+    }
+
+    /* El nombre y las etiquetas, en su propia franja: no hay lugar para ponerlos sobre el nudo */
+    .stage {
+        grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .stage canvas, .wall-labels, .keys-hint, .live-room {
+        grid-area: 2 / 1;
+    }
+
+    .caption {
+        position: static;
+        grid-area: 1 / 1;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 8px;
+        min-width: 0;
+        max-width: none;
+        padding: 5px 16px 0;
+    }
+
+    .caption h2 {
+        font-size: 20px;
+    }
+
+    /* Al lado del nombre, para no sacarle un renglón al nudo */
+    #ropes {
+        gap: 6px;
+        margin: 0 0 0 auto;
+        font-size: 13px;
+    }
+
+    .rope-button {
+        width: 22px;
+        height: 22px;
+    }
+
+    #ropes-label > span {
+        display: none;
+    }
+
+    /* En varios renglones, y corridos para que el borde no los corte. Para no tapar el nudo, los de arriba crecen
+       hacia arriba, y los de abajo, hacia abajo */
+    .wall-labels > span {
+        --half-width: 66px;
+        --height: 48px;
+        left: clamp(var(--half-width), var(--x), 100% - var(--half-width));
+        top: clamp(var(--height), var(--y), 100% - var(--height));
+        transform: translate(-50%, calc(var(--y) - 100%));
+        width: max-content;
+        max-width: calc(2 * var(--half-width));
+        font-size: 12px;
+        line-height: 1.3;
+        text-align: center;
+        white-space: normal;
+    }
+
+    .wall-labels > span > span {
+        display: inline-block;
+    }
+
+    .wall-labels .move {
+        left: var(--x);
+        top: var(--y);
+        transform: translate(-50%, -50%);
+        padding: 0 5px;
+        font-size: 11px;
+    }
+
+    #knot-note {
+        display: none;
+    }
+
+    .stage footer {
+        flex-wrap: nowrap;
+        padding: 0 8px 8px 16px;
+    }
+
+    .status {
+        font-size: 12px;
+    }
+
+    .toolbar button {
+        min-width: 0;
+        padding: 6px 8px;
+        font-size: 14px;
+    }
+
+    /* En un solo renglón, que se desliza */
+    #layers {
+        flex: 1 0 100%;
+        flex-wrap: nowrap;
+        min-width: 0;
+        margin: 2px -16px 0;
+        padding: 2px 16px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        pointer-events: auto;
+    }
+
+    #layers:not(:has(.chip:not([hidden]))) {
+        display: none;
+    }
+
+    .chip {
+        flex: none;
+        padding-block: 4px;
+    }
+
+    .popup {
+        top: 48px;
+    }
+
+    .catalog {
+        grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    }
+
+    .keys-help {
+        display: none;
+    }
+
+    .overlay {
+        width: 100vw;
+        height: 100dvh;
+        border: 0;
+        border-radius: 0;
+    }
+}
+
+/* Los siete temas entran sin deslizar la barra */
+@media (max-width: 430px) {
+    .topbar nav button {
+        padding: 0 3px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 385px) {
+    .topbar {
+        padding-left: 10px;
+    }
+
+    .topbar h1 {
+        font-size: 19px;
+    }
+
+    .topbar-end :is(button, a) {
+        padding-inline: 4px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 345px) {
+    .topbar h1 {
+        font-size: 17px;
+    }
+
+    .topbar-end :is(button, a) {
+        padding-inline: 3px;
+        font-size: 12px;
+    }
+}

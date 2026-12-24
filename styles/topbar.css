@@ -1,0 +1,160 @@
+/** La barra superior del simulador, con sus menús. */
+
+.topbar {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px 28px;
+    padding: 0 20px 0 28px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+}
+
+.topbar h1 {
+    font: 24px/1.1 var(--serif);
+}
+
+.topbar :is(button, a) {
+    padding: 15px 12px 13px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.topbar :is(button, a):hover {
+    color: var(--ink);
+}
+
+.topbar :is(button, a):focus-visible {
+    outline-offset: -3px;
+}
+
+.topbar nav {
+    display: flex;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.topbar [aria-selected] {
+    border-bottom: 2px solid transparent;
+}
+
+.topbar [aria-selected="true"] {
+    border-color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.topbar-end {
+    display: flex;
+    margin-left: auto;
+}
+
+.popup {
+    position: fixed;
+    inset: 58px 16px auto auto;
+    width: min(330px, 100vw - 32px);
+    margin: 0;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: 0 8px 28px rgb(0 0 0 / 18%);
+    color: var(--ink);
+}
+
+.popup h2 {
+    margin-bottom: 10px;
+    font: 20px/1.2 var(--serif);
+}
+
+.popup dl {
+    display: block;
+}
+
+.popup dl div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+}
+
+.languages {
+    display: flex;
+}
+
+.languages a {
+    flex: 1;
+    padding: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+}
+
+.languages a:first-of-type {
+    border-radius: 8px 0 0 8px;
+}
+
+.languages a:last-of-type {
+    border-radius: 0 8px 8px 0;
+}
+
+.languages a[aria-current] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+}
+
+.short-label {
+    display: none;
+}
+
+.install {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.install[hidden] {
+    display: none;
+}
+
+.install h2 {
+    margin-bottom: 0;
+}
+
+.popup .segmented {
+    margin-top: 0;
+}
+
+@media (min-width: 801px) and (max-width: 1280px) {
+    .topbar {
+        gap: 8px;
+        padding: 0 10px 0 16px;
+    }
+
+    .topbar :is(button, a) {
+        padding-inline: 8px;
+    }
+}
+
+/* No entra en la barra: queda el enlace del panel */
+@media (max-width: 480px), (min-width: 801px) and (max-width: 1100px) {
+    .topbar-end .wide-only {
+        display: none;
+    }
+}
+
+@media (min-width: 801px) and (max-width: 940px) {
+    .topbar :is(button, a) {
+        padding-inline: 5px;
+        font-size: 13px;
+    }
+}

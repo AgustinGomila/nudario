@@ -1,0 +1,154 @@
+/** El cuadro con los datos en vivo, sus gráficos y las escalas de color. */
+
+/* Por donde se puede mover el cuadro: todo el lienzo, menos un margen */
+.live-room {
+    grid-area: 1 / 1;
+    position: relative;
+    margin: 16px;
+    pointer-events: none;
+}
+
+.live {
+    position: absolute;
+    left: calc(100% * var(--at-x));
+    top: calc(100% * var(--at-y));
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 1fr auto;
+    max-width: 100%;
+    max-height: 100%;
+    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--panel) 72%, transparent);
+    /* Así, en 1 toca el borde de la derecha y no se pasa */
+    transform: translate(calc(-100% * var(--at-x)), calc(-100% * var(--at-y)));
+    pointer-events: auto;
+}
+
+.live[hidden] {
+    display: none;
+}
+
+.live > button {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#live-title {
+    padding-right: 4px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+#live-close {
+    font-size: 18px;
+    line-height: 1;
+}
+
+#live-title:active {
+    cursor: grabbing;
+}
+
+#live-title::after {
+    margin-left: 8px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1;
+    content: "▸";
+}
+
+#live-title[aria-expanded="true"]::after {
+    content: "▾";
+}
+
+#live-body {
+    grid-column: 1 / -1;
+    width: 232px;
+    max-width: 100%;
+    padding: 0 12px 2px;
+    overflow-y: auto;
+    font-size: 14px;
+}
+
+#live-body[hidden] {
+    display: none;
+}
+
+#live-marble {
+    margin-bottom: 8px;
+}
+
+/* ─── Gráfico de la forma ────────────────────────────────────────────── */
+
+.shape-chart {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    margin-bottom: 8px;
+}
+
+.shape-value {
+    font-variant-numeric: tabular-nums;
+}
+
+.shape-chart :is(svg, .hint) {
+    grid-column: 1 / -1;
+}
+
+.shape-chart svg {
+    width: 100%;
+    height: 40px;
+    margin-top: 4px;
+    overflow: visible;
+    touch-action: pan-y;
+}
+
+.shape-chart path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.shape-line {
+    stroke: var(--accent);
+    stroke-width: 2px;
+}
+
+.shape-dot {
+    stroke: var(--accent);
+    stroke-width: 8px;
+}
+
+.shape-floor, .shape-pointer {
+    stroke: var(--line);
+    stroke-width: 1px;
+}
+
+/* ─── Escalas de color ───────────────────────────────────────────────── */
+
+.color-scale {
+    --ramp: var(--height-below), var(--height-zero), var(--height-above);
+
+    display: flex;
+    justify-content: space-between;
+    padding-top: 12px;
+    background: linear-gradient(90deg, var(--ramp)) top / 100% 8px no-repeat;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.color-scale.is-curvature {
+    --ramp: var(--curvature-low), var(--curvature-middle), var(--curvature-high);
+}
+
+.color-scale[hidden] {
+    display: none;
+}
