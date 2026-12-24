@@ -111,7 +111,7 @@ en/            The five pages in English; the Spanish ones are in the root
 iconos/        The icons of the installed app
 sw.js          The copy that opens it offline
 tests/         Tests for each layer and for the architecture
-tools/         Development server and JSDoc reader for the tests
+tools/         Development server, the page's module list and JSDoc reader for the tests
 ```
 
 Besides `npm test`, there are tests that open the app in Chrome and compare it against another revision, with

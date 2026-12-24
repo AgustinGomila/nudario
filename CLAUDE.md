@@ -19,6 +19,6 @@ Leer `docs/architecture.md` antes de cambiar la relajación o las capas.
 - Todo cambio en `core/dynamics` tiene que mantener el nudo intacto: `node --test "tests/relaxer*.test.js"`.
 - Los colores se definen en `styles/main.css` y el dibujo 3D los lee de ahí (`ui/theme.js`).
 - Al sumar o quitar un archivo de `src`, `styles` o una página, actualizar `FILES` en `sw.js`:
-  `tests/offline.test.js`.
+  `tests/offline.test.js`. Si cambia qué módulos usa el simulador, correr `npm run preload`: `tests/preload.test.js`.
 - Al agregar o cambiar un texto de la teoría, revisarlo con la skill `revisar-teoria`: cada párrafo va con su respaldo.
 - Datos y código propios: no copiar archivos de KnotPlot ni tablas de nudos sin revisar su licencia.

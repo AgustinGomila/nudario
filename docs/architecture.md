@@ -613,6 +613,8 @@ Medido en la primera visita, con la red y el procesador de un celular: importa c
 se
 calcula antes del primer dibujo.
 
+- Las dos páginas del simulador piden de entrada todos sus módulos (`modulepreload`). Sin eso, el navegador los descubre
+  en seis tandas, leyendo los `import`. La lista la escribe `npm run preload`.
 - Lo que hace falta recién al abrir una ventana se arma ahí. Reconocer un nudo compara con toda la tabla, y armarla
   lleva
   más de un segundo en un celular lento: `CelticDialog` crea su editor la primera vez que se abre.
