@@ -11,7 +11,7 @@ import {STRINGS} from './strings.js';
 
 /** Con más muestras que estas, se saca una de cada dos: la línea sigue entera, con menos detalle. */
 const MAX_SAMPLES = 400;
-/** Medidas del dibujo, que se estira al ancho del panel. */
+/** Medidas del dibujo, que se estira al ancho del cuadro. */
 const WIDTH = 280, HEIGHT = 52, MARGIN = 4;
 /** Lo menos que abarca un gráfico de abajo hacia arriba: si no, un temblor mínimo parecería enorme. */
 const MIN_RANGE = 0.5;
@@ -54,7 +54,7 @@ export class ShapeHistory {
 }
 
 export class ShapeCharts {
-    /** @param {HTMLElement} container — los gráficos van al comienzo */
+    /** @param {HTMLElement} container — donde van los gráficos */
     constructor(container) {
         this._container = container;
         this._history = new ShapeHistory();
@@ -65,7 +65,7 @@ export class ShapeCharts {
         /** Muestra señalada con el puntero; null: ninguna. @type {number|null} */
         this._pointed = null;
         this._charts = Object.values(ShapeMeasure).map((measure) => this._build(measure));
-        container.prepend(...this._charts.map(({root}) => root));
+        container.append(...this._charts.map(({root}) => root));
     }
 
     /** Empieza de nuevo, con otro nudo. @param {ShapeFloors} floors */

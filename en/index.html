@@ -162,6 +162,13 @@
     <div class="wall-labels" id="wall-labels"></div>
     <div aria-hidden="true" class="wall-labels" id="move-labels"></div>
     <div class="wall-labels" id="crossing-buttons"></div>
+    <div class="live-room">
+        <section aria-labelledby="live-title" class="live" id="live">
+            <button aria-controls="live-body" id="live-title" type="button">Live data</button>
+            <button aria-label="Close the live data" id="live-close" type="button">×</button>
+            <div id="live-body"></div>
+        </section>
+    </div>
     <header class="caption">
         <p class="caption-symbol" id="knot-symbol"></p>
         <h2 id="knot-name"></h2>
@@ -281,15 +288,17 @@
             <p class="hint">The knot falls and flattens on the floor. To hang it, turn on “Pin points” too and tap
                 the rope.</p>
         </div>
-        <figure class="option" id="shape-charts">
-            <p class="hint">Since the knot was loaded. They are not invariants: they change with the shape.</p>
+        <div class="option">
+            <label class="check"><input id="live-data" type="checkbox"><span>Live data</span></label>
+            <p class="hint">In a box over the drawing. Drag it by its title; tap the title to fold it.</p>
             <details class="more-info">
                 <summary>Learn more</summary>
                 <p>The average crossings are the ones seen from every direction. The total curvature is how much the
-                    rope turns: a circle makes one turn, and a knot that cannot be undone, always more than two. <a
-                    href="teoria.html#medidas">In the theory</a></p>
+                    rope turns: a circle makes one turn, and a knot that cannot be undone, always more than two.
+                    They are not invariants: they change with the shape. <a href="teoria.html#medidas">In the
+                    theory</a></p>
             </details>
-        </figure>
+        </div>
         <div class="option">
             <label class="check"><input id="wave" type="checkbox"><span>Pulses along the rope</span></label>
             <div class="dependent">

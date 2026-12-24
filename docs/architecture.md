@@ -479,7 +479,11 @@ es el cartel. No lleva la cuenta: sale de `entry.changes`, así «Reiniciar» ta
 - Para sumar un nivel hace falta saber su mínimo: si es 1, alcanza con que la prueba llegue; si no, hay que tener con
   qué respaldarlo, como la fórmula de los tóricos.
 
-## El gráfico de la forma
+## Datos en vivo
+
+`LivePanel` es un cuadro que flota sobre el dibujo, para lo que cambia mientras el nudo se mueve. Se ubica en una parte
+del lugar libre, de 0 a 1, así que al cambiar el tamaño de la ventana sigue adentro. Con poco lugar arranca plegado.
+Quien quiera mostrar algo lo agrega a su cuerpo (`ElementId.LIVE_BODY`); por ahora hay dos gráficos.
 
 `ShapeCharts` muestra dos medidas de la cuerda mientras se relaja. Cada una va en su gráfico, con su mínimo como piso.
 

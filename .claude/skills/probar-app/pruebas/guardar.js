@@ -23,7 +23,14 @@ export default async (p) => {
     document.querySelector('input[name="ribbon-plane"][value="cross"]').click();
     document.querySelector('input[name="rotation-axis"][value="z"]').click();
     document.querySelector('input[name="repulsion"][value="far"]').click();
+
+    // El cuadro con los datos en vivo, y dónde quedó
+    p.$('live-title').click();
+    for (const key of ['ArrowDown', 'ArrowLeft']) {
+        p.$('live-title').dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}));
+    }
     const elegidas = JSON.stringify({...view, repulsion: session.repulsion});
+    p.exigir(view.liveFold === 'folded' && view.liveX === 0.9 && view.liveY === 0.1, 'plegado y corrido');
 
     const comprobar = async (pagina, cuando) => {
         const {app, $, doc, cerrar} = await abrir(pagina);

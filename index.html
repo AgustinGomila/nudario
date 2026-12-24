@@ -169,6 +169,13 @@
     <div class="wall-labels" id="wall-labels"></div>
     <div aria-hidden="true" class="wall-labels" id="move-labels"></div>
     <div class="wall-labels" id="crossing-buttons"></div>
+    <div class="live-room">
+        <section aria-labelledby="live-title" class="live" id="live">
+            <button aria-controls="live-body" id="live-title" type="button">Datos en vivo</button>
+            <button aria-label="Cerrar los datos en vivo" id="live-close" type="button">×</button>
+            <div id="live-body"></div>
+        </section>
+    </div>
     <header class="caption">
         <p class="caption-symbol" id="knot-symbol"></p>
         <h2 id="knot-name"></h2>
@@ -288,15 +295,16 @@
             <p class="hint">El nudo cae y se aplasta contra el piso. Para colgarlo, prendé también «Fijar puntos» y
                 tocá la cuerda.</p>
         </div>
-        <figure class="option" id="shape-charts">
-            <p class="hint">Desde que se cargó el nudo. No son invariantes: cambian con la forma.</p>
+        <div class="option">
+            <label class="check"><input id="live-data" type="checkbox"><span>Datos en vivo</span></label>
+            <p class="hint">En un cuadro sobre el dibujo. Se arrastra desde su título, y al tocarlo se pliega.</p>
             <details class="more-info">
                 <summary>Saber más</summary>
                 <p>Los cruces promedio son los que se ven desde todas las direcciones. La curvatura total es cuánto
-                    gira la cuerda: un círculo da una vuelta, y un nudo que no se deshace, siempre más de dos. <a
-                        href="teoria.html#medidas">En la teoría</a></p>
+                    gira la cuerda: un círculo da una vuelta, y un nudo que no se deshace, siempre más de dos. No
+                    son invariantes: cambian con la forma. <a href="teoria.html#medidas">En la teoría</a></p>
             </details>
-        </figure>
+        </div>
         <div class="option">
             <label class="check"><input id="wave" type="checkbox"><span>Pulsos por la cuerda</span></label>
             <div class="dependent">

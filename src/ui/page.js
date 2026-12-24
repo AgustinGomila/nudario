@@ -99,7 +99,12 @@ export const ElementId = Object.freeze({
     WAVE_PERIOD: 'wave-period',
     WAVE_PULSES: 'wave-pulses',
     RADIUS: 'radius',
-    SHAPE_CHARTS: 'shape-charts',
+    /** El cuadro que flota sobre el dibujo, y la casilla que lo muestra. */
+    LIVE: 'live',
+    LIVE_TITLE: 'live-title',
+    LIVE_BODY: 'live-body',
+    LIVE_CLOSE: 'live-close',
+    LIVE_DATA: 'live-data',
     WALLS: 'walls',
     COLOR_ARCS: 'color-arcs',
     SIGNS: 'signs',

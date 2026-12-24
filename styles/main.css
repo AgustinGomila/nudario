@@ -1348,12 +1348,96 @@ dl + .actions {
     }
 }
 
+/* ─── Datos en vivo ──────────────────────────────────────────────────── */
+
+/* Por donde se puede mover el cuadro: todo el lienzo, menos un margen */
+.live-room {
+    grid-area: 1 / 1;
+    position: relative;
+    margin: 16px;
+    pointer-events: none;
+}
+
+.live {
+    position: absolute;
+    left: calc(100% * var(--at-x));
+    top: calc(100% * var(--at-y));
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 1fr auto;
+    max-width: 100%;
+    max-height: 100%;
+    border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--panel) 72%, transparent);
+    /* Así, en 1 toca el borde de la derecha y no se pasa */
+    transform: translate(calc(-100% * var(--at-x)), calc(-100% * var(--at-y)));
+    pointer-events: auto;
+}
+
+.live[hidden] {
+    display: none;
+}
+
+.live > button {
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+#live-title {
+    padding-right: 4px;
+    text-align: left;
+    white-space: nowrap;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+#live-close {
+    font-size: 18px;
+    line-height: 1;
+}
+
+#live-title:active {
+    cursor: grabbing;
+}
+
+#live-title::after {
+    margin-left: 8px;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1;
+    content: "▸";
+}
+
+#live-title[aria-expanded="true"]::after {
+    content: "▾";
+}
+
+#live-body {
+    grid-column: 1 / -1;
+    width: 232px;
+    max-width: 100%;
+    padding: 0 12px 2px;
+    overflow-y: auto;
+    font-size: 14px;
+}
+
+#live-body[hidden] {
+    display: none;
+}
+
 /* ─── Gráfico de la forma ────────────────────────────────────────────── */
 
 .shape-chart {
     display: grid;
     grid-template-columns: 1fr auto;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
 }
 
 .shape-value {
@@ -1366,7 +1450,7 @@ dl + .actions {
 
 .shape-chart svg {
     width: 100%;
-    height: 52px;
+    height: 40px;
     margin-top: 4px;
     overflow: visible;
     touch-action: pan-y;
@@ -1418,6 +1502,23 @@ dl + .actions {
 }
 
 @media (max-width: 800px) {
+    /* El dibujo es chico: solo lo principal */
+    .live-room {
+        margin: 8px;
+    }
+
+    #live-body {
+        width: 190px;
+    }
+
+    #live-body .hint {
+        display: none;
+    }
+
+    #live-body svg {
+        height: 24px;
+    }
+
     /* Más chicos, para que se vea el cruce; alrededor se pueden tocar igual */
     .crossing-button {
         width: 15px;
@@ -1564,7 +1665,7 @@ dl + .actions {
         grid-template-rows: auto minmax(0, 1fr) auto;
     }
 
-    .stage canvas, .wall-labels, .keys-hint {
+    .stage canvas, .wall-labels, .keys-hint, .live-room {
         grid-area: 2 / 1;
     }
 

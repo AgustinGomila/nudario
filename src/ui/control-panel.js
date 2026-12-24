@@ -12,6 +12,7 @@ import {drawThumbnail} from '../render/thumbnail.js';
 import {ActiveLayers, LAYERS} from './active-layers.js';
 import {arcPairs, drawArcs} from './arc-figure.js';
 import {knotText} from './knot-text.js';
+import {LivePanel} from './live-panel.js';
 import {CssClass, ElementId, findElement, MOVE_COUNTERS, optionsOf, OptionGroup} from './page.js';
 import {polynomialText} from './polynomial-text.js';
 import {rememberSetting} from './settings.js';
@@ -56,6 +57,7 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.RIBBON, 'ribbon'],
     [ElementId.ORIENTATION, 'orientation'],
     [ElementId.AUTO_ROTATE, 'autoRotate'],
+    [ElementId.LIVE_DATA, 'live'],
     [ElementId.WAVE, 'waving'],
     [ElementId.PINNING, 'pinning'],
     [ElementId.GRAVITY, 'gravity'],
@@ -146,7 +148,15 @@ export class ControlPanel {
         this._tabs = new TopicTabs(this._element(ElementId.TOPICS), this._element(ElementId.PANEL),
             this._element(ElementId.PANEL_HIDE));
         this._layers = new ActiveLayers(document);
-        this._shapeCharts = new ShapeCharts(this._element(ElementId.SHAPE_CHARTS));
+        this._live = new LivePanel(document, {x: view.liveX, y: view.liveY, fold: view.liveFold}, {
+            onMove: ({x, y}) => {
+                this._setView('liveX', x);
+                this._setView('liveY', y);
+            },
+            onFold: (fold) => this._setView('liveFold', fold),
+        });
+        this._element(ElementId.LIVE_CLOSE).addEventListener('click', () => this._element(ElementId.LIVE_DATA).click());
+        this._shapeCharts = new ShapeCharts(this._element(ElementId.LIVE_BODY));
         this._buildCatalog();
         this.showTheme(theme);
         this._bindControls(onRecenter);
@@ -402,8 +412,9 @@ export class ControlPanel {
 
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
     _enableControls() {
-        const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature, ribbon} = this._view;
+        const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature, ribbon, live} = this._view;
         for (const id of WALL_CHECKS) this._element(id).disabled = !walls;
+        this._live.show(live);
         this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
         this._element(ElementId.SEIFERT_OPACITY).disabled = !seifert;
         this._element(ElementId.ROTATION_SPEED).disabled = !autoRotate;

@@ -139,6 +139,7 @@ const FILES = [
     'src/ui/keys.js',
     'src/ui/knot-text.js',
     'src/ui/language.js',
+    'src/ui/live-panel.js',
     'src/ui/page-overlay.js',
     'src/ui/page.js',
     'src/ui/perko-bench.js',

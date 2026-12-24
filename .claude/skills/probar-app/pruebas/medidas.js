@@ -4,13 +4,47 @@ export default async (p) => {
     const textos = () => [...document.querySelectorAll('.shape-chart')].map((e) => e.innerText.replace(/\s+/g, ' '));
     const linea = () => document.querySelector('.shape-line').getAttribute('d');
     const valor = () => parseFloat(document.querySelector('.shape-value').textContent.replace(',', '.'));
-    p.$('topic-motion-tab').click();
     p.cargar('threeTwist');
     p.cuadros(1);
     const antes = valor();
     p.cuadros(400);
     p.exigir(valor() < antes / 2, `los cruces promedio bajan: ${antes} → ${valor()}`);
     p.exigir(textos()[0].includes('Nunca menos de 5.') && textos()[1].includes('Siempre más de 2.'), textos().join());
+
+    // El cuadro: arriba a la derecha, se arrastra, se pliega y se cierra
+    const cuadro = () => p.$('live').getBoundingClientRect(), lienzo = p.$('stage').getBoundingClientRect();
+    const titulo = p.$('live-title'), {view} = p.app;
+    p.exigir(Math.abs(cuadro().right - lienzo.right + 16) < 1 && Math.abs(cuadro().top - lienzo.top - 16) < 1,
+        'empieza arriba a la derecha');
+    salida.arriba = p.foto();
+    const puntero = (tipo, x, y) => titulo.dispatchEvent(new PointerEvent(tipo, {
+        clientX: x, clientY: y, isPrimary: true, pointerId: 1, bubbles: true, cancelable: true,
+    }));
+    titulo.setPointerCapture = () => {};
+    const antesDeMover = cuadro();
+    puntero('pointerdown', 900, 100);
+    puntero('pointermove', 800, 150);
+    puntero('pointerup', 800, 150);
+    titulo.click();
+    p.exigir(Math.abs(antesDeMover.left - cuadro().left - 100) < 1 && Math.abs(cuadro().top - antesDeMover.top - 50) < 1
+        && titulo.ariaExpanded === 'true', 'sigue al puntero, y no se pliega al soltarlo');
+    puntero('pointerdown', 800, 150);
+    puntero('pointermove', -5000, 5000);
+    puntero('pointerup', -5000, 5000);
+    titulo.click();
+    p.exigir(cuadro().left >= lienzo.left && cuadro().bottom <= lienzo.bottom && view.liveX === 0 && view.liveY === 1,
+        'no se va del dibujo');
+    titulo.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true, cancelable: true}));
+    p.exigir(view.liveX === 0.1, 'con las flechas también se mueve');
+    titulo.click();
+    p.exigir(titulo.ariaExpanded === 'false' && !p.$('live-body').checkVisibility() && view.liveFold === 'folded',
+        'se pliega');
+    titulo.click();
+    p.$('live-close').click();
+    p.exigir(!view.live && !p.$('live-data').checked && !p.$('live').checkVisibility(), 'se cierra');
+    p.cambiar('live-data', true);
+    p.cuadros(1);
+    p.exigir(p.$('live-body').checkVisibility(), 'y vuelve');
 
     const svg = document.querySelector('.shape-chart svg'), caja = svg.getBoundingClientRect();
     svg.dispatchEvent(new PointerEvent('pointermove', {clientX: caja.left + 1, clientY: caja.top + 5}));

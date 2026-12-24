@@ -8,6 +8,7 @@
 import {Repulsion} from '../core/dynamics/relaxer.js';
 import {AXES} from '../render/projection-room.js';
 import {RibbonPlane} from '../render/ribbon-mesh.js';
+import {LiveFold} from './live-panel.js';
 import {DEFAULT_VIEW} from './view-options.js';
 
 export const SETTINGS_KEY = 'nudario-settings';
@@ -23,6 +24,7 @@ export const DEFAULT_SETTINGS = Object.freeze({...DEFAULT_VIEW, repulsion: Repul
 /** Las que son una entre varias. */
 const CHOICES = Object.freeze({
     rotationAxis: AXES, repulsion: Object.values(Repulsion), ribbonPlane: Object.values(RibbonPlane),
+    liveFold: Object.values(LiveFold),
 });
 
 /** Lo guardado y, en lo que falta o no sirve, los valores iniciales. @returns {Settings} */

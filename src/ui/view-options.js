@@ -3,6 +3,7 @@
 import {DEFAULT_INERTIA} from '../core/dynamics/relaxer.js';
 import {Axis} from '../render/projection-room.js';
 import {RibbonPlane} from '../render/ribbon-mesh.js';
+import {LiveFold} from './live-panel.js';
 
 /**
  * @typedef {Object} ViewOptions
@@ -31,6 +32,10 @@ import {RibbonPlane} from '../render/ribbon-mesh.js';
  * @property {number} stepsPerFrame — pasos de relajación
  * @property {number} repulsionStrength — cuántas veces la de siempre
  * @property {number} inertia — parte de su movimiento que conserva la cuerda de un paso al otro
+ * @property {boolean} live — el cuadro con los datos en vivo
+ * @property {string} liveFold — LiveFold
+ * @property {number} liveX — dónde está: ver LivePlace
+ * @property {number} liveY — ídem
  * @property {boolean} waving — pulsos que viajan por la cuerda
  * @property {boolean} gravity — el nudo cae al piso
  * @property {number} gravityStrength — ver Relaxer.gravity
@@ -68,6 +73,10 @@ export const DEFAULT_VIEW = Object.freeze({
     stepsPerFrame: 6,
     repulsionStrength: 1,
     inertia: DEFAULT_INERTIA,
+    live: true,
+    liveFold: LiveFold.AUTO,
+    liveX: 1,
+    liveY: 0,
     waving: false,
     gravity: false,
     gravityStrength: 0.008,

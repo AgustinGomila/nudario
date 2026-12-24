@@ -871,12 +871,13 @@
   },
   {
     "seccion": "medidas",
-    "comienzo": "El gráfico de «Movimiento» sigue",
-    "huella": "7ade43527b15",
-    "revisado": "2026-12-23",
+    "comienzo": "El cuadro «Datos en vivo»",
+    "huella": "e8e83001d53b",
+    "revisado": "2026-12-24",
     "respaldo": [
       "https://en.wikipedia.org/wiki/Average_crossing_number",
       "src/ui/shape-charts.js",
+      "src/ui/live-panel.js",
       "tests/shape.test.js: los cruces promedio son los que se cuentan mirando desde muchas direcciones",
       "tests/shape.test.js: ninguna medida pasa por debajo de su mínimo, ni al empezar ni al acomodarse"
     ]
