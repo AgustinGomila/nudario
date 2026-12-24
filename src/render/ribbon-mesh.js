@@ -96,6 +96,8 @@ export class RibbonMesh extends TubeMesh {
         /** Cómo quedó en el cuadro anterior: los vértices, y el costado de la cinta en cada anillo. */
         this._lastPositions = null;
         this._sides = new Float64Array(this._normal.length);
+        /** De trabajo: ver _setFrame(). */
+        this._frame = [new Float64Array(3), new Float64Array(3)];
     }
 
     /** Por cuerda, lo que se tuerce la cinta sin contar los medios giros, en radianes. @returns {number[]} */
@@ -206,12 +208,13 @@ export class RibbonMesh extends TubeMesh {
      * @param {number} total — lo que se tuerce, en radianes
      */
     _followed(from, rings, total) {
+        const frame = this._frame, [side, other] = frame, before = this._sides;
         let along = 0, across = 0;
         for (let k = 0; k < rings; k++) {
-            const {side, other} = this._frameAt(from + k, total * k / rings), o = 3 * (from + k);
-            const before = this._sides.subarray(o, o + 3);
-            along += dot(side, before);
-            across += dot(other, before);
+            const o = 3 * (from + k);
+            this._setFrame(from + k, total * k / rings, frame);
+            along += side[0] * before[o] + side[1] * before[o + 1] + side[2] * before[o + 2];
+            across += other[0] * before[o] + other[1] * before[o + 1] + other[2] * before[o + 2];
         }
         return Math.atan2(across, along);
     }
@@ -224,9 +227,10 @@ export class RibbonMesh extends TubeMesh {
     _laidDown(component, total) {
         const {start, count} = this._knot.components[component], rings = count * SUBDIVISIONS;
         const axis = this._planeOf(component);
+        const frame = this._frame, [side, other] = frame;
         let difference = 0, product = 0;
         for (let k = 0; k < rings; k++) {
-            const {side, other} = this._frameAt(start * SUBDIVISIONS + k, total * k / rings);
+            this._setFrame(start * SUBDIVISIONS + k, total * k / rings, frame);
             const a = dot(side, axis), b = dot(other, axis);
             difference += a * a - b * b;
             product += 2 * a * b;
@@ -250,18 +254,21 @@ export class RibbonMesh extends TubeMesh {
     }
 
     /**
-     * Los dos costados de un anillo, girados desde su normal.
+     * Los dos costados de un anillo, girados desde su normal. Son miles por cuadro: se escriben siempre en los mismos.
      * @param {number} ring
      * @param {number} angle — radianes
+     * @param {Float64Array[]} frame — donde se escriben: xyz de cada costado
      */
-    _frameAt(ring, angle) {
-        const o = 3 * ring, normal = [...this._normal.subarray(o, o + 3)];
-        const binormal = cross([...this._tangent.subarray(o, o + 3)], normal);
-        const cos = Math.cos(angle), sin = Math.sin(angle);
-        return {
-            side: normal.map((v, c) => cos * v + sin * binormal[c]),
-            other: binormal.map((v, c) => cos * v - sin * normal[c]),
-        };
+    _setFrame(ring, angle, [side, other]) {
+        const o = 3 * ring, n = this._normal, t = this._tangent, cos = Math.cos(angle), sin = Math.sin(angle);
+        const nx = n[o], ny = n[o + 1], nz = n[o + 2], tx = t[o], ty = t[o + 1], tz = t[o + 2];
+        const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
+        side[0] = cos * nx + sin * bx;
+        side[1] = cos * ny + sin * by;
+        side[2] = cos * nz + sin * bz;
+        other[0] = cos * bx - sin * nx;
+        other[1] = cos * by - sin * ny;
+        other[2] = cos * bz - sin * nz;
     }
 
     /**
@@ -272,8 +279,10 @@ export class RibbonMesh extends TubeMesh {
      * @param {number} total — lo que se tuerce, en radianes
      */
     _keepSides(from, rings, start, total) {
+        const frame = this._frame;
         for (let k = 0; k < rings; k++) {
-            this._sides.set(this._frameAt(from + k, start + total * k / rings).side, 3 * (from + k));
+            this._setFrame(from + k, start + total * k / rings, frame);
+            this._sides.set(frame[0], 3 * (from + k));
         }
     }
 }
