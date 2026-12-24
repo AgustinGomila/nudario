@@ -10,8 +10,8 @@ import {celticEntry, findEntry} from '../src/core/knots/entries.js';
 
 /** El ancho máximo del control de la cinta, en lados. */
 const WIDEST = 3;
-/** Más que esto por paso ya se ve temblar. */
-const TREMBLING = 0.05;
+/** Más que esto por paso ya se ve como una sacudida. */
+const TREMBLING = 0.03;
 
 /** Coseno del doblez más cerrado: 1 es derecho, y −1, una punta. */
 function sharpest({positions: p, next, previous, vertexCount}) {
@@ -26,12 +26,12 @@ function sharpest({positions: p, next, previous, vertexCount}) {
 const longest = ({positions: p, next, vertexCount}) => Math.max(...Array.from({length: vertexCount}, (_, i) => (
     Math.hypot(...[0, 1, 2].map((c) => p[3 * next[i] + c] - p[3 * i + c])))));
 
-for (const id of ['brunnianChain', 'enlace-9-3-20', 'enlace-9-3-21']) {
+for (const id of ['brunnianChain', 'enlace-9-3-12', 'enlace-9-3-20', 'enlace-9-3-21']) {
     test(`${id} se calma con la cinta más ancha, sin sacar puntas`, () => {
         const relaxer = new Relaxer(buildKnot(findEntry(id)));
         relaxer.diameter = WIDEST;
         let most = 0;
-        for (let k = 1; k <= 1500; k++) {
+        for (let k = 1; k <= 4000; k++) {
             relaxer.step();
             if (k > 1200) most = Math.max(most, relaxer.lastMovement);
             if (k % 100 === 0) assert.ok(sharpest(relaxer.knot) > 0, `puntas en el paso ${k}`);

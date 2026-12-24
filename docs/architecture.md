@@ -47,6 +47,8 @@ garantía viene del límite, no de las fuerzas:
   brunniana y otros enlaces: se arrugaban en puntas que no se calmaban nunca. Por eso, cuando un lado pasa de 1,06 la
   cuerda cede grosor, y si ya es fina, cede la repulsión. La cinta se dibuja igual con el ancho elegido: donde no entra,
   se mete un poco en la de al lado.
+- Una cuerda gruesa se apoya en muchos lados a la vez, y los empujes se suman: cada uno es más débil cuanto más gruesa
+  es. Con la misma fuerza que en la fina, 9³₁₂, 9³₂₀ y 9³₂₁ rebotaban a sacudidas durante miles de pasos.
 - En pausa solo se mueve lo que se tira. Si ahí se engrosa la cuerda, las hebras que ya estaban cerca quedan metidas una
   en la otra hasta que se tire de ella o se siga relajando.
 

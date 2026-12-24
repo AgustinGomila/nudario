@@ -47,8 +47,9 @@ const CLEARANCE = 0.74;
 const AIR = 0.02;
 
 /**
- * Una cuerda gruesa engorda de a poco, lo que da GROWTH por paso, y solo mientras las hebras se hagan lugar: a menos de
- * GROWTH_SLACK de apoyarse, y sin estirarse. Exigirle todo el grosor de golpe a un enlace apretado la arruga.
+ * Una cuerda gruesa engorda de a poco, lo que da GROWTH por paso, y solo mientras las hebras se hagan lugar: sin
+ * estirarse, y a menos de GROWTH_SLACK de apoyarse, que es para la fina; ver _fit(). Exigirle todo el grosor de golpe a
+ * un enlace apretado la arruga.
  */
 const GROWTH = 0.02, GROWTH_SLACK = 0.02;
 /** Lo que cede de más cuando no entra: justo en el límite, quedaría temblando. */
@@ -65,7 +66,10 @@ const EASING = 0.98, RECOVERY = 1.001;
 /** Vueltas para acomodar el movimiento de un vértice a todos sus apoyos. */
 const PROJECTION_PASSES = 6;
 
-/** Cuánto antes de apoyarse empiezan a empujarse dos hebras, y con cuánta fuerza. */
+/**
+ * Cuánto antes de apoyarse empiezan a empujarse dos hebras, y con cuánta fuerza si la cuerda es fina. Una gruesa toca a
+ * más lados a la vez, y los empujes se suman: cada uno es más débil, en proporción, o la cuerda rebotaría a sacudidas.
+ */
 const CONTACT_MARGIN = 0.06;
 const CONTACT_STRENGTH = 0.5;
 
@@ -506,6 +510,8 @@ export class Relaxer {
      */
     _fit(apart, longest) {
         const isThick = this._rest > CLEARANCE;
+        // Cuanto más gruesa, más débil es cada empuje, y apoyadas con la misma presión sus hebras quedan más cerca
+        const slack = GROWTH_SLACK * this._rest / CLEARANCE;
         this.growing = false;
         // Con la cuerda en la mano, la que la estira es la mano: si cediera, las hebras se meterían una en la otra
         if (isThick && !this.pull && (longest > TIGHT_EDGE || this._rest > this._fullRest)) {
@@ -513,7 +519,7 @@ export class Relaxer {
             // Lo recuerda: si no, engordaría y cedería sin parar. Pero un pulso o una sacudida la estiran solo un rato
             const steady = !this.wave && this.shake === 0;
             if (steady && longest > TIGHT_EDGE) this._fullRest = Math.max(CLEARANCE, this._rest - ROOM);
-        } else if (this._rest < this._fullRest && apart >= this._rest - GROWTH_SLACK && longest < SLACK_EDGE) {
+        } else if (this._rest < this._fullRest && apart >= this._rest - slack && longest < SLACK_EDGE) {
             this._setRest(Math.min(this._fullRest, this._rest + GROWTH));
             this.growing = true;
         }
@@ -532,9 +538,9 @@ export class Relaxer {
      * @param {number} pair.rest — a cuánta se apoyan
      */
     _addContact({i, i2, j, j2, d, rest}) {
-        const f = this._force, [s, t] = this._contact;
+        const f = this._force, [s, t] = this._contact, strength = CONTACT_STRENGTH * CLEARANCE / this._rest;
         for (let c = 0; c < 3; c++) {
-            const push = CONTACT_STRENGTH * (rest + CONTACT_MARGIN - d) / d * this._contact[2 + c];
+            const push = strength * (rest + CONTACT_MARGIN - d) / d * this._contact[2 + c];
             f[3 * i + c] += (1 - s) * push;
             f[3 * i2 + c] += s * push;
             f[3 * j + c] -= (1 - t) * push;
