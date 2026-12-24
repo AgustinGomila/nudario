@@ -109,4 +109,31 @@ export default async (p) => {
     p.$('tour-close').click();
     p.cuadros(2);
     p.exigir(!session.untangler && !session.four && !p.$('untangle').checked, 'al cerrarlo se apaga');
+
+    // Cambiar cruces y quitar una cuerda: el nudo pasa a ser otro, y el recorrido sigue
+    recorrido(4);
+    p.cuadros(160);
+    const cambiarHasta = (simbolo) => {
+        const enZ = () => [...document.querySelectorAll('.crossing-button')]
+            .filter((boton) => boton.checkVisibility() && boton.ariaLabel.endsWith(' z'));
+        const cuantos = enZ().length;
+        for (let k = 0; k < cuantos && !session.changing; k++) enZ()[k].click();
+        p.cuadros(160);
+        p.exigir(session.entry.symbol === simbolo && visible('tour'), `queda ${session.entry.symbol}`);
+        return cuantos;
+    };
+    p.exigir(cambiarHasta('0₁') === 3, 'el trébol tiene tres cruces en la pared z');
+    siguiente();
+    p.cuadros(160);
+    p.exigir(session.entry.id === 'cinquefoil' && view.changeCrossings, 'sigue con el cinquefoil');
+    p.exigir(cambiarHasta('3₁') === 5, 'con uno queda el trébol');
+    siguiente();
+    p.exigir(session.knot.components.length === 4 && !view.changeCrossings, 'la cadena');
+    document.querySelector('.rope-button').click();
+    // Los pasos por cuadro dependen de la máquina: se espera el resultado, hasta el tope de tests/brunnian.test.js
+    while (texto('knot-name') !== 'Cuerdas sueltas' && session.steps < 4000) p.cuadros(20);
+    p.exigir(texto('knot-name') === 'Cuerdas sueltas' && visible('tour'),
+        `${texto('knot-name')}, ${session.steps} pasos`);
+    siguiente();
+    p.exigir(!visible('tour'), 'y termina');
 };

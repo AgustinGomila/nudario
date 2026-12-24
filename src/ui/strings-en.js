@@ -236,6 +236,17 @@ export const ENGLISH = Object.freeze({
                 + 'dimension, shown by the color. That way every knot can be untied.',
             ],
         },
+        loose: {
+            title: 'What does it take to set it free?',
+            steps: [
+                'Moving the rope does not untie the trefoil. What if one strand could pass through another? Tap one of '
+                + 'the three crossings on wall z.',
+                'For the cinquefoil, one change is not enough. Tap a crossing on wall z, see which knot is left, and '
+                + 'go on. How many does it take to reach the circle?',
+                'In a link you can also take away a rope. In this chain any of them will do: try a color in “Remove a '
+                + 'rope”, and they all come apart.',
+            ],
+        },
     }),
     tourStep: (step, total) => `${step} of ${total}`,
     tourNext: 'Next',

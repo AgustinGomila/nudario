@@ -27,7 +27,9 @@ export const step = (knot, topic, layers = [], {repulsion = Repulsion.NEAR, rela
     Object.freeze({knot, topic, layers: Object.freeze(layers), repulsion, relaxing});
 
 /** @enum {string} */
-export const TourId = Object.freeze({TREFOIL: 'trefoil', CIRCLE: 'circle', RINGS: 'rings', FOUR: 'four'});
+export const TourId = Object.freeze({
+    TREFOIL: 'trefoil', CIRCLE: 'circle', RINGS: 'rings', FOUR: 'four', LOOSE: 'loose',
+});
 
 /**
  * Por TourId, en el orden en que se ofrecen. `section`: la de la teoría que sigue el tema.
@@ -61,6 +63,13 @@ export const TOURS = Object.freeze({
             step('trefoil', Topic.FOUR),
             step('trefoil', Topic.FOUR, [ElementId.FOUR]),
             step('trefoil', Topic.FOUR, [ElementId.UNTANGLE]),
+        ],
+    },
+    [TourId.LOOSE]: {
+        section: 'cambiar', steps: [
+            step('trefoil', Topic.DIAGRAMS, [ElementId.CHANGE_CROSSINGS]),
+            step('cinquefoil', Topic.DIAGRAMS, [ElementId.CHANGE_CROSSINGS]),
+            step('brunnianChain', Topic.KNOTS),
         ],
     },
 });

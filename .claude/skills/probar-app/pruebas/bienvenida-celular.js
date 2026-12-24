@@ -20,7 +20,7 @@ export default async (p) => {
     p.$('welcome-close').click();
     p.exigir(!visible('welcome') && visible('panel'), 'al cerrarla quedan las opciones');
     p.$('topic-knots-tab').click();
-    for (let n = 0; n < 4; n++) {
+    for (let n = 0; n < document.querySelectorAll('#tours button').length; n++) {
         document.querySelectorAll('#tours button')[n].click();
         p.exigir(!visible('panel'), 'la hoja le deja el lugar');
         while (visible('tour')) {

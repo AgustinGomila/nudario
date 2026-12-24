@@ -270,6 +270,17 @@ export const SPANISH = Object.freeze({
                 + 'muestra el color. Así todo nudo se desata.',
             ],
         },
+        loose: {
+            title: '¿Qué hace falta para soltarlo?',
+            steps: [
+                'Moviendo la cuerda, el trébol no se desata. ¿Y si una hebra pudiera atravesar a otra? Tocá uno de los '
+                + 'tres cruces de la pared z.',
+                'En el cinquefoil no alcanza con un cambio. Tocá un cruce de la pared z, mirá qué nudo queda, y '
+                + 'seguí. ¿Cuántos hacen falta para llegar al círculo?',
+                'En un enlace también se puede sacar una cuerda. En esta cadena da lo mismo cuál: probá con un color '
+                + 'de «Quitar una cuerda», y se sueltan todas.',
+            ],
+        },
     }),
     tourStep: (step, total) => `${step} de ${total}`,
     tourNext: 'Siguiente',
