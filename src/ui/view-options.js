@@ -15,6 +15,7 @@ export const CrossingAction = Object.freeze({PASS: 'pass', LEFT: Turn.LEFT, RIGH
 /**
  * @typedef {Object} ViewOptions
  * @property {number} radius — de la cuerda, en lados
+ * @property {number} ropeOpacity — 0..1, de la cuerda; las cuentas y la cinta son opacas
  * @property {boolean} walls — las tres paredes con sus diagramas
  * @property {number} wallOpacity — 0..1; los diagramas se ven igual
  * @property {boolean} plainDiagrams — diagramas de un solo color, y no de los de la cuerda
@@ -31,9 +32,9 @@ export const CrossingAction = Object.freeze({PASS: 'pass', LEFT: Turn.LEFT, RIGH
  * @property {number} ribbonWidth — en lados
  * @property {number} halfTurns — medios giros de la cinta en cada cuerda
  * @property {string} ribbonPlane — RibbonPlane
- * @property {boolean} marble — una canica que rueda por la cinta
+ * @property {boolean} marble — una canica que rueda por la cinta, o va por adentro de la cuerda: ver showsMarble()
  * @property {number} marbleSpeed — lados por segundo
- * @property {boolean} marbleTrail — deja una estela
+ * @property {boolean} marbleTrail — deja una estela en la cinta
  * @property {boolean} orientation — flechas en el sentido en que se recorre la cuerda
  * @property {number} arrowSize — largo de cada una, en lados
  * @property {boolean} moves — marcar los movimientos de Reidemeister
@@ -67,6 +68,7 @@ export const CrossingAction = Object.freeze({PASS: 'pass', LEFT: Turn.LEFT, RIGH
 /** @type {Readonly<ViewOptions>} como está la primera vez; después manda lo guardado (settings.js) */
 export const DEFAULT_VIEW = Object.freeze({
     radius: 0.36,
+    ropeOpacity: 1,
     walls: true,
     wallOpacity: 1,
     plainDiagrams: false,
@@ -115,3 +117,9 @@ export const DEFAULT_VIEW = Object.freeze({
     wavePeriod: 240,
     wavePulses: 1,
 });
+
+/**
+ * Si se vería una canica: por adentro de una cuerda opaca, no; y las cuentas no tienen por dónde.
+ * @param {ViewOptions} view
+ */
+export const showsMarble = ({ribbon, beads, ropeOpacity}) => ribbon || (!beads && ropeOpacity < 1);

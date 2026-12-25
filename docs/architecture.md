@@ -594,6 +594,12 @@ El tubo sale de `TubeMesh`. Las cuentas, las varillas y los puntos fijos son for
   igual de todos lados, así que va en el que mira a la cámara. Las cuentas no tienen dónde: ahí son conos.
 - Una cinta torcida se dibuja con triángulos que se apartan de su forma justa y taparían lo pintado a rayas. Por eso el
   sombreado lo compara como si estuviera un poco más cerca del ojo (`PAINT_FORWARD`), sin moverlo de lugar.
+- La cuerda translúcida se dibuja después de lo que lleva adentro o detrás. Van solo las caras que miran al ojo, y los
+  tramos entre anillos, del más lejano al más cercano (`TubeMesh.farthestFirst`): cada hebra tapa lo que tiene detrás en
+  la medida elegida, sin importar cuántas se encimen. Al final se guarda su profundidad, para las flechas y la
+  superficie de Seifert, que por eso no se ve a través de la cuerda.
+- `marble.js` lleva la canica por el medio de la cuerda. Con la cuerda opaca no se mueve: obligaría a dibujar siempre
+  algo que no se ve (`showsMarble`).
 
 ## Cinta
 

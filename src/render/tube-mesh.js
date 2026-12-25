@@ -8,6 +8,7 @@
 
 import {smoothPoint} from '../core/geometry/curves.js';
 import {axisVector, cross} from '../core/geometry/vectors.js';
+import {farthestOrder} from './draw-order.js';
 import {floatsOf} from './vertex-layout.js';
 
 /** Puntos por lado y vértices por anillo. */
@@ -130,6 +131,35 @@ export class TubeMesh {
         const side = cross(tangent, front);
         const normal = front.map((v, c) => Math.cos(angle) * v + Math.sin(angle) * side[c]);
         return [...at.map((v, c) => v + reach * normal[c]), ...normal];
+    }
+
+    /**
+     * Un punto en el medio de la cuerda.
+     * @param {number} component
+     * @param {number} advance — desde el primer vértice, en lados; puede ser más de una vuelta
+     * @returns {number[]} xyz
+     */
+    center(component, advance) {
+        const {start, count} = this._knot.components[component], rings = count * SUBDIVISIONS;
+        const ring = Math.floor(advance * SUBDIVISIONS), t = advance * SUBDIVISIONS - ring;
+        const [a, b] = [ring, ring + 1].map((k) => 3 * (start * SUBDIVISIONS + k % rings));
+        return [0, 1, 2].map((c) => (1 - t) * this._path[a + c] + t * this._path[b + c]);
+    }
+
+    /**
+     * Los índices ordenados para dibujarla translúcida: del tramo más lejano al más cercano. Alcanza con ordenar los
+     * tramos entre anillos, que son convexos: en cada uno, las caras que miran al ojo no se tapan entre sí.
+     * @param {number[]} eye — desde dónde se mira
+     */
+    farthestFirst([ex, ey, ez]) {
+        const p = this._path, size = this.section.faces.length * FACE_INDICES;
+        const distance = Float32Array.from({length: p.length / 3}, (_, k) => (
+            (p[3 * k] - ex) ** 2 + (p[3 * k + 1] - ey) ** 2 + (p[3 * k + 2] - ez) ** 2));
+        const sorted = new Uint32Array(this.indices.length);
+        farthestOrder(distance).forEach((ring, k) => {
+            sorted.set(this.indices.subarray(ring * size, (ring + 1) * size), k * size);
+        });
+        return sorted;
     }
 
     /**

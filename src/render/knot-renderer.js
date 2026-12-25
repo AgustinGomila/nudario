@@ -6,7 +6,7 @@
 
 import {createProgram, describeAttributes, fitCanvas, lightOf} from './gl-program.js';
 import {arrowPieces, beadPieces, PieceShape, pinPieces, stickPieces} from './knot-pieces.js';
-import {marblePieces, paintedTrail} from './marble.js';
+import {innerMarblePieces, marblePieces, paintedTrail} from './marble.js';
 import {PAINT_FORWARD, paintedArrows} from './paint.js';
 import {PieceRenderer} from './piece-renderer.js';
 import {RibbonMesh} from './ribbon-mesh.js';
@@ -26,12 +26,14 @@ const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
 /**
  * @typedef {Object} KnotStyle
  * @property {number} radius — del tubo, en lados
+ * @property {number} opacity — 0..1, de la cuerda; no vale para las cuentas ni la cinta
  * @property {boolean} colorAlong — color a lo largo de la curva en lugar de por componente
  * @property {number[][]} colors — RGB 0..1 por componente
  * @property {number[][]} arcColors — ídem, los tres del coloreo de los diagramas
  * @property {boolean} beads — cuentas y varillas en lugar del tubo
  * @property {import('./ribbon-mesh.js').Ribbon|null} ribbon — una cinta en lugar del tubo
- * @property {number|null} travelled — lo que rodó la canica sobre la cinta, en lados; null si no hay
+ * @property {number|null} travelled — lo que rodó la canica sobre la cinta, o por adentro de la cuerda, en lados;
+ *   null si no hay
  * @property {number[]} marble — RGB 0..1 de la canica y de su estela
  * @property {boolean} trail — la canica deja una estela
  * @property {boolean} orientation — flechas en el sentido en que se recorre la cuerda
@@ -134,18 +136,11 @@ export class KnotRenderer {
         if (room) this._roomRenderer.render(room, this._knot, viewProjection, style);
         gl.enable(gl.DEPTH_TEST);
         if (style.beads) this._drawBeads(camera, style);
+        else if (!style.ribbon && style.opacity < 1) this._drawClearTube(camera, style);
         else this._drawTube(camera, style);
         if (style.ribbon && style.travelled !== null) this._drawMarble(camera, style);
-        if (style.orientation) {
-            const {beads, radius, arrowSize, colorAlong, scale, arrow, paintedArrow} = style;
-            if (beads) this._drawMarks(camera, style, PieceShape.ARROW, arrowPieces(this._knot, radius, arrowSize));
-            else {
-                const color = colorAlong || scale ? arrow : paintedArrow;
-                this._drawPaint(camera, style, paintedArrows(this._mesh, arrowSize, camera.eye), color);
-            }
-        }
-        const pins = pinPieces(this._knot, style.radius, style.pins);
-        if (pins.length) this._drawMarks(camera, style, PieceShape.BEAD, pins);
+        if (style.orientation) this._drawArrows(camera, style);
+        this._drawPins(camera, style);
         if (!seifert) return;
         this._surfaceRenderer.render(seifert.surface, {
             frame: seifert.frame, viewProjection, eye: camera.eye, light: lightOf(camera),
@@ -155,13 +150,72 @@ export class KnotRenderer {
 
     /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
     _drawTube(camera, style) {
-        const gl = this._gl, {ribbon} = style, mesh = this._meshFor(ribbon);
-        mesh.update(ribbon ? ribbon.width / 2 : style.radius, style.scale?.values);
+        const gl = this._gl, mesh = this._updateMesh(style);
         this._use(this._tube, camera, style);
         gl.bindVertexArray(this._vertexArray);
+        gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_INT, 0);
+    }
+
+    /**
+     * La cuerda translúcida, sobre lo que se ve a través de ella. Solo las caras que miran al ojo: las de atrás de cada
+     * tramo la harían más opaca de lo elegido.
+     * @param {import('./orbit-camera.js').OrbitCamera} camera
+     * @param {KnotStyle} style
+     */
+    _drawClearTube(camera, style) {
+        const gl = this._gl, {radius, travelled, marble, opacity} = style, mesh = this._updateMesh(style);
+        if (travelled !== null) {
+            this._drawMarks(camera, style, PieceShape.BEAD, innerMarblePieces(mesh, radius, travelled), marble);
+        }
+        this._drawPins(camera, style);
+        // Las que quedan detrás de otra hebra; las de adelante se pintan de nuevo sobre la cuerda
+        if (style.orientation) this._drawArrows(camera, style);
+
+        this._use(this._tube, camera, style);
+        gl.uniform1f(this._tube.uniforms.uOpacity, opacity);
+        gl.bindVertexArray(this._vertexArray);
+        gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, mesh.farthestFirst(camera.eye));
+        const draw = () => gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_INT, 0);
+        gl.enable(gl.CULL_FACE);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+        draw();
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+        // Su profundidad, para lo que se dibuja después: las flechas y la superficie de Seifert
+        gl.colorMask(false, false, false, false);
+        draw();
+        gl.colorMask(true, true, true, true);
+        gl.disable(gl.CULL_FACE);
+    }
+
+    /**
+     * La malla con las posiciones actuales, ya en la placa de video.
+     * @param {KnotStyle} style
+     */
+    _updateMesh({ribbon, radius, scale}) {
+        const gl = this._gl, mesh = this._meshFor(ribbon);
+        mesh.update(ribbon ? ribbon.width / 2 : radius, scale?.values);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._vertexBuffer);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh.vertices);
-        gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_INT, 0);
+        return mesh;
+    }
+
+    /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
+    _drawArrows(camera, style) {
+        const {beads, radius, arrowSize, colorAlong, scale, arrow, paintedArrow} = style;
+        if (beads) this._drawMarks(camera, style, PieceShape.ARROW, arrowPieces(this._knot, radius, arrowSize));
+        else {
+            const color = colorAlong || scale ? arrow : paintedArrow;
+            this._drawPaint(camera, style, paintedArrows(this._mesh, arrowSize, camera.eye), color);
+        }
+    }
+
+    /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
+    _drawPins(camera, style) {
+        const pins = pinPieces(this._knot, style.radius, style.pins);
+        if (pins.length) this._drawMarks(camera, style, PieceShape.BEAD, pins);
     }
 
     /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
@@ -231,6 +285,7 @@ export class KnotRenderer {
         gl.uniform3fv(u.uEye, camera.eye);
         gl.uniform3fv(u.uLight, lightOf(camera));
         gl.uniform3fv(u.uBackground, style.background);
+        gl.uniform1f(u.uOpacity, 1);
         setStrandColor(gl, u, style);
         const {highlight, scale} = style;
         gl.uniform1i(u.uByScale, scale ? 1 : 0);

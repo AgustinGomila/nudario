@@ -27,7 +27,7 @@ import {chooseTheme, paintBar, readTheme, watchTheme} from '../ui/theme.js';
 import {TourGuide} from '../ui/tour-guide.js';
 import {step as tourStep, TourId} from '../ui/tours.js';
 import {UnknottingCard} from '../ui/unknotting-card.js';
-import {CrossingAction} from '../ui/view-options.js';
+import {CrossingAction, showsMarble} from '../ui/view-options.js';
 import {Welcome} from '../ui/welcome.js';
 import {Diagnostics} from './diagnostics.js';
 import {DrawnScene} from './drawn-scene.js';
@@ -73,7 +73,7 @@ export class App {
         this.ropeButtons = new RopeButtons(document, (index) => this._removeRope(index));
         /** Aviso en el lugar de la ayuda del teclado. @type {{text: string, until: number}|null} */
         this._notice = null;
-        /** Lo que rodó la canica, en lados, y sobre qué cinta. */
+        /** Lo que rodó la canica, en lados, y sobre qué cinta: '' si va por adentro de la cuerda. */
         this._marble = {travelled: 0, on: ''};
         /** El último que se mostró en el panel. */
         this._shownEntry = null;
@@ -375,7 +375,7 @@ export class App {
     _style(travelled) {
         const {session, view} = this;
         return {
-            radius: view.radius, colorAlong: view.colorAlong,
+            radius: view.radius, opacity: view.ropeOpacity, colorAlong: view.colorAlong,
             colors: this._ropeColors(), arcColors: this.theme.arcs,
             seifertColors: this.theme.seifert, seifertOpacity: view.seifertOpacity,
             signColors: this.theme.signs, arrow: this.theme.arrow, background: this.theme.background,
@@ -404,9 +404,10 @@ export class App {
      * @returns {number|null} lo que rodó, en lados; null si no hay
      */
     _rollMarble(seconds) {
-        const {ribbon, marble, marbleSpeed, halfTurns, ribbonPlane} = this.view, on = `${ribbonPlane} ${halfTurns}`;
-        if (!ribbon || !marble || this._marble.on !== on) this._marble = {travelled: 0, on};
-        if (!ribbon || !marble) return null;
+        const {ribbon, marble, marbleSpeed, halfTurns, ribbonPlane} = this.view;
+        const on = ribbon ? `${ribbonPlane} ${halfTurns}` : '', shown = marble && showsMarble(this.view);
+        if (!shown || this._marble.on !== on) this._marble = {travelled: 0, on};
+        if (!shown) return null;
         this._marble.travelled += marbleSpeed * seconds;
         return this._marble.travelled;
     }

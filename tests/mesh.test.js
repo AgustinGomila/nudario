@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {curvatures, curvatureScale, totalTurns} from '../src/core/geometry/curvature.js';
 import {Relaxer} from '../src/core/dynamics/relaxer.js';
+import {cross, dot} from '../src/core/geometry/vectors.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {Knot} from '../src/core/knots/knot.js';
+import {innerMarblePieces} from '../src/render/marble.js';
 import {OrbitCamera} from '../src/render/orbit-camera.js';
 import {arrowPieces, beadPieces, PIECE_FLOATS, PieceShape, stickPieces} from '../src/render/knot-pieces.js';
 import {paintedArrows} from '../src/render/paint.js';
@@ -120,4 +122,48 @@ test('la flecha pintada en el tubo queda apoyada, mira a la cámara y apunta en 
     const rings = mesh._path.length / 3, last = paint.length / VERTEX_FLOATS - 1;
     const [tip] = [near(point(last)).ring], before = near(point(last - 2)).ring;
     assert.ok((tip - before + rings) % rings < rings / 2);
+});
+
+test('translúcida, se dibuja entera y del tramo más lejano al más cercano', () => {
+    const knot = buildKnot(catalogEntry('borromean')), mesh = new TubeMesh(knot), eye = [30, 12, 40];
+    mesh.update(0.36);
+    const sorted = mesh.farthestFirst(eye), size = mesh.section.faces.length * 6;
+    assert.deepEqual(sorted.slice().sort(), mesh.indices.slice().sort(), 'los mismos triángulos');
+    const corner = (i) => mesh.vertices.subarray(i * VERTEX_FLOATS, i * VERTEX_FLOATS + 3);
+    let last = Infinity;
+    for (let k = 0; k < sorted.length; k += size) {
+        // El medio del anillo donde empieza el tramo
+        const middle = [0, 0, 0];
+        for (let f = 0; f < size; f += 6) corner(sorted[k + f]).forEach((v, c) => (middle[c] += v * 6 / size));
+        const distance = Math.hypot(...middle.map((v, c) => v - eye[c]));
+        assert.ok(distance <= last + 1e-4, `${distance} después de ${last}`);
+        last = distance;
+    }
+});
+
+test('los triángulos del tubo miran hacia afuera: translúcido, se dibujan solo los de adelante', () => {
+    const mesh = new TubeMesh(buildKnot(catalogEntry('trefoil')));
+    mesh.update(0.36);
+    const at = (i, from) => [0, 1, 2].map((c) => mesh.vertices[i * VERTEX_FLOATS + from + c]);
+    for (let k = 0; k < mesh.indices.length; k += 3) {
+        const [a, b, c] = mesh.indices.subarray(k, k + 3), [p, q, r] = [a, b, c].map((i) => at(i, 0));
+        const facing = cross(q.map((v, i) => v - p[i]), r.map((v, i) => v - p[i]));
+        assert.ok(dot(facing, at(a, 3)) > 0);
+    }
+});
+
+test('la canica va por el medio de la cuerda, sin salirse ni saltar al cerrar la vuelta', () => {
+    const knot = buildKnot(catalogEntry('borromean')), mesh = new TubeMesh(knot), radius = 0.36;
+    mesh.update(radius);
+    assert.equal(innerMarblePieces(mesh, radius, 0).length, 3 * PIECE_FLOATS, 'una por cuerda');
+    assert.ok(innerMarblePieces(mesh, radius, 0)[6] < radius, 'entra');
+    knot.components.forEach(({start, count}, component) => {
+        const gap = (a, b) => Math.hypot(...a.map((v, c) => v - b[c]));
+        const vertex = (i) => [...knot.positions.subarray(3 * (start + i), 3 * (start + i) + 3)];
+        for (const i of [0, 1, count - 1]) assert.ok(gap(mesh.center(component, i), vertex(i)) < 1e-9);
+        assert.ok(gap(mesh.center(component, 2 * count), vertex(0)) < 1e-9, 'a la segunda vuelta, donde empezó');
+        for (let k = 0; k < count; k += 0.25) {
+            assert.ok(gap(mesh.center(component, k), mesh.center(component, k + 0.25)) < 0.5);
+        }
+    });
 });

@@ -1,0 +1,50 @@
+/** La cuerda translúcida: la canica que va por adentro, y lo que se ve a través de ella. */
+export default async (p) => {
+    const {session, view} = p.app, output = {};
+    p.$('topic-look-tab').click();
+    p.load('trefoil');
+    p.frames(300);
+    session.relaxing = false;
+    p.change('walls', false);
+    p.frames(200);
+    p.expect(p.$('marble').disabled && !p.$('rope-opacity').disabled, 'por adentro de una cuerda opaca no se vería');
+    output.opaque = p.snapshot();
+    p.change('radius', 0.9);
+    p.change('rope-opacity', 0.4);
+    p.frames(1);
+    output.clear = p.snapshot();
+    p.expect(output.clear.drawing !== output.opaque.drawing, 'se ve a través');
+    p.change('marble', true);
+    p.frames(30);
+    output.marble = p.snapshot();
+    p.expect(output.marble.drawing !== output.clear.drawing, 'se ve la canica');
+    p.expect(p.$('live-marble').hidden && p.$('marble-trail').disabled && !p.$('marble-speed').disabled,
+        'sin lados ni estela, pero con velocidad');
+    p.change('orientation', true);
+    p.change('walls', true);
+    p.frames(1);
+    output.arrows = p.snapshot();
+    p.change('seifert', true);
+    p.frames(80);
+    output.seifert = p.snapshot();
+    p.change('seifert', false);
+    p.change('orientation', false);
+
+    p.change('rope-opacity', 1);
+    p.expect(p.$('marble').disabled && p.app._rollMarble(1) === null, 'opaca, la canica no anda');
+    p.change('rope-opacity', 0.1);
+    p.change('beads', true);
+    p.expect(p.$('rope-opacity').disabled && p.$('marble').disabled, 'las cuentas son opacas');
+    p.change('ribbon', true);
+    p.expect(p.$('rope-opacity').disabled && !p.$('marble').disabled && view.ropeOpacity === 0.1, 'la cinta también');
+    p.change('ribbon', false);
+
+    document.querySelector('input[name="theme"][value="dark"]').click();
+    session.relaxing = true;
+    p.load('borromean');
+    p.change('rope-opacity', 0.3);
+    p.change('radius', 1.2);
+    p.frames(200);
+    output.borromean = p.snapshot();
+    return output;
+};

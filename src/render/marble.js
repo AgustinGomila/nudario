@@ -1,8 +1,9 @@
 /**
- * marble.js — Una canica que rueda por una cara de la cinta, y la estela que deja pintada. Sin WebGL: solo arrays.
+ * marble.js — Una canica que rueda por una cara de la cinta, y la estela que deja pintada; o que va por adentro de la
+ * cuerda. Sin WebGL: solo arrays.
  *
- * Nunca cruza el borde. Si la cinta tiene una sola cara, después de una vuelta está del otro lado, y recién después de
- * dos vuelve a donde empezó.
+ * En la cinta, nunca cruza el borde. Si hay una sola cara, después de una vuelta está del otro lado, y recién después
+ * de dos vuelve a donde empezó.
  */
 
 import {cuts, PAINT_LIFT, paintBand} from './paint.js';
@@ -10,6 +11,8 @@ import {RibbonPlane, THICKNESS} from './ribbon-mesh.js';
 
 /** Radio de la canica y medio ancho de su estela, respecto de medio ancho de cinta. */
 const MARBLE_RADIUS = 0.6, CORNER_RADIUS = 0.42, TRAIL_WIDTH = 0.2;
+/** Radio de la que va por adentro, respecto del de la cuerda. */
+const INNER_RADIUS = 0.7;
 /** El tramo final de la estela, donde se desvanece, en vueltas a la cuerda. */
 const FADE = 0.25;
 
@@ -26,9 +29,19 @@ export function marblePieces(mesh, width, travelled) {
     const half = width / 2, crossed = mesh.plane === RibbonPlane.CROSS;
     const radius = half * (crossed ? CORNER_RADIUS : MARBLE_RADIUS);
     return Float32Array.from(mesh.lengths.flatMap((_, component) => {
-        const [x, y, z] = mesh.above(component, travelled, height(half, radius, crossed));
-        return [x - radius, y, z, x + radius, y, z, radius, 0, component, 0];
+        return ball(mesh.above(component, travelled, height(half, radius, crossed)), radius, component);
     }));
+}
+
+/**
+ * Una canica por cuerda, por adentro, en el mismo formato.
+ * @param {import('./tube-mesh.js').TubeMesh} mesh — ya actualizada
+ * @param {number} radius — de la cuerda, en lados
+ * @param {number} travelled — lo que avanzaron, en lados
+ */
+export function innerMarblePieces(mesh, radius, travelled) {
+    return Float32Array.from(mesh.lengths.flatMap((_, component) => (
+        ball(mesh.center(component, travelled), INNER_RADIUS * radius, component))));
 }
 
 /**
@@ -52,6 +65,14 @@ export function paintedTrail(mesh, width, travelled) {
     });
     return new Float32Array(out);
 }
+
+/**
+ * Una bolita como pieza de knot-pieces.js.
+ * @param {number[]} center — xyz
+ * @param {number} radius
+ * @param {number} component
+ */
+const ball = ([x, y, z], radius, component) => [x - radius, y, z, x + radius, y, z, radius, 0, component, 0];
 
 /**
  * Del medio de la cinta al centro de lo que se apoya en ella.

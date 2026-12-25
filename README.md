@@ -57,6 +57,7 @@ completa y funciona sin conexión.
 - Un gráfico en vivo de cómo se acomoda: los cruces promedio y la curvatura total, con su mínimo teórico.
 - La cuerda como una cinta, con los medios giros que uno elija: con una cantidad impar es una banda de Möbius.
   Una canica la recorre y deja su estela, para ver que tiene una sola cara.
+- La cuerda translúcida, con opacidad regulable, y una canica que viaja por adentro.
 - Cuánto se enrosca la cuerda y cuánto se tuerce la cinta, en vivo: lo que pierde una lo gana la otra.
 - La cuerda coloreada según cuánto se dobla, como cuentas y varillas, o con flechas pintadas que muestran su
   orientación.

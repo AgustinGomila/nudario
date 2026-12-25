@@ -107,6 +107,7 @@ const FILES = [
     'src/render/diagram-marks.js',
     'src/render/diagram-outline.js',
     'src/render/diagram-strokes.js',
+    'src/render/draw-order.js',
     'src/render/gl-program.js',
     'src/render/knot-pieces.js',
     'src/render/knot-renderer.js',

@@ -1,5 +1,6 @@
 /** SurfaceRenderer — Dibuja la superficie de Seifert, translúcida y con un color por cara. */
 
+import {farthestOrder} from './draw-order.js';
 import {createProgram} from './gl-program.js';
 
 const VERTEX_SHADER = `#version 300 es
@@ -47,9 +48,6 @@ void main() {}`;
 
 /** Qué capas pinta cada pasada. */
 const BEHIND = 0, NEAREST = 1;
-
-/** Para ordenar los triángulos: juntos ocupan los 53 bits de un número entero exacto. */
-const MAX_BITS = 2 ** 32 - 1, MAX_TRIANGLES = 2 ** 21;
 
 export class SurfaceRenderer {
     /** @param {WebGL2RenderingContext} gl */
@@ -165,13 +163,9 @@ export function farthestFirst({positions: p, triangles}, [ex, ey, ez]) {
         }
         distance[t] = (x / 3 - ex) ** 2 + (y / 3 - ey) ** 2 + (z / 3 - ez) ** 2;
     }
-    // Los bits de un float positivo, leídos como entero, van en el mismo orden que él. Con el triángulo en las cifras
-    // de abajo queda un solo número por triángulo, y ordenar números es mucho más rápido que comparar de a dos
-    const bits = new Uint32Array(distance.buffer);
-    const keys = Float64Array.from(bits, (v, t) => (MAX_BITS - v) * MAX_TRIANGLES + t).sort();
-    const sorted = new Uint32Array(triangles.length);
+    const order = farthestOrder(distance), sorted = new Uint32Array(triangles.length);
     for (let k = 0; k < count; k++) {
-        const t = 3 * (keys[k] % MAX_TRIANGLES);
+        const t = 3 * order[k];
         sorted[3 * k] = triangles[t];
         sorted[3 * k + 1] = triangles[t + 1];
         sorted[3 * k + 2] = triangles[t + 2];

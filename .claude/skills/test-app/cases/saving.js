@@ -8,7 +8,7 @@ export default async (p) => {
     };
     const {view, session} = p.app;
     const numbers = {
-        radius: 0.8, speed: 12, 'seifert-opacity': 0.8, 'four-speed': 1.5, 'rotation-speed': 1,
+        radius: 0.8, 'rope-opacity': 0.5, speed: 12, 'seifert-opacity': 0.8, 'four-speed': 1.5, 'rotation-speed': 1,
         'gravity-strength': 0.012, 'wave-amplitude': 2.5, 'wave-length': 14, 'wave-period': 100, 'wave-pulses': 3,
         'ribbon-width': 2.4, 'half-turns': -3, 'marble-speed': 30, 'arrow-size': 3.5
     };

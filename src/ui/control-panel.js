@@ -23,12 +23,14 @@ import {themeChoice} from './theme.js';
 import {TopicTabs} from './topic-tabs.js';
 import {TourOptions} from './tour-options.js';
 import {TwistCharts} from './twist-charts.js';
+import {showsMarble} from './view-options.js';
 
 const THUMBNAIL_SIZE = 128;
 
 /** Controles deslizantes, con la opción de ViewOptions que cambia cada uno. */
 const VIEW_NUMBERS = Object.freeze([
     [ElementId.RADIUS, 'radius'],
+    [ElementId.ROPE_OPACITY, 'ropeOpacity'],
     [ElementId.RIBBON_WIDTH, 'ribbonWidth'],
     [ElementId.HALF_TURNS, 'halfTurns'],
     [ElementId.MARBLE_SPEED, 'marbleSpeed'],
@@ -325,8 +327,9 @@ export class ControlPanel {
      */
     showMarble(travelled) {
         const row = this._element(ElementId.LIVE_MARBLE), {halfTurns, ribbonPlane} = this._view;
-        row.hidden = travelled === null;
-        if (travelled === null) return;
+        // Por adentro de la cuerda no hay lados que distinguir
+        row.hidden = travelled === null || !this._view.ribbon;
+        if (row.hidden) return;
         const laps = lapsToReturn(halfTurns), lap = Math.floor(travelled / this._session.knot.components[0].count);
         this._text(ElementId.LIVE_MARBLE, STRINGS.marble(lap % laps, laps, ribbonPlane === RibbonPlane.CROSS));
     }
@@ -434,7 +437,7 @@ export class ControlPanel {
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
     _enableControls() {
         const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature, ribbon, live} = this._view;
-        const {marble, orientation, diagnostics} = this._view;
+        const {beads, marble, orientation, diagnostics} = this._view, marbleShown = showsMarble(this._view);
         for (const id of WALL_CONTROLS) this._element(id).disabled = !walls;
         for (const option of optionsOf(this._document, OptionGroup.CROSSING_ACTION)) option.disabled = !walls;
         this._live.show(live);
@@ -447,12 +450,11 @@ export class ControlPanel {
         this._element(ElementId.CURVATURE_SCALE).hidden = !colorCurvature;
         // La cinta tiene su ancho
         this._element(ElementId.RADIUS).disabled = ribbon;
-        for (const id of [ElementId.RIBBON_WIDTH, ElementId.HALF_TURNS, ElementId.MARBLE]) {
-            this._element(id).disabled = !ribbon;
-        }
-        for (const id of [ElementId.MARBLE_SPEED, ElementId.MARBLE_TRAIL]) {
-            this._element(id).disabled = !ribbon || !marble;
-        }
+        this._element(ElementId.ROPE_OPACITY).disabled = ribbon || beads;
+        for (const id of [ElementId.RIBBON_WIDTH, ElementId.HALF_TURNS]) this._element(id).disabled = !ribbon;
+        this._element(ElementId.MARBLE).disabled = !marbleShown;
+        this._element(ElementId.MARBLE_SPEED).disabled = !marbleShown || !marble;
+        this._element(ElementId.MARBLE_TRAIL).disabled = !ribbon || !marble;
         this._element(ElementId.ARROW_SIZE).disabled = !orientation;
     }
 

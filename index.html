@@ -95,6 +95,7 @@
     <link href="src/render/diagram-marks.js" rel="modulepreload">
     <link href="src/render/diagram-outline.js" rel="modulepreload">
     <link href="src/render/diagram-strokes.js" rel="modulepreload">
+    <link href="src/render/draw-order.js" rel="modulepreload">
     <link href="src/render/gl-program.js" rel="modulepreload">
     <link href="src/render/knot-pieces.js" rel="modulepreload">
     <link href="src/render/knot-renderer.js" rel="modulepreload">
@@ -515,6 +516,8 @@
         <h2>Aspecto</h2>
         <p class="hint">Cómo se ve la cuerda. El nudo es el mismo.</p>
         <label class="field"><span>Grosor</span><input id="radius" max="1.5" min="0.1" step="0.02" type="range"></label>
+        <label class="field"><span>Opacidad</span><input aria-label="Opacidad de la cuerda" id="rope-opacity" max="1"
+                                                         min="0.1" step="0.05" type="range"></label>
         <div class="option">
             <label class="check"><input id="color-along" type="checkbox">
                 <span>Color a lo largo de la cuerda</span></label>
@@ -557,18 +560,19 @@
                         cinta se tuerce o se enrosca para compensar. En «Datos en vivo» se ve cuánto de cada cosa. <a
                             href="theory.html#ribbons">En la teoría</a></p>
                 </details>
-                <div class="option">
-                    <label class="check"><input id="marble" type="checkbox"><span>Canica</span></label>
-                    <div class="dependent">
-                        <label class="field"><span>Velocidad</span>
-                            <input aria-label="Velocidad de la canica" id="marble-speed" max="60" min="2" step="2"
-                                   type="range"></label>
-                        <label class="check"><input id="marble-trail" type="checkbox"><span>Estela</span></label>
-                    </div>
-                    <p class="hint">Rueda sin cruzar nunca el borde. Si la cinta tiene una sola cara, después de
-                        una vuelta pasa por el otro lado de su propia estela.</p>
-                </div>
             </div>
+        </div>
+        <div class="option">
+            <label class="check"><input id="marble" type="checkbox"><span>Canica</span></label>
+            <div class="dependent">
+                <label class="field"><span>Velocidad</span>
+                    <input aria-label="Velocidad de la canica" id="marble-speed" max="60" min="2" step="2"
+                           type="range"></label>
+                <label class="check"><input id="marble-trail" type="checkbox"><span>Estela</span></label>
+            </div>
+            <p class="hint">En la cinta rueda sin cruzar nunca el borde: si tiene una sola cara, después de una vuelta
+                pasa por el otro lado de su propia estela. En la cuerda va por adentro: para verla, bajá la
+                opacidad.</p>
         </div>
         <div class="option">
             <div class="actions">
