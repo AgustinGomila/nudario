@@ -27,6 +27,7 @@
     <link href="../styles/live.css" rel="stylesheet">
     <link href="../styles/mobile.css" rel="stylesheet">
     <link href="../src/app/app.js" rel="modulepreload">
+    <link href="../src/app/diagnostics.js" rel="modulepreload">
     <link href="../src/app/drawn-scene.js" rel="modulepreload">
     <link href="../src/app/four-surface.js" rel="modulepreload">
     <link href="../src/app/keyboard-controls.js" rel="modulepreload">
@@ -38,6 +39,7 @@
     <link href="../src/app/navigation.js" rel="modulepreload">
     <link href="../src/app/pointer-controls.js" rel="modulepreload">
     <link href="../src/core/dynamics/relaxer.js" rel="modulepreload">
+    <link href="../src/core/dynamics/strain.js" rel="modulepreload">
     <link href="../src/core/dynamics/untangler.js" rel="modulepreload">
     <link href="../src/core/dynamics/wave.js" rel="modulepreload">
     <link href="../src/core/games/unknotting.js" rel="modulepreload">
@@ -113,6 +115,7 @@
     <link href="../src/ui/celtic-editor.js" rel="modulepreload">
     <link href="../src/ui/control-panel.js" rel="modulepreload">
     <link href="../src/ui/crossing-buttons.js" rel="modulepreload">
+    <link href="../src/ui/diagnostics-panel.js" rel="modulepreload">
     <link href="../src/ui/diagram-svg.js" rel="modulepreload">
     <link href="../src/ui/drawing-dialog.js" rel="modulepreload">
     <link href="../src/ui/export-dialog.js" rel="modulepreload">
@@ -128,6 +131,7 @@
     <link href="../src/ui/page.js" rel="modulepreload">
     <link href="../src/ui/polynomial-text.js" rel="modulepreload">
     <link href="../src/ui/rope-buttons.js" rel="modulepreload">
+    <link href="../src/ui/save-file.js" rel="modulepreload">
     <link href="../src/ui/settings.js" rel="modulepreload">
     <link href="../src/ui/shape-charts.js" rel="modulepreload">
     <link href="../src/ui/strand-paths.js" rel="modulepreload">
@@ -289,10 +293,26 @@
     <div class="wall-labels" id="crossing-buttons"></div>
     <div class="live-room">
         <section aria-labelledby="live-title" class="live" id="live">
-            <button aria-controls="live-body" id="live-title" type="button">Live data</button>
-            <button aria-label="Close the live data" id="live-close" type="button">×</button>
-            <div id="live-body">
+            <button aria-controls="live-body" class="live-title" id="live-title" type="button">Live data</button>
+            <button aria-label="Close the live data" class="live-close" id="live-close" type="button">×</button>
+            <div class="live-body" id="live-body">
                 <p hidden id="live-marble"></p>
+            </div>
+        </section>
+        <section aria-labelledby="diagnostics-title" class="live" hidden id="diagnostics">
+            <button aria-controls="diagnostics-body" class="live-title" id="diagnostics-title" type="button">
+                Diagnostics
+            </button>
+            <button aria-label="Close the diagnostics" class="live-close" id="diagnostics-close" type="button">×
+            </button>
+            <div class="live-body" id="diagnostics-body">
+                <dl id="diagnostics-values"></dl>
+                <ul id="diagnostics-events"></ul>
+                <div class="actions">
+                    <button id="diagnostics-download" type="button">Download report</button>
+                    <button id="diagnostics-copy" type="button">Copy summary</button>
+                </div>
+                <p aria-live="polite" class="hint" id="diagnostics-status"></p>
             </div>
         </section>
     </div>
@@ -442,6 +462,11 @@
                     They are not invariants: they change with the shape. <a href="theory.html#measures">In the
                         theory</a></p>
             </details>
+        </div>
+        <div class="option">
+            <label class="check"><input id="diagnostics-on" type="checkbox"><span>Diagnostics</span></label>
+            <p class="hint">What is going on inside the rope. If something looks wrong, open it and download the
+                report, for a person or an AI to analyze: it holds the last few seconds. It is not sent anywhere.</p>
         </div>
         <div class="option">
             <label class="check"><input id="wave" type="checkbox"><span>Pulses along the rope</span></label>

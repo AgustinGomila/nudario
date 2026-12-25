@@ -4,12 +4,11 @@ import {toObj, toStl} from '../render/solid-files.js';
 import {THICKNESS} from '../render/ribbon-mesh.js';
 import {buildSolid, strandGap} from '../render/solid.js';
 import {ElementId, findElement} from './page.js';
+import {saveFile} from './save-file.js';
 import {STRINGS} from './strings.js';
 
 /** Milímetros del lado más largo, al abrirla por primera vez. */
 const DEFAULT_SIZE = 80;
-/** Cuánto se guarda en memoria un archivo ya bajado. */
-const REVOKE_MS = 60_000;
 const MIME = Object.freeze({STL: 'model/stl', OBJ: 'model/obj'});
 
 export class ExportDialog {
@@ -61,12 +60,7 @@ export class ExportDialog {
      */
     _save(extension, type, write) {
         const solid = buildSolid(this._knot, this._radius, this._size.valueAsNumber, this._ribbon);
-        const url = URL.createObjectURL(new Blob([write(solid)], {type})), link = this._document.createElement('a');
-        link.href = url;
-        link.download = `${this._name}.${extension}`;
-        link.click();
-        // Enseguida sería pronto: el navegador puede preguntar dónde guardarlo
-        setTimeout(() => URL.revokeObjectURL(url), REVOKE_MS);
+        saveFile(this._document, `${this._name}.${extension}`, type, write(solid));
     }
 }
 

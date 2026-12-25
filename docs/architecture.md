@@ -559,6 +559,23 @@ cinta, dos más.
   toma el valor justo y le da la diferencia a la torsión.
 - Si la suma cambia, es otra cinta: los gráficos empiezan de nuevo.
 
+## Diagnóstico
+
+Es otro `LivePanel`, para cuando algo se ve mal. `Diagnostics` anota en cada cuadro, aunque la ventana esté cerrada:
+cuando se ve una falla, ya pasó.
+
+- `measureStrain` y `anomaliesOf` (`core/dynamics/strain.js`) miden la cuerda y dicen qué es un problema. Los límites
+  están por encima de lo que se ve al tirar con fuerza de cualquier nudo del catálogo.
+- Lo anotado va en tramos de 120 cuadros. Cada uno empieza con el estado completo de la relajación (`Relaxation.save`) y
+  sigue con dónde estaba la mano en cada cuadro. Quedan los últimos cinco, y los que rodean a cada problema.
+- El informe es un JSON que se explica solo (`about`, `legend`). «Copiar resumen» da lo mismo sin las posiciones: sirve
+  para un mensaje, pero no para repetir la falla.
+- `node tools/diagnose.mjs informe.json` lo muestra y repite cada tramo con el código de hoy. Da exactamente lo mismo,
+  salvo que se haya girado el nudo, que no se anota, o que se estuvieran separando cuerdas sueltas, que lleva azar. Para
+  investigar, `replay` avisa en cada cuadro y da la `Relaxation`.
+- Lo que cambie cómo se mueve la cuerda tiene que estar en `KnotSession.setup` o en `Relaxer.save`: si no, el informe no
+  repite lo mismo.
+
 ## La cuerda a la vista
 
 El tubo sale de `TubeMesh`. Las cuentas, las varillas y los puntos fijos son formas de revolución repetidas

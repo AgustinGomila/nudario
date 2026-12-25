@@ -17,6 +17,8 @@ Leer `docs/architecture.md` antes de cambiar la relajación o las capas.
   avisan que reformatearon un archivo, leerlo de nuevo antes de editarlo.
 - Commits con prefijo `Perf:`, `Fix:`, `Feat:`, `Docs:`, `Cleanup:` o `Chore:`, sin `Co-Authored-By`.
 - Todo cambio en `core/dynamics` tiene que mantener el nudo intacto: `node --test "tests/relaxer*.test.js"`.
+- Ante una falla del dibujo o la relajación, pedir el informe de la ventana «Diagnóstico» y repetirla:
+  `node tools/diagnose.mjs informe.json`.
 - Los colores se definen en `styles/main.css` y el dibujo 3D los lee de ahí (`ui/theme.js`).
 - Al sumar o quitar un archivo de `src`, `styles` o una página, actualizar `FILES` en `sw.js`:
   `tests/offline.test.js`. Si cambia qué módulos usa el simulador o el catálogo, correr `npm run preload`:

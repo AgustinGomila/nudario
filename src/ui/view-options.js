@@ -50,6 +50,10 @@ export const CrossingAction = Object.freeze({PASS: 'pass', LEFT: Turn.LEFT, RIGH
  * @property {string} liveFold — LiveFold
  * @property {number} liveX — dónde está: ver LivePlace
  * @property {number} liveY — ídem
+ * @property {boolean} diagnostics — la ventana de diagnóstico
+ * @property {string} diagnosticsFold — LiveFold
+ * @property {number} diagnosticsX — dónde está: ver LivePlace
+ * @property {number} diagnosticsY — ídem
  * @property {boolean} waving — pulsos que viajan por la cuerda
  * @property {boolean} gravity — el nudo cae al piso
  * @property {number} gravityStrength — ver Relaxer.gravity
@@ -98,6 +102,10 @@ export const DEFAULT_VIEW = Object.freeze({
     liveFold: LiveFold.AUTO,
     liveX: 1,
     liveY: 0,
+    diagnostics: false,
+    diagnosticsFold: LiveFold.AUTO,
+    diagnosticsX: 0,
+    diagnosticsY: 1,
     waving: false,
     gravity: false,
     gravityStrength: 0.008,

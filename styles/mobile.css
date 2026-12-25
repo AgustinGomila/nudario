@@ -6,15 +6,15 @@
         margin: 8px 8px var(--footer);
     }
 
-    #live-body {
+    .live-body {
         width: 190px;
     }
 
-    #live-body .hint {
+    .live-body .hint {
         display: none;
     }
 
-    #live-body svg {
+    .live-body svg {
         height: 24px;
     }
 

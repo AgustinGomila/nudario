@@ -256,6 +256,33 @@ export const SPANISH = Object.freeze({
         if (lap === 0) return `Canica: primera vuelta, ${crossed ? 'por un rincón' : 'de un lado'}.`;
         return `Canica: segunda vuelta, ${crossed ? 'por el rincón de enfrente' : 'del otro lado'}.`;
     },
+    /** La ventana de diagnóstico, y lo que explica cada dato en el informe. */
+    diagnostics: Object.freeze({
+        about: 'Informe de nudario, para analizar una falla en el dibujo o en la relajación. Cada fila de «rows» es un '
+            + 'cuadro, con los datos de «fields» en ese orden. Las distancias van en lados: un lado en reposo mide 1. '
+            + 'Para repetir la falla con el código del proyecto: node tools/diagnose.mjs informe.json',
+        /** Por FIELDS (app/diagnostics.js). */
+        fields: Object.freeze({
+            time: 'Milisegundos desde que se abrió la página', step: 'Paso', longest: 'Lado más largo',
+            longestAt: 'Vértice del lado más largo', shortest: 'Lado más corto', sharp: 'Puntas',
+            sharpest: 'Doblez más cerrado, en radianes', sharpestAt: 'Vértice del doblez más cerrado',
+            clearance: 'Hebras más cercanas', movement: 'Movimiento por paso', rest: 'Distancia de apoyo',
+            shapeStrength: 'Fuerza de la repulsión', pullStrength: 'Fuerza de la mano',
+            vertex: 'Vértice en la mano', x: 'Hacia dónde tira la mano, en x', y: 'Ídem, en y', z: 'Ídem, en z',
+        }),
+        /** Por Happening (app/diagnostics.js) y Anomaly (core/dynamics/strain.js). */
+        events: Object.freeze({
+            knot: 'Otro nudo', grab: 'Se tomó la cuerda', release: 'Se soltó', setup: 'Cambió una opción',
+            stretched: 'Un lado se estiró', spikes: 'Salieron puntas', squeezed: 'Quedó apretada',
+            shaking: 'Se sacude sola', broken: 'Cambió el nudo', invalid: 'Posiciones inválidas',
+        }),
+        /** @param {string} text — el de lo que pasó @param {number} step @param {number|null} vertex */
+        event: (text, step, vertex) => `Paso ${step}: ${text}${vertex === null ? '' : ` (vértice ${vertex})`}`,
+        idle: 'En 4D no se mide.',
+        copied: 'Resumen copiado.',
+        notCopied: 'No se pudo copiar. Descargá el informe.',
+        file: 'nudario-diagnostico',
+    }),
     /** La ventana para exportar. Todo en milímetros; `gap`: entre hebras; `width`: de la cinta, 0 si es una cuerda. */
     export: Object.freeze({
         sizes: ({size, thickness, gap, width = 0}) => [

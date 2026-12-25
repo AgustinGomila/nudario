@@ -106,6 +106,17 @@ export const ElementId = Object.freeze({
     LIVE_CLOSE: 'live-close',
     LIVE_MARBLE: 'live-marble',
     LIVE_DATA: 'live-data',
+    /** La ventana de diagnóstico, que flota igual, y su casilla. */
+    DIAGNOSTICS: 'diagnostics',
+    DIAGNOSTICS_TITLE: 'diagnostics-title',
+    DIAGNOSTICS_BODY: 'diagnostics-body',
+    DIAGNOSTICS_CLOSE: 'diagnostics-close',
+    DIAGNOSTICS_VALUES: 'diagnostics-values',
+    DIAGNOSTICS_EVENTS: 'diagnostics-events',
+    DIAGNOSTICS_DOWNLOAD: 'diagnostics-download',
+    DIAGNOSTICS_COPY: 'diagnostics-copy',
+    DIAGNOSTICS_STATUS: 'diagnostics-status',
+    DIAGNOSTICS_ON: 'diagnostics-on',
     WALLS: 'walls',
     WALL_OPACITY: 'wall-opacity',
     PLAIN_DIAGRAMS: 'plain-diagrams',
@@ -298,6 +309,7 @@ export const CssClass = Object.freeze({
     ARC_GRID: 'arc-grid', BRAID: 'braid', CLOSING: 'closing',
     PAINTABLE: 'paintable', HIT: 'hit', CONTOUR: 'contour', WRONG: 'is-wrong',
     SAMPLE: 'sample', CROSSINGS: 'crossings', OPEN: 'is-open', CHOSEN: 'is-chosen', LAST: 'is-last',
+    PROBLEM: 'is-problem',
 });
 
 /**

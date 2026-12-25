@@ -213,6 +213,30 @@ export const ENGLISH = Object.freeze({
         if (lap === 0) return `Marble: first lap, ${crossed ? 'along one corner' : 'on one side'}.`;
         return `Marble: second lap, ${crossed ? 'along the opposite corner' : 'on the other side'}.`;
     },
+    diagnostics: Object.freeze({
+        about: 'Nudario report, for analyzing a glitch in the drawing or in the relaxation. Each row in “rows” is a '
+            + 'frame, with the data listed in “fields”, in that order. Distances are in edges: an edge at rest is 1. '
+            + 'To replay the glitch with the project’s code: node tools/diagnose.mjs report.json',
+        fields: Object.freeze({
+            time: 'Milliseconds since the page was opened', step: 'Step', longest: 'Longest edge',
+            longestAt: 'Vertex of the longest edge', shortest: 'Shortest edge', sharp: 'Spikes',
+            sharpest: 'Tightest bend, in radians', sharpestAt: 'Vertex of the tightest bend',
+            clearance: 'Closest strands', movement: 'Movement per step', rest: 'Resting distance',
+            shapeStrength: 'Repulsion strength', pullStrength: 'Hand strength',
+            vertex: 'Vertex in hand', x: 'Where the hand pulls to, in x', y: 'Same, in y', z: 'Same, in z',
+        }),
+        events: Object.freeze({
+            knot: 'Another knot', grab: 'Rope grabbed', release: 'Rope released', setup: 'An option changed',
+            stretched: 'An edge stretched', spikes: 'Spikes appeared', squeezed: 'It got stuck, squeezed',
+            shaking: 'It shakes by itself', broken: 'The knot changed', invalid: 'Invalid positions',
+        }),
+        /** @param {string} text @param {number} step @param {number|null} vertex */
+        event: (text, step, vertex) => `Step ${step}: ${text}${vertex === null ? '' : ` (vertex ${vertex})`}`,
+        idle: 'Nothing is measured in 4D.',
+        copied: 'Summary copied.',
+        notCopied: 'Could not copy it. Download the report.',
+        file: 'nudario-diagnostics',
+    }),
     export: Object.freeze({
         sizes: ({size, thickness, gap, width = 0}) => [
             `The longest side measures ${size} mm, and the ${width === 0 ? 'rope is '

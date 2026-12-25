@@ -1,11 +1,11 @@
 /**
- * LivePanel — El cuadro que flota sobre el dibujo, con lo que cambia mientras el nudo se mueve.
+ * LivePanel — Un cuadro que flota sobre el dibujo, con lo que cambia mientras el nudo se mueve.
  *
  * Se arrastra desde su título, o se mueve con las flechas; al tocarlo se pliega. Solo sabe dónde está y si está
- * abierto: lo que muestra lo pone cada quien en su cuerpo (ShapeCharts).
+ * abierto: lo que muestra lo pone cada quien en su cuerpo (ShapeCharts, DiagnosticsPanel).
  */
 
-import {ElementId, findElement} from './page.js';
+import {findElement} from './page.js';
 
 /**
  * Abierto o plegado. Mientras no se elija, depende del lugar: con poco, abierto taparía el nudo.
@@ -22,6 +22,14 @@ const KEY_STEP = 0.1;
 const ARROWS = Object.freeze({ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]});
 
 /**
+ * Los id de sus partes en la página.
+ * @typedef {Object} LiveParts
+ * @property {string} root
+ * @property {string} title
+ * @property {string} body
+ */
+
+/**
  * @typedef {Object} LivePlace
  * @property {number} x — 0..1, del borde izquierdo al derecho del dibujo
  * @property {number} y — ídem, de arriba abajo
@@ -30,15 +38,16 @@ const ARROWS = Object.freeze({ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [
 export class LivePanel {
     /**
      * @param {Document} document
+     * @param {LiveParts} parts
      * @param {LivePlace & {fold: string}} initial — `fold`: LiveFold
      * @param {Object} actions
      * @param {(place: LivePlace) => void} actions.onMove — se lo dejó en otro lugar
      * @param {(fold: string) => void} actions.onFold — LiveFold
      */
-    constructor(document, {x, y, fold}, {onMove, onFold}) {
-        this._root = findElement(document, ElementId.LIVE);
-        this._title = findElement(document, ElementId.LIVE_TITLE);
-        this._body = findElement(document, ElementId.LIVE_BODY);
+    constructor(document, {root, title: titleId, body}, {x, y, fold}, {onMove, onFold}) {
+        this._root = findElement(document, root);
+        this._title = findElement(document, titleId);
+        this._body = findElement(document, body);
         this._onMove = onMove;
         this._onFold = onFold;
         /** El arrastre en curso: dónde se apoyó el puntero, y dónde estaba el cuadro. */

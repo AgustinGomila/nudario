@@ -4,6 +4,7 @@
 
 import {curvatureScale} from '../core/geometry/curvature.js';
 import {axisVector} from '../core/geometry/vectors.js';
+import {Anomaly} from '../core/dynamics/strain.js';
 import {originOf} from '../core/games/unknotting.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
@@ -12,6 +13,7 @@ import {AlexanderDialog} from '../ui/alexander-dialog.js';
 import {CelticDialog} from '../ui/celtic-dialog.js';
 import {ControlPanel} from '../ui/control-panel.js';
 import {CrossingButtons} from '../ui/crossing-buttons.js';
+import {DiagnosticsPanel} from '../ui/diagnostics-panel.js';
 import {DrawingDialog} from '../ui/drawing-dialog.js';
 import {ExportDialog} from '../ui/export-dialog.js';
 import {FloatingLabels} from '../ui/floating-labels.js';
@@ -27,6 +29,7 @@ import {step as tourStep, TourId} from '../ui/tours.js';
 import {UnknottingCard} from '../ui/unknotting-card.js';
 import {CrossingAction} from '../ui/view-options.js';
 import {Welcome} from '../ui/welcome.js';
+import {Diagnostics} from './diagnostics.js';
 import {DrawnScene} from './drawn-scene.js';
 import {FourSurface} from './four-surface.js';
 import {Phase} from './knot-modes.js';
@@ -55,6 +58,7 @@ const CLEAR_FADE = 0.6;
 const FADED = 0.75;
 /** Cuánto dura un aviso. */
 const NOTICE_MS = 5000;
+const PROBLEMS = Object.freeze(Object.values(Anomaly));
 
 export class App {
     /** @param {Document} document */
@@ -105,6 +109,11 @@ export class App {
             },
         });
         this.samples = new LiveSamples(this.session, this.view, this.renderer, this.panel);
+        this.diagnostics = new Diagnostics(this.session);
+        this.diagnosticsPanel = new DiagnosticsPanel(document, {
+            onReport: () => this.diagnostics.report(this._reportContext(document)),
+            onSummary: () => this.diagnostics.summary(this._reportContext(document)),
+        });
         watchTheme(document, () => this._refreshTheme(document));
         this.overlay = new PageOverlay(document, {
             onOpen: (page, section) => this.navigation.open(page, section),
@@ -494,6 +503,18 @@ export class App {
     }
 
     /**
+     * Lo que hay que saber para entender un informe de diagnóstico, además de lo que hizo la cuerda.
+     * @param {Document} document
+     */
+    _reportContext({defaultView: {navigator, devicePixelRatio}}) {
+        const {width, height} = this.renderer.canvas, {about, fields} = STRINGS.diagnostics;
+        return {
+            about, legend: fields, view: {...this.view}, frame: [...this.session.frame],
+            browser: {userAgent: navigator.userAgent, pixelRatio: devicePixelRatio, canvas: [width, height]},
+        };
+    }
+
+    /**
      * Medidas cada tanto mientras algo se mueve, y una última al detenerse.
      * @param {number} time — milisegundos, del cuadro
      * @param {boolean} active — en este cuadro se simuló
@@ -503,11 +524,16 @@ export class App {
         this.panel.showPhase(held && (active || this.session.four) ? Phase.HELD : this.session.phase,
             this.session.steps);
         this.samples.update(time);
+        this.diagnostics.update(time);
+        const {sample, events} = this.diagnostics;
+        this.diagnosticsPanel.update(time, {sample, events, problems: PROBLEMS});
         if (active) this._measured = false;
         if (this._measured || (this.session.active && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
         this._lastMeasure = time;
         this._measured = !this.session.active;
         this.session.identifyAgain();
-        this.panel.showMeasures(this.session.measure());
+        const measures = this.session.measure();
+        if (!measures.intact && !measures.untangling) this.diagnostics.reportBroken();
+        this.panel.showMeasures(measures);
     }
 }

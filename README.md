@@ -115,7 +115,8 @@ en/            Las cinco páginas en inglés; las de español están en la raíz
 icons/         Los íconos de la app instalada
 sw.js          La copia para abrirla sin conexión
 tests/         Pruebas de cada capa y de la arquitectura
-tools/         Servidor de desarrollo, lista de módulos de la página y lector de JSDoc para las pruebas
+tools/         Servidor de desarrollo, lista de módulos de la página, lector de JSDoc para las pruebas y de informes
+               de diagnóstico
 ```
 
 Además de `npm test`, hay pruebas que abren la app en Chrome y comparan contra otra revisión, con capturas:

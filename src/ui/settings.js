@@ -24,7 +24,8 @@ export const DEFAULT_SETTINGS = Object.freeze({...DEFAULT_VIEW, repulsion: Repul
 /** Las que son una entre varias. */
 const CHOICES = Object.freeze({
     rotationAxis: AXES, repulsion: Object.values(Repulsion), ribbonPlane: Object.values(RibbonPlane),
-    liveFold: Object.values(LiveFold), crossingAction: Object.values(CrossingAction),
+    liveFold: Object.values(LiveFold), diagnosticsFold: Object.values(LiveFold),
+    crossingAction: Object.values(CrossingAction),
 });
 
 /** Lo guardado y, en lo que falta o no sirve, los valores iniciales. @returns {Settings} */

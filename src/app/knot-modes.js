@@ -10,6 +10,7 @@ import {Relaxer} from '../core/dynamics/relaxer.js';
 import {Stage, Untangler} from '../core/dynamics/untangler.js';
 import {FourTurn} from '../core/geometry/four-turn.js';
 import {fromFrame, toFrame} from '../core/geometry/rotation.js';
+import {Knot} from '../core/knots/knot.js';
 
 /** Movimiento por paso (en lados) por debajo del cual el nudo se da por acomodado. */
 const SETTLED_MOVEMENT = 2e-4;
@@ -86,8 +87,45 @@ export class Relaxation {
         this._gliding = false;
     }
 
+    /**
+     * Sigue desde un estado guardado.
+     * @param {ReturnType<Relaxation['save']>} saved — también si pasó por un archivo
+     */
+    static restore({positions, components, pins, pull, floor, bounds, steps, settled, gliding, relaxer}) {
+        const relaxation = new Relaxation(new Knot(Float64Array.from(positions), components), pins);
+        relaxation._relaxer.pull = pull;
+        relaxation._relaxer.floor = floor;
+        // En JSON, Infinity queda en null
+        relaxation._relaxer.bounds = bounds ?? Infinity;
+        relaxation._relaxer.restore(relaxer);
+        relaxation.steps = steps;
+        relaxation._settled = settled;
+        relaxation._gliding = gliding;
+        return relaxation;
+    }
+
+    /** Todo lo que hace falta para seguir igual desde acá, y poder escribirlo en un archivo. */
+    save() {
+        const {knot: {positions, components}, _relaxer: relaxer} = this;
+        return {
+            positions: [...positions], components, pins: [...this.pins], pull: this.pull, floor: this.floor,
+            bounds: relaxer.bounds, steps: this.steps, settled: this._settled, gliding: this._gliding,
+            relaxer: relaxer.save(),
+        };
+    }
+
     get grabbedVertex() {
         return this._relaxer.pull?.vertex ?? null;
+    }
+
+    /** De dónde se está tirando, y hacia dónde. @returns {import('../core/dynamics/relaxer.js').Pull|null} */
+    get pull() {
+        return this._relaxer.pull;
+    }
+
+    /** Ver Relaxer.effort. */
+    get effort() {
+        return this._relaxer.effort;
     }
 
     /** @param {boolean} running */
@@ -116,6 +154,9 @@ export class Relaxation {
      * @param {number[]} target — xyz
      */
     grab(vertex, target) {
+        const {pull} = this;
+        // Con la mano quieta no hay nada nuevo, y despertarla la frenaría
+        if (pull?.vertex === vertex && pull.target.every((v, c) => v === target[c])) return;
         this._relaxer.pull = {vertex, target};
         this.wake();
     }

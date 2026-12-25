@@ -452,10 +452,39 @@ export class KnotSession {
      */
     advance(maxSteps, deadline, now = () => performance.now()) {
         const loosening = this._loosening && this.graspable;
-        const rope = loosening ? {...this._rope, ...LOOSENING} : this._rope;
-        if (this.active) this._mode.advance({maxSteps, deadline, now}, this._relaxing, rope);
+        if (this.active) this._mode.advance({maxSteps, deadline, now}, this._relaxing, this._ropeNow);
         if (loosening && this.steps >= LOOSENING_STEPS) this._stopLoosening();
         if (this._change?.done) this._finishChange();
+    }
+
+    /** La cuerda como se la está simulando. @returns {import('./knot-modes.js').Rope} */
+    get _ropeNow() {
+        return this._loosening && this.graspable ? {...this._rope, ...LOOSENING} : this._rope;
+    }
+
+    // ─── Diagnóstico ──────────────────────────────────────────────────────
+
+    /** De dónde se tira del nudo en reposo, y hacia dónde; null si nadie lo hace. */
+    get pull() {
+        return this._relaxation.pull;
+    }
+
+    /** Ver Relaxer.effort. */
+    get effort() {
+        return this._relaxation.effort;
+    }
+
+    /** Todo lo que decide cómo se mueve la cuerda, además de la mano. */
+    get setup() {
+        return {
+            relaxing: this._relaxing, floor: this._floor, bounds: this._bounds, pins: [...this.pins],
+            rope: {...this._ropeNow},
+        };
+    }
+
+    /** El estado completo de la relajación: ver Relaxation.save(). */
+    save() {
+        return this._relaxation.save();
     }
 
     // ─── Cuatro dimensiones ───────────────────────────────────────────────

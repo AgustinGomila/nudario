@@ -66,6 +66,7 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.ORIENTATION, 'orientation'],
     [ElementId.AUTO_ROTATE, 'autoRotate'],
     [ElementId.LIVE_DATA, 'live'],
+    [ElementId.DIAGNOSTICS_ON, 'diagnostics'],
     [ElementId.WAVE, 'waving'],
     [ElementId.PINNING, 'pinning'],
     [ElementId.GRAVITY, 'gravity'],
@@ -142,14 +143,13 @@ export class ControlPanel {
         this._tabs = new TopicTabs(this._element(ElementId.TOPICS), this._element(ElementId.PANEL),
             this._element(ElementId.PANEL_HIDE));
         this._layers = new ActiveLayers(document);
-        this._live = new LivePanel(document, {x: view.liveX, y: view.liveY, fold: view.liveFold}, {
-            onMove: ({x, y}) => {
-                this._setView('liveX', x);
-                this._setView('liveY', y);
-            },
-            onFold: (fold) => this._setView('liveFold', fold),
-        });
-        this._element(ElementId.LIVE_CLOSE).addEventListener('click', () => this._element(ElementId.LIVE_DATA).click());
+        this._live = this._createFloating({
+            root: ElementId.LIVE, title: ElementId.LIVE_TITLE, body: ElementId.LIVE_BODY,
+        }, {x: 'liveX', y: 'liveY', fold: 'liveFold'}, ElementId.LIVE_CLOSE, ElementId.LIVE_DATA);
+        this._diagnostics = this._createFloating({
+                root: ElementId.DIAGNOSTICS, title: ElementId.DIAGNOSTICS_TITLE, body: ElementId.DIAGNOSTICS_BODY,
+            }, {x: 'diagnosticsX', y: 'diagnosticsY', fold: 'diagnosticsFold'}, ElementId.DIAGNOSTICS_CLOSE,
+            ElementId.DIAGNOSTICS_ON);
         this._shapeCharts = new ShapeCharts(this._element(ElementId.LIVE_BODY));
         this._twistCharts = new TwistCharts(this._element(ElementId.LIVE_BODY));
         this._buildCatalog();
@@ -161,6 +161,27 @@ export class ControlPanel {
         this._element(ElementId.ALEXANDER_OPEN).addEventListener('click', onExplain);
         this._bindChoice(OptionGroup.THEME, themeChoice(document), onTheme);
         document.addEventListener('keydown', (e) => this._onKey(e));
+    }
+
+    /**
+     * Un cuadro que flota sobre el dibujo, y recuerda dónde se lo dejó.
+     * @param {import('./live-panel.js').LiveParts} parts
+     * @param {{x: string, y: string, fold: string}} options — en qué opción de ViewOptions va cada cosa
+     * @param {string} close — id del botón que lo cierra
+     * @param {string} check — id de la casilla que lo muestra
+     */
+    _createFloating(parts, options, close, check) {
+        const {_view: view} = this;
+        this._element(close).addEventListener('click', () => this._element(check).click());
+        return new LivePanel(this._document, parts, {
+            x: view[options.x], y: view[options.y], fold: view[options.fold],
+        }, {
+            onMove: ({x, y}) => {
+                this._setView(options.x, x);
+                this._setView(options.y, y);
+            },
+            onFold: (fold) => this._setView(options.fold, fold),
+        });
     }
 
     /** @param {Parameters<typeof knotText>[0]} entry */
@@ -413,10 +434,11 @@ export class ControlPanel {
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
     _enableControls() {
         const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature, ribbon, live} = this._view;
-        const {marble, orientation} = this._view;
+        const {marble, orientation, diagnostics} = this._view;
         for (const id of WALL_CONTROLS) this._element(id).disabled = !walls;
         for (const option of optionsOf(this._document, OptionGroup.CROSSING_ACTION)) option.disabled = !walls;
         this._live.show(live);
+        this._diagnostics.show(diagnostics);
         this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
         this._element(ElementId.SEIFERT_OPACITY).disabled = !seifert;
         this._element(ElementId.ROTATION_SPEED).disabled = !autoRotate;
