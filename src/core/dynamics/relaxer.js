@@ -180,7 +180,7 @@ export class Relaxer {
         this.inertia = DEFAULT_INERTIA;
         /** El mayor empujón al azar por eje y por paso; 0: no se agita. */
         this.shake = 0;
-        /** Pulsos que viajan por la cuerda; null: ninguno. @type {import('./wave.js').WaveShape|null} */
+        /** Ondas que viajan por la cuerda; null: ninguna. @type {import('./wave.js').WaveShape|null} */
         this.wave = null;
         /** Lo que empuja hacia abajo a cada vértice en cada paso. */
         this.gravity = 0;
@@ -654,7 +654,7 @@ export class Relaxer {
         const isEased = this._bearable <= LEAST_SHAPE;
         if (isThick && !this.pull && (longest > TIGHT_EDGE && isEased || this._rest > this._fullRest)) {
             this._setRest(Math.max(CLEARANCE, this._rest - GROWTH));
-            // Lo recuerda: si no, engordaría y cedería sin parar. Pero un pulso o una sacudida la estiran solo un rato
+            // Lo recuerda: si no, engordaría y cedería sin parar. Pero una onda o una sacudida la estiran solo un rato
             const steady = !this.wave && this.shake === 0 && this._untouched > STEADY_STEPS;
             if (steady && longest > TIGHT_EDGE) this._fullRest = Math.max(CLEARANCE, this._rest - ROOM);
         } else if (this._rest < this._fullRest && apart >= this._rest - slack && longest < SLACK_EDGE) {

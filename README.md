@@ -45,7 +45,7 @@ completa y funciona sin conexión.
   cuerdas, más un círculo enredado que parece un nudo y no lo es.
 - Relajación con dos repulsiones: *cercana*, que da formas compactas, y *lejana*, que ayuda a desenredar. Se
   puede cambiar su intensidad y la inercia de la cuerda, y también hacer
-  viajar por ella pulsos en forma de onda.
+  viajar ondas por ella.
 - Tres paredes detrás del nudo, una por eje, con el diagrama plano que se ve desde cada una y su cantidad de cruces.
   Se elige la opacidad de las paredes, y si los diagramas van de un solo color.
 - Cambiar cruces en las paredes: la hebra atraviesa a la otra, y la app dice qué nudo queda.
@@ -74,8 +74,8 @@ completa y funciona sin conexión.
   verticales siempre por arriba.
 - Un catálogo con los nudos de hasta diez cruces, primos y compuestos, los enlaces primos de hasta nueve y los tóricos
   de hasta sesenta.
-  Se filtran por primos, alternancia, tricoloridad, quiralidad y otros invariantes, y se agrupan por ellos. Cada uno se
-  abre en 3D.
+  Se filtran por primos, alternancia, tricolorabilidad, quiralidad y otros invariantes, y se agrupan por ellos. Cada uno
+  se abre en 3D.
 - Dibujar un nudo a mano: la página dice cuál es, lo muestra en 3D y se puede compartir con su dirección.
 - Armar nudos célticos en una grilla regular o circular, cambiando cruces por muros. También dice qué nudo son, los
   muestra en 3D y se comparten con su dirección.

@@ -2,10 +2,11 @@
   {
     "section": "knot",
     "opening": "Un nudo de zapatos se",
-    "hash": "a6aa9b87e5e2",
-    "reviewed": "2026-12-23",
+    "hash": "f1e045b841ed",
+    "reviewed": "2026-12-25",
     "support": [
-      "https://en.wikipedia.org/wiki/Knot_(mathematics)"
+      "https://en.wikipedia.org/wiki/Knot_(mathematics)",
+      "https://en.wikipedia.org/wiki/Link_(knot_theory)"
     ]
   },
   {
@@ -383,12 +384,14 @@
   {
     "section": "jones",
     "opening": "En 1984, Vaughan Jones encontró",
-    "hash": "beb26b682ef6",
-    "reviewed": "2026-12-23",
+    "hash": "4687850e3723",
+    "reviewed": "2026-12-25",
     "support": [
       "https://en.wikipedia.org/wiki/Jones_polynomial",
       "https://webhomes.maths.ed.ac.uk/~v1ranick/papers/kauffmanjones.pdf",
-      "https://arxiv.org/abs/0907.2215"
+      "https://arxiv.org/abs/0907.2215",
+      "https://arxiv.org/abs/2412.20945",
+      "https://en.wikipedia.org/wiki/Khovanov_homology"
     ]
   },
   {
@@ -745,8 +748,8 @@
   {
     "section": "four",
     "opening": "En el plano se gira",
-    "hash": "afc89fd424df",
-    "reviewed": "2026-12-23",
+    "hash": "4c8e15881f97",
+    "reviewed": "2026-12-25",
     "support": [
       "src/core/geometry/four-turn.js",
       "tests/four-turn.test.js: con ángulo cero y con 2π queda como en reposo, también si se lo gira"
@@ -829,8 +832,8 @@
   {
     "section": "relaxation",
     "opening": "En la app la cuerda",
-    "hash": "a15f65e75f22",
-    "reviewed": "2026-12-24",
+    "hash": "ce7fb0af9e12",
+    "reviewed": "2026-12-25",
     "support": [
       "src/core/dynamics/relaxer.js",
       "src/ui/control-panel.js",

@@ -113,11 +113,11 @@ export const ENGLISH = Object.freeze({
     }),
     layers: Object.freeze({
         'color-along': 'Color along the rope', 'color-curvature': 'Curvature', beads: 'Beads', ribbon: 'Ribbon',
-        marble: 'Marble', orientation: 'Orientation', 'auto-rotate': 'Rotating', wave: 'Pulses',
+        marble: 'Marble', orientation: 'Orientation', 'auto-rotate': 'Rotating', wave: 'Waves',
         'color-arcs': 'Three colors', signs: 'Signs',
         pinning: 'Pin points', gravity: 'Gravity',
         'change-crossings': 'Change crossings',
-        moves: 'Moves', seifert: 'Surface', four: '4D rotation', untangle: 'Untie in 4D',
+        moves: 'Reidemeister', seifert: 'Surface', four: 'Rotate in 4D', untangle: 'Untie in 4D',
     }),
     shape: Object.freeze({
         names: Object.freeze({
@@ -309,14 +309,14 @@ export const ENGLISH = Object.freeze({
         shake: {
             title: 'Can you untie it by shaking it?',
             steps: [
-                'This tangle looks like a knot. Two pulses run along the rope and shake it: wait a few seconds, and '
+                'This tangle looks like a knot. Two waves run along the rope and shake it: wait a few seconds, and '
                 + 'watch it loosen.',
                 'Now far repulsion also pushes the parts of the rope away from each other. Within seconds it opens up: '
                 + 'it was a circle, with nothing tied.',
-                'The trefoil, with the same pulses. It moves just as much, but it never comes loose however long '
+                'The trefoil, with the same waves. It moves just as much, but it never comes loose however long '
                 + 'you wait: without cutting the rope there is no way.',
                 'With the shortest period the rope vibrates, and now and then the knot tightens into a short stretch. '
-                + 'Turn off “Pulses”: it slowly loosens, but it is still tied.',
+                + 'Turn off “Waves”: it slowly loosens, but it is still tied.',
             ],
         },
     }),

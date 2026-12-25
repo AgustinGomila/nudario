@@ -28,6 +28,7 @@ const TEXTS = 'texts';
 
 /** Por término: cómo se lo usa, y cómo se lo explica. Se usa recién en el bloque que lo explica, o después. */
 const TERMS = {
+    component: [/\bcomponentes?\b/i, /cada una es una componente/],
     invariant: [/\binvariantes?\b/i, /Hace falta un invariante, algo que/],
     arc: [/\barcos?\b/i, /son los arcos/],
     loop: [/\brulos?\b/i, /deshacer un rulo/],

@@ -28,7 +28,7 @@ export const step = (
     knot, topic, layers = [], {repulsion = Repulsion.NEAR, relaxing = true, numbers = {}} = {},
 ) => Object.freeze({knot, topic, layers: Object.freeze(layers), repulsion, relaxing, numbers: Object.freeze(numbers)});
 
-/** Los pulsos que más rápido aflojan el círculo enredado, de los que se probaron: ver tests/tour-wave.test.js. */
+/** Las ondas que más rápido aflojan el círculo enredado, de las que se probaron: ver tests/tour-wave.test.js. */
 const LOOSENING_WAVE = Object.freeze({
     [ElementId.WAVE_AMPLITUDE]: 2, [ElementId.WAVE_LENGTH]: 30, [ElementId.WAVE_PERIOD]: 100,
     [ElementId.WAVE_PULSES]: 2,

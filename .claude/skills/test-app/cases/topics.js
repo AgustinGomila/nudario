@@ -45,7 +45,7 @@ export default async (p) => {
     for (const id of ['seifert', 'four', 'signs']) p.change(id, true);
     p.$('topic-knots-tab').click();
     p.frames(1);
-    p.expect(labels().map((e) => e.textContent).join() === 'Signos,Superficie,Giro en 4D',
+    p.expect(labels().map((e) => e.textContent).join() === 'Signos,Superficie,Girar en 4D',
         'una etiqueta por cada cosa prendida');
     labels().at(-1).click();
     p.frames(1);

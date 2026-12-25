@@ -80,7 +80,7 @@ const WALL_CONTROLS = Object.freeze([
     ElementId.WALL_OPACITY, ElementId.PLAIN_DIAGRAMS,
     ElementId.COLOR_ARCS, ElementId.SIGNS, ElementId.CHANGE_CROSSINGS, ElementId.MOVES,
 ]);
-/** Los que dan forma a los pulsos. */
+/** Los que dan forma a las ondas. */
 const WAVE_CONTROLS = Object.freeze([
     ElementId.WAVE_AMPLITUDE, ElementId.WAVE_LENGTH, ElementId.WAVE_PERIOD, ElementId.WAVE_PULSES,
 ]);

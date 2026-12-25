@@ -69,7 +69,7 @@
         <h2>What a knot is</h2>
         <p>A shoelace knot comes undone by pulling on one end. For the question “is it knotted?” to make sense,
             mathematicians join the ends: a knot is a closed curve in space that does not touch itself. If there are
-            several curves, it is called a link.</p>
+            several curves, it is called a link, and each one is a component. Here they are called ropes.</p>
         <p>Two knots are the same if one can be turned into the other by moving the rope, stretching it or shrinking it,
             without cutting it or passing it through itself. The simplest is the circle, the trivial knot. That is why
             the “Tangled circle” in the app, however many turns it has, is not a real knot.</p>
@@ -333,10 +333,10 @@
     <section id="jones">
         <h2>The Jones polynomial</h2>
         <p>In 1984, Vaughan Jones found another polynomial, which sees things the Alexander polynomial does not. Shortly
-            after, Louis Kauffman gave a simple way to calculate it. Each crossing of a diagram <i>D</i> can be opened
-            in two ways: it is cut and the ends are joined in pairs, without crossing. In <i>D</i>₁, the two regions
-            swept by the strand on top when it is turned counterclockwise to the one underneath are joined, and in
-            <i>D</i>₂, the other two. This replaces one diagram with two others that have one crossing fewer:</p>
+            after, Louis Kauffman gave a simple way to calculate it. Each crossing of a diagram <i>D</i> can be opened,
+            or smoothed, in two ways: it is cut and the ends are joined in pairs, without crossing. In <i>D</i>₁, the
+            two regions swept by the strand on top when it is turned counterclockwise to the one underneath are joined,
+            and in <i>D</i>₂, the other two. This replaces one diagram with two others that have one crossing fewer:</p>
         <math display="block">
             <mo stretchy="false">⟨</mo>
             <mi>D</mi>
@@ -656,7 +656,7 @@
             corners, a repulsion between vertices that are not neighbors, and a push between strands that almost
             touch. There is also a limit, so that the rope hardly stretches. At a distance <i>d</i>, near repulsion
             falls off as 1/<i>d</i>⁴ and far repulsion as 1/<i>d</i>³. Under “Motion” you can change how much
-            repulsion weighs and how much inertia the rope has, send pulses along it, or let it fall onto a floor.</p>
+            repulsion weighs and how much inertia the rope has, send waves along it, or let it fall onto a floor.</p>
         <p>Forces, whatever they are, guarantee nothing: a strong pull could push one strand through another. The
             guarantee is geometric. Between two edges separated by a distance <i>d</i> there fits a strip of that
             width, with one edge on each side. If in one step no vertex moves towards the other edge by more than a

@@ -191,7 +191,7 @@ export class RibbonMesh extends TubeMesh {
     _twistOf(component, from, rings) {
         const closing = this._closingTwist(from, rings);
         // El mismo cierre se consigue con una vuelta de más. Lo que se desenroscó la cuerda se torció la cinta: con
-        // pulsos fuertes es más de media vuelta por cuadro, y la cuenta más parecida a la de antes no sería la buena
+        // ondas fuertes es más de media vuelta por cuadro, y la cuenta más parecida a la de antes no sería la buena
         const expected = this._twists[component] - TURN * this._coiled[component];
         const twist = closing + TURN * Math.round((expected - closing) / TURN);
         this._twists[component] = twist;

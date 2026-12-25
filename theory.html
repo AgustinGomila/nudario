@@ -77,7 +77,7 @@
         <h2>Qué es un nudo</h2>
         <p>Un nudo de zapatos se desata tirando de una punta. Para que la pregunta «¿está anudado?» tenga sentido, en
             matemática se unen las puntas: un nudo es una curva cerrada en el espacio que no se toca a sí misma. Si son
-            varias curvas, se habla de un enlace.</p>
+            varias curvas, se habla de un enlace, y cada una es una componente. Acá se las llama cuerdas.</p>
         <p>Dos nudos son el mismo si uno se puede llevar al otro moviendo la cuerda, estirándola o encogiéndola, sin
             cortarla ni atravesarla. El más simple es el círculo, el nudo trivial. Por eso el «Círculo enredado» de
             la app, por más vueltas que tenga, no es un nudo de verdad.</p>
@@ -339,10 +339,10 @@
     <section id="jones">
         <h2>El polinomio de Jones</h2>
         <p>En 1984, Vaughan Jones encontró otro polinomio, que ve cosas que el de Alexander no ve. Louis Kauffman dio
-            poco después una manera simple de calcularlo. Cada cruce de un diagrama <i>D</i> se puede abrir de dos
-            maneras: se corta y se unen las puntas de a pares, sin que se crucen. En <i>D</i>₁ quedan unidas las dos
-            zonas que barre la hebra de arriba si se la gira en sentido antihorario hasta la de abajo, y en <i>D</i>₂,
-            las otras dos. Así se cambia un diagrama por otros dos, con un cruce menos:</p>
+            poco después una manera simple de calcularlo. Cada cruce de un diagrama <i>D</i> se puede abrir, o resolver,
+            de dos maneras: se corta y se unen las puntas de a pares, sin que se crucen. En <i>D</i>₁ quedan unidas las
+            dos zonas que barre la hebra de arriba si se la gira en sentido antihorario hasta la de abajo, y en
+            <i>D</i>₂, las otras dos. Así se cambia un diagrama por otros dos, con un cruce menos:</p>
         <math display="block">
             <mo stretchy="false">⟨</mo>
             <mi>D</mi>
@@ -570,8 +570,8 @@
             imaginarla como un lugar: alcanza con pensarla como un dato más, por ejemplo un color.</p>
         <h3>Girar</h3>
         <p>En el plano se gira alrededor de un punto y en el espacio, alrededor de un eje. En cuatro dimensiones se gira
-            alrededor de un plano, y se pueden hacer dos giros a la vez. «Giro en 4D» apoya el nudo sobre una esfera del
-            espacio de cuatro dimensiones y combina uno en el plano <i>xw</i> con otro, el doble de rápido, en el
+            alrededor de un plano, y se pueden hacer dos giros a la vez. «Girar en 4D» apoya el nudo sobre una esfera
+            del espacio de cuatro dimensiones y combina uno en el plano <i>xw</i> con otro, el doble de rápido, en el
             <i>yw</i>. Después de 2π todo vuelve a su lugar. Este es el primero:</p>
         <math display="block">
             <mi>x</mi>
@@ -654,7 +654,7 @@
             puntas, y una repulsión entre los vértices que no son vecinos y un empuje entre las hebras que casi se
             tocan. Además hay un tope, para que la cuerda casi no se estire. A distancia <i>d</i>, la repulsión
             cercana cae como 1/<i>d</i>⁴ y la lejana, como 1/<i>d</i>³. En «Movimiento» se puede cambiar cuánto pesa
-            la repulsión y cuánta inercia tiene la cuerda, hacer viajar pulsos por ella, o dejarla caer sobre un
+            la repulsión y cuánta inercia tiene la cuerda, hacer viajar ondas por ella, o dejarla caer sobre un
             piso.</p>
         <p>Las fuerzas, sean las que sean, no garantizan nada: un tirón fuerte podría pasar una hebra a través de
             otra. La garantía es geométrica. Entre dos lados separados por una distancia <i>d</i> cabe una franja de

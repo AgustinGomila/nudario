@@ -452,8 +452,9 @@
         <div class="option">
             <label class="check"><input id="gravity" type="checkbox"><span>Gravedad y piso</span></label>
             <div class="dependent">
-                <label class="field"><span>Fuerza</span>
-                    <input aria-label="Fuerza de la gravedad" id="gravity-strength" max="0.02" min="0.002" step="0.002"
+                <label class="field"><span>Intensidad</span>
+                    <input aria-label="Intensidad de la gravedad" id="gravity-strength" max="0.02" min="0.002"
+                           step="0.002"
                            type="range"></label>
             </div>
             <p class="hint">El nudo cae y se aplasta contra el piso. Para colgarlo, prendé también «Fijar puntos» y
@@ -475,19 +476,19 @@
                 para que lo analice alguien o una IA: trae los últimos segundos. No se envía a ningún lado.</p>
         </div>
         <div class="option">
-            <label class="check"><input id="wave" type="checkbox"><span>Pulsos por la cuerda</span></label>
+            <label class="check"><input id="wave" type="checkbox"><span>Ondas por la cuerda</span></label>
             <div class="dependent">
                 <label class="field"><span>Amplitud</span>
                     <input aria-label="Amplitud de la onda" id="wave-amplitude" max="3" min="0.5" step="0.25"
                            type="range"></label>
-                <label class="field"><span>Longitud</span>
+                <label class="field"><span>Longitud de onda</span>
                     <input aria-label="Longitud de onda" id="wave-length" max="40" min="8" step="2"
                            type="range"></label>
                 <label class="field"><span>Período</span>
                     <input aria-label="Período de la onda" id="wave-period" max="600" min="20" step="20"
                            type="range"></label>
                 <label class="field"><span>Cantidad</span>
-                    <input aria-label="Cantidad de pulsos" id="wave-pulses" max="4" min="1" step="1"
+                    <input aria-label="Cantidad de ondas" id="wave-pulses" max="4" min="1" step="1"
                            type="range"></label>
             </div>
             <p class="hint">Viajan enroscándose alrededor de la cuerda, con la cresta más alta en el medio. Con
@@ -898,14 +899,14 @@
         <h2 id="export-title">Exportar el nudo</h2>
         <button aria-label="Cerrar" id="export-close" type="button">×</button>
     </header>
-    <p>Como se ve ahora, con el grosor elegido en Forma.</p>
+    <p>Como se ve ahora, con el grosor elegido en «Aspecto».</p>
     <label class="field"><span>Tamaño</span><input id="export-size" max="200" min="30" step="5" type="range"></label>
     <p aria-live="polite" id="export-info"></p>
     <p class="hint">STL es el formato de las impresoras 3D. OBJ es para seguir en un programa como Blender: ahí cada
         cuerda es un objeto aparte.</p>
     <div class="actions">
-        <button id="export-obj" type="button">Bajar OBJ</button>
-        <button class="primary" id="export-stl" type="button">Bajar STL</button>
+        <button id="export-obj" type="button">Descargar OBJ</button>
+        <button class="primary" id="export-stl" type="button">Descargar STL</button>
     </div>
 </dialog>
 

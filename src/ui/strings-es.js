@@ -134,11 +134,11 @@ export const SPANISH = Object.freeze({
     layers: Object.freeze({
         'color-along': 'Color a lo largo', 'color-curvature': 'Curvatura', beads: 'Cuentas', ribbon: 'Cinta',
         marble: 'Canica', orientation: 'Orientación',
-        'auto-rotate': 'Girando', wave: 'Pulsos',
+        'auto-rotate': 'Girando', wave: 'Ondas',
         'color-arcs': 'Tres colores', signs: 'Signos',
         pinning: 'Fijar puntos', gravity: 'Gravedad',
         'change-crossings': 'Cambiar cruces',
-        moves: 'Movimientos', seifert: 'Superficie', four: 'Giro en 4D', untangle: 'Desatar en 4D',
+        moves: 'Reidemeister', seifert: 'Superficie', four: 'Girar en 4D', untangle: 'Desatar en 4D',
     }),
     /** Los gráficos de los datos en vivo, por ShapeMeasure y TwistMeasure. `several`: hay más de una cuerda. */
     shape: Object.freeze({
@@ -357,14 +357,14 @@ export const SPANISH = Object.freeze({
         shake: {
             title: '¿Se puede desatar sacudiéndolo?',
             steps: [
-                'Este enredo parece un nudo. Dos pulsos recorren la cuerda y la sacuden: esperá unos segundos, y mirá '
+                'Este enredo parece un nudo. Dos ondas recorren la cuerda y la sacuden: esperá unos segundos, y mirá '
                 + 'cómo se va aflojando.',
                 'Ahora, además, la repulsión lejana separa las partes de la cuerda. En unos segundos se abre: era un '
                 + 'círculo, sin nada atado.',
-                'El trébol, con los mismos pulsos. Se mueve igual, pero no se suelta por más que esperes: sin cortar '
+                'El trébol, con las mismas ondas. Se mueve igual, pero no se suelta por más que esperes: sin cortar '
                 + 'la cuerda no hay manera.',
                 'Con el período al mínimo la cuerda vibra, y a ratos el nudo se aprieta en un tramo corto. Apagá '
-                + '«Pulsos»: se va aflojando, pero sigue atado.',
+                + '«Ondas»: se va aflojando, pero sigue atado.',
             ],
         },
     }),
@@ -734,7 +734,7 @@ export const SPANISH = Object.freeze({
         any: 'Todos',
         /** Por valor de Filter (ui/encyclopedia-page.js): su nombre, y cada opción. En los de sí o no, 0 es sí. */
         filters: Object.freeze({
-            crossings: 'Cruces', components: 'Cuerdas', alternating: 'Alternancia', tricolor: 'Tricoloridad',
+            crossings: 'Cruces', components: 'Cuerdas', alternating: 'Alternancia', tricolor: 'Tricolorabilidad',
             mirror: 'Quiralidad', prime: 'Primos', bridges: 'Puentes',
         }),
         choices: Object.freeze({

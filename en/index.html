@@ -445,8 +445,8 @@
         <div class="option">
             <label class="check"><input id="gravity" type="checkbox"><span>Gravity and floor</span></label>
             <div class="dependent">
-                <label class="field"><span>Force</span>
-                    <input aria-label="Force of gravity" id="gravity-strength" max="0.02" min="0.002" step="0.002"
+                <label class="field"><span>Strength</span>
+                    <input aria-label="Strength of gravity" id="gravity-strength" max="0.02" min="0.002" step="0.002"
                            type="range"></label>
             </div>
             <p class="hint">The knot falls and flattens on the floor. To hang it, turn on “Pin points” too and tap
@@ -469,19 +469,19 @@
                 report, for a person or an AI to analyze: it holds the last few seconds. It is not sent anywhere.</p>
         </div>
         <div class="option">
-            <label class="check"><input id="wave" type="checkbox"><span>Pulses along the rope</span></label>
+            <label class="check"><input id="wave" type="checkbox"><span>Waves along the rope</span></label>
             <div class="dependent">
                 <label class="field"><span>Amplitude</span>
                     <input aria-label="Wave amplitude" id="wave-amplitude" max="3" min="0.5" step="0.25"
                            type="range"></label>
-                <label class="field"><span>Length</span>
+                <label class="field"><span>Wavelength</span>
                     <input aria-label="Wavelength" id="wave-length" max="40" min="8" step="2"
                            type="range"></label>
                 <label class="field"><span>Period</span>
                     <input aria-label="Wave period" id="wave-period" max="600" min="20" step="20"
                            type="range"></label>
                 <label class="field"><span>Count</span>
-                    <input aria-label="Number of pulses" id="wave-pulses" max="4" min="1" step="1"
+                    <input aria-label="Number of waves" id="wave-pulses" max="4" min="1" step="1"
                            type="range"></label>
             </div>
             <p class="hint">They travel coiling around the rope, with the highest crest in the middle. With a short
@@ -890,7 +890,7 @@
         <h2 id="export-title">Export the knot</h2>
         <button aria-label="Close" id="export-close" type="button">×</button>
     </header>
-    <p>As it looks now, with the thickness chosen in Shape.</p>
+    <p>As it looks now, with the thickness chosen in “Look”.</p>
     <label class="field"><span>Size</span><input id="export-size" max="200" min="30" step="5" type="range"></label>
     <p aria-live="polite" id="export-info"></p>
     <p class="hint">STL is the format used by 3D printers. OBJ is for further work in a program such as Blender: there,

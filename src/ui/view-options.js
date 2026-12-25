@@ -54,7 +54,7 @@ export const CrossingAction = Object.freeze({PASS: 'pass', LEFT: Turn.LEFT, RIGH
  * @property {string} diagnosticsFold — LiveFold
  * @property {number} diagnosticsX — dónde está: ver LivePlace
  * @property {number} diagnosticsY — ídem
- * @property {boolean} waving — pulsos que viajan por la cuerda
+ * @property {boolean} waving — ondas que viajan por la cuerda
  * @property {boolean} gravity — el nudo cae al piso
  * @property {number} gravityStrength — ver Relaxer.gravity
  * @property {boolean} pinning — lo que se suelta queda fijo

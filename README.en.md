@@ -44,7 +44,7 @@ screen and works offline.
 - Twelve knots and links, all built from our own curves: from the trefoil to the Borromean rings and a chain of four
   ropes, plus a tangled circle that looks like a knot but is not.
 - Relaxation with two repulsions: *near*, which gives compact shapes, and *far*, which helps untangle.
-  Its strength and the inertia of the rope can be changed, and wave pulses can be sent
+  Its strength and the inertia of the rope can be changed, and waves can be sent
   traveling along it.
 - Three walls behind the knot, one per axis, with the flat diagram seen from each one and its number of crossings.
   The opacity of the walls can be changed, and the diagrams can be drawn in a single color.

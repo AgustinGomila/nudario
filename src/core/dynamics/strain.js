@@ -9,7 +9,7 @@ const SHARP_TURN = 1;
  *   sharp: puntas a la vez; en la mano hay hasta siete.
  *   room: a cuánto se apoyan las hebras, como parte del grosor pedido, con la cuerda suelta. En los enlaces
  *     más apretados del catálogo, la cinta más ancha se queda en 0,78.
- *   movement: lados por paso, con la cuerda sola y sin pulsos.
+ *   movement: lados por paso, con la cuerda sola y sin ondas.
  */
 const LIMITS = Object.freeze({longest: 1.4, sharp: 10, room: 0.7, movement: 0.2});
 
@@ -71,7 +71,7 @@ export function measureStrain({positions: p, next, previous, vertexCount}) {
  * @param {Object} moment
  * @param {boolean} moment.loose — hace rato que nadie la toma, ni cambia una opción
  * @param {number} moment.diameter — el grosor pedido
- * @param {boolean} moment.calm — además, no hay pulsos ni nada que la mueva
+ * @param {boolean} moment.calm — además, no hay ondas ni nada que la mueva
  * @returns {string[]} Anomaly
  */
 export function anomaliesOf({longest, sharp, movement, rest}, {loose, diameter, calm}) {

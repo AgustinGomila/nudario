@@ -1,4 +1,4 @@
-/** Intensidad de la repulsión, inercia y pulsos: qué hacen, cómo se apagan, y que un recorrido las devuelve. */
+/** Intensidad de la repulsión, inercia y ondas: qué hacen, cómo se apagan, y que un recorrido las devuelve. */
 export default async (p) => {
     const {session, view} = p.app, output = {};
     const mide = () => session.knot.length();
@@ -18,13 +18,13 @@ export default async (p) => {
     p.frames(400);
     p.expect(Math.abs(mide() / length - 1) < 0.02, 'vuelve a medir lo mismo');
 
-    p.expect(p.$('wave-amplitude').disabled, 'sin pulsos no hay amplitud que elegir');
+    p.expect(p.$('wave-amplitude').disabled, 'sin ondas no hay amplitud que elegir');
     p.change('wave', true);
     p.frames(300);
-    p.expect(!p.$('wave-amplitude').disabled && session.phase === 'relaxing', 'con pulsos no se queda quieto');
+    p.expect(!p.$('wave-amplitude').disabled && session.phase === 'relaxing', 'con ondas no se queda quieto');
     p.expect(session.measure().intact, 'y sigue siendo el mismo');
     output.pulse = p.snapshot();
-    const label = () => [...document.querySelectorAll('#layers .chip')].find((e) => e.textContent === 'Pulsos');
+    const label = () => [...document.querySelectorAll('#layers .chip')].find((e) => e.textContent === 'Ondas');
     p.expect(!label().hidden, 'tiene su etiqueta');
 
     // Un recorrido las deja como al comienzo, y al terminar vuelven

@@ -138,11 +138,11 @@ export default async (p) => {
     next();
     p.expect(!visible('tour'), 'y termina');
 
-    // Sacudir: el círculo se suelta, el trébol no; y los pulsos elegidos antes vuelven
+    // Sacudir: el círculo se suelta, el trébol no; y las ondas elegidas antes vuelven
     const pulses = () => ['amplitude', 'length', 'period', 'pulses'].map((n) => p.$(`wave-${n}`).valueAsNumber).join();
     const before = pulses();
     tour(5);
-    p.expect(view.waving && pulses() === '2,30,100,2' && session.entry.id === 'tangledCircle', `pulsos ${pulses()}`);
+    p.expect(view.waving && pulses() === '2,30,100,2' && session.entry.id === 'tangledCircle', `ondas ${pulses()}`);
     const crossings = () => averageCrossings(session.knot), tangled = crossings();
     while (session.steps < 3000) p.frames(20);
     p.expect(crossings() < tangled / 2, `se afloja: ${tangled} → ${crossings()}`);
@@ -157,9 +157,9 @@ export default async (p) => {
     next();
     p.frames(300);
     p.expect(pulses() === '3,40,20,1' && session.measure().intact, 'vibra, y sigue atado');
-    [...document.querySelectorAll('#layers .chip')].find((e) => e.textContent === 'Pulsos').click();
+    [...document.querySelectorAll('#layers .chip')].find((e) => e.textContent === 'Ondas').click();
     p.frames(2);
     p.expect(!view.waving && visible('tour'), 'se apagan, y el recorrido sigue');
     next();
-    p.expect(!visible('tour') && !view.waving && pulses() === before, 'y vuelven los de antes');
+    p.expect(!visible('tour') && !view.waving && pulses() === before, 'y vuelven las de antes');
 };

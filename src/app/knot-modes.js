@@ -65,7 +65,7 @@ export const Phase = Object.freeze({
  * @property {number} inertia — ver Relaxer
  * @property {number} shake — ídem; agitada, nunca se da por acomodada
  * @property {number} gravity — ídem; solo si hay piso
- * @property {number} waveAmplitude — ver WaveShape; con pulsos tampoco se da por acomodada
+ * @property {number} waveAmplitude — ver WaveShape; con ondas tampoco se da por acomodada
  * @property {number} waveLength — ídem
  * @property {number} wavePeriod — ídem
  * @property {number} wavePulses — ídem

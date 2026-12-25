@@ -29,7 +29,7 @@ la relajación están en esa unidad.
 
 ## Relajación sin cortes
 
-Cada paso suma fuerzas (resorte, flexión, repulsión, contacto, tirón, pulsos) y después limita el movimiento. La
+Cada paso suma fuerzas (resorte, flexión, repulsión, contacto, tirón, ondas) y después limita el movimiento. La
 garantía viene del límite, no de las fuerzas:
 
 - Entre dos lados no vecinos a distancia *d* cabe una franja de ese ancho, con un lado a cada costado.
@@ -165,7 +165,7 @@ que sirve en cualquier posición y acompaña al nudo de manera continua.
 - El género sale de contar vértices, lados y caras. No siempre es el mínimo: al moverse el nudo pueden aparecer agujeros
   de más. El grado del polinomio da una cota, y si coinciden, es el menor posible.
 
-## Giro en 4D
+## Girar en 4D
 
 `FourTurn` apoya el nudo sobre una esfera de cuatro dimensiones, la gira en dos planos (xw una vuelta, yw dos) y la mira
 en perspectiva desde el eje w. Cada punto se apoya donde lo toca la recta que va del ojo a su lugar en pantalla: por eso
@@ -259,7 +259,7 @@ recorrido, el nudo y las opciones que hacen falta; los textos están en `STRINGS
   último paso, y el giro en 4D y desatar se apagan.
 - Si el nudo es el mismo, el paso siguiente conserva su forma. Elegir otro termina el recorrido.
 - Un paso puede elegir también los controles deslizantes (`numbers`). Los de «¿Se puede desatar sacudiéndolo?» están
-  medidos: a los 4000 pasos el círculo enredado tiene la mitad de los cruces promedio que sin pulsos. Solos no terminan
+  medidos: a los 4000 pasos el círculo enredado tiene la mitad de los cruces promedio que sin ondas. Solas no terminan
   de abrirlo; con la repulsión lejana, unos 1500 pasos más alcanzan.
 - `cases/tours.js`, en la skill `test-app`, comprueba que en cada paso se vea lo que dice su texto.
 
@@ -460,7 +460,7 @@ cuerda se estirara, tampoco. Por eso hay tres cosas fijas:
 
 Los tres son topes sobre el movimiento, antes del exacto, que solo achica: el nudo sigue intacto.
 
-## Pulsos
+## Ondas
 
 `core/dynamics/wave.js` empuja la cuerda de costado con ondas que la recorren. Cada una es una hélice alrededor del eje
 de la cuerda, con una envolvente que la hace más alta en el medio, y avanza un largo de onda por período.
@@ -603,7 +603,7 @@ cinta es también el diámetro que respeta la relajación, así que dos tramos n
 - `twists` sigue sin saltos lo que se tuerce para cerrar. Así se conserva el número de enlace de los bordes: al
   desenredarse el círculo, lo que se pierde de enroscamiento aparece como torsión. Entre las cuentas que cierran, que
   difieren en vueltas enteras, se elige la que corresponde a lo que cambió el enroscamiento desde el cuadro anterior.
-  Elegir la más parecida a la de antes no alcanza: con pulsos fuertes cambia más de media vuelta por cuadro.
+  Elegir la más parecida a la de antes no alcanza: con ondas fuertes cambia más de media vuelta por cuadro.
 - Donde la cuerda se atraviesa, el enroscamiento salta 2 y la cinta no se tuerce. Solo puede pasar en 4D o al cambiar
   un cruce: ahí la app prende `passing`, y ese salto se descuenta.
 - Al prenderla o cambiar los medios giros se cuenta desde lo menos torcida que puede estar, y queda lo más acostada
