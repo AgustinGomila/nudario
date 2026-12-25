@@ -29,7 +29,7 @@ export class KeyboardControls {
      * @param {import('./knot-session.js').KnotSession} session
      */
     constructor(canvas, camera, session) {
-        /** Quien viaja por la cinta la cambia. */
+        /** Durante el viaje con la canica es otra. */
         this.camera = camera;
         this._session = session;
         /** Se está usando el teclado: con el mouse no hace falta señalar el punto elegido. */

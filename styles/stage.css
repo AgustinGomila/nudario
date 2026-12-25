@@ -61,7 +61,7 @@
     pointer-events: none;
 }
 
-/* Viajando por la cinta, las hebras pasan por detrás de los textos */
+/* Viajando con la canica, las hebras pasan por detrás de los textos */
 body:has(#ride:checked) :is(.caption, .status) {
     text-shadow: 0 0 3px var(--stage), 0 0 6px var(--stage), 0 0 12px var(--stage);
     --muted: var(--ink);

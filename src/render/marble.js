@@ -38,10 +38,11 @@ export function marblePieces(mesh, width, travelled) {
  * @param {import('./tube-mesh.js').TubeMesh} mesh — ya actualizada
  * @param {number} radius — de la cuerda, en lados
  * @param {number} travelled — lo que avanzaron, en lados
+ * @param {number|null} [hidden] — la cuerda cuya canica no va
  */
-export function innerMarblePieces(mesh, radius, travelled) {
+export function innerMarblePieces(mesh, radius, travelled, hidden = null) {
     return Float32Array.from(mesh.lengths.flatMap((_, component) => (
-        ball(mesh.center(component, travelled), INNER_RADIUS * radius, component))));
+        component === hidden ? [] : ball(mesh.center(component, travelled), INNER_RADIUS * radius, component))));
 }
 
 /**

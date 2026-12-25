@@ -35,7 +35,7 @@ export const CrossingAction = Object.freeze({PASS: 'pass', LEFT: Turn.LEFT, RIGH
  * @property {boolean} marble — una canica que rueda por la cinta, o va por adentro de la cuerda: ver showsMarble()
  * @property {number} marbleSpeed — lados por segundo
  * @property {boolean} marbleTrail — deja una estela en la cinta
- * @property {boolean} riding — se viaja por la cinta con la canica; no se guarda para la próxima vez
+ * @property {boolean} riding — se viaja con la canica; no se guarda para la próxima vez
  * @property {boolean} orientation — flechas en el sentido en que se recorre la cuerda
  * @property {number} arrowSize — largo de cada una, en lados
  * @property {boolean} moves — marcar los movimientos de Reidemeister

@@ -2,6 +2,8 @@
 export default async (p) => {
     const {app} = p, {session, view, ride, camera} = app, output = {}, canvas = app.renderer.canvas;
     const label = (id) => p.$(id).closest('label');
+    /** Sin los píxeles: con flechas sobre lo translúcido, el ruido de la placa de video pasa la tolerancia. */
+    const withoutPixels = ({drawing, ...rest}) => rest;
     p.$('topic-look-tab').click();
     p.load('trefoil');
     p.frames(300);
@@ -54,7 +56,7 @@ export default async (p) => {
     output.second = p.snapshot();
     p.change('ribbon', false);
     p.frames(1);
-    p.expect(!view.riding && p.$('ride').disabled, 'sin cinta se termina');
+    p.expect(!view.riding && p.$('ride').disabled, 'sin cinta y con la cuerda opaca se termina');
     p.change('ribbon', true);
     p.frames(1);
     p.expect(!view.riding, 'y no vuelve solo');
@@ -62,5 +64,35 @@ export default async (p) => {
     p.load('figureEight');
     p.frames(1);
     p.expect(!view.riding, 'al cargar otro nudo, primero se lo ve entero');
+
+    // Por adentro de la cuerda
+    p.load('borromean');
+    p.change('ribbon', false);
+    p.change('radius', 0.7);
+    p.change('rope-opacity', 0.4);
+    p.frames(200);
+    const outside = p.snapshot().drawing;
+    p.change('ride', true);
+    p.frames(60);
+    output.inside = p.snapshot();
+    ride.zoom(0.01);
+    p.frames(1);
+    p.expect(app._inside().first, 'desde la canica misma');
+    output.first = p.snapshot();
+    p.change('seifert', true);
+    p.change('orientation', true);
+    p.frames(60);
+    output.everything = withoutPixels(p.snapshot());
+    p.change('seifert', false);
+    p.change('orientation', false);
+    p.change('ribbon', true);
+    p.frames(2);
+    p.expect(view.riding && app._inside() === null, 'pasa a la cinta sin bajarse');
+    p.change('ribbon', false);
+    p.change('rope-opacity', 1);
+    p.frames(1);
+    p.expect(!view.riding, 'opaca, se termina');
+    output.after = p.snapshot();
+    p.expect(output.after.drawing !== outside, 'y se la ve de afuera');
     return output;
 };

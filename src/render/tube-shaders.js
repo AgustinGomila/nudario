@@ -56,6 +56,7 @@ uniform vec4 uHighlight;      // centro y radio; radio 0 = nada señalado
 uniform vec2 uDepthRange;     // distancia al ojo donde empieza y termina el velo
 uniform bool uByScale;        // color según el valor
 uniform vec3 uScaleColors[3];   // en −1, 0 y 1
+uniform bool uInside;         // se la mira desde adentro
 uniform float uOpacity;       // 0..1
 uniform bool uPainted;        // el valor es la opacidad: ver paint.js
 out vec4 outColor;
@@ -68,7 +69,7 @@ vec3 scaleColor(float value) {
 }
 
 void main() {
-    vec3 n = normalize(vNormal);
+    vec3 n = normalize(uInside ? -vNormal : vNormal);
     vec3 v = normalize(uEye - vPosition);
     vec3 base = uByScale ? scaleColor(vValue) : strandColor(vAdvance, vComponent);
     vec3 color = shade(base, n, v, uLight);

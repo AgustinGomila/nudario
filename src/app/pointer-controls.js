@@ -2,7 +2,7 @@
  * PointerControls — Traduce puntero, rueda y pellizco a acciones sobre la cuerda y la cámara.
  *
  * Arrastrar la cuerda tira de ella; arrastrar el fondo gira la vista; con Alt, en cualquier parte, gira el nudo en su
- * lugar; la rueda o dos dedos acercan. Viajando por la cinta, arrastrar es mirar alrededor. Salvo Alt, sirve igual con
+ * lugar; la rueda o dos dedos acercan. Viajando con la canica, arrastrar es mirar alrededor. Salvo Alt, sirve igual con
  * mouse, lápiz o dedo.
  */
 
@@ -22,7 +22,7 @@ export class PointerControls {
      */
     constructor(canvas, camera, session) {
         this._canvas = canvas;
-        /** Quien viaja por la cinta la cambia. */
+        /** Durante el viaje con la canica es otra. */
         this.camera = camera;
         this._session = session;
         this._pointers = new Map();

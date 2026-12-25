@@ -13,7 +13,7 @@ import {RibbonMesh} from './ribbon-mesh.js';
 import {RoomRenderer} from './room-renderer.js';
 import {setStrandColor} from './strand-color.js';
 import {SurfaceRenderer} from './surface-renderer.js';
-import {TubeMesh, VERTEX_FLOATS, VERTEX_LAYOUT} from './tube-mesh.js';
+import {INNER_ROUND, TubeMesh, VERTEX_FLOATS, VERTEX_LAYOUT} from './tube-mesh.js';
 import {FRAGMENT_SHADER, VERTEX_SHADER} from './tube-shaders.js';
 
 /** Centro y radio de lo señalado. */
@@ -30,6 +30,8 @@ const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
  * @property {import('./ribbon-mesh.js').Ribbon|null} ribbon — una cinta en lugar del tubo
  * @property {number|null} travelled — lo que rodó la canica sobre la cinta, o por adentro de la cuerda, en lados;
  *   null si no hay
+ * @property {{component: number, first: boolean}|null} inside — se mira desde adentro de esa cuerda; `first`: desde la
+ *   canica misma, que entonces no se dibuja. Null: desde afuera
  * @property {number[]} marble — RGB 0..1 de la canica y de su estela
  * @property {boolean} trail — la canica deja una estela
  * @property {boolean} orientation — flechas en el sentido en que se recorre la cuerda
@@ -87,12 +89,13 @@ export class KnotRenderer {
 
     /**
      * La malla para dibujar, nueva si cambió la forma de la cuerda.
-     * @param {import('./ribbon-mesh.js').Ribbon|null} ribbon
+     * @param {KnotStyle} style
      */
-    _meshFor(ribbon) {
-        const plane = ribbon?.plane ?? null;
-        if (!this._mesh || (this._mesh.plane ?? null) !== plane) {
-            this._mesh = ribbon ? new RibbonMesh(this._knot, plane) : new TubeMesh(this._knot);
+    _meshFor({ribbon, inside}) {
+        const plane = ribbon?.plane ?? null, isFine = this._mesh?.section === INNER_ROUND;
+        if (!this._mesh || (this._mesh.plane ?? null) !== plane || isFine !== Boolean(inside)) {
+            this._mesh = ribbon ? new RibbonMesh(this._knot, plane)
+                : new TubeMesh(this._knot, inside ? INNER_ROUND : undefined);
             this._allocate();
         }
         if (ribbon) {
@@ -150,11 +153,13 @@ export class KnotRenderer {
         if (style.ribbon && style.travelled !== null) this._drawMarble(camera, style);
         if (style.orientation) this._drawArrows(camera, style);
         this._drawPins(camera, style);
-        if (!seifert) return;
-        this._surfaceRenderer.render(seifert.surface, {
-            frame: seifert.frame, viewProjection, eye: camera.eye, light: lightOf(camera),
-            opacity: style.seifertOpacity, colors: style.seifertColors,
-        });
+        if (seifert) {
+            this._surfaceRenderer.render(seifert.surface, {
+                frame: seifert.frame, viewProjection, eye: camera.eye, light: lightOf(camera),
+                opacity: style.seifertOpacity, colors: style.seifertColors,
+            });
+        }
+        if (style.inside) this._drawInnerWall(camera, style);
     }
 
     /** @param {import('./camera.js').Camera} camera @param {KnotStyle} style */
@@ -172,9 +177,10 @@ export class KnotRenderer {
      * @param {KnotStyle} style
      */
     _drawClearTube(camera, style) {
-        const gl = this._gl, {radius, travelled, marble, opacity} = style, mesh = this._updateMesh(style);
+        const gl = this._gl, {radius, travelled, marble, opacity, inside} = style, mesh = this._updateMesh(style);
         if (travelled !== null) {
-            this._drawMarks(camera, style, PieceShape.MARBLE, innerMarblePieces(mesh, radius, travelled), marble);
+            const pieces = innerMarblePieces(mesh, radius, travelled, inside?.first ? inside.component : null);
+            this._drawMarks(camera, style, PieceShape.MARBLE, pieces, marble);
         }
         this._drawPins(camera, style);
         // Las que quedan detrás de otra hebra; las de adelante se pintan de nuevo sobre la cuerda
@@ -200,15 +206,43 @@ export class KnotRenderer {
     }
 
     /**
+     * La pared de la cuerda en la que se está, sobre todo lo que se ve a través de ella. Hacia cualquier lado se sale
+     * por una sola cara: la primera de las que miran hacia adentro. Con los tramos cercanos antes, las demás no pasan
+     * la prueba de profundidad.
+     * @param {import('./camera.js').Camera} camera
+     * @param {KnotStyle} style
+     */
+    _drawInnerWall(camera, style) {
+        const gl = this._gl, {uniforms} = this._tube, {inside, opacity} = style;
+        const indices = this._mesh.nearestFirst(inside.component, camera.eye);
+        this._use(this._tube, camera, style);
+        gl.uniform1f(uniforms.uOpacity, opacity);
+        gl.uniform1i(uniforms.uInside, 1);
+        gl.bindVertexArray(this._vertexArray);
+        gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, indices);
+        gl.enable(gl.CULL_FACE);
+        gl.cullFace(gl.FRONT);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_INT, 0);
+        gl.disable(gl.BLEND);
+        gl.cullFace(gl.BACK);
+        gl.disable(gl.CULL_FACE);
+        gl.uniform1i(uniforms.uInside, 0);
+        // Quedó a medias: con la cuerda opaca, el próximo dibujo no los vuelve a cargar
+        gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, this._mesh.indices);
+    }
+
+    /**
      * La malla con las posiciones actuales, ya en la placa de video. Si la dejó prepare(), no la rehace.
      * @param {KnotStyle} style
      */
-    _updateMesh({ribbon, radius, scale}) {
+    _updateMesh(style) {
         if (this._isReady) {
             this._isReady = false;
             return this._mesh;
         }
-        const gl = this._gl, mesh = this._meshFor(ribbon);
+        const gl = this._gl, {ribbon, radius, scale} = style, mesh = this._meshFor(style);
         mesh.update(ribbon ? ribbon.width / 2 : radius, scale?.values);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._vertexBuffer);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh.vertices);

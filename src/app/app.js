@@ -68,7 +68,7 @@ export class App {
     constructor(document) {
         this.session = new KnotSession();
         this.camera = new OrbitCamera();
-        /** La que viaja por la cinta. */
+        /** La que viaja con la canica. */
         this.ride = new RideCamera();
         this.room = new ProjectionRoom();
         this.wallLabels = new FloatingLabels(findElement(document, ElementId.WALL_LABELS), STRINGS.wall);
@@ -164,7 +164,7 @@ export class App {
         requestAnimationFrame(this._frame);
     }
 
-    /** La cámara con que se mira: la que viaja por la cinta, o la que gira alrededor del nudo. */
+    /** La cámara con que se mira: la que viaja con la canica, o la que gira alrededor del nudo. */
     get _viewer() {
         return this.view.riding ? this.ride : this.camera;
     }
@@ -364,7 +364,7 @@ export class App {
         requestAnimationFrame(this._frame);
     }
 
-    /** Al empezar o terminar el viaje por la cinta, el puntero y el teclado pasan a mover la otra cámara. */
+    /** Al empezar o terminar el viaje, el puntero y el teclado pasan a mover la otra cámara. */
     _changeViewer() {
         const {_viewer: viewer, pointer, keyboard} = this;
         if (pointer.camera === viewer) return;
@@ -378,7 +378,7 @@ export class App {
     }
 
     /**
-     * Dibuja, si algo es distinto del último dibujo. Viajando por la cinta, siempre lo es.
+     * Dibuja, si algo es distinto del último dibujo. Durante el viaje, siempre lo es.
      * @param {number|null} travelled — de _rollMarble()
      * @param {number} seconds — desde el cuadro anterior
      * @returns {boolean} si dibujó
@@ -393,7 +393,7 @@ export class App {
             surface: surface.changes,
         })) return false;
         const colored = {...style, scale: this._colorScale()};
-        // Va sobre la cinta como está en este cuadro
+        // Va sobre la cuerda como está en este cuadro
         if (view.riding) this.ride.follow(renderer.prepare(colored), view.ribbonWidth, travelled, seconds);
         // Una hebra que atraviesa a otra no es un movimiento de Reidemeister
         if (view.walls) room.update(session.knot, camera, {...view, moves: view.moves && !session.changing});
@@ -416,7 +416,7 @@ export class App {
             seifertColors: this.theme.seifert, seifertOpacity: view.seifertOpacity,
             signColors: this.theme.signs, arrow: this.theme.arrow, background: this.theme.background,
             beads: view.beads, ribbon: this._ribbon(), travelled,
-            marble: this.theme.marble, trail: view.marbleTrail,
+            inside: this._inside(), marble: this.theme.marble, trail: view.marbleTrail,
             orientation: view.orientation, arrowSize: view.arrowSize,
             paintedArrow: this.theme.paintedArrow,
             pins: session.graspable ? [...session.pins] : [],
@@ -426,6 +426,13 @@ export class App {
             diagram: view.plainDiagrams ? this.theme.diagram : null,
             highlight: this._highlight(),
         };
+    }
+
+    /** Desde adentro de qué cuerda se mira; null si es desde afuera. */
+    _inside() {
+        const {view: {riding, ribbon, radius}, ride: {component, behind}} = this;
+        // Tan cerca, la canica taparía todo
+        return riding && !ribbon ? {component, first: behind < radius} : null;
     }
 
     /** La cinta que se dibuja en lugar de la cuerda; null si no se pidió. */

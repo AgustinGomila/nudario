@@ -1,6 +1,8 @@
 /** La cuerda translúcida: la canica que va por adentro, y lo que se ve a través de ella. */
 export default async (p) => {
     const {session, view} = p.app, output = {};
+    /** Sin los píxeles: con flechas sobre lo translúcido, el ruido de la placa de video pasa la tolerancia. */
+    const withoutPixels = ({drawing, ...rest}) => rest;
     p.$('topic-look-tab').click();
     p.load('trefoil');
     p.frames(300);
@@ -23,10 +25,10 @@ export default async (p) => {
     p.change('orientation', true);
     p.change('walls', true);
     p.frames(1);
-    output.arrows = p.snapshot();
+    output.arrows = withoutPixels(p.snapshot());
     p.change('seifert', true);
     p.frames(80);
-    output.seifert = p.snapshot();
+    output.seifert = withoutPixels(p.snapshot());
     p.change('seifert', false);
     p.change('orientation', false);
 

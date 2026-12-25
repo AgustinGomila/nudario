@@ -11,9 +11,9 @@ import {axisVector, cross} from '../core/geometry/vectors.js';
 import {farthestOrder} from './draw-order.js';
 import {floatsOf} from './vertex-layout.js';
 
-/** Puntos por lado y vértices por anillo. */
+/** Puntos por lado y vértices por anillo; más, para mirarlo desde adentro: donde dobla se ve su contorno de cerca. */
 export const SUBDIVISIONS = 3;
-const SIDES = 16;
+const SIDES = 16, INNER_SIDES = 64;
 
 /**
  * Cada vértice: posición; normal; avance 0..1 sobre la curva, componente y valor para la escala de color. En floats por
@@ -49,14 +49,17 @@ const FRONT_STRIPS = 6;
 /** Más cerca de un anillo que esto, en anillos, está sobre él: es el margen del redondeo. */
 const ON_RING = 1e-9;
 
-/** @type {Section} */
-const ROUND = Object.freeze({
-    points: Array.from({length: SIDES}, (_, s) => {
-        const angle = 2 * Math.PI * s / SIDES, at = [Math.cos(angle), Math.sin(angle)];
+/** @param {number} sides @returns {Section} */
+const round = (sides) => Object.freeze({
+    points: Array.from({length: sides}, (_, s) => {
+        const angle = 2 * Math.PI * s / sides, at = [Math.cos(angle), Math.sin(angle)];
         return {at, normal: at};
     }),
-    faces: Array.from({length: SIDES}, (_, s) => [s, (s + 1) % SIDES]),
+    faces: Array.from({length: sides}, (_, s) => [s, (s + 1) % sides]),
 });
+const ROUND = round(SIDES);
+/** La del tubo cuando se está adentro. */
+export const INNER_ROUND = round(INNER_SIDES);
 
 export class TubeMesh {
     /**
@@ -136,13 +139,13 @@ export class TubeMesh {
     /**
      * Un punto en el medio de la cuerda.
      * @param {number} component
-     * @param {number} advance — desde el primer vértice, en lados; puede ser más de una vuelta
+     * @param {number} advance — desde el primer vértice, en lados; puede ser más de una vuelta, o negativo
      * @returns {number[]} xyz
      */
     center(component, advance) {
         const {start, count} = this._knot.components[component], rings = count * SUBDIVISIONS;
         const ring = Math.floor(advance * SUBDIVISIONS), t = advance * SUBDIVISIONS - ring;
-        const [a, b] = [ring, ring + 1].map((k) => 3 * (start * SUBDIVISIONS + k % rings));
+        const [a, b] = [ring, ring + 1].map((k) => 3 * (start * SUBDIVISIONS + (k % rings + rings) % rings));
         return [0, 1, 2].map((c) => (1 - t) * this._path[a + c] + t * this._path[b + c]);
     }
 
@@ -158,6 +161,22 @@ export class TubeMesh {
         const sorted = new Uint32Array(this.indices.length);
         farthestOrder(distance).forEach((ring, k) => {
             sorted.set(this.indices.subarray(ring * size, (ring + 1) * size), k * size);
+        });
+        return sorted;
+    }
+
+    /**
+     * Los índices de una sola cuerda, del tramo más cercano al más lejano.
+     * @param {number} component
+     * @param {number[]} eye — desde dónde se mira
+     */
+    nearestFirst(component, eye) {
+        const {start, count} = this._knot.components[component], size = this.section.faces.length * FACE_INDICES;
+        const from = start * SUBDIVISIONS, rings = count * SUBDIVISIONS, sorted = new Uint32Array(rings * size);
+        const distance = Float32Array.from({length: rings}, (_, k) => (
+            eye.reduce((sum, v, c) => sum + (this._path[3 * (from + k) + c] - v) ** 2, 0)));
+        farthestOrder(distance).reverse().forEach((ring, k) => {
+            sorted.set(this.indices.subarray((from + ring) * size, (from + ring + 1) * size), k * size);
         });
         return sorted;
     }

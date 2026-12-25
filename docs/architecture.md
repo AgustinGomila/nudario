@@ -623,6 +623,8 @@ cinta es también el diámetro que respeta la relajación, así que dos tramos n
 - `render/ride-camera.js` viaja detrás de la canica; `render/camera.js` es lo que comparte con la cámara de siempre. Va
   a menos de un ancho de su cuerda, donde no llega ninguna otra hebra. Mira a un punto de más adelante y gira de a poco,
   para no sacudirse. `App` le da a la canica menos velocidad durante el viaje (`RIDE_PACE`): si no, las curvas marean.
+- Por adentro de la cuerda va por el medio, y no gira sobre sí misma: lleva su «arriba» de un cuadro al otro. La pared
+  se dibuja al final (`_drawInnerWall`), con las caras que miran hacia adentro: es una sola capa, y tiñe todo lo demás.
 - La cámara se ubica sobre la malla del mismo cuadro. Por eso `KnotRenderer.prepare` la pone al día antes de dibujar.
 - El viaje no se guarda para la próxima vez, y se termina al cargar otro nudo: lo primero es verlo entero.
 - La exportación usa los mismos `twists`: sale la cinta que se ve. Con medios giros impares, el último anillo se une con

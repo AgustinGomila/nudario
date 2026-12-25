@@ -338,7 +338,7 @@ export class ControlPanel {
         this._text(ElementId.LIVE_MARBLE, STRINGS.marble(lap % laps, laps, ribbonPlane === RibbonPlane.CROSS));
     }
 
-    /** @param {boolean} on — se está viajando por la cinta */
+    /** @param {boolean} on — se está viajando con la canica */
     showRiding(on) {
         this._element(ElementId.RIDE).checked = on;
         this._element(ElementId.RIDE_NEXT).hidden = !on || this._session.knot.components.length < 2;
@@ -468,9 +468,9 @@ export class ControlPanel {
         this._element(ElementId.ROPE_OPACITY).disabled = ribbon || beads;
         for (const id of [ElementId.RIBBON_WIDTH, ElementId.HALF_TURNS]) this._element(id).disabled = !ribbon;
         this._element(ElementId.MARBLE).disabled = !marbleShown;
-        this._element(ElementId.MARBLE_SPEED).disabled = !marbleShown || !marble;
-        for (const id of [ElementId.MARBLE_TRAIL, ElementId.RIDE]) this._element(id).disabled = !ribbon || !marble;
-        if (!ribbon || !marble) this._view.riding = false;
+        for (const id of [ElementId.MARBLE_SPEED, ElementId.RIDE]) this._element(id).disabled = !marbleShown || !marble;
+        this._element(ElementId.MARBLE_TRAIL).disabled = !ribbon || !marble;
+        if (!marbleShown || !marble) this._view.riding = false;
         this._element(ElementId.ARROW_SIZE).disabled = !orientation;
     }
 

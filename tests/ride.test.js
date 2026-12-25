@@ -6,6 +6,8 @@ import {dot} from '../src/core/geometry/vectors.js';
 import {buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
 import {RibbonMesh, RibbonPlane} from '../src/render/ribbon-mesh.js';
 import {RideCamera} from '../src/render/ride-camera.js';
+import {innerMarblePieces} from '../src/render/marble.js';
+import {TubeMesh, VERTEX_FLOATS} from '../src/render/tube-mesh.js';
 
 const WIDTH = 1.8, FRAME = 1 / 60;
 
@@ -94,4 +96,37 @@ test('acercarse la deja encima de la canica, y alejarse tiene un límite', () =>
     assert.ok(behind() < WIDTH);
     for (let k = 0; k < 50; k++) camera.zoom(1.25);
     assert.ok(behind() > 4 && behind() < 14);
+});
+
+test('por adentro de la cuerda va por el medio y no gira sobre sí misma', () => {
+    const {knot, relaxer} = boarded('figureEight', 0), mesh = new TubeMesh(knot), camera = new RideCamera();
+    let last = null;
+    for (let k = 0; k < 900; k++) {
+        relaxer.step();
+        mesh.update(0.36);
+        const travelled = 6.4 * FRAME * k;
+        camera.follow(mesh, 0, travelled, FRAME);
+        assert.ok(gap(camera.eye, mesh.center(0, travelled - camera.behind)) < 1e-9);
+        const {basis} = camera;
+        // Lo que gira alrededor de hacia dónde mira
+        if (last) assert.ok(Math.abs(dot(last.up, basis.right)) < 0.01, `cuadro ${k}`);
+        last = basis;
+    }
+});
+
+test('la pared de adentro va del tramo más cercano al más lejano, y es solo la de esa cuerda', () => {
+    const {knot} = boarded('borromean', 0), mesh = new TubeMesh(knot), size = mesh.section.faces.length * 6;
+    mesh.update(0.36);
+    const eye = mesh.center(1, 20), wall = mesh.nearestFirst(1, eye);
+    assert.equal(wall.length, mesh.indices.length * knot.components[1].count / knot.vertexCount);
+    assert.ok(wall.every((i) => mesh.vertices[i * VERTEX_FLOATS + 7] === 1), 'de la segunda');
+    const far = (k) => gap(eye, [0, 1, 2].map((c) => mesh.vertices[wall[k * size] * VERTEX_FLOATS + c]));
+    assert.ok(far(0) < 1 && far(wall.length / size - 1) > 5);
+});
+
+test('desde la canica misma, esa no se dibuja', () => {
+    const {knot} = boarded('borromean', 0), mesh = new TubeMesh(knot);
+    mesh.update(0.36);
+    const all = innerMarblePieces(mesh, 0.36, 5), others = innerMarblePieces(mesh, 0.36, 5, 1);
+    assert.equal(others.length, all.length * 2 / 3);
 });

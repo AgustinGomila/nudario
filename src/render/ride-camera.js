@@ -1,6 +1,7 @@
 /**
- * RideCamera — Cámara que viaja por la cinta detrás de la canica, como quien camina por esa cara: arriba es hacia donde
- * mira la superficie. Si la cinta tiene una sola cara, después de una vuelta está del otro lado.
+ * RideCamera — Cámara que viaja detrás de la canica. Por la cinta, como quien camina por esa cara: arriba es hacia
+ * donde mira la superficie, y si hay una sola cara, después de una vuelta está del otro lado. O por adentro de la
+ * cuerda, que es igual de todos lados: ahí no gira sobre sí misma.
  *
  * Mira hacia un punto de más adelante y gira de a poco: con la dirección justa de cada anillo se sacudiría.
  */
@@ -8,6 +9,7 @@
 import {DEGREE} from '../core/geometry/rotation.js';
 import {cross, dot, unit} from '../core/geometry/vectors.js';
 import {Camera} from './camera.js';
+import {RibbonMesh} from './ribbon-mesh.js';
 
 /** Más abierta que la que mira el nudo de lejos: de cerca, con menos no se ve hacia dónde se va. */
 const FOV = 65 * DEGREE;
@@ -15,7 +17,7 @@ const FOV = 65 * DEGREE;
 const EYE_HEIGHT = 1.6, TARGET_HEIGHT = 0.6;
 /** De la canica al punto al que mira, en lados. */
 const AHEAD = 5;
-/** Hasta dónde se puede quedar detrás de la canica, y dónde empieza, en lados. Con 0 va encima de ella. */
+/** Lo más atrás de la canica que puede ir, y dónde empieza, en lados. Con 0 va encima de ella, o en su lugar. */
 const MAX_BEHIND = 12, START_BEHIND = 4;
 /** Lo mínimo que se aleja al salir de encima de la canica, en lados. */
 const FIRST_STEP = 0.5;
@@ -67,7 +69,8 @@ export class RideCamera extends Camera {
     /** Vuelve a mirar hacia adelante, desde la distancia inicial. */
     recenter() {
         this._yaw = this._pitch = 0;
-        this._behind = START_BEHIND;
+        /** Lo que va detrás de la canica, en lados. */
+        this.behind = START_BEHIND;
     }
 
     /** Olvida hacia dónde iba: en el próximo cuadro se orienta de una vez. */
@@ -91,8 +94,8 @@ export class RideCamera extends Camera {
      * @param {number} factor — de la distancia: menos de 1 acerca
      */
     zoom(factor) {
-        const behind = Math.max(FIRST_STEP, this._behind) * factor;
-        this._behind = behind < FIRST_STEP ? 0 : Math.min(MAX_BEHIND, behind);
+        const behind = Math.max(FIRST_STEP, this.behind) * factor;
+        this.behind = behind < FIRST_STEP ? 0 : Math.min(MAX_BEHIND, behind);
     }
 
     /**
@@ -106,16 +109,19 @@ export class RideCamera extends Camera {
 
     /**
      * Se pone donde le toca.
-     * @param {import('./ribbon-mesh.js').RibbonMesh} mesh — ya actualizada
-     * @param {number} width — de la cinta, en lados
+     * @param {import('./ribbon-mesh.js').RibbonMesh|import('./tube-mesh.js').TubeMesh} mesh — ya actualizada
+     * @param {number} width — de la cinta, en lados; por adentro de la cuerda no se usa
      * @param {number} travelled — lo que rodó la canica, en lados
      * @param {number} seconds — desde el cuadro anterior
      */
     follow(mesh, width, travelled, seconds) {
-        const {component} = this, half = width / 2, at = travelled - this._behind;
-        const point = (advance, height) => mesh.on(component, advance, mesh.track, 0, height * half);
+        const {component} = this, half = width / 2, at = travelled - this.behind, before = this._heading;
+        // Adentro de la cuerda, arriba sigue siendo lo que era
+        const point = mesh instanceof RibbonMesh
+            ? (advance, height) => mesh.on(component, advance, mesh.track, 0, height * half)
+            : (advance) => [...mesh.center(component, advance), ...before.up];
         const eye = point(at, EYE_HEIGHT), target = point(travelled + AHEAD, TARGET_HEIGHT);
-        const turn = this._fresh ? 1 : 1 - Math.exp(-seconds / TURN_TIME), before = this._heading;
+        const turn = this._fresh ? 1 : 1 - Math.exp(-seconds / TURN_TIME);
         const toward = (from, to) => from.map((v, c) => v + turn * (to[c] - v));
         this.eye = eye.slice(0, 3);
         const forward = toward(before.forward, unit(target.slice(0, 3).map((v, c) => v - this.eye[c])));
