@@ -31,6 +31,7 @@ import {conway} from './tangles.js';
  * @property {(() => ReturnType<typeof codedTopology>)|null} crossingList — sus cruces sin armar la curva, o null
  * @property {boolean} round — la curva ya sale redondeada: no hace falta relajarla para dibujarla
  * @property {boolean} chiral — se sabe que no es igual a su espejo, aunque su polinomio de Jones no lo muestre
+ * @property {number} [pieces] — en cuántas partes se separa sin cortar nada; si falta, en una
  */
 
 /** Vértices de base, y por cada cruce. */

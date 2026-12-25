@@ -12,6 +12,7 @@ import {identify, table} from '../src/core/knots/identify.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {conway} from '../src/core/knots/tangles.js';
 import {TORUS_KNOTS} from '../src/core/knots/torus-knots.js';
+import {UNLINKS} from '../src/core/knots/unlinks.js';
 import {alexanderPolynomial, normalize} from '../src/core/topology/alexander.js';
 import {findCrossings, simplestView} from '../src/core/topology/crossings.js';
 import {invariantsOf} from '../src/core/topology/invariants.js';
@@ -175,7 +176,9 @@ function bridgesUpTo({components, crossings}, most) {
 }
 
 test('cada tórico tiene los cruces y las cuerdas que dice, y es el que figura en las tablas', () => {
-    assert.equal(TORUS_KNOTS.length, 28);
+    // Todos los de hasta 60 cruces: por p, de q = p hasta 60 / (p − 1)
+    assert.deepEqual(Object.values(Object.groupBy(TORUS_KNOTS, (e) => e.torus[0])).map(({length}) => length),
+        [59, 28, 17, 11, 7, 4, 1]);
     const keyOf = ({linking, jones: {coefficients}}) => [linking.map(Math.abs),
         [coefficients.join(), coefficients.toReversed().join()].sort()[0]].join('|');
     for (const entry of TORUS_KNOTS) {
@@ -189,6 +192,29 @@ test('cada tórico tiene los cruces y las cuerdas que dice, y es el que figura e
         const same = items.find((item) => item.entry.crossings === entry.crossings
             && item.entry.components === components && keyOf(item.invariants) === keyOf(invariants));
         assert.equal(entry.same, same?.entry.symbol ?? null, symbol);
+    }
+});
+
+test('los círculos sueltos no se cruzan, y tienen los invariantes que les tocan', () => {
+    assert.deepEqual(UNLINKS.map(({symbol}) => symbol), ['0²₁', '0³₁', '0⁴₁', '0⁵₁']);
+    const session = new KnotSession();
+    for (const entry of UNLINKS) {
+        const {components, symbol} = entry, knot = buildKnot(entry), invariants = invariantsOf(knot, entry);
+        assert.equal(knot.components.length, components, symbol);
+        assert.equal(findCrossings(knot, FRONT).length, 0, symbol);
+        // Jones: (−s − 1/s) por cada círculo después del primero. Con tres colores, cada uno va del que quiera
+        const {coefficients} = invariants.jones;
+        assert.equal(Math.abs(coefficients.reduce((sum, c) => sum + c, 0)), 2 ** (components - 1), symbol);
+        assert.equal(invariants.colorings, 3 ** components, symbol);
+        assert.ok(invariants.alternating && invariants.mirrored && invariants.genus === 0, symbol);
+        assert.ok(invariants.alexander.length === 0 && invariants.determinant === 0, symbol);
+        const [{unlinked}, ...others] = identify(components, []);
+        assert.ok(!unlinked && others.length === components - 1, symbol);
+        session.load(entry.id);
+        session.advance(300, Infinity, () => 0);
+        assert.ok(session.measure().intact && session.knot.positions.every(Number.isFinite), symbol);
+        assert.equal(findCrossings(session.knot, FRONT).length, 0, symbol);
+        assert.ok(knotText(entry).name.includes(symbol) && knotText(entry).note.includes(components), symbol);
     }
 });
 
@@ -236,13 +262,13 @@ test('los filtros del catálogo', () => {
     const count = (kind, chosen) => filtered(ENTRIES_OF[kind].map((entry) => new Item(entry)),
         new Map(Object.entries(chosen))).length;
     assert.equal(count(Kind.KNOTS, {}), 292);
-    assert.equal(count(Kind.LINKS, {}), 130);
+    assert.equal(count(Kind.LINKS, {}), 134);
     for (const [value, expected] of [[Primality.PRIME, 249], [Primality.COMPOSITE, 42], [Primality.NEITHER, 1]]) {
         assert.equal(count(Kind.KNOTS, {[Filter.PRIME]: value}), expected);
     }
-    for (const kind of [Kind.LINKS, Kind.TORI]) {
-        assert.equal(count(kind, {[Filter.PRIME]: Primality.PRIME}), ENTRIES_OF[kind].length);
-    }
+    assert.equal(count(Kind.LINKS, {[Filter.PRIME]: Primality.PRIME}), 130);
+    assert.equal(count(Kind.LINKS, {[Filter.PRIME]: Primality.NEITHER}), UNLINKS.length);
+    assert.equal(count(Kind.TORI, {[Filter.PRIME]: Primality.PRIME}), TORUS_KNOTS.length);
     assert.equal(count(Kind.KNOTS, {[Filter.CROSSINGS]: 10, [Filter.PRIME]: Primality.PRIME}), 165);
     assert.equal(count(Kind.KNOTS, {[Filter.CROSSINGS]: 10, [Filter.ALTERNATING]: 1}), 42);
     assert.equal(count(Kind.KNOTS, {[Filter.CROSSINGS]: 9, [Filter.ALTERNATING]: 1}), 8);
@@ -252,7 +278,8 @@ test('los filtros del catálogo', () => {
     // Se colorean los que tienen determinante múltiplo de 3
     const multiples = Object.values(DETERMINANTS).flat().filter((d) => d % 3 === 0).length;
     assert.equal(count(Kind.KNOTS, {[Filter.TRICOLOR]: 0, [Filter.PRIME]: Primality.PRIME}), multiples);
-    assert.equal(count(Kind.TORI, {[Filter.BRIDGES]: 5, [Filter.COMPONENTS]: 1}), 1);
+    // T(5, q) con q de 6 a 14, sin el 10
+    assert.equal(count(Kind.TORI, {[Filter.BRIDGES]: 5, [Filter.COMPONENTS]: 1}), 8);
 });
 
 test('en la figura de alternancia, solo el 8₁₉ repite', () => {

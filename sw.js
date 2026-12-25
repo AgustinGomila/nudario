@@ -76,6 +76,7 @@ const FILES = [
     'src/core/knots/redraw.js',
     'src/core/knots/tangles.js',
     'src/core/knots/torus-knots.js',
+    'src/core/knots/unlinks.js',
     'src/core/rope/contacts.js',
     'src/core/rope/practical-knots.js',
     'src/core/rope/rope.js',

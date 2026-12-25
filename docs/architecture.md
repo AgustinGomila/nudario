@@ -107,8 +107,9 @@ arriba. Se arma en dos partes, y ninguna corta la cuerda:
   se traba, parte una línea en dos y mezcla. El azar tiene semilla: el mismo nudo da siempre la misma.
 
 La menor cantidad posible es el índice de arcos. En `tests/arc-presentation.test.js` se llega a él en todos los
-alternantes (cruces + 2) y tóricos (*p* + *q*) del catálogo, pero en general no se sabe si es la menor, y la página no
-lo afirma. `KnotSession` la calcula al cargar el nudo, unos 10 ms: relajarlo no lo cambia. Mientras se desata en 4D no
+alternantes (cruces + 2) y tóricos (*p* + *q*) de hasta 24 cruces del catálogo. En los tóricos más grandes puede quedar
+hasta un 12 % por arriba, y en general no se sabe si es la menor: la página no lo afirma. `KnotSession` la calcula al
+cargar el nudo, unos 10 ms, y hasta 80 en un tórico de 60 cruces: relajarlo no lo cambia. Mientras se desata en 4D no
 se muestra, porque lo que se ve ya es otro.
 
 ## Movimientos de Reidemeister
@@ -362,7 +363,8 @@ En la página se llama «Catálogo». El archivo, la dirección y el código con
 `core/knots/catalog.js` es otra cosa, los del panel.
 
 Tiene tres categorías: los nudos de hasta diez cruces, primos y compuestos (`composite-knots.js`), los enlaces primos de
-hasta nueve, y los tóricos (`torus-knots.js`). `core/knots/encyclopedia.js` no guarda datos calculados: solo la notación
+hasta nueve, más los círculos sueltos con que empiezan sus tablas (`unlinks.js`), y los tóricos de hasta sesenta cruces
+(`torus-knots.js`). `core/knots/encyclopedia.js` no guarda datos calculados: solo la notación
 de Conway de cada nudo o enlace, o el código de su diagrama, en el orden de las tablas de Rolfsen. Todo lo demás sale de
 ahí.
 
@@ -378,6 +380,8 @@ ahí.
   con los determinantes, los géneros y las cantidades publicadas.
 - Siete son quirales aunque su polinomio de Jones sea simétrico: van en `CHIRAL`. Al sumar otros hay que revisar los que
   den «iguales a su espejo», porque el polinomio solo no lo demuestra.
+- El toro de los tóricos es más fino cuantas más vueltas dan: con uno solo para todos, las vueltas vecinas de T(2, 60)
+  quedaban a medio lado, y el diagrama tenía 106 cruces.
 - La página calcula cuando hace falta: los invariantes, al filtrar o agrupar por ellos, y los dibujos, de a poco,
   primero los que se ven. Los que no tienen código se relajan antes, con la misma relajación que la app.
 - `findEntry` (`core/knots/entries.js`) busca en los del panel, en el catálogo, y si no, lee el id como un dibujo o una
@@ -646,7 +650,8 @@ Las pruebas recorren el catálogo: comprueban el polinomio, la relajación, los 
 - La repulsión compara todos los pares de vértices: el costo crece con el cuadrado del largo. Alcanza para los 100 a
   200 vértices del catálogo (0,2 ms por paso en una computadora de escritorio). Desde 400 vértices, como en un dibujo de
   muchos cruces o una trama céltica grande, las partes lejanas se calculan de a cuatro vértices: la fuerza se aparta
-  entre 1 y 4 %. La trama más grande que deja armar el editor tiene 612 vértices, y un paso le lleva 0,9 ms. Si no
+  entre 1 y 4 %. La trama más grande que deja armar el editor tiene 612 vértices, y un paso le lleva 0,9 ms; un
+  tórico de 60 cruces, 920, y de 1 a 4 ms. Si no
   alcanza el tiempo, se dan menos pasos por cuadro.
 - Los apoyos se buscan en una lista de lados cercanos, que se rehace cuando algún vértice se movió un cuarto de lado
   (`Relaxer._listPairs`). Da exactamente lo mismo que mirar todos los pares.

@@ -10,6 +10,7 @@ import {buildKnot} from '../core/knots/catalog.js';
 import {COMPOSITE_KNOTS} from '../core/knots/composite-knots.js';
 import {ENCYCLOPEDIA} from '../core/knots/encyclopedia.js';
 import {TORUS_KNOTS} from '../core/knots/torus-knots.js';
+import {UNLINKS} from '../core/knots/unlinks.js';
 import {COLORS} from '../core/topology/coloring.js';
 import {invariantsOf} from '../core/topology/invariants.js';
 import {drawThumbnail} from '../render/thumbnail.js';
@@ -23,6 +24,8 @@ const TEXT = STRINGS.encyclopedia;
 const CARD_SIZE = 144, DETAIL_SIZE = 560;
 /** Grosor de la cuerda, respecto del dibujo: más fina que en el panel, porque hay más cruces. */
 const LINE = 0.042;
+/** Lo mismo por la cantidad de vueltas de un tórico, que con muchas la necesita más fina para que no se junten. */
+const LINE_TIMES_TURNS = 1;
 /** Pasos de relajación antes de dibujarlos: redondean el diagrama sin agregarle cruces. */
 export const DRAWN_STEPS = 220;
 /** Tiempo por cuadro para dibujar fichas: la página tiene que responder mientras tanto. */
@@ -71,7 +74,7 @@ const LISTED = Object.freeze([Filter.CROSSINGS, Filter.COMPONENTS, Filter.PRIME,
 /** Por Kind: lo que hay en cada categoría. @type {Readonly<Record<string, readonly Entry[]>>} */
 export const ENTRIES_OF = Object.freeze({
     [Kind.KNOTS]: [...ENCYCLOPEDIA.filter(({components}) => components === 1), ...COMPOSITE_KNOTS],
-    [Kind.LINKS]: ENCYCLOPEDIA.filter(({components}) => components > 1),
+    [Kind.LINKS]: [...UNLINKS, ...ENCYCLOPEDIA.filter(({components}) => components > 1)],
     [Kind.TORI]: TORUS_KNOTS,
 });
 
@@ -86,6 +89,12 @@ export class Item {
         this.card = null;
         /** @type {HTMLCanvasElement|null} */
         this.canvas = null;
+    }
+
+    /** Grosor de la cuerda en su dibujo. */
+    get line() {
+        const {torus} = this.entry;
+        return torus ? Math.min(LINE, LINE_TIMES_TURNS / torus[1]) : LINE;
     }
 
     get knot() {
@@ -208,10 +217,11 @@ export class EncyclopediaPage {
     /** @param {Item} item */
     _paint(item) {
         if (!item.ready) return;
-        drawThumbnail(item.canvas, item.knot, this._strands, {line: LINE});
+        const {line} = item;
+        drawThumbnail(item.canvas, item.knot, this._strands, {line});
         if (item === this._open) {
             const canvas = findElement(this._document, EncyclopediaId.DETAIL_DRAWING);
-            drawThumbnail(canvas, item.knot, this._strands, {line: LINE});
+            drawThumbnail(canvas, item.knot, this._strands, {line});
         }
     }
 

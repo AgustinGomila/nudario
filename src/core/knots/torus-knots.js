@@ -9,8 +9,13 @@
 import {BASE_VERTICES, VERTICES_PER_CROSSING} from './encyclopedia.js';
 import {gcd, torus} from './generators.js';
 
-/** Hasta dónde se listan: vueltas por el tubo, y cruces. Más cuerda no se relaja a buen ritmo. */
-const MOST_TURNS = 12, MOST_CROSSINGS = 24;
+/** Hasta cuántos cruces se listan. Más cuerda no se relaja a buen ritmo. */
+const MOST_CROSSINGS = 60;
+/**
+ * Radio del tubo del toro, que con muchas vueltas es más fino: las vecinas quedan separadas y el diagrama no tiene
+ * cruces de más. El otro radio es 2 (generators.js).
+ */
+const TUBE = 0.9, TUBE_TIMES_TURNS = 14;
 /** Los que también están en las tablas de nudos y enlaces, por su símbolo en ellas. */
 const SAME = Object.freeze({
     '2-2': '2²₁', '2-3': '3₁', '2-4': '4²₁', '2-5': '5₁', '2-6': '6²₁', '2-7': '7₁', '2-8': '8²₁', '2-9': '9₁',
@@ -24,9 +29,8 @@ const SAME = Object.freeze({
  */
 
 /** @type {readonly TorusEntry[]} — por p y por q */
-export const TORUS_KNOTS = Object.freeze(Array.from({length: MOST_TURNS - 1}, (_, k) => k + 2).flatMap((p) => (
-    Array.from({length: MOST_TURNS - p + 1}, (_, k) => p + k)
-        .filter((q) => q * (p - 1) <= MOST_CROSSINGS).map((q) => createEntry(p, q)))));
+export const TORUS_KNOTS = Object.freeze(Array.from({length: MOST_CROSSINGS}, (_, k) => k + 2).flatMap((p) => (
+    Array.from({length: Math.max(0, Math.floor(MOST_CROSSINGS / (p - 1)) - p + 1)}, (_, k) => createEntry(p, p + k)))));
 
 /**
  * @param {number} p — la menor
@@ -34,10 +38,23 @@ export const TORUS_KNOTS = Object.freeze(Array.from({length: MOST_TURNS - 1}, (_
  * @returns {TorusEntry}
  */
 function createEntry(p, q) {
-    const crossings = q * (p - 1);
+    const crossings = q * (p - 1), minor = Math.min(TUBE, TUBE_TIMES_TURNS / q);
     return Object.freeze({
-        id: `torus-${p}-${q}`, symbol: `T(${p}, ${q})`, notation: '', crossings, components: gcd(p, q), order: q,
-        primes: 1, bridges: p, vertices: BASE_VERTICES + VERTICES_PER_CROSSING * crossings, curves: () => torus(p, q),
-        crossingList: null, round: true, chiral: false, known: null, torus: [p, q], same: SAME[`${p}-${q}`] ?? null,
+        id: `torus-${p}-${q}`,
+        symbol: `T(${p}, ${q})`,
+        notation: '',
+        crossings,
+        components: gcd(p, q),
+        order: q,
+        primes: 1,
+        bridges: p,
+        vertices: BASE_VERTICES + VERTICES_PER_CROSSING * crossings,
+        curves: () => torus(p, q, {minor}),
+        crossingList: null,
+        round: true,
+        chiral: false,
+        known: null,
+        torus: [p, q],
+        same: SAME[`${p}-${q}`] ?? null,
     });
 }

@@ -677,13 +677,14 @@ export const SPANISH = Object.freeze({
     /** Nombre y nota en la app de uno que está solo en el catálogo. */
     unnamed: ({symbol, components, crossings, torus}) => ({
         name: `${components > 1 ? 'Enlace' : 'Nudo'} ${torus ? 'tórico ' : ''}${symbol}`,
-        note: `Del catálogo: ${plural(crossings, 'cruce', 'cruces')} como mínimo.`,
+        note: crossings === 0 && components > 1 ? `Del catálogo: ${components} círculos sueltos, sin ningún cruce.`
+            : `Del catálogo: ${plural(crossings, 'cruce', 'cruces')} como mínimo.`,
     }),
     encyclopedia: Object.freeze({
         error: 'No se pudo armar el catálogo: hace falta un navegador más nuevo.',
         /** Debajo del símbolo, en la ficha. */
-        shortName: ({id, known, crossings, same}) => (SPANISH.knots[known ?? id]?.name ?? (crossings === 0 ? 'Círculo'
-            : same ? `= ${same}` : '')),
+        shortName: ({id, known, crossings, components, same}) => (SPANISH.knots[known ?? id]?.name
+            ?? (crossings === 0 ? (components > 1 ? 'Círculos sueltos' : 'Círculo') : same ? `= ${same}` : '')),
         title: (entry) => [entry.symbol, SPANISH.encyclopedia.shortName(entry)].filter(Boolean)
             .join(entry.same ? ' ' : ' · '),
         shown: (shown, all) => (shown === all ? `Están los ${all}.` : shown === 0
@@ -727,7 +728,7 @@ export const SPANISH = Object.freeze({
                 + 'recorre.',
             prime: 'Un nudo es primo si no se obtiene atando otros dos, uno a continuación del otro. Si se obtiene '
                 + 'así, es compuesto: el símbolo dice de qué primos, y un asterisco, que va la imagen en el espejo. El '
-                + 'círculo no es ni uno ni otro, como el 1 entre los números.',
+                + 'círculo no es ni uno ni otro, como el 1 entre los números. Tampoco lo son varios círculos sueltos.',
         }),
         groups: Object.freeze({
             crossings: (n) => plural(n, 'cruce', 'cruces'),

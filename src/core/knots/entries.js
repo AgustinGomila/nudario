@@ -14,6 +14,7 @@ import {drawingId, liftDrawing, readDrawing, topologyOf} from './drawing.js';
 import {BASE_VERTICES, ENCYCLOPEDIA, VERTICES_PER_CROSSING} from './encyclopedia.js';
 import {identify} from './identify.js';
 import {TORUS_KNOTS} from './torus-knots.js';
+import {UNLINKS} from './unlinks.js';
 
 /**
  * @typedef {Object} DrawnEntry
@@ -55,7 +56,8 @@ let lastDrawn = null;
  *   |import('./torus-knots.js').TorusEntry|DrawnEntry|null}
  */
 export function findEntry(id) {
-    const known = [CATALOG, ENCYCLOPEDIA, COMPOSITE_KNOTS, TORUS_KNOTS].flat().find((entry) => entry.id === id);
+    const lists = [CATALOG, ENCYCLOPEDIA, COMPOSITE_KNOTS, TORUS_KNOTS, UNLINKS];
+    const known = lists.flat().find((entry) => entry.id === id);
     if (known) return known;
     if (lastDrawn?.id === id) return lastDrawn;
     const pattern = readCeltic(id), braid = readBraid(id), drawing = readDrawing(id);

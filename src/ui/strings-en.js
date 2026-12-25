@@ -602,12 +602,13 @@ export const ENGLISH = Object.freeze({
     unnamed: ({symbol, components, crossings, torus}) => ({
         name: torus ? `Torus ${components > 1 ? 'link' : 'knot'} ${symbol}`
             : `${components > 1 ? 'Link' : 'Knot'} ${symbol}`,
-        note: `From the catalog: at least ${plural(crossings, 'crossing', 'crossings')}.`,
+        note: crossings === 0 && components > 1 ? `From the catalog: ${components} separate circles, with no crossings.`
+            : `From the catalog: at least ${plural(crossings, 'crossing', 'crossings')}.`,
     }),
     encyclopedia: Object.freeze({
         error: 'The catalog could not be built: a newer browser is required.',
-        shortName: ({id, known, crossings, same}) => (ENGLISH.knots[known ?? id]?.name ?? (crossings === 0 ? 'Circle'
-            : same ? `= ${same}` : '')),
+        shortName: ({id, known, crossings, components, same}) => (ENGLISH.knots[known ?? id]?.name
+            ?? (crossings === 0 ? (components > 1 ? 'Separate circles' : 'Circle') : same ? `= ${same}` : '')),
         title: (entry) => [entry.symbol, ENGLISH.encyclopedia.shortName(entry)].filter(Boolean)
             .join(entry.same ? ' ' : ' · '),
         shown: (shown, all) => (shown === all ? `All ${all} are shown.` : shown === 0
@@ -648,7 +649,7 @@ export const ENGLISH = Object.freeze({
                 + 'which it is traversed.',
             prime: 'A knot is prime if it cannot be obtained by tying two others one after the other. If it can, it '
                 + 'is composite: the symbol says of which primes, and an asterisk, that the mirror image is used. The '
-                + 'circle is neither, like 1 among numbers.',
+                + 'circle is neither, like 1 among numbers. Nor are several separate circles.',
         }),
         groups: Object.freeze({
             crossings: (n) => plural(n, 'crossing', 'crossings'),

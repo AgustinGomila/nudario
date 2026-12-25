@@ -1,6 +1,6 @@
 /** invariants.js — Los invariantes de un nudo, juntos, para clasificarlo. */
 
-import {alexanderPolynomial, knotDeterminant} from './alexander.js';
+import {alexanderOf, knotDeterminant} from './alexander.js';
 import {threeColorings} from './coloring.js';
 import {linkingNumbers, simplestView} from './crossings.js';
 import {jonesPolynomial} from './jones.js';
@@ -23,19 +23,22 @@ import {genusBound} from './seifert-surface.js';
  * @param {Object} known — lo que no se calcula
  * @param {number} known.crossings — la menor cantidad de cruces posible
  * @param {boolean} [known.chiral] — se sabe que no es igual a su espejo, aunque su polinomio de Jones lo permita
+ * @param {number} [known.pieces] — en cuántas partes se separa sin cortar nada
  * @returns {Invariants}
  */
-export function invariantsOf(knot, {crossings: crossingNumber, chiral = false}) {
-    const {crossings} = simplestView(knot), alexander = alexanderPolynomial(knot);
-    const jones = jonesPolynomial(knot, crossings);
-    const linking = linkingNumbers(crossings, knot.components.length), {coefficients} = jones;
+export function invariantsOf(knot, {crossings: crossingNumber, chiral = false, pieces = 1}) {
+    const {crossings} = simplestView(knot), alexander = alexanderOf(knot, crossings), count = knot.components.length;
+    const jones = jonesPolynomial(knot, crossings), linking = linkingNumbers(crossings, count), {coefficients} = jones;
     return {
-        alexander, jones, determinant: knotDeterminant(alexander), genus: genusBound(alexander, knot.components.length),
+        alexander, jones, determinant: knotDeterminant(alexander),
+        // Círculos sueltos: el polinomio es 0 y no dice nada, pero los une una esfera con un agujero por cada uno
+        genus: pieces > 1 && pieces === count ? 0 : genusBound(alexander, count),
         colorings: threeColorings(knot, crossings).length, linking,
         // Kauffman, Murasugi y Thistlethwaite: en uno primo, la extensión del de Jones llega a los cruces solo si es
-        // alternante. En una suma se suman las extensiones, y los cruces de los del catálogo: también sirve
-        alternating: coefficients.length - 1 === crossingNumber,
-        mirrored: !chiral && isMirrorSymmetric(jones, linking, knot.components.length),
+        // alternante. En una suma se suman las extensiones, y los cruces de los del catálogo: también sirve. Cada parte
+        // suelta la agranda en uno
+        alternating: coefficients.length - pieces === crossingNumber,
+        mirrored: !chiral && isMirrorSymmetric(jones, linking, count),
     };
 }
 
