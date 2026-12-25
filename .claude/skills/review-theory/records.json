@@ -1010,6 +1010,19 @@
     ]
   },
   {
+    "section": "changing",
+    "opening": "También se puede abrir un",
+    "hash": "2f746cf44884",
+    "reviewed": "2026-12-25",
+    "support": [
+      "https://en.wikipedia.org/wiki/Bracket_polynomial",
+      "src/core/topology/crossing-join.js",
+      "tests/crossing-join.test.js: se va solo ese cruce, y se parte una cuerda, se juntan dos o queda la misma",
+      "tests/crossing-join.test.js: del trébol visto con tres cruces quedan el enlace de Hopf o el círculo",
+      "razón: al recorrerla al revés se invierten a la vez de dónde viene y cuál es su izquierda, y las puntas unidas son las mismas"
+    ]
+  },
+  {
     "section": "classifying",
     "opening": "Las tablas ordenan los nudos",
     "hash": "f636c7b05468",
@@ -1532,11 +1545,13 @@
   {
     "section": "texts",
     "opening": "Un nudo es primo si",
-    "hash": "53b7f48d4a99",
-    "reviewed": "2026-12-23",
+    "hash": "c53f7119fb57",
+    "reviewed": "2026-12-25",
     "support": [
       "https://en.wikipedia.org/wiki/Prime_knot",
-      "src/core/knots/composite-knots.js"
+      "src/core/knots/composite-knots.js",
+      "src/core/knots/unlinks.js",
+      "razón: unos círculos sueltos se pueden separar, y un enlace primo se define como no separable y distinto del círculo"
     ]
   }
 ]

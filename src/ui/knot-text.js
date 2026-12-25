@@ -25,9 +25,9 @@ export function knotText(entry) {
  * El nombre del nudo o el enlace que quedó, si se sabe, y de cuál salió.
  * @param {import('../core/knots/entries.js').ChangedEntry} entry
  */
-function changedText({identity, changes: {from, count, removed}}) {
+function changedText({identity, changes}) {
     const [{components, entries, certain}] = identity, {changed} = STRINGS;
-    const note = changed.note(knotText(from).name, count, removed);
+    const note = changed.note(knotText(changes.from).name, changes);
     const total = identity.reduce((sum, piece) => sum + piece.components, 0);
     if (total > 1 && identity.every((piece) => piece.certain && piece.entries[0]?.crossings === 0)) {
         return {name: changed.loose, note: `${note} ${changed.circles(total)}`};

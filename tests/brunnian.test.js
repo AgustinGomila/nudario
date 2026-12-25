@@ -45,7 +45,7 @@ for (const id of BRUNNIAN) {
         test(`${id}: sin la cuerda ${rope + 1}, las demás se separan solas`, () => {
             const session = settled(id), {entry} = session;
             assert.ok(session.removeRope(rope));
-            assert.deepEqual(session.entry.changes, {from: entry, count: 0, removed: 1});
+            assert.deepEqual(session.entry.changes, {from: entry, count: 0, joined: 0, removed: 1});
             assert.deepEqual(session.ropes, Array.from({length}, (_, c) => c).filter((c) => c !== rope));
             assert.equal(session.phase, Phase.LOOSENING);
             while (session.phase === Phase.LOOSENING && session.steps < MOST_STEPS) {

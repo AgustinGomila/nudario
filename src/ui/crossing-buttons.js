@@ -23,14 +23,17 @@ export class CrossingButtons {
         this._items = [];
     }
 
-    /** @param {CrossingPlace[]} places — uno por botón; los que sobran se esconden */
-    show(places) {
+    /**
+     * @param {CrossingPlace[]} places — uno por botón; los que sobran se esconden
+     * @param {string} action — CrossingAction: lo que hacen
+     */
+    show(places, action) {
         while (this._items.length < places.length) this._add();
         this._items.forEach((item, i) => {
             item.place = places[i] ?? null;
             item.button.hidden = !item.place;
             if (!item.place) return;
-            const {x, y, wall} = item.place, label = STRINGS.changed.button(wall);
+            const {x, y, wall} = item.place, label = STRINGS.changed.button[action](wall);
             item.button.style.setProperty(PlaceProperty.X, `${50 * (x + 1)}%`);
             item.button.style.setProperty(PlaceProperty.Y, `${50 * (1 - y)}%`);
             if (item.button.ariaLabel !== label) item.button.ariaLabel = label;

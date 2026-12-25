@@ -87,6 +87,7 @@ const FILES = [
     'src/core/topology/arc-presentation.js',
     'src/core/topology/coloring.js',
     'src/core/topology/crossing-change.js',
+    'src/core/topology/crossing-join.js',
     'src/core/topology/crossings.js',
     'src/core/topology/diagram.js',
     'src/core/topology/grid-drawing.js',

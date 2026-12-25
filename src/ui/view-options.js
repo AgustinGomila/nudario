@@ -1,9 +1,16 @@
 /** view-options.js — Lo que se elige en el panel sobre cómo se ve el nudo y cómo se mueve. */
 
 import {DEFAULT_INERTIA} from '../core/dynamics/relaxer.js';
+import {Turn} from '../core/topology/crossing-join.js';
 import {Axis} from '../render/projection-room.js';
 import {RibbonPlane} from '../render/ribbon-mesh.js';
 import {LiveFold} from './live-panel.js';
+
+/**
+ * Qué se hace en un cruce: pasar por abajo la hebra de arriba, o unirla con la otra doblando hacia un lado.
+ * @enum {string}
+ */
+export const CrossingAction = Object.freeze({PASS: 'pass', LEFT: Turn.LEFT, RIGHT: Turn.RIGHT});
 
 /**
  * @typedef {Object} ViewOptions
@@ -14,6 +21,7 @@ import {LiveFold} from './live-panel.js';
  * @property {boolean} colorArcs — diagramas con tres colores
  * @property {boolean} signs — signos de los cruces
  * @property {boolean} changeCrossings — botones en los cruces de las paredes, para cambiarlos
+ * @property {string} crossingAction — CrossingAction: qué hacen
  * @property {boolean} seifert — superficie de Seifert
  * @property {number} seifertOpacity — 0..1
  * @property {boolean} colorAlong — color a lo largo de la cuerda
@@ -61,6 +69,7 @@ export const DEFAULT_VIEW = Object.freeze({
     colorArcs: false,
     signs: false,
     changeCrossings: false,
+    crossingAction: CrossingAction.PASS,
     seifert: false,
     seifertOpacity: 0.55,
     colorAlong: false,

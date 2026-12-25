@@ -49,6 +49,7 @@ completa y funciona sin conexión.
 - Tres paredes detrás del nudo, una por eje, con el diagrama plano que se ve desde cada una y su cantidad de cruces.
   Se elige la opacidad de las paredes, y si los diagramas van de un solo color.
 - Cambiar cruces en las paredes: la hebra atraviesa a la otra, y la app dice qué nudo queda.
+- Abrir cruces: las dos hebras se cortan y se unen entre sí, doblando a la izquierda o a la derecha.
 - Fijar puntos: la cuerda queda clavada donde se la suelta, para abrir un nudo de a poco.
 - Gravedad: el nudo cae al piso y se aplasta, o cuelga de los puntos fijos.
 - Quitar una cuerda de un enlace, y ver si las demás se sueltan, como en los anillos borromeos.

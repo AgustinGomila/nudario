@@ -27,10 +27,12 @@ export const LEVELS = Object.freeze([
 
 /**
  * START: sin ningún cambio. KNOTTED: con cambios, y anudado todavía. MINIMUM y MORE: ya es el círculo, con los cambios
- * justos o con más.
+ * justos o con más. JOINED: se unieron hebras, y eso no es desanudar.
  * @enum {string}
  */
-export const Progress = Object.freeze({START: 'start', KNOTTED: 'knotted', MINIMUM: 'minimum', MORE: 'more'});
+export const Progress = Object.freeze({
+    START: 'start', KNOTTED: 'knotted', MINIMUM: 'minimum', MORE: 'more', JOINED: 'joined',
+});
 
 /**
  * Con qué nudo empezó, y cuántos cruces se le cambiaron.
@@ -46,6 +48,7 @@ export const originOf = ({id, changes}) => ({id: changes?.from.id ?? id, count: 
  */
 export function progressOf({minimum}, entry) {
     const {count} = originOf(entry);
+    if (entry.changes?.joined) return Progress.JOINED;
     if (count === 0) return Progress.START;
     const [{certain, entries}] = entry.identity;
     if (!certain || entries[0]?.crossings !== 0) return Progress.KNOTTED;

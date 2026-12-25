@@ -80,6 +80,7 @@
     <link href="src/core/topology/arc-presentation.js" rel="modulepreload">
     <link href="src/core/topology/coloring.js" rel="modulepreload">
     <link href="src/core/topology/crossing-change.js" rel="modulepreload">
+    <link href="src/core/topology/crossing-join.js" rel="modulepreload">
     <link href="src/core/topology/crossings.js" rel="modulepreload">
     <link href="src/core/topology/diagram.js" rel="modulepreload">
     <link href="src/core/topology/grid-drawing.js" rel="modulepreload">
@@ -595,14 +596,45 @@
                 <div class="option">
                     <label class="check"><input id="change-crossings" type="checkbox">
                         <span>Cambiar cruces</span></label>
-                    <p class="hint">Tocá un cruce en una pared: la hebra de arriba pasa abajo, y el nudo puede ser
-                        otro.</p>
+                    <p class="hint">Tocá un cruce en una pared: la hebra de arriba pasa abajo, o se une con la otra. El
+                        nudo puede ser otro.</p>
                     <details class="more-info">
                         <summary>Saber más</summary>
                         <p>Acá la cuerda sí se atraviesa. ¿Cuántos cambios hacen falta para llegar al círculo? Con
                             «Reiniciar» vuelve el nudo del comienzo. <a href="theory.html#changing">En la
                                 teoría</a></p>
                     </details>
+                    <div class="dependent">
+                        <fieldset class="segmented is-inline crossing-actions">
+                            <legend>La hebra de arriba</legend>
+                            <label><input name="crossing-action" type="radio" value="pass"><span>
+                                <svg aria-hidden="true" viewBox="0 0 26 26">
+                                    <path d="M2 13H24"/>
+                                    <path class="over" d="M13 24V17M13 9V2"/>
+                                </svg>
+                                Pasa abajo</span></label>
+                            <label><input name="crossing-action" type="radio" value="left"><span>
+                                <svg aria-hidden="true" viewBox="0 0 26 26">
+                                    <g>
+                                        <path d="M10.5 15.5C8.75 13.75 6 13 2 13M15.5 10.5C17.25 12.25 20 13 24 13"/>
+                                        <path class="over"
+                                              d="M13 24C13 20 12.25 17.25 10.5 15.5M13 2C13 6 13.75 8.75 15.5 10.5"/>
+                                    </g>
+                                </svg>
+                                Dobla a la izquierda</span></label>
+                            <label><input name="crossing-action" type="radio" value="right"><span>
+                                <svg aria-hidden="true" viewBox="0 0 26 26">
+                                    <g transform="matrix(-1 0 0 1 26 0)">
+                                        <path d="M10.5 15.5C8.75 13.75 6 13 2 13M15.5 10.5C17.25 12.25 20 13 24 13"/>
+                                        <path class="over"
+                                              d="M13 24C13 20 12.25 17.25 10.5 15.5M13 2C13 6 13.75 8.75 15.5 10.5"/>
+                                    </g>
+                                </svg>
+                                Dobla a la derecha</span></label>
+                        </fieldset>
+                        <p class="hint">Al doblar, las dos hebras se cortan y se unen entre sí. Puede quedar una
+                            cuerda más, o una menos.</p>
+                    </div>
                 </div>
                 <div class="option">
                     <label class="check"><input id="moves" type="checkbox">

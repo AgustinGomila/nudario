@@ -479,7 +479,8 @@ apoya: sin él la cuerda no termina de quedarse quieta.
 
 ## Cambiar un cruce
 
-Es lo único que atraviesa la cuerda. `changeCrossing` mueve los vértices solo en la dirección en que se mira la pared:
+Es lo único que la atraviesa, además de abrir un cruce. `changeCrossing` mueve los vértices solo en la dirección en que
+se mira la pared:
 el dibujo no cambia, y alcanza con buscar de nuevo los cruces para comprobar que se dio vuelta ese y ningún otro.
 
 - Las alturas de todos los cruces se resuelven a la vez, cuidando los demás. Una loma fija alrededor del cruce fallaba
@@ -490,6 +491,20 @@ el dibujo no cambia, y alcanza con buscar de nuevo los cruces para comprobar que
   Recién cambiado puede tener más cruces de los que cubre la tabla: `identifyAgain` lo vuelve a mirar cuando le quedan
   menos.
 - `entry.changes` dice de qué nudo salió: «Reiniciar» vuelve a ese.
+
+### Abrir un cruce
+
+`joinCrossing` corta las dos hebras y une cada punta con una de la otra. `Turn` dice hacia dónde dobla la de arriba: no
+depende del sentido en que se recorra la cuerda, así que las dos maneras son siempre las mismas en la pared.
+
+- Primero acerca las hebras con las mismas cuentas que el cambio de cruce (`shiftsFor`), y aparta un poco las dos
+  uniones. El dibujo tiene que ser el de antes sin ese cruce: se comparan los lados que se cruzan.
+- Si en el lado que se corta hay otro cruce, agrega dos vértices a cada costado del que se abre. Sin eso fallaba en uno
+  de cada cinco; así, en uno de cada quince.
+- `CrossingChange` muestra a las hebras acercándose, todavía con las cuerdas de antes. Recién al terminar,
+  `joinedKnot` arma el nudo nuevo, con sus puntos fijos.
+- Una cuerda que se parte le deja su color a una de las dos partes. Si quedaron sueltas, se separan con `LOOSENING`.
+- En el desafío de desanudar no vale: `Progress.JOINED`.
 
 ### Quitar una cuerda
 

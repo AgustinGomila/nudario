@@ -25,6 +25,7 @@ import {chooseTheme, paintBar, readTheme, watchTheme} from '../ui/theme.js';
 import {TourGuide} from '../ui/tour-guide.js';
 import {step as tourStep, TourId} from '../ui/tours.js';
 import {UnknottingCard} from '../ui/unknotting-card.js';
+import {CrossingAction} from '../ui/view-options.js';
 import {Welcome} from '../ui/welcome.js';
 import {DrawnScene} from './drawn-scene.js';
 import {FourSurface} from './four-surface.js';
@@ -202,14 +203,19 @@ export class App {
         this.crossingButtons.show(!shown ? [] : room.walls.filter(({fade}) => fade >= CLEAR_FADE).flatMap((wall) => (
             wall.diagram.crossings.map((crossing) => ({
                 ...camera.project(room.wallPoint(wall, session.knot, crossing.over)), wall: wall.axis, crossing,
-            })))));
+            })))), view.crossingAction);
     }
 
-    /** @param {import('../ui/crossing-buttons.js').CrossingPlace} place */
+    /**
+     * Cambia el cruce, o une sus hebras, según lo elegido.
+     * @param {import('../ui/crossing-buttons.js').CrossingPlace} place
+     */
     _changeCrossing({wall, crossing}) {
-        const {axis, side} = this.room.walls[wall];
-        const changed = this.session.changeCrossing(axisVector(axis, side), crossing);
-        this._notify(changed ? null : STRINGS.changed.refused);
+        const {session, view: {crossingAction: action}} = this, {axis, side} = this.room.walls[wall];
+        const direction = axisVector(axis, side), passes = action === CrossingAction.PASS;
+        const done = passes ? session.changeCrossing(direction, crossing)
+            : session.joinCrossing(direction, crossing, action);
+        this._notify(done ? null : passes ? STRINGS.changed.refused : STRINGS.changed.notJoined);
     }
 
     /** Un botón por cuerda, si hay más de una y se la puede quitar. */

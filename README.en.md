@@ -49,6 +49,7 @@ screen and works offline.
 - Three walls behind the knot, one per axis, with the flat diagram seen from each one and its number of crossings.
   The opacity of the walls can be changed, and the diagrams can be drawn in a single color.
 - Changing crossings on the walls: one strand passes through the other, and the app says which knot is left.
+- Opening crossings: both strands are cut and joined to each other, turning left or right.
 - Pinning points: the rope stays fixed where you let go of it, to open up a knot bit by bit.
 - Gravity: the knot falls to the floor and flattens, or hangs from the pinned points.
 - Removing a rope from a link, to see whether the others come apart, as in the Borromean rings.

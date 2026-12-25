@@ -180,14 +180,20 @@ export const ENGLISH = Object.freeze({
         refused: 'As it is, it would be left too tangled. Try another rope, or wait until it settles.',
     }),
     changed: Object.freeze({
-        button: (wall) => `Change this crossing, on wall ${'xyz'[wall]}`,
+        button: Object.freeze({
+            pass: (wall) => `Change this crossing, on wall ${'xyz'[wall]}`,
+            left: (wall) => `Join the strands of this crossing, turning left, on wall ${'xyz'[wall]}`,
+            right: (wall) => `Join the strands of this crossing, turning right, on wall ${'xyz'[wall]}`,
+        }),
         refused: 'There is no room here for the rope to pass. Try another crossing, or wait until it settles.',
+        notJoined: 'There is no room here to join the strands. Try another crossing, or wait until it settles.',
         circle: 'Circle',
         other: (components) => (components > 1 ? 'Another link' : 'Another knot'),
         loose: 'Loose ropes',
         circles: (total) => `${total} separate circles are left.`,
-        note: (from, count, removed) => [
+        note: (from, {count, joined, removed}) => [
             `It was “${from}”`, count && `with ${plural(count, 'crossing changed', 'crossings changed')}`,
+            joined && `with the strands joined at ${plural(joined, 'crossing', 'crossings')}`,
             removed && `without ${plural(removed, 'rope', 'ropes')}`,
         ].filter(Boolean).join(', ') + '.',
     }),
@@ -301,6 +307,8 @@ export const ENGLISH = Object.freeze({
             start: () => 'Tap a crossing: the strand on top goes underneath. What is the smallest number of changes '
                 + 'that leaves a circle?',
             knotted: () => 'It is still knotted. Not every crossing helps: some tangle it further.',
+            joined: () => 'You joined two strands, which cuts the rope: that does not count here. “Try again” '
+                + 'starts over.',
             minimum: (count) => `It is a circle! It took ${plural(count, 'change', 'changes')}, and it cannot be done `
                 + 'with fewer.',
             more: (count) => `It is a circle! It took ${plural(count, 'change', 'changes')}, but it can be done with `

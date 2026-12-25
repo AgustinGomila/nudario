@@ -53,6 +53,8 @@ export class TourOptions {
     arrange({layers, repulsion, relaxing, numbers}) {
         for (const id of [ElementId.WALLS, ElementId.FOUR_PLAY, ...layers]) this._check(id, true);
         for (const [id, option] of TOUR_NUMBERS) this._setNumber(id, numbers[id] ?? DEFAULT_VIEW[option]);
+        // Lo que se cuenta es cambiar cruces; unir hebras se elige a mano
+        this._choose(OptionGroup.CROSSING_ACTION, DEFAULT_VIEW.crossingAction);
         const {repulsion: chosen, relaxing: wasRelaxing} = this._session;
         if (chosen !== repulsion) this._undoLater(OptionGroup.REPULSION, () => this._setRepulsion(chosen));
         this._setRepulsion(repulsion);
@@ -96,6 +98,20 @@ export class TourOptions {
         for (const option of optionsOf(this._document, OptionGroup.REPULSION)) {
             option.checked = option.value === repulsion;
         }
+    }
+
+    /**
+     * Elige una opción de un grupo como si se la tocara, pero sin guardarla.
+     * @param {string} group — OptionGroup
+     * @param {string} value
+     */
+    _choose(group, value) {
+        const options = [...optionsOf(this._document, group)], before = options.find(({checked}) => checked).value;
+        if (before === value) return;
+        this._undoLater(group, () => this._choose(group, before));
+        const chosen = options.find((option) => option.value === value);
+        chosen.checked = true;
+        this._change(chosen, 'change');
     }
 
     /**

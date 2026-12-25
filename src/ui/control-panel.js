@@ -369,6 +369,10 @@ export class ControlPanel {
         for (const [id, option] of VIEW_CHECKS) this._bindCheck(id, view[option], (v) => this._setView(option, v));
         this._bindChoice(OptionGroup.RIBBON_PLANE, view.ribbonPlane, (v) => this._setView('ribbonPlane', v));
         this._bindChoice(OptionGroup.ROTATION_AXIS, view.rotationAxis, (v) => this._setView('rotationAxis', v));
+        this._bindChoice(OptionGroup.CROSSING_ACTION, view.crossingAction, (v) => {
+            this._tour.keep(OptionGroup.CROSSING_ACTION);
+            this._setView('crossingAction', v);
+        });
         this._enableControls();
 
         this._bindCheck(ElementId.UNTANGLE, session.untangler !== null, (v) => session.setUntangling(v));
@@ -411,6 +415,7 @@ export class ControlPanel {
         const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature, ribbon, live} = this._view;
         const {marble, orientation} = this._view;
         for (const id of WALL_CONTROLS) this._element(id).disabled = !walls;
+        for (const option of optionsOf(this._document, OptionGroup.CROSSING_ACTION)) option.disabled = !walls;
         this._live.show(live);
         this._element(ElementId.HOLD_MOVES).disabled = !walls || !moves;
         this._element(ElementId.SEIFERT_OPACITY).disabled = !seifert;

@@ -15,6 +15,7 @@ import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.j
 import {arcPresentation} from '../core/topology/arc-presentation.js';
 import {threeColorings} from '../core/topology/coloring.js';
 import {changeCrossing} from '../core/topology/crossing-change.js';
+import {joinCrossing, joinedKnot} from '../core/topology/crossing-join.js';
 import {linkingNumbers, simplestView} from '../core/topology/crossings.js';
 import {genusBound} from '../core/topology/seifert-surface.js';
 import {CrossingChange, FourTurning, Phase, Relaxation, Untangling} from './knot-modes.js';
@@ -33,6 +34,16 @@ const PIN_REACH = 2;
 /** Cuánto hay que llevar la cuerda para que sea un tirón y no un toque, en lados. */
 const TOUCH_REACH = 0.5;
 
+/**
+ * Con qué sigue la sesión después de cambiar un cruce.
+ * @typedef {Object} Next
+ * @property {import('../core/knots/entries.js').ChangedEntry} entry
+ * @property {number[]} pins — vértices fijos
+ * @property {number[]} ropes — ver KnotSession.ropes
+ * @property {(changed: import('../core/knots/knot.js').Knot) => import('../core/knots/knot.js').Knot} finish — del
+ *   último cuadro, el nudo que queda
+ */
+
 export class KnotSession {
     constructor() {
         this.entry = null;
@@ -46,8 +57,8 @@ export class KnotSession {
         this._untangling = null;
         /** @type {CrossingChange|null} */
         this._change = null;
-        /** El que va a quedar cuando termine. @type {import('../core/knots/entries.js').ChangedEntry|null} */
-        this._nextEntry = null;
+        /** Con qué sigue cuando termine. @type {Next|null} */
+        this._next = null;
         /** Hay cuerdas sueltas que todavía no se separaron. */
         this._loosening = false;
         /** Por cuerda, cuál era en el nudo que se cargó: así conserva su color. @type {number[]} */
@@ -182,7 +193,7 @@ export class KnotSession {
 
     // ─── Cambiar un cruce ─────────────────────────────────────────────────
 
-    /** Una hebra está atravesando a otra. */
+    /** Una hebra está atravesando a otra, o yendo a unirse con ella. */
     get changing() {
         return this._change !== null;
     }
@@ -203,22 +214,74 @@ export class KnotSession {
         if (this.pins.size === 0 && this._floor === null) changed.center();
         const next = redraw(changed);
         if (!next) return false;
-        const {from, count, removed} = this._changes;
-        this._nextEntry = {...next, changes: {from, count: count + 1, removed}};
+        const {_changes: changes} = this;
+        this._next = {
+            entry: {...next, changes: {...changes, count: changes.count + 1}},
+            pins: [...this.pins], ropes: this.ropes, finish: (last) => last,
+        };
         this._change = new CrossingChange(knot, changed);
         return true;
     }
 
+    /**
+     * Empieza a acercar las dos hebras de un cruce, para unir las puntas de una con las de la otra. Puede quedar una
+     * cuerda más, o una menos. Mientras se acercan, `entry` es el nudo de antes.
+     * @param {number[]} direction — hacia el observador
+     * @param {import('../core/topology/crossings.js').Crossing} crossing — de findCrossings() en esa dirección
+     * @param {string} turn — Turn: hacia dónde dobla la de arriba
+     * @returns {boolean} como en changeCrossing()
+     */
+    joinCrossing(direction, crossing, turn) {
+        if (!this.graspable) return false;
+        this.release();
+        const join = joinCrossing(this.restingKnot, direction, crossing, turn);
+        if (!join) return false;
+        const changed = join.knot.clone();
+        changed.positions.set(join.positions);
+        if (this.pins.size === 0 && this._floor === null) changed.center();
+        const {knot: joined, placeOf} = joinedKnot(changed.positions, join.ropes), next = redraw(joined);
+        if (!next) return false;
+        const {_changes: changes} = this;
+        this._next = {
+            entry: {...next, changes: {...changes, joined: changes.joined + 1}},
+            pins: [...this.pins].map((pin) => placeOf.get(join.placeOf(pin))),
+            ropes: this._ropesAfter(join),
+            finish: ({positions}) => joinedKnot(positions, join.ropes).knot,
+        };
+        this._change = new CrossingChange(join.knot, changed);
+        return true;
+    }
+
+    /**
+     * De qué color sigue cada cuerda: la que se parte se lo deja a la primera de las dos, y la otra lleva uno libre.
+     * @param {import('../core/topology/crossing-join.js').Join} join
+     */
+    _ropesAfter({knot: {componentOf}, ropes}) {
+        const sources = ropes.map(([vertex]) => this.ropes[componentOf[vertex]]);
+        const taken = new Set(sources);
+        return sources.map((rope, k) => {
+            if (sources.indexOf(rope) === k) return rope;
+            let free = 0;
+            while (taken.has(free)) free++;
+            taken.add(free);
+            return free;
+        });
+    }
+
     /** Lo que se le hizo al nudo desde que se cargó. @returns {import('../core/knots/entries.js').KnotChanges} */
     get _changes() {
-        return this.entry.changes ?? {from: this.entry, count: 0, removed: 0};
+        return this.entry.changes ?? {from: this.entry, count: 0, joined: 0, removed: 0};
     }
 
     /** El cruce ya cambió: sigue desde ahí con el nudo nuevo. */
     _finishChange() {
         if (!this._change) return;
-        this.entry = this._nextEntry;
-        this._start(this._change.changed, this._relaxation.pins);
+        const {entry, pins, ropes, finish} = this._next, parted = ropes.length > this.ropes.length;
+        this.entry = entry;
+        this.ropes = ropes;
+        this._start(finish(this._change.changed), pins);
+        // Una cuerda que se partió puede dejar partes que ya nada une
+        this._loosening = parted && hasLoose(entry);
     }
 
     /**
@@ -253,8 +316,8 @@ export class KnotSession {
         if (pins.length === 0 && this._floor === null) rest.center();
         const next = redraw(rest);
         if (!next) return false;
-        const {from, count, removed} = this._changes;
-        this.entry = {...next, changes: {from, count, removed: removed + 1}};
+        const {_changes: changes} = this;
+        this.entry = {...next, changes: {...changes, removed: changes.removed + 1}};
         this.ropes = this.ropes.filter((_, c) => c !== index);
         this._start(rest, pins);
         this._loosening = hasLoose(next);

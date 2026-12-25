@@ -278,6 +278,7 @@ export const MOVE_COUNTERS = Object.freeze({
 /** @enum {string} — name de cada grupo de opciones, de las que se elige una */
 export const OptionGroup = Object.freeze({
     REPULSION: 'repulsion', ROTATION_AXIS: 'rotation-axis', RIBBON_PLANE: 'ribbon-plane', THEME: 'theme',
+    CROSSING_ACTION: 'crossing-action',
     ALEXANDER_STAGE: 'alexander-stage', THEORY_KNOT: 'theory-knot',
     ENCYCLOPEDIA_KIND: 'encyclopedia-kind', CELTIC_LAYOUT: 'celtic-layout',
     THEORY_CELTIC_LAYOUT: 'theory-celtic-layout', PRACTICAL_KNOT: 'practical-knot',

@@ -211,16 +211,22 @@ export const SPANISH = Object.freeze({
         button: (number) => `Quitar la cuerda ${number}`,
         refused: 'Así como está, quedaría demasiado enredado. Probá con otra cuerda, o cuando se acomode.',
     }),
-    /** Un nudo con cruces cambiados o cuerdas quitadas. */
+    /** Un nudo con cruces cambiados, hebras unidas o cuerdas quitadas. `button`: por CrossingAction. */
     changed: Object.freeze({
-        button: (wall) => `Cambiar este cruce, en la pared ${'xyz'[wall]}`,
+        button: Object.freeze({
+            pass: (wall) => `Cambiar este cruce, en la pared ${'xyz'[wall]}`,
+            left: (wall) => `Unir las hebras de este cruce, doblando a la izquierda, en la pared ${'xyz'[wall]}`,
+            right: (wall) => `Unir las hebras de este cruce, doblando a la derecha, en la pared ${'xyz'[wall]}`,
+        }),
         refused: 'Acá no hay lugar para que pase la cuerda. Probá con otro cruce, o cuando se acomode.',
+        notJoined: 'Acá no hay lugar para unir las hebras. Probá con otro cruce, o cuando se acomode.',
         circle: 'Círculo',
         other: (components) => (components > 1 ? 'Otro enlace' : 'Otro nudo'),
         loose: 'Cuerdas sueltas',
         circles: (total) => `Quedaron ${total} círculos, separados.`,
-        note: (from, count, removed) => [
+        note: (from, {count, joined, removed}) => [
             `Era «${from}»`, count && `con ${plural(count, 'cruce cambiado', 'cruces cambiados')}`,
+            joined && `con las hebras unidas en ${plural(joined, 'cruce', 'cruces')}`,
             removed && `sin ${plural(removed, 'cuerda', 'cuerdas')}`,
         ].filter(Boolean).join(', ') + '.',
     }),
@@ -347,6 +353,7 @@ export const SPANISH = Object.freeze({
             start: () => 'Tocá un cruce: la hebra de arriba pasa abajo. ¿Con cuántos cambios, como mínimo, queda un '
                 + 'círculo?',
             knotted: () => 'Todavía está anudado. No todos los cruces sirven: algunos lo enredan más.',
+            joined: () => 'Uniste dos hebras, y eso corta la cuerda: acá no vale. «Otra vez» empieza de nuevo.',
             minimum: (count) => `¡Quedó un círculo! Fue con ${plural(count, 'cambio', 'cambios')}, y con menos no se `
                 + 'puede.',
             more: (count) => `¡Quedó un círculo! Fue con ${plural(count, 'cambio', 'cambios')}, pero se puede con `

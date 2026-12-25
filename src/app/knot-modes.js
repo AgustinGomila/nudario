@@ -1,6 +1,6 @@
 /**
- * knot-modes.js — Lo que puede estar haciendo el nudo: relajarse, girar en 4D, desatarse en 4D o cambiar un cruce.
- * Sin DOM ni WebGL.
+ * knot-modes.js — Lo que puede estar haciendo el nudo: relajarse, girar en 4D, desatarse en 4D, cambiar un cruce o
+ * abrirlo. Sin DOM ni WebGL.
  *
  * Todos tienen la misma forma (ver KnotMode), y KnotSession usa uno por vez. Relaxation es el de siempre: los demás
  * parten de su nudo y trabajan sobre una copia. Al salir de 4D vuelve como estaba.
@@ -28,7 +28,8 @@ const CHANGE_FRAMES = 45;
 
 /**
  * HELD: frenado en un movimiento de Reidemeister, lo decide la app. FOUR: girando en cuatro dimensiones.
- * UNTANGLING y UNTANGLED: desatándose en ellas, y ya desatado. CHANGING: una hebra está atravesando a otra.
+ * UNTANGLING y UNTANGLED: desatándose en ellas, y ya desatado. CHANGING: una hebra está atravesando a otra, o
+ * acercándose para unirse con ella.
  * LOOSENING: relajándose con otras fuerzas, para que se separen cuerdas sueltas (lo decide KnotSession).
  * @enum {string}
  */
@@ -337,11 +338,12 @@ export class Untangling {
     }
 }
 
-/** Una copia del nudo, con una hebra que atraviesa a otra. Al terminar es otro nudo, o el mismo con otra forma. */
+/** Una copia del nudo, con una hebra que va hacia otra. Al terminar es otro nudo, o el mismo con otra forma. */
 export class CrossingChange {
     /**
      * @param {import('../core/knots/knot.js').Knot} resting — no se modifica
-     * @param {import('../core/knots/knot.js').Knot} changed — cómo queda, con los mismos vértices
+     * @param {import('../core/knots/knot.js').Knot} changed — cómo queda, con los mismos vértices; si se
+     *   unen hebras, justo antes de unirse
      */
     constructor(resting, changed) {
         this.knot = resting.clone();

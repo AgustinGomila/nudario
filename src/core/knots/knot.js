@@ -10,7 +10,7 @@ import {closedLength, resampleClosed, ropeCenter, smoothPoint} from '../geometry
 import {rotateVectors} from '../geometry/rotation.js';
 
 /** Mínimo de vértices de una componente: con menos no hay curva que relajar. */
-const MIN_VERTICES = 12;
+export const MIN_VERTICES = 12;
 
 /**
  * @typedef {Object} Component

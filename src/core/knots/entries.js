@@ -29,7 +29,7 @@ import {UNLINKS} from './unlinks.js';
  */
 
 /**
- * Un nudo que salió de otro cambiando cruces o quitando cuerdas.
+ * Un nudo que salió de otro cambiando cruces, uniendo sus hebras o quitando cuerdas.
  * @typedef {DrawnEntry & {changes: KnotChanges}} ChangedEntry
  */
 
@@ -37,6 +37,7 @@ import {UNLINKS} from './unlinks.js';
  * @typedef {Object} KnotChanges
  * @property {NonNullable<ReturnType<typeof findEntry>>} from — con cuál empezó
  * @property {number} count — cuántos cruces se cambiaron
+ * @property {number} joined — en cuántos se unieron las hebras
  * @property {number} removed — cuántas cuerdas se quitaron
  */
 
