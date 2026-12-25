@@ -7,7 +7,6 @@ export default async (p) => {
         return 'data:,';
     };
     const events = () => [...document.querySelectorAll('#diagnostics-events li')];
-    p.$('topic-motion-tab')?.click();
     p.load('sum-3-1-7-6e');
     p.expect(!p.$('diagnostics').checkVisibility(), 'empieza cerrada');
     p.change('wave', true);
@@ -21,7 +20,12 @@ export default async (p) => {
     session.release();
     p.frames(5);
 
+    p.$('help').showPopover();
+    p.expect(p.$('diagnostics-on').checkVisibility(), 'se prende desde la ayuda');
+    const help = p.$('help').getBoundingClientRect();
+    p.expect(help.bottom <= innerHeight, 'la ayuda entra en la pantalla');
     p.change('diagnostics-on', true);
+    p.$('help').hidePopover();
     p.frames(2);
     p.expect(p.$('diagnostics-body').checkVisibility(), 'se abre');
     p.expect(document.querySelectorAll('#diagnostics-values dd').length === 9
@@ -45,6 +49,8 @@ export default async (p) => {
     p.change('diagnostics-on', true);
     p.load('sum-3-1-7-6e');
     p.frames(60);
+    p.$('help').showPopover();
+    p.$('help').scrollTop = p.$('help').scrollHeight;
     URL.createObjectURL = createUrl;
     return {};
 };

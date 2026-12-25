@@ -293,8 +293,8 @@
     cursor: default;
 }
 
-/* En el panel, las llaves van en columna a la derecha */
-.panel .check {
+/* En el panel y en la ayuda, las llaves van en columna a la derecha */
+.panel .check, .report-help .check {
     flex-direction: row-reverse;
     justify-content: space-between;
 }

@@ -59,6 +59,9 @@
     position: fixed;
     inset: 58px 16px auto auto;
     width: min(330px, 100vw - 32px);
+    /* La ayuda es larga: en una pantalla baja se desliza */
+    max-height: calc(100dvh - 74px);
+    overflow-y: auto;
     margin: 0;
     padding: 16px 18px;
     border: 1px solid var(--line);

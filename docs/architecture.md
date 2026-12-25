@@ -561,8 +561,8 @@ cinta, dos más.
 
 ## Diagnóstico
 
-Es otro `LivePanel`, para cuando algo se ve mal. `Diagnostics` anota en cada cuadro, aunque la ventana esté cerrada:
-cuando se ve una falla, ya pasó.
+Es otro `LivePanel`, para cuando algo se ve mal: se prende desde la ayuda. `Diagnostics` anota en cada cuadro, aunque la
+ventana esté cerrada: cuando se ve una falla, ya pasó.
 
 - `measureStrain` y `anomaliesOf` (`core/dynamics/strain.js`) miden la cuerda y dicen qué es un problema. Los límites
   están por encima de lo que se ve al tirar con fuerza de cualquier nudo del catálogo.
