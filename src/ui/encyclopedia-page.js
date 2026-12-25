@@ -1,8 +1,9 @@
 /**
  * EncyclopediaPage — Las fichas de encyclopedia.html: tres categorías, filtros, y grupos por un invariante.
  *
- * Son cientos, así que todo se hace cuando hace falta: las fichas de una categoría, al abrirla; los invariantes, al
- * filtrar o agrupar por ellos; y los dibujos, de a poco, primero los que se están mostrando.
+ * Son cientos, así que todo se hace cuando hace falta: las fichas de una categoría, al abrirla; los dibujos, de a poco,
+ * primero los que están a la vista; y los invariantes, al filtrar o agrupar por ellos, o antes si ya no queda nada que
+ * dibujar.
  */
 
 import {Relaxer} from '../core/dynamics/relaxer.js';
@@ -26,10 +27,12 @@ const CARD_SIZE = 144, DETAIL_SIZE = 560;
 const LINE = 0.042;
 /** Lo mismo por la cantidad de vueltas de un tórico, que con muchas la necesita más fina para que no se junten. */
 const LINE_TIMES_TURNS = 1;
-/** Pasos de relajación antes de dibujarlos: redondean el diagrama sin agregarle cruces. */
-export const DRAWN_STEPS = 220;
+/** Pasos de relajación antes de dibujarlos: redondean el diagrama sin agregarle cruces. Con más ya casi no cambia. */
+export const DRAWN_STEPS = 40;
 /** Tiempo por cuadro para dibujar fichas: la página tiene que responder mientras tanto. */
 const DRAWING_MS = 10;
+/** Cuánto más allá del borde de la ventana una ficha ya cuenta como a la vista. */
+const NEARBY = '300px';
 
 /** @enum {string} — value de las categorías de encyclopedia.html */
 export const Kind = Object.freeze({KNOTS: 'knots', LINKS: 'links', TORI: 'tori'});
@@ -66,7 +69,10 @@ const VALUE_OF = Object.freeze({
         primes === 0 ? Primality.NEITHER : primes === 1 ? Primality.PRIME : Primality.COMPOSITE),
     [Filter.TRICOLOR]: ({invariants}) => (invariants.colorings > COLORS ? 0 : 1),
 });
-/** Filtros cuyos valores salen de las fichas de la categoría, sin calcular nada. Los demás son de sí o no. */
+/**
+ * Filtros cuyos valores salen de las fichas de la categoría, sin calcular nada. Los demás son de sí o no. Agrupar por
+ * ellos tampoco necesita cálculos.
+ */
 const LISTED = Object.freeze([Filter.CROSSINGS, Filter.COMPONENTS, Filter.PRIME, Filter.BRIDGES]);
 
 /** @typedef {import('../core/knots/encyclopedia.js').EncyclopediaEntry} Entry */
@@ -102,9 +108,19 @@ export class Item {
         return this._knot;
     }
 
+    /** Ya se calcularon sus invariantes. */
+    get measured() {
+        return this._invariants !== undefined;
+    }
+
     get invariants() {
-        this._invariants ??= invariantsOf(this.knot, this.entry);
+        this.measure();
         return this._invariants;
+    }
+
+    /** Calcula los invariantes, si todavía no se los pidió. */
+    measure() {
+        this._invariants ??= invariantsOf(this.knot, this.entry);
     }
 
     /** Redondea la curva para dibujarla, si todavía no le tocó. */
@@ -141,14 +157,21 @@ export class EncyclopediaPage {
         this._items = new Map();
         /** @type {Item[]} los que se están mostrando, en orden */
         this._shown = [];
-        /** Hay un cuadro pedido para seguir dibujando. */
-        this._drawing = false;
+        /** Hay un cuadro pedido para seguir dibujando o calculando. */
+        this._working = false;
+        /** Falta calcular invariantes para mostrar lo que se pidió. */
+        this._waiting = false;
+        /** @type {Set<Element>} las fichas a la vista */
+        this._nearby = new Set();
         /** @type {Item|null} la ficha abierta */
         this._open = null;
     }
 
     start() {
         this._strands = readTheme(this._document).strandsCss;
+        this._observer = new IntersectionObserver((changes) => {
+            for (const {target, isIntersecting} of changes) this._nearby[isIntersecting ? 'add' : 'delete'](target);
+        }, {rootMargin: NEARBY});
         /** @type {Map<string, HTMLSelectElement>} por Filter */
         this._filters = new Map(Object.values(Filter).map((filter) => [filter, this._createFilter(filter)]));
         this._grouping.addEventListener('change', () => this._show());
@@ -196,22 +219,43 @@ export class EncyclopediaPage {
         name.textContent = TEXT.shortName(entry);
         card.append(canvas, symbol, name);
         card.addEventListener('click', () => this._showDetail(item));
+        this._observer.observe(card);
         return Object.assign(item, {card, canvas});
     }
 
-    /** Dibuja los que faltan de los que se muestran, un rato por cuadro. */
-    _drawPending() {
+    /** Sigue con lo pendiente, un rato por cuadro. */
+    _work() {
         const end = performance.now() + DRAWING_MS;
-        for (const item of this._shown) {
-            if (item.ready) continue;
+        for (const task of this._pending()) {
             if (performance.now() > end) {
-                requestAnimationFrame(() => this._drawPending());
+                requestAnimationFrame(() => this._work());
                 return;
             }
+            task();
+        }
+        this._working = false;
+        if (this._waiting) this._show();
+    }
+
+    /**
+     * Lo que falta, en orden: dibujar los que están a la vista, después los demás, y por último calcular sus
+     * invariantes. Si se está esperando por ellos, solo eso.
+     * @returns {(() => void)[]}
+     */
+    _pending() {
+        const measuring = (items) => items.filter(({measured}) => !measured).map((item) => () => item.measure());
+        if (this._waiting) return measuring(this._itemsOf(this._kind));
+        const undrawn = Map.groupBy(this._shown.filter(({ready}) => !ready), ({card}) => this._nearby.has(card));
+        return [...[...undrawn.get(true) ?? [], ...undrawn.get(false) ?? []].map((item) => () => {
             item.prepare();
             this._paint(item);
-        }
-        this._drawing = false;
+        }), ...measuring(this._shown)];
+    }
+
+    _startWork() {
+        if (this._working) return;
+        this._working = true;
+        requestAnimationFrame(() => this._work());
     }
 
     /** @param {Item} item */
@@ -275,15 +319,22 @@ export class EncyclopediaPage {
         return option;
     }
 
-    /** Arma los grupos con las fichas que correspondan. */
+    /** Arma los grupos con las fichas que correspondan. Si para eso faltan invariantes, cuando estén. */
     _show() {
         const grouping = this._grouping.value, items = this._itemsOf(this._kind);
         const chosen = new Map([...this._filters].filter(([, {value}]) => value !== '')
             .map(([filter, {value}]) => [filter, Number(value)]));
+        this._reset.disabled = chosen.size === 0;
+        this._waiting = [grouping, ...chosen.keys()].some((name) => !LISTED.includes(name))
+            && items.some(({measured}) => !measured);
+        if (this._waiting) {
+            this._count.textContent = TEXT.measuring;
+            this._startWork();
+            return;
+        }
         const groups = Map.groupBy(filtered(items, chosen), VALUE_OF[grouping]);
         const values = [...groups.keys()].sort((a, b) => a - b);
         this._shown = values.flatMap((value) => groups.get(value));
-        this._reset.disabled = chosen.size === 0;
         this._count.textContent = TEXT.shown(this._shown.length, items.length);
         findElement(this._document, EncyclopediaId.EXPLANATION).textContent = TEXT.explanations[grouping];
         this._groups.replaceChildren(...values.map((value) => {
@@ -296,9 +347,7 @@ export class EncyclopediaPage {
             section.append(title, grid);
             return section;
         }));
-        if (this._drawing) return;
-        this._drawing = true;
-        requestAnimationFrame(() => this._drawPending());
+        this._startWork();
     }
 
     /** @param {Item} item */

@@ -382,8 +382,10 @@ ahí.
   den «iguales a su espejo», porque el polinomio solo no lo demuestra.
 - El toro de los tóricos es más fino cuantas más vueltas dan: con uno solo para todos, las vueltas vecinas de T(2, 60)
   quedaban a medio lado, y el diagrama tenía 106 cruces.
-- La página calcula cuando hace falta: los invariantes, al filtrar o agrupar por ellos, y los dibujos, de a poco,
-  primero los que se ven. Los que no tienen código se relajan antes, con la misma relajación que la app.
+- La página calcula cuando hace falta: los dibujos, de a poco, primero los que están a la vista, y los invariantes, al
+  filtrar o agrupar por ellos, o en los ratos que quedan después de dibujar. Los que no tienen código se relajan antes
+  40 pasos, con la misma relajación que la app y todos sus vértices: con la mitad es más rápido, pero a varios les
+  aparecen cruces.
 - `findEntry` (`core/knots/entries.js`) busca en los del panel, en el catálogo, y si no, lee el id como un dibujo o una
   trama céltica.
 
@@ -632,7 +634,8 @@ Medido en la primera visita, con la red y el procesador de un celular: importa c
 se
 calcula antes del primer dibujo.
 
-- Las dos páginas del simulador piden de entrada todos sus módulos (`modulepreload`). Sin eso, el navegador los descubre
+- Las páginas del simulador y las del catálogo piden de entrada todos sus módulos (`modulepreload`). Sin eso, el
+  navegador los descubre
   en seis tandas, leyendo los `import`. La lista la escribe `npm run preload`.
 - Lo que hace falta recién al abrir una ventana se arma ahí. Reconocer un nudo compara con toda la tabla, y armarla
   lleva

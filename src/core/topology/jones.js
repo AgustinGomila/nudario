@@ -39,32 +39,33 @@ export function jonesPolynomial(knot, crossings) {
  * Suma sobre todas las maneras de abrir los cruces. Cada círculo multiplica por −A² − A⁻², también el primero.
  * @param {number[][]} corners — de planarDiagram()
  * @param {number} shift — lugar de A⁰ en el resultado
- * @returns {number[]} por potencia de A
+ * @returns {Float64Array} por potencia de A
  */
 function openCrossings(corners, shift) {
-    const one = new Array(2 * shift + 1).fill(0);
+    const one = new Float64Array(2 * shift + 1);
     one[shift] = 1;
     /** Qué puntas sueltas une cada camino, y la suma de los que las unen así. */
     let states = new Map([['', {ends: new Map(), sum: one}]]);
     const rest = new Set(corners), open = new Set();
-    while (rest.size) {
+    // Cada cruce lleva los exponentes, como mucho, uno más lejos, y dos más por cada círculo que cierre
+    for (let reach = 0; rest.size; reach += 5) {
         // El que toca más puntas sueltas: así hay menos maneras de unirlas
         const touching = (edges) => edges.filter((edge) => open.has(edge)).length;
         const corner = [...rest].reduce((best, edges) => (touching(edges) > touching(best) ? edges : best));
         rest.delete(corner);
         for (const edge of corner) if (!open.delete(edge)) open.add(edge);
-        const [a, b, c, d] = corner, following = new Map();
+        const [a, b, c, d] = corner, following = new Map(), order = [...open];
         for (const {ends, sum} of states.values()) {
             for (const [power, pairs] of [[1, [[a, b], [c, d]]], [-1, [[b, c], [d, a]]]]) {
                 const joined = new Map(ends);
-                let term = sum.map((_, i) => sum[i - power] ?? 0);
+                let term = sum;
                 for (const [from, to] of pairs) if (join(joined, from, to)) term = addCircle(term);
-                const key = [...joined].filter(([from, to]) => from < to).sort(([p], [q]) => p - q).join(' ');
-                const same = following.get(key);
-                if (same) term.forEach((v, i) => {
-                    same.sum[i] += v;
-                });
-                else following.set(key, {ends: joined, sum: term});
+                // Las puntas sueltas son las mismas en todos: alcanza con decir a cuál va cada una
+                const key = order.map((edge) => joined.get(edge)).join(' ');
+                let same = following.get(key);
+                if (!same) following.set(key, same = {ends: joined, sum: new Float64Array(sum.length)});
+                const total = same.sum;
+                for (let i = shift - reach - 4; i <= shift + reach + 4; i++) total[i + power] += term[i];
             }
         }
         states = following;
@@ -96,10 +97,14 @@ function join(ends, from, to) {
     return false;
 }
 
-/** Multiplica por −A² − A⁻². @param {number[]} sum */
-const addCircle = (sum) => sum.map((_, i) => 0 - (sum[i - 2] ?? 0) - (sum[i + 2] ?? 0));
+/** Multiplica por −A² − A⁻². @param {Float64Array} sum — con dos lugares libres en cada punta */
+function addCircle(sum) {
+    const product = new Float64Array(sum.length);
+    for (let i = 2; i < sum.length - 2; i++) product[i] = 0 - sum[i - 2] - sum[i + 2];
+    return product;
+}
 
-/** Divide por −A² − A⁻²: el corchete no cuenta el primer círculo. @param {number[]} sum — múltiplo de eso */
+/** Divide por −A² − A⁻²: el corchete no cuenta el primer círculo. @param {Float64Array} sum — múltiplo de eso */
 function removeCircle(sum) {
     const quotient = new Array(sum.length).fill(0);
     for (let i = 2; i < sum.length; i++) quotient[i] = 0 - sum[i - 2] - (quotient[i - 4] ?? 0);

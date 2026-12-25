@@ -687,6 +687,8 @@ export const SPANISH = Object.freeze({
             ?? (crossings === 0 ? (components > 1 ? 'Círculos sueltos' : 'Círculo') : same ? `= ${same}` : '')),
         title: (entry) => [entry.symbol, SPANISH.encyclopedia.shortName(entry)].filter(Boolean)
             .join(entry.same ? ' ' : ' · '),
+        /** En lugar de `shown`, mientras se calculan los invariantes. */
+        measuring: 'Calculando…',
         shown: (shown, all) => (shown === all ? `Están los ${all}.` : shown === 0
             ? 'Ninguno cumple con todos los filtros.' : `Se ven ${shown} de ${all}.`),
         count: (items) => {

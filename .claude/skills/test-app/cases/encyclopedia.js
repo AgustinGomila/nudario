@@ -11,23 +11,31 @@ export default async (p) => {
     p.expect(painted($('detail-drawing')), 'una ficha abierta enseguida ya tiene su dibujo');
     $('detail-close').click();
     const all = () => cards().every((card) => painted(card.querySelector('canvas')));
-    // Son cientos, y se dibujan de a poco: unos 10 s, y más con la máquina ocupada
+    // Son cientos, y se dibujan de a poco: un par de segundos, y mucho más con la máquina ocupada
     const drawn = (where) => p.until(all, `todas tienen su dibujo: ${where}`, 40_000);
+    // Al bajar, las que quedan a la vista no esperan a las de más arriba
+    const {defaultView} = doc;
+    defaultView.scrollTo(0, doc.documentElement.scrollHeight);
+    await p.until(() => cards().slice(-6).every((card) => painted(card.querySelector('canvas'))), 'se ven las últimas');
+    defaultView.scrollTo(0, 0);
     await drawn('nudos');
 
+    // Agrupar o filtrar por un invariante tarda más de un cuadro
+    const settled = () => p.until(() => !$('count').textContent.endsWith('…'), 'se calculan los invariantes');
     const classify = (value) => {
         $('grouping').value = value;
         $('grouping').dispatchEvent(new Event('change'));
+        return settled();
     };
     const fits = (where) => p.expect(doc.documentElement.scrollWidth <= doc.documentElement.clientWidth,
         `no se desborda: ${where}`);
     const output = {groups: {}, cards: {}};
     for (const {value} of $('grouping').options) {
-        classify(value);
+        await classify(value);
         output.groups[value] = [...doc.querySelectorAll('section h2')].map((title) => title.textContent);
         fits(value);
     }
-    classify('crossings');
+    await classify('crossings');
     const category = (value) => doc.querySelector(`input[value="${value}"]`).click();
     for (const {value} of doc.querySelectorAll('input[name="encyclopedia-kind"]')) {
         category(value);
@@ -40,19 +48,20 @@ export default async (p) => {
         const list = doc.querySelector(`#encyclopedia-filters select[name="${name}"]`);
         list.value = value;
         list.dispatchEvent(new Event('change'));
+        return settled();
     };
     category('knots');
     p.expect($('reset').disabled, 'sin filtros no hay nada que quitar');
-    filter('crossings', '10');
-    filter('alternating', '1');
+    await filter('crossings', '10');
+    await filter('alternating', '1');
     p.expect(cards().length === 42, 'los 42 no alternantes de diez cruces');
-    filter('mirror', '0');
+    await filter('mirror', '0');
     p.expect(cards().length === 0, 'ninguno de ellos es igual a su espejo');
     output.none = $('count').textContent;
     $('reset').click();
-    filter('prime', '0');
+    await filter('prime', '0');
     p.expect(cards().length === 249, 'los 249 primos');
-    filter('prime', '1');
+    await filter('prime', '1');
     p.expect(cards().length === 42, 'los 42 compuestos');
     $('reset').click();
     p.expect(cards().length === 292 && doc.activeElement.name === 'crossings', 'se quitan los filtros');
@@ -71,9 +80,11 @@ export default async (p) => {
     category('links');
     fits('enlaces en el celular');
     open('6³₂');
+    open('0⁵₁');
     frameElement.style.width = '100%';
     category('tori');
     open('T(3, 4)');
+    open('T(2, 60)');
     category('knots');
     open('10₁₂₃');
     open('3₁ + 3₁*');

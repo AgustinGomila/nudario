@@ -611,6 +611,7 @@ export const ENGLISH = Object.freeze({
             ?? (crossings === 0 ? (components > 1 ? 'Separate circles' : 'Circle') : same ? `= ${same}` : '')),
         title: (entry) => [entry.symbol, ENGLISH.encyclopedia.shortName(entry)].filter(Boolean)
             .join(entry.same ? ' ' : ' · '),
+        measuring: 'Calculating…',
         shown: (shown, all) => (shown === all ? `All ${all} are shown.` : shown === 0
             ? 'None matches all the filters.' : `Showing ${shown} of ${all}.`),
         count: (items) => {
