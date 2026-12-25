@@ -18,6 +18,11 @@ const TURN = 2 * Math.PI;
 const TENSION = 0.02;
 /** Pendiente de la cuerda enroscada: con más no alcanza el largo, que no se estira. 1 son 45°. */
 const STEEPEST = 1;
+/**
+ * Lo más rápido que el pulso lleva a un vértice alrededor del eje, en lados por paso. Con más, el movimiento llega a su
+ * tope (ver Relaxer) y, en lugar de una onda, la cuerda se arruga.
+ */
+const FASTEST = 0.2;
 
 /**
  * @typedef {Object} WaveShape
@@ -38,6 +43,17 @@ export class Wave {
         this._normals = new Float64Array(3 * knot.vertexCount);
     }
 
+    /** Lo que hace falta para seguir desde acá en otro momento: ver Relaxer.save(). */
+    save() {
+        return {travelled: this._travelled, sides: this._sides.map(({side, twist}) => ({side: [...side], twist}))};
+    }
+
+    /** @param {ReturnType<Wave['save']>} saved */
+    restore({travelled, sides}) {
+        this._travelled = travelled;
+        this._sides = sides.map(({side, twist}) => ({side: [...side], twist}));
+    }
+
     /**
      * Suma la fuerza de un paso.
      * @param {Float64Array} force — xyz por vértice
@@ -53,7 +69,7 @@ export class Wave {
         // de vuelta de eso, la cuerda que quiere enderezarse
         const brake = turn * Math.hypot(1 - inertia * Math.cos(turn), inertia * Math.sin(turn)), bend = TURN / length;
         const straighten = stiffness * (2 - 2 * Math.cos(bend)) ** 2 + TENSION * bend ** 2;
-        const push = Math.min(amplitude, STEEPEST * length / TURN) * Math.hypot(brake, straighten);
+        const push = Math.min(amplitude, STEEPEST * length / TURN, FASTEST / turn) * Math.hypot(brake, straighten);
         components.forEach(({start, count}, c) => {
             const {twist} = this._carry(c), spacing = count / pulses, width = WIDTH * length;
             for (let i = start; i < start + count; i++) {

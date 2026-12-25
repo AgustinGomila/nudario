@@ -60,8 +60,21 @@ const ROOM = 0.1;
  * Con más de STRAINED_EDGE, y ya fina o en la mano, la que la estira es la repulsión o la mano, y ceden ellas.
  */
 const SLACK_EDGE = 1.04, TIGHT_EDGE = 1.06, STRAINED_EDGE = 1.1;
+/**
+ * Una cuerda gruesa en la mano no cede su grosor, salvo donde un lado pasa de BURST_EDGE: en una curva muy cerrada, los
+ * empujes entre sus tramos estiran los lados, y los lados largos se empujan más. Si no cede enseguida, BURST_GROWTH por
+ * paso, salen picas. Cede solo ese lado y los BURST_SPREAD de cada costado: el resto de la cuerda conserva su lugar.
+ */
+const BURST_EDGE = 1.2, BURST_GROWTH = 0.06, BURST_SPREAD = 4;
+/** Pasos que tienen que pasar sin tocar la cuerda para que recuerde que un grosor no entra: un tirón pasa enseguida. */
+const STEADY_STEPS = 300;
 /** Lo que se aflojan la repulsión y la mano en cada paso, y lo que se recupera después. */
 const EASING = 0.98, RECOVERY = 1.001;
+/**
+ * Lo menos que queda de cada una. Con la repulsión en LEAST_SHAPE, si la cuerda sigue estirada es que su grosor no
+ * entra, y recién entonces cede él. La mano no baja de LEAST_PULL: con menos, la cuerda no respondería.
+ */
+const LEAST_SHAPE = 0.05, LEAST_PULL = 0.1;
 
 /** Vueltas para acomodar el movimiento de un vértice a todos sus apoyos. */
 const PROJECTION_PASSES = 6;
@@ -192,8 +205,14 @@ export class Relaxer {
         /** A cuánta distancia se apoyan hoy las hebras, y a cuánta se apoyarían con todo el grosor que entra. */
         this._rest = CLEARANCE;
         this._fullRest = CLEARANCE;
-        /** La parte de la repulsión y del tirón que la cuerda aguanta sin estirarse, 0..1. */
+        /**
+         * La parte de la repulsión, y la del tirón, que la cuerda aguanta sin estirarse, 0..1. Van aparte: lo que
+         * estiró una mano no debilita la forma, ni el tirón siguiente.
+         */
         this._bearable = 1;
+        this._bearablePull = 1;
+        /** Pasos desde la última vez que algo la movió. */
+        this._untouched = 0;
         this.diameter = 0;
 
         const n = knot.vertexCount;
@@ -215,6 +234,8 @@ export class Relaxer {
         /** @type {Group[]|null} — solo en una cuerda larga */
         this._groups = null;
         this._scale = new Float64Array(n);
+        /** Lo que cede de grosor cada lado, por haberse estirado: ver _yieldBursts(). */
+        this._give = new Float64Array(n);
         /** 0 en los vértices fijos; 1 en los demás. */
         this._yields = new Float64Array(n);
         /** Lo que puede frenar el roce de cada vértice con el piso, en este paso. */
@@ -253,6 +274,46 @@ export class Relaxer {
         this._velocity.fill(0);
         this.lastMovement = Infinity;
         this._fullRest = Math.max(CLEARANCE, this._diameter + AIR);
+        this._untouched = 0;
+    }
+
+    /**
+     * Lo que se fue acumulando y no está en las posiciones. Con eso, y las mismas opciones, los pasos que siguen salen
+     * iguales. Se puede guardar en un archivo.
+     */
+    save() {
+        return {
+            velocity: [...this._velocity], diameter: this._diameter, rest: this._rest, fullRest: this._fullRest,
+            bearable: this._bearable, bearablePull: this._bearablePull, untouched: this._untouched,
+            give: [...this._give], wave: this._waves.save(),
+        };
+    }
+
+    /** @param {ReturnType<Relaxer['save']>} saved — de una cuerda con los mismos vértices */
+    restore({velocity, diameter, rest, fullRest, bearable, bearablePull, untouched, give, wave}) {
+        this._velocity.set(velocity);
+        this._diameter = diameter;
+        this._setRest(rest);
+        this._fullRest = fullRest;
+        this._bearable = bearable;
+        this._bearablePull = bearablePull;
+        this._untouched = untouched;
+        this._give.set(give);
+        this._waves.restore(wave);
+    }
+
+    /**
+     * Cuánto se esfuerza la cuerda, para saber qué pasa cuando algo se ve mal.
+     * @returns {{clearance: number, movement: number, rest: number, shapeStrength: number, pullStrength: number}}
+     *   `rest`: a cuánto se apoyan las hebras, donde menos; las fuerzas, la parte que queda de la repulsión y del
+     *   tirón, 0..1
+     */
+    get effort() {
+        const rest = Math.max(CLEARANCE, this._rest - this._give.reduce((most, v) => Math.max(most, v), 0));
+        return {
+            clearance: this.clearance, movement: this.lastMovement, rest, shapeStrength: this._bearable,
+            pullStrength: this._bearablePull,
+        };
     }
 
     /**
@@ -453,7 +514,7 @@ export class Relaxer {
         const {start, count} = components[componentOf[vertex]];
         const pull = target.map((v, c) => PULL_STRENGTH * (v - p[3 * vertex + c]));
         const size = Math.hypot(...pull);
-        const scale = this._bearable * (size > MAX_PULL ? MAX_PULL / size : 1);
+        const scale = this._bearablePull * (size > MAX_PULL ? MAX_PULL / size : 1);
         const reach = Math.min(PULL_SPREAD, (count - 1) >> 1);
         for (let k = -reach; k <= reach; k++) {
             const i = start + (vertex - start + k + count) % count;
@@ -480,7 +541,8 @@ export class Relaxer {
         }
         const longest = 2 * half.reduce((most, v) => Math.max(most, v), 0);
         if (!this._isListed(range)) this._listPairs(range, longest);
-        const pairs = this._pairs;
+        if (this.maxEdge < Infinity) this._yieldBursts();
+        const pairs = this._pairs, give = this._give;
         let clearance = range, apart = Infinity;
         for (let k = 0; k < this._pairCount; k += 2) {
             const i = pairs[k], j = pairs[k + 1], i2 = next[i], j2 = next[j];
@@ -490,10 +552,11 @@ export class Relaxer {
             if (dx * dx + dy * dy + dz * dz >= near * near) continue;
             const d = segmentDistance(p, i, i2, j, j2, contact), {start, count} = components[componentOf[i]];
             const isBend = j < start + count && (j - i <= bend || count - j + i <= bend);
-            const rest = isBend ? CLEARANCE : thick;
+            const rest = isBend ? CLEARANCE : Math.max(CLEARANCE, thick - Math.max(give[i], give[j]));
             if (d < rest + CONTACT_MARGIN && d > 0) this._addContact({i, i2, j, j2, d, rest});
             if (d < clearance) clearance = d;
-            if (!isBend && d < apart) apart = d;
+            // Donde cedió no hay lugar para engordar, pero en el resto puede haberlo
+            if (!isBend && rest === thick && d < apart) apart = d;
             if (d >= GUARD_RANGE + rest) continue;
             this._addLimit(i, d, rest, -1);
             this._addLimit(i2, d, rest, -1);
@@ -558,6 +621,23 @@ export class Relaxer {
         this._listedRange = range;
     }
 
+    /** Cede grosor donde un lado se estiró de más, y lo recupera de a poco donde no. */
+    _yieldBursts() {
+        const {_give: give, _halfLength: half, _rest: thick} = this, {vertexCount: n, next, previous} = this.knot;
+        for (let i = 0; i < n; i++) give[i] = Math.max(0, give[i] - GROWTH);
+        if (thick === CLEARANCE) return;
+        const most = thick - CLEARANCE, growth = BURST_GROWTH + GROWTH;
+        for (let i = 0; i < n; i++) {
+            if (2 * half[i] <= BURST_EDGE) continue;
+            // Parejo en todo el tramo: un escalón al lado del que cede lo volvería a estirar
+            const wanted = Math.min(most, give[i] + growth);
+            for (let k = 0, a = i, b = i; k <= BURST_SPREAD; k++, a = previous[a], b = next[b]) {
+                give[a] = Math.max(give[a], wanted);
+                give[b] = Math.max(give[b], wanted);
+            }
+        }
+    }
+
     /**
      * Acerca el grosor y la repulsión a lo pedido, o los achica si la cuerda no los aguanta.
      * @param {number} apart — distancia mínima entre dos lados que no son de la misma vuelta
@@ -568,18 +648,29 @@ export class Relaxer {
         // Cuanto más gruesa, más débil es cada empuje, y apoyadas con la misma presión sus hebras quedan más cerca
         const slack = GROWTH_SLACK * this._rest / CLEARANCE;
         this.growing = false;
-        // Con la cuerda en la mano, la que la estira es la mano: si cediera, las hebras se meterían una en la otra
-        if (isThick && !this.pull && (longest > TIGHT_EDGE || this._rest > this._fullRest)) {
+        this._untouched = this.pull ? 0 : this._untouched + 1;
+        // Con la cuerda en la mano, la que la estira es la mano, y cede ella: si cediera el grosor, las hebras se
+        // meterían una en la otra
+        const isEased = this._bearable <= LEAST_SHAPE;
+        if (isThick && !this.pull && (longest > TIGHT_EDGE && isEased || this._rest > this._fullRest)) {
             this._setRest(Math.max(CLEARANCE, this._rest - GROWTH));
             // Lo recuerda: si no, engordaría y cedería sin parar. Pero un pulso o una sacudida la estiran solo un rato
-            const steady = !this.wave && this.shake === 0;
+            const steady = !this.wave && this.shake === 0 && this._untouched > STEADY_STEPS;
             if (steady && longest > TIGHT_EDGE) this._fullRest = Math.max(CLEARANCE, this._rest - ROOM);
         } else if (this._rest < this._fullRest && apart >= this._rest - slack && longest < SLACK_EDGE) {
             this._setRest(Math.min(this._fullRest, this._rest + GROWTH));
             this.growing = true;
         }
-        if ((!isThick || this.pull) && longest > STRAINED_EDGE) this._bearable *= EASING;
-        else if (longest < SLACK_EDGE) this._bearable = Math.min(1, this._bearable * RECOVERY);
+        const isStrained = longest > STRAINED_EDGE, recovers = longest < SLACK_EDGE;
+        if (!this.pull) this._bearablePull = 1;
+        else if (isStrained) this._bearablePull = Math.max(LEAST_PULL, this._bearablePull * EASING);
+        else if (recovers) this._bearablePull = Math.min(1, this._bearablePull * RECOVERY);
+        // Tensa la cuerda, la repulsión aprieta el nudo y no deja lugar para el grosor. Si falta, cede hasta que entre
+        const lacks = this._rest < this._fullRest, wide = this._fullRest > CLEARANCE;
+        const isTense = wide ? longest > (lacks ? SLACK_EDGE : TIGHT_EDGE) : isStrained;
+        const isHeld = this.pull !== null && this._bearablePull > LEAST_PULL;
+        if (isTense && !isHeld) this._bearable = Math.max(wide ? LEAST_SHAPE : 0, this._bearable * EASING);
+        else if (recovers && !lacks) this._bearable = Math.min(1, this._bearable * RECOVERY);
     }
 
     /**

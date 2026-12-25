@@ -44,9 +44,15 @@ garantía viene del límite, no de las fuerzas:
   quedan más cerca que eso sin estar apoyados: a esos no se los separa.
 - Una cuerda gruesa, o una cinta ancha, no toma todo su grosor de golpe: engorda de a poco mientras las hebras se hacen
   lugar (`Relaxer._fit`). Si no le alcanza el largo, sus lados se estiran, y de ahí sale la falla que tenían la cadena
-  brunniana y otros enlaces: se arrugaban en puntas que no se calmaban nunca. Por eso, cuando un lado pasa de 1,06 la
-  cuerda cede grosor, y si ya es fina, cede la repulsión. La cinta se dibuja igual con el ancho elegido: donde no entra,
-  se mete un poco en la de al lado.
+  brunniana y otros enlaces: se arrugaban en puntas que no se calmaban nunca. Por eso, cuando un lado pasa de 1,06 cede
+  primero la repulsión, que al tensar la cuerda aprieta el nudo, y recién si no alcanza cede el grosor. Al revés, la
+  cinta quedaba metida en sí misma y no se abría más. La cinta se dibuja igual con el ancho elegido: donde no entra, se
+  mete un poco en la de al lado.
+- Con una cuerda gruesa en la mano cede la mano, y no el grosor. Pero en una curva muy cerrada los empujes entre sus
+  tramos estiran los lados, y los lados largos se empujan más: salían picas de hasta 50 lados. Si uno pasa de
+  `BURST_EDGE`, cede también el grosor, pero solo en ese tramo (`_yieldBursts`): el resto conserva su lugar. Lo que
+  aflojó la mano se olvida al soltar (`_bearablePull`): antes se compartía con la repulsión, y la cuerda no respondía
+  al tirón siguiente.
 - Una cuerda gruesa se apoya en muchos lados a la vez, y los empujes se suman: cada uno es más débil cuanto más gruesa
   es. Con la misma fuerza que en la fina, 9³₁₂, 9³₂₀ y 9³₂₁ rebotaban a sacudidas durante miles de pasos.
 - En pausa solo se mueve lo que se tira. Si ahí se engrosa la cuerda, las hebras que ya estaban cerca quedan metidas una
@@ -463,7 +469,8 @@ de la cuerda, con una envolvente que la hace más alta en el medio, y avanza un 
   vuelta se reparte. Entre un paso y otro se sigue desde donde estaba, para que la onda no pegue saltos.
 - La amplitud está en lados, y no en fuerza. `push` calcula cuánto empujar según el período, la inercia y lo que la
   cuerda resiste doblarse: sin eso, las ondas cortas o lentas casi no se verían.
-- Más empinada que 45° no puede ser, porque el largo de la cuerda no alcanza.
+- Más empinada que 45° no puede ser, porque el largo de la cuerda no alcanza. Más rápida que `FASTEST` tampoco: con
+  período corto la onda es más baja que lo pedido. Si no, el movimiento llegaría a su tope y la cuerda se arrugaría.
 - El empujón al azar (`Relaxer.shake`) queda solo para separar cuerdas sueltas.
 
 ## Gravedad y piso

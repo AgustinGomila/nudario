@@ -75,6 +75,85 @@ test('la cadena brunniana, con gravedad, tampoco se arruga si se ensancha una ci
     }
 });
 
+// En una curva cerrada los empujes estiraban los lados, y los lados largos se empujaban más: llegaban a medir 50
+test('tirando de la cinta más ancha, con pulsos, no salen picas, y la mano no pierde la fuerza', () => {
+    const relaxer = new Relaxer(buildKnot(findEntry('sum-3-1-7-6e'))), {knot} = relaxer, reach = 1.2 * knot.radius();
+    let seed = 4 * 7919;
+    const random = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+    Object.assign(relaxer, {
+        diameter: WIDEST, bounds: reach, wave: {amplitude: 1.5, length: 20, period: 240, pulses: 1},
+    });
+    for (let k = 0; k < 900; k++) relaxer.step();
+    for (let grab = 0; grab < 4; grab++) {
+        const vertex = Math.floor(random() * knot.vertexCount);
+        relaxer.pull = {vertex, target: [0, 1, 2].map(() => 1.3 * reach * (2 * random() - 1))};
+        relaxer.step();
+        assert.ok(relaxer.effort.pullStrength > 0.97, 'cada tirón empieza con toda la fuerza');
+        for (let k = 0; k < 700; k++) {
+            relaxer.step();
+            assert.ok(longest(knot) < 1.4, `un lado mide ${longest(knot)}, tirón ${grab}, paso ${k}`);
+        }
+        relaxer.pull = null;
+        for (let k = 0; k < 120; k++) relaxer.step();
+    }
+});
+
+test('un tirón fuerte no deja la cinta más angosta: al soltarla recupera su ancho', () => {
+    const relaxer = new Relaxer(buildKnot(findEntry('sum-3-1-7-6e'))), {knot} = relaxer, width = 1.8;
+    let seed = 7919;
+    const random = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+    Object.assign(relaxer, {diameter: width, bounds: 1.3 * knot.radius()});
+    for (let k = 0; k < 700; k++) relaxer.step();
+    for (let grab = 0; grab < 8; grab++) {
+        const vertex = Math.floor(random() * knot.vertexCount);
+        relaxer.pull = {vertex, target: [0, 1, 2].map(() => 1.3 * relaxer.bounds * (2 * random() - 1))};
+        for (let k = 0; k < 500; k++) relaxer.step();
+        relaxer.pull = null;
+        relaxer.rest();
+        for (let k = 0; k < 600; k++) relaxer.step();
+        assert.ok(relaxer.effort.rest >= width, `queda en ${relaxer.effort.rest} después del tirón ${grab}`);
+    }
+});
+
+// La repulsión lejana tensa la cuerda y aprieta el nudo. Antes cedía la cinta: quedaba metida en sí misma para siempre
+test('con mucha repulsión lejana y pulsos, cede la repulsión y no la cinta', () => {
+    const relaxer = new Relaxer(buildKnot(findEntry('sum-3-1-7-6e'))), {knot} = relaxer;
+    let seed = 7919;
+    const random = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+    Object.assign(relaxer, {
+        diameter: WIDEST, bounds: 32, inertia: 0.74, repulsion: Repulsion.FAR, repulsionStrength: 2.1,
+        wave: {amplitude: 1.75, length: 24, period: 300, pulses: 1},
+    });
+    for (let k = 0; k < 1200; k++) relaxer.step();
+    for (let grab = 0; grab < 4; grab++) {
+        const vertex = Math.floor(random() * knot.vertexCount);
+        relaxer.pull = {vertex, target: [0, 1, 2].map(() => 40 * (2 * random() - 1))};
+        for (let k = 0; k < 700; k++) relaxer.step();
+        relaxer.pull = null;
+        relaxer.rest();
+        for (let k = 0; k < 500; k++) relaxer.step();
+    }
+    for (let k = 0; k < 2000; k++) relaxer.step();
+    assert.ok(relaxer.effort.rest > 0.95 * WIDEST, `las hebras se apoyan a ${relaxer.effort.rest}`);
+});
+
+// El pulso pedía ir más rápido que el tope de la relajación: en lugar de una onda, la cinta se arrugaba
+test('los pulsos más altos y rápidos no arrugan la cinta más ancha', () => {
+    const relaxer = new Relaxer(buildKnot(findEntry('sum-3-1-7-6e'))), {knot} = relaxer;
+    Object.assign(relaxer, {
+        diameter: WIDEST, bounds: 32, inertia: 0.74, repulsion: Repulsion.FAR, repulsionStrength: 2.1,
+    });
+    for (let k = 0; k < 1500; k++) relaxer.step();
+    relaxer.wave = {amplitude: 3, length: 40, period: 20, pulses: 1};
+    for (let k = 1; k <= 4000; k++) {
+        relaxer.step();
+        // Primero tiene que terminar de tomar su ancho
+        if (k < 2000 || k % 50 !== 0) continue;
+        assert.ok(relaxer.effort.rest > 0.95 * WIDEST, `se apoyan a ${relaxer.effort.rest} en el paso ${k}`);
+        assert.ok(sharpest(knot) > 0, `puntas en el paso ${k}`);
+    }
+});
+
 test('mientras engorda no se da por acomodada, y llega al grosor pedido si entra', () => {
     const session = new KnotSession();
     session.load('trefoil');
