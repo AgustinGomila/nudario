@@ -6,7 +6,8 @@ import {dot} from '../src/core/geometry/vectors.js';
 import {buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
 import {RibbonMesh, RibbonPlane} from '../src/render/ribbon-mesh.js';
 import {RideCamera} from '../src/render/ride-camera.js';
-import {innerMarblePieces} from '../src/render/marble.js';
+import {RopeShape} from '../src/render/rope-shape.js';
+import {beadMarblePieces, innerMarblePieces} from '../src/render/marble.js';
 import {TubeMesh, VERTEX_FLOATS} from '../src/render/tube-mesh.js';
 
 const WIDTH = 1.8, FRAME = 1 / 60;
@@ -24,7 +25,7 @@ function boarded(id, halfTurns, plane = RibbonPlane.FLAT) {
     const mesh = new RibbonMesh(knot, plane);
     mesh.setHalfTurns(halfTurns);
     mesh.update(WIDTH / 2);
-    camera.follow(mesh, WIDTH, 0, FRAME);
+    camera.follow(mesh, RopeShape.RIBBON, WIDTH / 2, 0, FRAME);
     return {knot, relaxer, mesh, camera};
 }
 
@@ -56,7 +57,7 @@ test('con una sola cara, después de una vuelta está del otro lado, y después 
     const {mesh, camera} = boarded('trefoil', 1), [length] = mesh.lengths, eyes = [], ups = [];
     for (const laps of [1, 2, 3]) {
         camera.restart();
-        camera.follow(mesh, WIDTH, laps * length, FRAME);
+        camera.follow(mesh, RopeShape.RIBBON, WIDTH / 2, laps * length, FRAME);
         eyes.push(camera.eye);
         ups.push(camera.basis.up);
     }
@@ -72,7 +73,7 @@ test('viaja sin sacudirse ni meterse en otra hebra, aunque el nudo se mueva', ()
             relaxer.step();
             mesh.update(WIDTH / 2);
             travelled += 6.4 * FRAME;
-            camera.follow(mesh, WIDTH, travelled, FRAME);
+            camera.follow(mesh, RopeShape.RIBBON, WIDTH / 2, travelled, FRAME);
             const {basis, eye} = camera;
             const trace = dot(last.right, basis.right) + dot(last.up, basis.up) + dot(last.back, basis.back);
             const degreesPerSecond = Math.acos(Math.min(1, (trace - 1) / 2)) * 180 / Math.PI / FRAME;
@@ -89,7 +90,7 @@ test('viaja sin sacudirse ni meterse en otra hebra, aunque el nudo se mueva', ()
 
 test('acercarse la deja encima de la canica, y alejarse tiene un límite', () => {
     const {mesh, camera} = boarded('trefoil', 1), behind = () => {
-        camera.follow(mesh, WIDTH, 40, FRAME);
+        camera.follow(mesh, RopeShape.RIBBON, WIDTH / 2, 40, FRAME);
         return gap(camera.eye, mesh.above(0, 40, 0));
     };
     for (let k = 0; k < 50; k++) camera.zoom(0.8);
@@ -105,7 +106,7 @@ test('por adentro de la cuerda va por el medio y no gira sobre sí misma', () =>
         relaxer.step();
         mesh.update(0.36);
         const travelled = 6.4 * FRAME * k;
-        camera.follow(mesh, 0, travelled, FRAME);
+        camera.follow(mesh, RopeShape.TUBE, 0.36, travelled, FRAME);
         assert.ok(gap(camera.eye, mesh.center(0, travelled - camera.behind)) < 1e-9);
         const {basis} = camera;
         // Lo que gira alrededor de hacia dónde mira
@@ -129,4 +130,15 @@ test('desde la canica misma, esa no se dibuja', () => {
     mesh.update(0.36);
     const all = innerMarblePieces(mesh, 0.36, 5), others = innerMarblePieces(mesh, 0.36, 5, 1);
     assert.equal(others.length, all.length * 2 / 3);
+});
+
+test('por las cuentas va por encima de la canica, que las tapa', () => {
+    const {knot} = boarded('figureEight', 0), mesh = new TubeMesh(knot), camera = new RideCamera(), radius = 0.36;
+    mesh.update(radius);
+    const [marble] = [beadMarblePieces(mesh, radius, 5)], size = marble[6];
+    assert.ok(size > radius);
+    for (let k = 0; k < 50; k++) camera.zoom(0.8);
+    camera.follow(mesh, RopeShape.BEADS, radius, 5, FRAME);
+    const distance = gap(camera.eye, mesh.center(0, 5));
+    assert.ok(distance > size + 0.1 && distance < 4 * radius, `${distance}`);
 });

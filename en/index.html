@@ -103,6 +103,7 @@
     <link href="../src/render/ride-camera.js" rel="modulepreload">
     <link href="../src/render/room-renderer.js" rel="modulepreload">
     <link href="../src/render/room-shaders.js" rel="modulepreload">
+    <link href="../src/render/rope-shape.js" rel="modulepreload">
     <link href="../src/render/solid-files.js" rel="modulepreload">
     <link href="../src/render/solid.js" rel="modulepreload">
     <link href="../src/render/strand-color.js" rel="modulepreload">
@@ -514,20 +515,45 @@
     <section aria-labelledby="topic-look-tab" hidden id="topic-look" role="tabpanel">
         <h2>Look</h2>
         <p class="hint">How the rope looks. The knot is the same.</p>
+        <fieldset class="segmented">
+            <legend class="visually-hidden">Shape of the rope</legend>
+            <label><input name="rope-shape" type="radio" value="tube"><span>Tube</span></label>
+            <label><input name="rope-shape" type="radio" value="beads"><span>Beads</span></label>
+            <label><input name="rope-shape" type="radio" value="ribbon"><span>Ribbon</span></label>
+        </fieldset>
+        <p class="hint" hidden id="beads-hint">Beads and sticks: the rope is a chain of straight stretches.</p>
         <label class="field"><span>Thickness</span><input id="radius" max="1.5" min="0.1" step="0.02"
                                                           type="range"></label>
+        <label class="field" hidden><span>Width</span><input aria-label="Ribbon width" id="ribbon-width" max="3"
+                                                             min="0.6" step="0.1" type="range"></label>
         <label class="field"><span>Opacity</span><input aria-label="Rope opacity" id="rope-opacity" max="1" min="0.1"
                                                         step="0.05" type="range"></label>
-        <div class="option">
-            <label class="check"><input id="color-along" type="checkbox">
-                <span>Color along the rope</span></label>
-            <label class="check"><input id="color-curvature" type="checkbox"><span>Color by curvature</span></label>
-            <p class="color-scale is-curvature" hidden id="curvature-scale">
-                <span>Almost straight</span><span>Sharply bent</span></p>
+        <div class="wide-labels" hidden id="ribbon-options">
+            <label class="field"><span>Half twists</span>
+                <input id="half-turns" max="8" min="-8" step="1" type="range"></label>
+            <fieldset class="segmented is-inline">
+                <legend class="visually-hidden">Ribbon position</legend>
+                <label><input name="ribbon-plane" type="radio" value="flat"><span>Flat</span></label>
+                <label><input name="ribbon-plane" type="radio" value="upright"><span>Upright</span></label>
+                <label><input name="ribbon-plane" type="radio" value="cross"><span>Crossed</span></label>
+            </fieldset>
+            <p aria-live="polite" class="hint" id="ribbon-sides"></p>
+            <details class="more-info">
+                <summary>Learn more</summary>
+                <p>The half twists are made before joining the ends. After that they do not change: if the knot
+                    moves, the ribbon twists or coils to make up for it. “Live data” shows how much of each. <a
+                        href="theory.html#ribbons">In the theory</a></p>
+            </details>
         </div>
         <div class="option">
-            <label class="check"><input id="beads" type="checkbox"><span>Beads and sticks</span></label>
-            <p class="hint">The rope is a chain of straight stretches.</p>
+            <fieldset class="segmented">
+                <legend>Color</legend>
+                <label><input name="rope-coloring" type="radio" value="rope"><span>By rope</span></label>
+                <label><input name="rope-coloring" type="radio" value="along"><span>Along it</span></label>
+                <label><input name="rope-coloring" type="radio" value="curvature"><span>Curvature</span></label>
+            </fieldset>
+            <p class="color-scale is-curvature" hidden id="curvature-scale">
+                <span>Almost straight</span><span>Sharply bent</span></p>
         </div>
         <div class="option">
             <label class="check"><input id="orientation" type="checkbox"><span>Orientation arrows</span></label>
@@ -536,29 +562,6 @@
                     <input aria-label="Arrow size" id="arrow-size" max="5" min="1" step="0.25" type="range"></label>
             </div>
             <p class="hint">They show which way the rope is traveled: the signs of the crossings come from that.</p>
-        </div>
-        <div class="option">
-            <label class="check"><input id="ribbon" type="checkbox"><span>Ribbon</span></label>
-            <div class="dependent wide-labels">
-                <label class="field"><span>Width</span>
-                    <input aria-label="Ribbon width" id="ribbon-width" max="3" min="0.6" step="0.1"
-                           type="range"></label>
-                <label class="field"><span>Half twists</span>
-                    <input id="half-turns" max="8" min="-8" step="1" type="range"></label>
-                <fieldset class="segmented is-inline">
-                    <legend class="visually-hidden">Ribbon position</legend>
-                    <label><input name="ribbon-plane" type="radio" value="flat"><span>Flat</span></label>
-                    <label><input name="ribbon-plane" type="radio" value="upright"><span>Upright</span></label>
-                    <label><input name="ribbon-plane" type="radio" value="cross"><span>Crossed</span></label>
-                </fieldset>
-                <p aria-live="polite" class="hint" id="ribbon-sides"></p>
-                <details class="more-info">
-                    <summary>Learn more</summary>
-                    <p>The half twists are made before joining the ends. After that they do not change: if the knot
-                        moves, the ribbon twists or coils to make up for it. “Live data” shows how much of each. <a
-                            href="theory.html#ribbons">In the theory</a></p>
-                </details>
-            </div>
         </div>
         <div class="option">
             <label class="check"><input id="marble" type="checkbox"><span>Marble</span></label>
@@ -572,9 +575,7 @@
                     <button hidden id="ride-next" type="button">Go to another rope</button>
                 </div>
             </div>
-            <p class="hint">On the ribbon it rolls without ever crossing the edge: if there is a single
-                side, after one lap it goes past the other side of its own trail. In the rope it goes
-                inside: to see it, or travel with it, lower the opacity.</p>
+            <p class="hint" id="marble-hint"></p>
         </div>
         <div class="option">
             <div class="actions">

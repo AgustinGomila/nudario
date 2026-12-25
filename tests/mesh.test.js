@@ -7,7 +7,14 @@ import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {innerMarblePieces} from '../src/render/marble.js';
 import {OrbitCamera} from '../src/render/orbit-camera.js';
-import {arrowPieces, beadPieces, PIECE_FLOATS, PieceShape, stickPieces} from '../src/render/knot-pieces.js';
+import {
+    arrowPieces,
+    beadPieces,
+    farthestPieces,
+    PIECE_FLOATS,
+    PieceShape,
+    stickPieces
+} from '../src/render/knot-pieces.js';
 import {paintedArrows} from '../src/render/paint.js';
 import {TubeMesh, VERTEX_FLOATS} from '../src/render/tube-mesh.js';
 
@@ -166,4 +173,24 @@ test('la canica va por el medio de la cuerda, sin salirse ni saltar al cerrar la
             assert.ok(gap(mesh.center(component, k), mesh.center(component, k + 0.25)) < 0.5);
         }
     });
+});
+
+test('las cuentas translúcidas van de la más lejana a la más cercana, con las caras hacia afuera', () => {
+    const knot = buildKnot(catalogEntry('trefoil')), eye = [20, 5, 30], beads = beadPieces(knot, 0.36, null);
+    const sorted = farthestPieces(beads, eye), distances = [];
+    assert.deepEqual(sorted.slice().sort(), beads.slice().sort(), 'las mismas');
+    for (let o = 0; o < sorted.length; o += PIECE_FLOATS) {
+        distances.push(Math.hypot(...eye.map((v, c) => (sorted[o + c] + sorted[o + 3 + c]) / 2 - v)));
+    }
+    assert.ok(distances.every((v, i) => i === 0 || v <= distances[i - 1] + 1e-4));
+    // Cada vértice: dirección, radio, z y la normal en esos dos
+    const shape = PieceShape.BEAD, size = 6;
+    for (let o = 0; o < shape.length; o += 3 * size) {
+        const [p, q, r] = [0, 1, 2].map((k) => {
+            const [x, y, radius, z] = shape.subarray(o + k * size, o + (k + 1) * size);
+            return [x * radius, y * radius, z - 0.5];
+        });
+        const facing = cross(q.map((v, c) => v - p[c]), r.map((v, c) => v - p[c]));
+        assert.ok(dot(facing, p.map((v, c) => v + q[c] + r[c])) > -1e-9);
+    }
 });

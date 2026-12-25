@@ -9,6 +9,7 @@ import {buildKnot, CATALOG, catalogEntry} from '../core/knots/catalog.js';
 import {MoveType} from '../core/topology/reidemeister.js';
 import {lapsToReturn} from '../render/marble.js';
 import {RibbonPlane} from '../render/ribbon-mesh.js';
+import {RopeShape} from '../render/rope-shape.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {ActiveLayers} from './active-layers.js';
 import {arcPairs, drawArcs} from './arc-figure.js';
@@ -23,7 +24,7 @@ import {themeChoice} from './theme.js';
 import {TopicTabs} from './topic-tabs.js';
 import {TourOptions} from './tour-options.js';
 import {TwistCharts} from './twist-charts.js';
-import {showsMarble} from './view-options.js';
+import {RopeColoring} from './view-options.js';
 
 const THUMBNAIL_SIZE = 128;
 
@@ -59,10 +60,6 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.HOLD_MOVES, 'holdMoves'],
     [ElementId.SEIFERT, 'seifert'],
     [ElementId.FOUR_PLAY, 'fourPlay'],
-    [ElementId.COLOR_ALONG, 'colorAlong'],
-    [ElementId.COLOR_CURVATURE, 'colorCurvature'],
-    [ElementId.BEADS, 'beads'],
-    [ElementId.RIBBON, 'ribbon'],
     [ElementId.MARBLE, 'marble'],
     [ElementId.MARBLE_TRAIL, 'marbleTrail'],
     [ElementId.ORIENTATION, 'orientation'],
@@ -73,9 +70,13 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.PINNING, 'pinning'],
     [ElementId.GRAVITY, 'gravity'],
 ]);
-/** La cuerda tiene un color y una forma por vez: prender una casilla apaga la otra de su grupo. */
-const EXCLUSIVE = Object.freeze([
-    [ElementId.COLOR_ALONG, ElementId.COLOR_CURVATURE], [ElementId.BEADS, ElementId.RIBBON],
+/** Opciones entre varias, ídem. */
+const VIEW_CHOICES = Object.freeze([
+    [OptionGroup.ROPE_SHAPE, 'shape'],
+    [OptionGroup.ROPE_COLORING, 'coloring'],
+    [OptionGroup.RIBBON_PLANE, 'ribbonPlane'],
+    [OptionGroup.ROTATION_AXIS, 'rotationAxis'],
+    [OptionGroup.CROSSING_ACTION, 'crossingAction'],
 ]);
 /** Los que cambian algo en las paredes. */
 const WALL_CONTROLS = Object.freeze([
@@ -317,8 +318,8 @@ export class ControlPanel {
 
     /** Cuántas caras tiene la cinta. */
     showRibbon() {
-        const {ribbon, halfTurns, ribbonPlane} = this._view;
-        if (!ribbon) return;
+        const {shape, halfTurns, ribbonPlane} = this._view;
+        if (shape !== RopeShape.RIBBON) return;
         const link = this._session.knot.components.length > 1;
         this._text(ElementId.RIBBON_SIDES, STRINGS.ribbon(halfTurns, ribbonPlane === RibbonPlane.CROSS, link));
     }
@@ -330,8 +331,8 @@ export class ControlPanel {
      */
     showMarble(travelled, component) {
         const row = this._element(ElementId.LIVE_MARBLE), {halfTurns, ribbonPlane} = this._view;
-        // Por adentro de la cuerda no hay lados que distinguir
-        row.hidden = travelled === null || !this._view.ribbon;
+        // Las otras formas no tienen lados que distinguir
+        row.hidden = travelled === null || this._view.shape !== RopeShape.RIBBON;
         if (row.hidden) return;
         const laps = lapsToReturn(halfTurns),
             lap = Math.floor(travelled / this._session.knot.components[component].count);
@@ -401,12 +402,12 @@ export class ControlPanel {
 
         for (const [id, option] of VIEW_NUMBERS) this._bindNumber(id, view[option], (v) => this._setView(option, v));
         for (const [id, option] of VIEW_CHECKS) this._bindCheck(id, view[option], (v) => this._setView(option, v));
-        this._bindChoice(OptionGroup.RIBBON_PLANE, view.ribbonPlane, (v) => this._setView('ribbonPlane', v));
-        this._bindChoice(OptionGroup.ROTATION_AXIS, view.rotationAxis, (v) => this._setView('rotationAxis', v));
-        this._bindChoice(OptionGroup.CROSSING_ACTION, view.crossingAction, (v) => {
-            this._tour.keep(OptionGroup.CROSSING_ACTION);
-            this._setView('crossingAction', v);
-        });
+        for (const [group, option] of VIEW_CHOICES) {
+            this._bindChoice(group, view[option], (v) => {
+                this._tour.keep(group);
+                this._setView(option, v);
+            });
+        }
         this._enableControls();
 
         // No se guarda: al volver, lo primero es ver el nudo
@@ -451,8 +452,7 @@ export class ControlPanel {
 
     /** Apaga los controles que no harían nada: sin paredes, por ejemplo, no hay diagramas que marcar. */
     _enableControls() {
-        const {walls, moves, seifert, autoRotate, waving, gravity, colorCurvature, ribbon, live} = this._view;
-        const {beads, marble, orientation, diagnostics} = this._view, marbleShown = showsMarble(this._view);
+        const {walls, moves, seifert, autoRotate, waving, gravity, live, marble, orientation, diagnostics} = this._view;
         for (const id of WALL_CONTROLS) this._element(id).disabled = !walls;
         for (const option of optionsOf(this._document, OptionGroup.CROSSING_ACTION)) option.disabled = !walls;
         this._live.show(live);
@@ -462,16 +462,26 @@ export class ControlPanel {
         this._element(ElementId.ROTATION_SPEED).disabled = !autoRotate;
         for (const id of WAVE_CONTROLS) this._element(id).disabled = !waving;
         this._element(ElementId.GRAVITY_STRENGTH).disabled = !gravity;
-        this._element(ElementId.CURVATURE_SCALE).hidden = !colorCurvature;
-        // La cinta tiene su ancho
-        this._element(ElementId.RADIUS).disabled = ribbon;
-        this._element(ElementId.ROPE_OPACITY).disabled = ribbon || beads;
-        for (const id of [ElementId.RIBBON_WIDTH, ElementId.HALF_TURNS]) this._element(id).disabled = !ribbon;
-        this._element(ElementId.MARBLE).disabled = !marbleShown;
-        for (const id of [ElementId.MARBLE_SPEED, ElementId.RIDE]) this._element(id).disabled = !marbleShown || !marble;
-        this._element(ElementId.MARBLE_TRAIL).disabled = !ribbon || !marble;
-        if (!marbleShown || !marble) this._view.riding = false;
+        for (const id of [ElementId.MARBLE_SPEED, ElementId.MARBLE_TRAIL, ElementId.RIDE]) {
+            this._element(id).disabled = !marble;
+        }
+        if (!marble) this._view.riding = false;
+        this._showLook();
         this._element(ElementId.ARROW_SIZE).disabled = !orientation;
+    }
+
+    /** Muestra las opciones de la forma y el color elegidos. Las que tienen todas quedan siempre en su lugar. */
+    _showLook() {
+        const {shape, coloring} = this._view, isRibbon = shape === RopeShape.RIBBON;
+        // El ancho de la cinta va aparte del grosor: con el del tubo sería un hilo
+        this._element(ElementId.RADIUS).closest('label').hidden = isRibbon;
+        for (const id of [ElementId.RIBBON_WIDTH, ElementId.MARBLE_TRAIL]) {
+            this._element(id).closest('label').hidden = !isRibbon;
+        }
+        this._element(ElementId.RIBBON_OPTIONS).hidden = !isRibbon;
+        this._element(ElementId.BEADS_HINT).hidden = shape !== RopeShape.BEADS;
+        this._element(ElementId.CURVATURE_SCALE).hidden = coloring !== RopeColoring.CURVATURE;
+        this._text(ElementId.MARBLE_HINT, STRINGS.marbleHints[shape]);
     }
 
     /**
@@ -516,23 +526,7 @@ export class ControlPanel {
         input.addEventListener('change', () => {
             this._tour.keep(id);
             apply(input.checked);
-            if (input.checked) this._turnOffOthers(id);
         });
-    }
-
-    /**
-     * Apaga el otro color, o la otra forma, de la cuerda; también para la próxima vez.
-     * @param {string} chosen — id de la casilla que se prendió
-     */
-    _turnOffOthers(chosen) {
-        const group = EXCLUSIVE.find((ids) => ids.includes(chosen)) ?? [];
-        for (const [id, option] of VIEW_CHECKS) {
-            if (id === chosen || !group.includes(id)) continue;
-            this._tour.keep(id);
-            if (!this._view[option]) continue;
-            this._element(id).checked = false;
-            this._setView(option, false);
-        }
     }
 
     /**

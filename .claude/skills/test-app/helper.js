@@ -93,6 +93,11 @@ class TestCase {
         for (const type of ['input', 'change']) el.dispatchEvent(new Event(type, {bubbles: true}));
     }
 
+    /** Elige una opción entre varias. @param {string} group — OptionGroup @param {string} value */
+    choose(group, value) {
+        document.querySelector(`input[name="${group}"][value="${value}"]`).click();
+    }
+
     press(key) {
         document.body.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}));
     }

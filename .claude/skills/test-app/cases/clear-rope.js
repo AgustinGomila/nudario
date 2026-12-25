@@ -1,6 +1,6 @@
-/** La cuerda translúcida: la canica que va por adentro, y lo que se ve a través de ella. */
+/** La cuerda translúcida, con cada forma: la canica, y lo que se ve a través de ella. */
 export default async (p) => {
-    const {session, view} = p.app, output = {};
+    const {session} = p.app, output = {};
     /** Sin los píxeles: con flechas sobre lo translúcido, el ruido de la placa de video pasa la tolerancia. */
     const withoutPixels = ({drawing, ...rest}) => rest;
     p.$('topic-look-tab').click();
@@ -9,7 +9,6 @@ export default async (p) => {
     session.relaxing = false;
     p.change('walls', false);
     p.frames(200);
-    p.expect(p.$('marble').disabled && !p.$('rope-opacity').disabled, 'por adentro de una cuerda opaca no se vería');
     output.opaque = p.snapshot();
     p.change('radius', 0.9);
     p.change('rope-opacity', 0.4);
@@ -20,8 +19,8 @@ export default async (p) => {
     p.frames(30);
     output.marble = p.snapshot();
     p.expect(output.marble.drawing !== output.clear.drawing, 'se ve la canica');
-    p.expect(p.$('live-marble').hidden && p.$('marble-trail').disabled && !p.$('marble-speed').disabled,
-        'sin lados ni estela, pero con velocidad');
+    p.expect(p.$('live-marble').hidden && !p.$('marble-trail').checkVisibility()
+        && p.$('marble-speed').checkVisibility(), 'sin lados ni estela, pero con velocidad');
     p.change('orientation', true);
     p.change('walls', true);
     p.frames(1);
@@ -33,13 +32,19 @@ export default async (p) => {
     p.change('orientation', false);
 
     p.change('rope-opacity', 1);
-    p.expect(p.$('marble').disabled && p.app._rollMarble(1) === null, 'opaca, la canica no anda');
-    p.change('rope-opacity', 0.1);
-    p.change('beads', true);
-    p.expect(p.$('rope-opacity').disabled && p.$('marble').disabled, 'las cuentas son opacas');
-    p.change('ribbon', true);
-    p.expect(p.$('rope-opacity').disabled && !p.$('marble').disabled && view.ropeOpacity === 0.1, 'la cinta también');
-    p.change('ribbon', false);
+    p.expect(p.app._rollMarble(1) === null, 'por adentro de un tubo opaco no se vería: no anda');
+    p.change('rope-opacity', 0.4);
+    for (const shape of ['beads', 'ribbon']) {
+        p.choose('rope-shape', shape);
+        p.frames(30);
+        output[shape] = p.snapshot();
+        p.change('rope-opacity', 1);
+        p.frames(1);
+        const opaque = p.snapshot();
+        p.expect(opaque.drawing !== output[shape].drawing && p.app._rollMarble(0) !== null, `${shape}: opaca también`);
+        p.change('rope-opacity', 0.4);
+    }
+    p.choose('rope-shape', 'tube');
 
     document.querySelector('input[name="theme"][value="dark"]').click();
     session.relaxing = true;

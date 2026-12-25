@@ -9,6 +9,7 @@ import {originOf} from '../core/games/unknotting.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
 import {RideCamera} from '../render/ride-camera.js';
+import {RopeShape} from '../render/rope-shape.js';
 import {AXES, ProjectionRoom} from '../render/projection-room.js';
 import {AlexanderDialog} from '../ui/alexander-dialog.js';
 import {CelticDialog} from '../ui/celtic-dialog.js';
@@ -28,7 +29,7 @@ import {chooseTheme, paintBar, readTheme, watchTheme} from '../ui/theme.js';
 import {TourGuide} from '../ui/tour-guide.js';
 import {step as tourStep, TourId} from '../ui/tours.js';
 import {UnknottingCard} from '../ui/unknotting-card.js';
-import {CrossingAction, showsMarble} from '../ui/view-options.js';
+import {CrossingAction, RopeColoring, showsMarble} from '../ui/view-options.js';
 import {Welcome} from '../ui/welcome.js';
 import {Diagnostics} from './diagnostics.js';
 import {DrawnScene} from './drawn-scene.js';
@@ -78,7 +79,7 @@ export class App {
         this.ropeButtons = new RopeButtons(document, (index) => this._removeRope(index));
         /** Aviso en el lugar de la ayuda del teclado. @type {{text: string, until: number}|null} */
         this._notice = null;
-        /** Lo que rodó la canica, en lados, y sobre qué cinta: '' si va por adentro de la cuerda. */
+        /** Lo que rodó la canica, en lados, y por qué cinta o qué forma. */
         this._marble = {travelled: 0, on: ''};
         /** El último que se mostró en el panel. */
         this._shownEntry = null;
@@ -317,7 +318,7 @@ export class App {
         const held = !session.changing && view.walls && view.moves && view.holdMoves && session.grabbedVertex === null
             && time < this._heldUntil;
         session.adjustRope({
-            diameter: view.ribbon ? view.ribbonWidth : 2 * view.radius, repulsionStrength: view.repulsionStrength,
+            diameter: 2 * this._reach, repulsionStrength: view.repulsionStrength,
             inertia: view.inertia, gravity: view.gravityStrength, waveAmplitude: view.waving ? view.waveAmplitude : 0,
             waveLength: view.waveLength, wavePeriod: view.wavePeriod, wavePulses: view.wavePulses,
         });
@@ -394,7 +395,7 @@ export class App {
         })) return false;
         const colored = {...style, scale: this._colorScale()};
         // Va sobre la cuerda como está en este cuadro
-        if (view.riding) this.ride.follow(renderer.prepare(colored), view.ribbonWidth, travelled, seconds);
+        if (view.riding) this.ride.follow(renderer.prepare(colored), view.shape, this._reach, travelled, seconds);
         // Una hebra que atraviesa a otra no es un movimiento de Reidemeister
         if (view.walls) room.update(session.knot, camera, {...view, moves: view.moves && !session.changing});
         else if (session.floor !== null) room.showFloor(camera);
@@ -411,12 +412,12 @@ export class App {
     _style(travelled) {
         const {session, view} = this;
         return {
-            radius: view.radius, opacity: view.ropeOpacity, colorAlong: view.colorAlong,
+            radius: view.radius, opacity: view.ropeOpacity, colorAlong: view.coloring === RopeColoring.ALONG,
             colors: this._ropeColors(), arcColors: this.theme.arcs,
             seifertColors: this.theme.seifert, seifertOpacity: view.seifertOpacity,
             signColors: this.theme.signs, arrow: this.theme.arrow, background: this.theme.background,
-            beads: view.beads, ribbon: this._ribbon(), travelled,
-            inside: this._inside(), marble: this.theme.marble, trail: view.marbleTrail,
+            beads: view.shape === RopeShape.BEADS, ribbon: this._ribbon(), travelled,
+            inside: this._inside(), closeUp: view.riding, marble: this.theme.marble, trail: view.marbleTrail,
             orientation: view.orientation, arrowSize: view.arrowSize,
             paintedArrow: this.theme.paintedArrow,
             pins: session.graspable ? [...session.pins] : [],
@@ -428,17 +429,23 @@ export class App {
         };
     }
 
+    /** Radio de la cuerda, o medio ancho de la cinta, en lados. */
+    get _reach() {
+        const {shape, ribbonWidth, radius} = this.view;
+        return shape === RopeShape.RIBBON ? ribbonWidth / 2 : radius;
+    }
+
     /** Desde adentro de qué cuerda se mira; null si es desde afuera. */
     _inside() {
-        const {view: {riding, ribbon, radius}, ride: {component, behind}} = this;
+        const {view: {riding, shape, radius}, ride: {component, behind}} = this;
         // Tan cerca, la canica taparía todo
-        return riding && !ribbon ? {component, first: behind < radius} : null;
+        return riding && shape === RopeShape.TUBE ? {component, first: behind < radius} : null;
     }
 
     /** La cinta que se dibuja en lugar de la cuerda; null si no se pidió. */
     _ribbon() {
-        const {ribbon, ribbonWidth: width, halfTurns, ribbonPlane: plane} = this.view;
-        return ribbon ? {width, halfTurns, plane, passing: !this.session.graspable} : null;
+        const {shape, ribbonWidth: width, halfTurns, ribbonPlane: plane} = this.view;
+        return shape === RopeShape.RIBBON ? {width, halfTurns, plane, passing: !this.session.graspable} : null;
     }
 
     /**
@@ -447,8 +454,8 @@ export class App {
      * @returns {number|null} lo que rodó, en lados; null si no hay
      */
     _rollMarble(seconds) {
-        const {ribbon, marble, marbleSpeed, halfTurns, ribbonPlane, riding} = this.view;
-        const on = ribbon ? `${ribbonPlane} ${halfTurns}` : '', shown = marble && showsMarble(this.view);
+        const {shape, marbleSpeed, halfTurns, ribbonPlane, riding} = this.view;
+        const on = shape === RopeShape.RIBBON ? `${ribbonPlane} ${halfTurns}` : shape, shown = showsMarble(this.view);
         if (!shown || this._marble.on !== on) this._marble = {travelled: 0, on};
         if (!shown) return null;
         this._marble.travelled += (riding ? RIDE_PACE : 1) * marbleSpeed * seconds;
@@ -466,7 +473,10 @@ export class App {
     _colorScale() {
         const {session: {knot, untangler}, theme, view} = this;
         if (untangler) return {values: untangler.heights, colors: theme.heights};
-        return view.colorCurvature ? {values: curvatureScale(knot), colors: theme.curvatures} : null;
+        return view.coloring === RopeColoring.CURVATURE ? {
+            values: curvatureScale(knot),
+            colors: theme.curvatures
+        } : null;
     }
 
     /** Pone al día la superficie, si se pidió. */

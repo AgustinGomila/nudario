@@ -39,11 +39,13 @@ export class TourOptions {
     }
 
     /**
-     * Apaga todo lo que marca o cambia el nudo.
+     * Apaga todo lo que marca o cambia el nudo, y vuelve al tubo con un color por cuerda.
      * @param {readonly string[]} except — casillas que quedan como están
      */
     clearLayers(except) {
         for (const id of LAYERS) if (!except.includes(id)) this._check(id, false);
+        this._choose(OptionGroup.ROPE_SHAPE, DEFAULT_VIEW.shape);
+        this._choose(OptionGroup.ROPE_COLORING, DEFAULT_VIEW.coloring);
     }
 
     /**

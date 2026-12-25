@@ -2,7 +2,7 @@
 export default async (p) => {
     const {view, theme} = p.app, output = {};
     p.load('figureEight');
-    p.change('color-along', true);
+    p.choose('rope-coloring', 'along');
     p.frames(60);
     output.colors = p.snapshot();
     p.change('plain-diagrams', true);

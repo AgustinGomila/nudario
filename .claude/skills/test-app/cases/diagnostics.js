@@ -10,7 +10,7 @@ export default async (p) => {
     p.load('sum-3-1-7-6e');
     p.expect(!p.$('diagnostics').checkVisibility(), 'empieza cerrada');
     p.change('wave', true);
-    p.change('ribbon', true);
+    p.choose('rope-shape', 'ribbon');
     p.frames(150);
     const from = [...session.knot.positions.slice(0, 3)];
     for (let k = 0; k < 40; k++) {
@@ -36,7 +36,8 @@ export default async (p) => {
 
     p.$('diagnostics-download').click();
     const report = JSON.parse(await saved[0].text());
-    p.expect(report.knot.id === 'sum-3-1-7-6e' && report.view.ribbon && report.browser.canvas[0] > 0, 'el informe');
+    p.expect(report.knot.id === 'sum-3-1-7-6e' && report.view.shape === 'ribbon'
+        && report.browser.canvas[0] > 0, 'el informe');
     p.expect(report.segments.length > 1 && report.segments[0].start.positions.length === 3 * report.knot.vertices
         && report.segments.at(-1).rows[0].length === report.fields.length, 'con sus tramos');
 

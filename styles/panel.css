@@ -58,7 +58,7 @@
     margin-top: 10px;
 }
 
-.dependent .field + :is(.check, .segmented) {
+:is(.dependent, #ribbon-options) .field + :is(.check, .segmented) {
     margin-top: 12px;
 }
 
@@ -69,6 +69,11 @@
 
 .option:not(:has(> .check input:checked)) > .dependent {
     display: none;
+}
+
+/* El renglón que las separa ya deja lugar */
+.option > .segmented:first-child {
+    margin-top: 0;
 }
 
 /* Esconde el panel, que solo hace falta en el celular */
@@ -265,6 +270,10 @@
 /* Con nombres más largos, para que no se partan en dos renglones */
 .wide-labels {
     --label-width: 104px;
+}
+
+:is(.field, .check)[hidden] {
+    display: none;
 }
 
 .field input {

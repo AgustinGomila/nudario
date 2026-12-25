@@ -8,8 +8,9 @@
 import {Repulsion} from '../core/dynamics/relaxer.js';
 import {AXES} from '../render/projection-room.js';
 import {RibbonPlane} from '../render/ribbon-mesh.js';
+import {RopeShape} from '../render/rope-shape.js';
 import {LiveFold} from './live-panel.js';
-import {CrossingAction, DEFAULT_VIEW} from './view-options.js';
+import {CrossingAction, DEFAULT_VIEW, RopeColoring} from './view-options.js';
 
 export const SETTINGS_KEY = 'nudario-settings';
 
@@ -25,7 +26,8 @@ export const DEFAULT_SETTINGS = Object.freeze({...DEFAULT_VIEW, repulsion: Repul
 const CHOICES = Object.freeze({
     rotationAxis: AXES, repulsion: Object.values(Repulsion), ribbonPlane: Object.values(RibbonPlane),
     liveFold: Object.values(LiveFold), diagnosticsFold: Object.values(LiveFold),
-    crossingAction: Object.values(CrossingAction),
+    crossingAction: Object.values(CrossingAction), shape: Object.values(RopeShape),
+    coloring: Object.values(RopeColoring),
 });
 
 /** Lo guardado y, en lo que falta o no sirve, los valores iniciales. @returns {Settings} */

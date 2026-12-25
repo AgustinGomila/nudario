@@ -1,6 +1,6 @@
 /**
- * marble.js — Una canica que rueda por una cara de la cinta, y la estela que deja pintada; o que va por adentro de la
- * cuerda. Sin WebGL: solo arrays.
+ * marble.js — Una canica que rueda por una cara de la cinta, y la estela que deja pintada; que va por adentro de la
+ * cuerda; o que pasa de una cuenta a otra. Sin WebGL: solo arrays.
  *
  * En la cinta, nunca cruza el borde. Si hay una sola cara, después de una vuelta está del otro lado, y recién después
  * de dos vuelve a donde empezó.
@@ -13,6 +13,8 @@ import {RibbonPlane, THICKNESS} from './ribbon-mesh.js';
 const MARBLE_RADIUS = 0.6, CORNER_RADIUS = 0.42, TRAIL_WIDTH = 0.2;
 /** Radio de la que va por adentro, respecto del de la cuerda. */
 const INNER_RADIUS = 0.7;
+/** Ídem, de la que pasa por las cuentas: más grande que ellas, para taparlas. */
+export const BEAD_MARBLE_RADIUS = 1.35;
 /** El tramo final de la estela, donde se desvanece, en vueltas a la cuerda. */
 const FADE = 0.25;
 
@@ -43,6 +45,17 @@ export function marblePieces(mesh, width, travelled) {
 export function innerMarblePieces(mesh, radius, travelled, hidden = null) {
     return Float32Array.from(mesh.lengths.flatMap((_, component) => (
         component === hidden ? [] : ball(mesh.center(component, travelled), INNER_RADIUS * radius, component))));
+}
+
+/**
+ * Una canica por cuerda, por las cuentas, en el mismo formato.
+ * @param {import('./tube-mesh.js').TubeMesh} mesh — ya actualizada: la curva suave que pasa por ellas
+ * @param {number} radius — de las cuentas, en lados
+ * @param {number} travelled — lo que avanzaron, en lados
+ */
+export function beadMarblePieces(mesh, radius, travelled) {
+    return Float32Array.from(mesh.lengths.flatMap((_, component) => (
+        ball(mesh.center(component, travelled), BEAD_MARBLE_RADIUS * radius, component))));
 }
 
 /**

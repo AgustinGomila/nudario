@@ -25,9 +25,12 @@ export default async (p) => {
         p.expect(count() === 1, `se dibuja: ${text}`);
         p.expect(settle(), `y después no: ${text}`);
     };
-    for (const id of ['signs', 'color-arcs', 'orientation', 'color-curvature', 'beads', 'ribbon', 'walls', 'seifert']) {
+    for (const id of ['signs', 'color-arcs', 'orientation', 'walls', 'seifert']) {
         for (const lit of [!p.$(id).checked, p.$(id).checked]) changes(id, () => p.change(id, lit));
     }
+    for (const [group, values] of [
+        ['rope-shape', ['beads', 'ribbon', 'tube']], ['rope-coloring', ['along', 'curvature', 'rope']],
+    ]) for (const value of values) changes(value, () => p.choose(group, value));
     changes('el grosor', () => p.change('radius', 0.5));
     changes('la vista', () => app.camera.rotate(0.1, 0));
     changes('el tema', () => document.querySelector('input[name="theme"][value="dark"]').click());

@@ -4,10 +4,11 @@ export default async (p) => {
     const plane = (value) => document.querySelector(`input[name="ribbon-plane"][value="${value}"]`).click();
     p.$('topic-look-tab').click();
     p.load('trefoil');
-    p.change('beads', true);
-    p.change('ribbon', true);
+    p.choose('rope-shape', 'beads');
+    p.choose('rope-shape', 'ribbon');
     p.frames(200);
-    p.expect(!view.beads && !p.$('beads').checked && p.$('radius').disabled, 'reemplaza a las cuentas y al grosor');
+    p.expect(view.shape === 'ribbon' && !p.$('radius').checkVisibility() && p.$('ribbon-width').checkVisibility(),
+        'reemplaza a las cuentas, y el ancho, al grosor');
     p.expect(faces().startsWith('Un medio giro a la derecha') && faces().includes('Möbius'), faces());
     snapshots.flat = p.snapshot();
     plane('upright');
@@ -75,9 +76,10 @@ export default async (p) => {
     p.frames(300);
     p.expect(faces().includes('cada cinta') && session.measure().intact, faces());
     snapshots.wide = p.snapshot();
-    p.change('beads', true);
+    p.choose('rope-shape', 'beads');
     p.frames(2);
-    p.expect(!view.ribbon && view.beads && !p.$('radius').disabled, 'al revés también');
+    p.expect(view.shape === 'beads' && p.$('radius').checkVisibility() && !p.$('half-turns').checkVisibility(),
+        'al revés también');
     p.expect(writheAndTwist().length === 2 && p.$('live-body').lastElementChild.hidden, 'sin cinta no hay torsión');
     return snapshots;
 };

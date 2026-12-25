@@ -125,6 +125,7 @@ const FILES = [
     'src/render/rope-mesh.js',
     'src/render/rope-renderer.js',
     'src/render/rope-shaders.js',
+    'src/render/rope-shape.js',
     'src/render/solid-files.js',
     'src/render/solid.js',
     'src/render/strand-color.js',

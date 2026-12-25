@@ -113,7 +113,6 @@ export const ENGLISH = Object.freeze({
             + 'knots with the same polynomial.',
     }),
     layers: Object.freeze({
-        'color-along': 'Color along the rope', 'color-curvature': 'Curvature', beads: 'Beads', ribbon: 'Ribbon',
         marble: 'Marble', ride: 'Traveling', orientation: 'Orientation', 'auto-rotate': 'Rotating', wave: 'Waves',
         'color-arcs': 'Three colors', signs: 'Signs',
         pinning: 'Pin points', gravity: 'Gravity',
@@ -209,6 +208,12 @@ export const ENGLISH = Object.freeze({
             : 'two sides and two edges.'}`;
     },
     /** @param {number} lap @param {number} laps @param {boolean} crossed */
+    marbleHints: Object.freeze({
+        tube: 'It goes inside. To see it from outside, lower the opacity.',
+        beads: 'It goes from bead to bead, covering them.',
+        ribbon: 'It rolls without ever crossing the edge. If the ribbon has a single side, after one lap it goes past '
+            + 'the other side of its own trail.',
+    }),
     marble: (lap, laps, crossed) => {
         if (laps === 1) return 'Marble: after one lap it is back as it started.';
         if (lap === 0) return `Marble: first lap, ${crossed ? 'along one corner' : 'on one side'}.`;

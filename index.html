@@ -110,6 +110,7 @@
     <link href="src/render/ride-camera.js" rel="modulepreload">
     <link href="src/render/room-renderer.js" rel="modulepreload">
     <link href="src/render/room-shaders.js" rel="modulepreload">
+    <link href="src/render/rope-shape.js" rel="modulepreload">
     <link href="src/render/solid-files.js" rel="modulepreload">
     <link href="src/render/solid.js" rel="modulepreload">
     <link href="src/render/strand-color.js" rel="modulepreload">
@@ -521,19 +522,44 @@
     <section aria-labelledby="topic-look-tab" hidden id="topic-look" role="tabpanel">
         <h2>Aspecto</h2>
         <p class="hint">Cómo se ve la cuerda. El nudo es el mismo.</p>
+        <fieldset class="segmented">
+            <legend class="visually-hidden">Forma de la cuerda</legend>
+            <label><input name="rope-shape" type="radio" value="tube"><span>Tubo</span></label>
+            <label><input name="rope-shape" type="radio" value="beads"><span>Cuentas</span></label>
+            <label><input name="rope-shape" type="radio" value="ribbon"><span>Cinta</span></label>
+        </fieldset>
+        <p class="hint" hidden id="beads-hint">Cuentas y varillas: la cuerda es una cadena de tramos rectos.</p>
         <label class="field"><span>Grosor</span><input id="radius" max="1.5" min="0.1" step="0.02" type="range"></label>
+        <label class="field" hidden><span>Ancho</span><input aria-label="Ancho de la cinta" id="ribbon-width" max="3"
+                                                             min="0.6" step="0.1" type="range"></label>
         <label class="field"><span>Opacidad</span><input aria-label="Opacidad de la cuerda" id="rope-opacity" max="1"
                                                          min="0.1" step="0.05" type="range"></label>
-        <div class="option">
-            <label class="check"><input id="color-along" type="checkbox">
-                <span>Color a lo largo de la cuerda</span></label>
-            <label class="check"><input id="color-curvature" type="checkbox"><span>Color por curvatura</span></label>
-            <p class="color-scale is-curvature" hidden id="curvature-scale">
-                <span>Casi recta</span><span>Muy doblada</span></p>
+        <div class="wide-labels" hidden id="ribbon-options">
+            <label class="field"><span>Medios giros</span>
+                <input id="half-turns" max="8" min="-8" step="1" type="range"></label>
+            <fieldset class="segmented is-inline">
+                <legend class="visually-hidden">Posición de la cinta</legend>
+                <label><input name="ribbon-plane" type="radio" value="flat"><span>Acostada</span></label>
+                <label><input name="ribbon-plane" type="radio" value="upright"><span>De canto</span></label>
+                <label><input name="ribbon-plane" type="radio" value="cross"><span>En cruz</span></label>
+            </fieldset>
+            <p aria-live="polite" class="hint" id="ribbon-sides"></p>
+            <details class="more-info">
+                <summary>Saber más</summary>
+                <p>Los medios giros se dan antes de unir las puntas. Después no cambian: si el nudo se mueve, la
+                    cinta se tuerce o se enrosca para compensar. En «Datos en vivo» se ve cuánto de cada cosa. <a
+                        href="theory.html#ribbons">En la teoría</a></p>
+            </details>
         </div>
         <div class="option">
-            <label class="check"><input id="beads" type="checkbox"><span>Cuentas y varillas</span></label>
-            <p class="hint">La cuerda es una cadena de tramos rectos.</p>
+            <fieldset class="segmented">
+                <legend>Color</legend>
+                <label><input name="rope-coloring" type="radio" value="rope"><span>Por cuerda</span></label>
+                <label><input name="rope-coloring" type="radio" value="along"><span>A lo largo</span></label>
+                <label><input name="rope-coloring" type="radio" value="curvature"><span>Curvatura</span></label>
+            </fieldset>
+            <p class="color-scale is-curvature" hidden id="curvature-scale">
+                <span>Casi recta</span><span>Muy doblada</span></p>
         </div>
         <div class="option">
             <label class="check"><input id="orientation" type="checkbox"><span>Flechas de orientación</span></label>
@@ -544,29 +570,6 @@
             </div>
             <p class="hint">Muestran en qué sentido se recorre la cuerda: de eso salen los signos de los
                 cruces.</p>
-        </div>
-        <div class="option">
-            <label class="check"><input id="ribbon" type="checkbox"><span>Cinta</span></label>
-            <div class="dependent wide-labels">
-                <label class="field"><span>Ancho</span>
-                    <input aria-label="Ancho de la cinta" id="ribbon-width" max="3" min="0.6" step="0.1"
-                           type="range"></label>
-                <label class="field"><span>Medios giros</span>
-                    <input id="half-turns" max="8" min="-8" step="1" type="range"></label>
-                <fieldset class="segmented is-inline">
-                    <legend class="visually-hidden">Posición de la cinta</legend>
-                    <label><input name="ribbon-plane" type="radio" value="flat"><span>Acostada</span></label>
-                    <label><input name="ribbon-plane" type="radio" value="upright"><span>De canto</span></label>
-                    <label><input name="ribbon-plane" type="radio" value="cross"><span>En cruz</span></label>
-                </fieldset>
-                <p aria-live="polite" class="hint" id="ribbon-sides"></p>
-                <details class="more-info">
-                    <summary>Saber más</summary>
-                    <p>Los medios giros se dan antes de unir las puntas. Después no cambian: si el nudo se mueve, la
-                        cinta se tuerce o se enrosca para compensar. En «Datos en vivo» se ve cuánto de cada cosa. <a
-                            href="theory.html#ribbons">En la teoría</a></p>
-                </details>
-            </div>
         </div>
         <div class="option">
             <label class="check"><input id="marble" type="checkbox"><span>Canica</span></label>
@@ -580,9 +583,7 @@
                     <button hidden id="ride-next" type="button">Pasar a otra cuerda</button>
                 </div>
             </div>
-            <p class="hint">En la cinta rueda sin cruzar nunca el borde: si tiene una sola cara, después de
-                una vuelta pasa por el otro lado de su propia estela. En la cuerda va por adentro: para
-                verla, o viajar con ella, bajá la opacidad.</p>
+            <p class="hint" id="marble-hint"></p>
         </div>
         <div class="option">
             <div class="actions">

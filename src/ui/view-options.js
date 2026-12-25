@@ -4,6 +4,7 @@ import {DEFAULT_INERTIA} from '../core/dynamics/relaxer.js';
 import {Turn} from '../core/topology/crossing-join.js';
 import {Axis} from '../render/projection-room.js';
 import {RibbonPlane} from '../render/ribbon-mesh.js';
+import {RopeShape} from '../render/rope-shape.js';
 import {LiveFold} from './live-panel.js';
 
 /**
@@ -13,9 +14,16 @@ import {LiveFold} from './live-panel.js';
 export const CrossingAction = Object.freeze({PASS: 'pass', LEFT: Turn.LEFT, RIGHT: Turn.RIGHT});
 
 /**
+ * De qué color va la cuerda: uno por cuerda, todos a lo largo de cada una, o según cuánto se dobla.
+ * @enum {string}
+ */
+export const RopeColoring = Object.freeze({ROPE: 'rope', ALONG: 'along', CURVATURE: 'curvature'});
+
+/**
  * @typedef {Object} ViewOptions
- * @property {number} radius — de la cuerda, en lados
- * @property {number} ropeOpacity — 0..1, de la cuerda; las cuentas y la cinta son opacas
+ * @property {number} radius — del tubo o de las cuentas, en lados; la cinta tiene su ancho
+ * @property {string} shape — RopeShape
+ * @property {number} ropeOpacity — 0..1, de la cuerda, con cualquier forma
  * @property {boolean} walls — las tres paredes con sus diagramas
  * @property {number} wallOpacity — 0..1; los diagramas se ven igual
  * @property {boolean} plainDiagrams — diagramas de un solo color, y no de los de la cuerda
@@ -25,14 +33,11 @@ export const CrossingAction = Object.freeze({PASS: 'pass', LEFT: Turn.LEFT, RIGH
  * @property {string} crossingAction — CrossingAction: qué hacen
  * @property {boolean} seifert — superficie de Seifert
  * @property {number} seifertOpacity — 0..1
- * @property {boolean} colorAlong — color a lo largo de la cuerda
- * @property {boolean} colorCurvature — color según cuánto se dobla; no va junto con el anterior
- * @property {boolean} beads — cuentas y varillas en lugar del tubo
- * @property {boolean} ribbon — una cinta en lugar del tubo; no va junto con lo anterior
+ * @property {string} coloring — RopeColoring
  * @property {number} ribbonWidth — en lados
  * @property {number} halfTurns — medios giros de la cinta en cada cuerda
  * @property {string} ribbonPlane — RibbonPlane
- * @property {boolean} marble — una canica que rueda por la cinta, o va por adentro de la cuerda: ver showsMarble()
+ * @property {boolean} marble — una canica que recorre la cuerda: ver showsMarble()
  * @property {number} marbleSpeed — lados por segundo
  * @property {boolean} marbleTrail — deja una estela en la cinta
  * @property {boolean} riding — se viaja con la canica; no se guarda para la próxima vez
@@ -69,6 +74,7 @@ export const CrossingAction = Object.freeze({PASS: 'pass', LEFT: Turn.LEFT, RIGH
 /** @type {Readonly<ViewOptions>} como está la primera vez; después manda lo guardado (settings.js) */
 export const DEFAULT_VIEW = Object.freeze({
     radius: 0.36,
+    shape: RopeShape.TUBE,
     ropeOpacity: 1,
     walls: true,
     wallOpacity: 1,
@@ -79,10 +85,7 @@ export const DEFAULT_VIEW = Object.freeze({
     crossingAction: CrossingAction.PASS,
     seifert: false,
     seifertOpacity: 0.55,
-    colorAlong: false,
-    colorCurvature: false,
-    beads: false,
-    ribbon: false,
+    coloring: RopeColoring.ROPE,
     ribbonWidth: 1.8,
     halfTurns: 1,
     ribbonPlane: RibbonPlane.FLAT,
@@ -121,7 +124,9 @@ export const DEFAULT_VIEW = Object.freeze({
 });
 
 /**
- * Si se vería una canica: por adentro de una cuerda opaca, no; y las cuentas no tienen por dónde.
+ * Si hay una canica a la vista. Por adentro de un tubo opaco, solo para quien viaja con ella.
  * @param {ViewOptions} view
  */
-export const showsMarble = ({ribbon, beads, ropeOpacity}) => ribbon || (!beads && ropeOpacity < 1);
+export function showsMarble({marble, shape, ropeOpacity, riding}) {
+    return marble && (shape !== RopeShape.TUBE || ropeOpacity < 1 || riding);
+}

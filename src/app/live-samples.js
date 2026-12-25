@@ -1,6 +1,7 @@
 /** LiveSamples — Las muestras de los datos en vivo: la forma de la cuerda y cuánto se tuerce la cinta. */
 
 import {splitTwist} from '../core/geometry/writhe.js';
+import {RopeShape} from '../render/rope-shape.js';
 
 /** Cada cuánto se toma una mientras el nudo se mueve. */
 const INTERVAL_MS = 100;
@@ -66,8 +67,8 @@ export class LiveSamples {
      * @param {number} time — milisegundos, del cuadro
      */
     _sampleTwist(time) {
-        const {_session: session, _view: {ribbon, halfTurns, ribbonPlane}} = this;
-        const twists = ribbon ? this._renderer.ribbonTwists : null;
+        const {_session: session, _view: {shape, halfTurns, ribbonPlane}} = this;
+        const twists = shape === RopeShape.RIBBON ? this._renderer.ribbonTwists : null;
         if (!twists) {
             if (this._lastTwist.on) this._forgetTwist();
             return;

@@ -133,7 +133,6 @@ export const SPANISH = Object.freeze({
     }),
     /** Por id de la casilla: su etiqueta sobre el dibujo (ui/active-layers.js). */
     layers: Object.freeze({
-        'color-along': 'Color a lo largo', 'color-curvature': 'Curvatura', beads: 'Cuentas', ribbon: 'Cinta',
         marble: 'Canica', ride: 'De viaje', orientation: 'Orientación',
         'auto-rotate': 'Girando', wave: 'Ondas',
         'color-arcs': 'Tres colores', signs: 'Signos',
@@ -246,6 +245,13 @@ export const SPANISH = Object.freeze({
             ? 'una sola cara y un solo borde. Es una banda de Möbius.'
             : 'dos caras y dos bordes.'}`;
     },
+    /** Por RopeShape: por dónde va la canica. */
+    marbleHints: Object.freeze({
+        tube: 'Va por adentro. Para verla desde afuera, bajá la opacidad.',
+        beads: 'Pasa de una cuenta a otra, y las tapa.',
+        ribbon: 'Rueda sin cruzar nunca el borde. Si la cinta tiene una sola cara, después de una vuelta pasa por el '
+            + 'otro lado de su propia estela.',
+    }),
     /**
      * Por dónde va la canica.
      * @param {number} lap — desde 0

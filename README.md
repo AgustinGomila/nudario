@@ -56,13 +56,11 @@ completa y funciona sin conexión.
 - Un desafío: desanudar diez nudos con la menor cantidad de cambios.
 - Un gráfico en vivo de cómo se acomoda: los cruces promedio y la curvatura total, con su mínimo teórico.
 - La cuerda como una cinta, con los medios giros que uno elija: con una cantidad impar es una banda de Möbius.
-  Una canica la recorre y deja su estela, para ver que tiene una sola cara. Se puede
-  viajar con ella.
-- La cuerda translúcida, con opacidad regulable, y una canica que viaja por adentro. También se puede ir
-  con ella y ver el nudo desde ahí.
+  Una canica la recorre y deja su estela, para ver que tiene una sola cara.
+- La cuerda como un tubo, como cuentas y varillas o como cinta, con opacidad regulable. Una canica la recorre, y se
+  puede viajar con ella y ver el nudo desde ahí.
 - Cuánto se enrosca la cuerda y cuánto se tuerce la cinta, en vivo: lo que pierde una lo gana la otra.
-- La cuerda coloreada según cuánto se dobla, como cuentas y varillas, o con flechas pintadas que muestran su
-  orientación.
+- La cuerda coloreada según cuánto se dobla, y con flechas que muestran su orientación.
 - Coloreo de los diagramas con tres colores, para ver por qué el trébol no se deshace.
 - Signos de los cruces y número de enlace, con la suma que se ve desde cada pared.
 - Movimientos de Reidemeister, marcados en las paredes en el momento en que ocurren.

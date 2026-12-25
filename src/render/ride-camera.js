@@ -1,7 +1,7 @@
 /**
  * RideCamera — Cámara que viaja detrás de la canica. Por la cinta, como quien camina por esa cara: arriba es hacia
  * donde mira la superficie, y si hay una sola cara, después de una vuelta está del otro lado. O por adentro de la
- * cuerda, que es igual de todos lados: ahí no gira sobre sí misma.
+ * cuerda, o por encima de las cuentas: son iguales de todos lados, y ahí no gira sobre sí misma.
  *
  * Mira hacia un punto de más adelante y gira de a poco: con la dirección justa de cada anillo se sacudiría.
  */
@@ -9,12 +9,15 @@
 import {DEGREE} from '../core/geometry/rotation.js';
 import {cross, dot, unit} from '../core/geometry/vectors.js';
 import {Camera} from './camera.js';
-import {RibbonMesh} from './ribbon-mesh.js';
+import {BEAD_MARBLE_RADIUS} from './marble.js';
+import {RopeShape} from './rope-shape.js';
 
 /** Más abierta que la que mira el nudo de lejos: de cerca, con menos no se ve hacia dónde se va. */
 const FOV = 65 * DEGREE;
 /** Altura sobre el medio de la cinta, para pasar sobre la canica, y la del punto al que mira, en medios anchos. */
 const EYE_HEIGHT = 1.6, TARGET_HEIGHT = 0.6;
+/** Por las cuentas, lo que pasa por encima de la canica, en lados. */
+const CLEARANCE = 0.8;
 /** De la canica al punto al que mira, en lados. */
 const AHEAD = 5;
 /** Lo más atrás de la canica que puede ir, y dónde empieza, en lados. Con 0 va encima de ella, o en su lugar. */
@@ -110,16 +113,18 @@ export class RideCamera extends Camera {
     /**
      * Se pone donde le toca.
      * @param {import('./ribbon-mesh.js').RibbonMesh|import('./tube-mesh.js').TubeMesh} mesh — ya actualizada
-     * @param {number} width — de la cinta, en lados; por adentro de la cuerda no se usa
+     * @param {string} shape — RopeShape: por la cinta, por adentro del tubo o por encima de las cuentas
+     * @param {number} radius — de la cuerda, o medio ancho de la cinta, en lados
      * @param {number} travelled — lo que rodó la canica, en lados
      * @param {number} seconds — desde el cuadro anterior
      */
-    follow(mesh, width, travelled, seconds) {
-        const {component} = this, half = width / 2, at = travelled - this.behind, before = this._heading;
-        // Adentro de la cuerda, arriba sigue siendo lo que era
-        const point = mesh instanceof RibbonMesh
-            ? (advance, height) => mesh.on(component, advance, mesh.track, 0, height * half)
-            : (advance) => [...mesh.center(component, advance), ...before.up];
+    follow(mesh, shape, radius, travelled, seconds) {
+        const {component} = this, at = travelled - this.behind, before = this._heading;
+        const lift = shape === RopeShape.BEADS ? BEAD_MARBLE_RADIUS * radius + CLEARANCE : 0;
+        // Sin una cara por la que ir, arriba sigue siendo lo que era
+        const point = shape === RopeShape.RIBBON
+            ? (advance, height) => mesh.on(component, advance, mesh.track, 0, height * radius)
+            : (advance) => [...mesh.center(component, advance).map((v, c) => v + lift * before.up[c]), ...before.up];
         const eye = point(at, EYE_HEIGHT), target = point(travelled + AHEAD, TARGET_HEIGHT);
         const turn = this._fresh ? 1 : 1 - Math.exp(-seconds / TURN_TIME);
         const toward = (from, to) => from.map((v, c) => v + turn * (to[c] - v));

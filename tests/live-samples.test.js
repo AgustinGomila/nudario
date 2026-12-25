@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {RopeShape} from '../src/render/rope-shape.js';
 import {LiveSamples} from '../src/app/live-samples.js';
 import {buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
 
@@ -7,7 +8,7 @@ import {buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
 function setUp() {
     const knot = buildKnot(catalogEntry('trefoil')), log = [];
     const session = {knot, steps: 0, active: true, graspable: true, shape: {}, shapeFloors: {}};
-    const view = {ribbon: false, halfTurns: 1, ribbonPlane: 'flat'}, renderer = {ribbonTwists: null};
+    const view = {shape: RopeShape.TUBE, halfTurns: 1, ribbonPlane: 'flat'}, renderer = {ribbonTwists: null};
     const samples = new LiveSamples(session, view, renderer, {
         restartShape: () => log.push('restart'), clearTwist: () => log.push('clear'), showShape: () => {
         },
@@ -41,7 +42,7 @@ test('hay una muestra cada tanto mientras se mueve, y la última al detenerse', 
 test('la cinta tiene sus muestras, menos en 4D, y otra cinta no espera', () => {
     const {session, view, renderer, at} = setUp();
     at(0);
-    view.ribbon = true;
+    view.shape = RopeShape.RIBBON;
     renderer.ribbonTwists = [0];
     assert.equal(at(10), 'twist');
     assert.equal(at(500), '', 'no se movió');
@@ -52,7 +53,7 @@ test('la cinta tiene sus muestras, menos en 4D, y otra cinta no espera', () => {
     session.graspable = true;
     session.active = false;
     assert.equal(at(530), 'twist', 'al volver, enseguida');
-    view.ribbon = false;
+    view.shape = RopeShape.TUBE;
     assert.equal(at(540), 'clear');
     assert.equal(at(550), '');
 });

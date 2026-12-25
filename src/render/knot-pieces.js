@@ -6,6 +6,7 @@
  * puntos y le da su radio.
  */
 
+import {farthestOrder} from './draw-order.js';
 import {floatsOf} from './vertex-layout.js';
 
 /** Cada vértice de una forma: dirección alrededor del eje (cos, sen); radio, z, y la normal en esos dos. */
@@ -82,6 +83,24 @@ export function beadPieces(knot, radius, values) {
         from: [position[0] - radius, position[1], position[2]], to: [position[0] + radius, position[1], position[2]],
         radius, step: 0, value: values?.[i] ?? 0,
     }));
+}
+
+/**
+ * Las mismas piezas, de la más lejana a la más cercana.
+ * @param {Float32Array} pieces
+ * @param {number[]} eye — desde dónde se mira
+ */
+export function farthestPieces(pieces, eye) {
+    const distance = Float32Array.from({length: pieces.length / PIECE_FLOATS}, (_, i) => (
+        eye.reduce((sum, v, c) => {
+            const o = i * PIECE_FLOATS + c;
+            return sum + ((pieces[o] + pieces[o + 3]) / 2 - v) ** 2;
+        }, 0)));
+    const sorted = new Float32Array(pieces.length);
+    farthestOrder(distance).forEach((piece, k) => {
+        sorted.set(pieces.subarray(piece * PIECE_FLOATS, (piece + 1) * PIECE_FLOATS), k * PIECE_FLOATS);
+    });
+    return sorted;
 }
 
 /**

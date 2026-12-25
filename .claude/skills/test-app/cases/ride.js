@@ -1,17 +1,16 @@
 /** Viajar por la cinta con la canica: la vista, los controles, pasar de una cuerda a otra, y volver. */
 export default async (p) => {
     const {app} = p, {session, view, ride, camera} = app, output = {}, canvas = app.renderer.canvas;
-    const label = (id) => p.$(id).closest('label');
     /** Sin los píxeles: con flechas sobre lo translúcido, el ruido de la placa de video pasa la tolerancia. */
     const withoutPixels = ({drawing, ...rest}) => rest;
     p.$('topic-look-tab').click();
     p.load('trefoil');
     p.frames(300);
-    p.expect(p.$('ride').disabled, 'sin cinta ni canica no hay viaje');
-    p.change('ribbon', true);
+    p.expect(!p.$('ride').checkVisibility(), 'sin canica no hay viaje');
+    p.choose('rope-shape', 'ribbon');
     p.change('marble', true);
     p.frames(1);
-    p.expect(!p.$('ride').disabled && label('ride'), 'con las dos, sí');
+    p.expect(p.$('ride').checkVisibility(), 'con ella, sí');
     const before = [...camera.viewProjection];
     p.change('ride', true);
     p.frames(60);
@@ -54,10 +53,10 @@ export default async (p) => {
     p.frames(30);
     p.expect(ride.component === 1, 'pasa a la segunda');
     output.second = p.snapshot();
-    p.change('ribbon', false);
+    p.change('marble', false);
     p.frames(1);
-    p.expect(!view.riding && p.$('ride').disabled, 'sin cinta y con la cuerda opaca se termina');
-    p.change('ribbon', true);
+    p.expect(!view.riding, 'sin canica se termina');
+    p.change('marble', true);
     p.frames(1);
     p.expect(!view.riding, 'y no vuelve solo');
     p.change('ride', true);
@@ -67,7 +66,7 @@ export default async (p) => {
 
     // Por adentro de la cuerda
     p.load('borromean');
-    p.change('ribbon', false);
+    p.choose('rope-shape', 'tube');
     p.change('radius', 0.7);
     p.change('rope-opacity', 0.4);
     p.frames(200);
@@ -85,13 +84,20 @@ export default async (p) => {
     output.everything = withoutPixels(p.snapshot());
     p.change('seifert', false);
     p.change('orientation', false);
-    p.change('ribbon', true);
-    p.frames(2);
-    p.expect(view.riding && app._inside() === null, 'pasa a la cinta sin bajarse');
-    p.change('ribbon', false);
+    for (const shape of ['ribbon', 'beads']) {
+        p.choose('rope-shape', shape);
+        p.frames(30);
+        p.expect(view.riding && app._inside() === null, 'cambia de forma sin bajarse');
+        output[shape] = p.snapshot();
+    }
+    p.choose('rope-shape', 'tube');
     p.change('rope-opacity', 1);
-    p.frames(1);
-    p.expect(!view.riding, 'opaca, se termina');
+    p.frames(2);
+    p.expect(view.riding && app._inside() !== null, 'por adentro de un tubo opaco también se viaja');
+    output.tunnel = p.snapshot();
+    p.press('Escape');
+    p.frames(2);
+    p.expect(app._rollMarble(1) === null, 'desde afuera, esa canica no se ve');
     output.after = p.snapshot();
     p.expect(output.after.drawing !== outside, 'y se la ve de afuera');
     return output;

@@ -594,12 +594,17 @@ El tubo sale de `TubeMesh`. Las cuentas, las varillas y los puntos fijos son for
   igual de todos lados, así que va en el que mira a la cámara. Las cuentas no tienen dónde: ahí son conos.
 - Una cinta torcida se dibuja con triángulos que se apartan de su forma justa y taparían lo pintado a rayas. Por eso el
   sombreado lo compara como si estuviera un poco más cerca del ojo (`PAINT_FORWARD`), sin moverlo de lugar.
+- La forma (`RopeShape`: tubo, cuentas o cinta) y el color (`RopeColoring`) se eligen por separado, y lo demás sirve con
+  las tres: opacidad, flechas, canica y viaje. El ancho de la cinta es otra opción que el grosor: con el del tubo sería
+  un hilo.
 - La cuerda translúcida se dibuja después de lo que lleva adentro o detrás. Van solo las caras que miran al ojo, y los
   tramos entre anillos, del más lejano al más cercano (`TubeMesh.farthestFirst`): cada hebra tapa lo que tiene detrás en
   la medida elegida, sin importar cuántas se encimen. Al final se guarda su profundidad, para las flechas y la
   superficie de Seifert, que por eso no se ve a través de la cuerda.
-- `marble.js` lleva la canica por el medio de la cuerda. Con la cuerda opaca no se mueve: obligaría a dibujar siempre
-  algo que no se ve (`showsMarble`).
+- Las cuentas se ordenan de a una (`farthestPieces`). Las varillas van siempre opacas: son otra forma y se dibujan
+  juntas, así que no se las podría intercalar. Se ven como el hilo de unas cuentas de vidrio.
+- `marble.js` lleva la canica por el medio del tubo, por una cara de la cinta o de una cuenta a otra. Adentro de un tubo
+  opaco no se mueve, salvo que se viaje con ella: obligaría a dibujar siempre algo que no se ve (`showsMarble`).
 
 ## Cinta
 
@@ -625,6 +630,7 @@ cinta es también el diámetro que respeta la relajación, así que dos tramos n
   para no sacudirse. `App` le da a la canica menos velocidad durante el viaje (`RIDE_PACE`): si no, las curvas marean.
 - Por adentro de la cuerda va por el medio, y no gira sobre sí misma: lleva su «arriba» de un cuadro al otro. La pared
   se dibuja al final (`_drawInnerWall`), con las caras que miran hacia adentro: es una sola capa, y tiñe todo lo demás.
+- Por las cuentas va por encima, y tampoco gira sobre sí misma. No tienen malla propia: se usa la curva de `TubeMesh`.
 - La cámara se ubica sobre la malla del mismo cuadro. Por eso `KnotRenderer.prepare` la pone al día antes de dibujar.
 - El viaje no se guarda para la próxima vez, y se termina al cargar otro nudo: lo primero es verlo entero.
 - La exportación usa los mismos `twists`: sale la cinta que se ve. Con medios giros impares, el último anillo se une con
