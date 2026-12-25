@@ -518,6 +518,8 @@ depende del sentido en que se recorra la cuerda, así que las dos maneras son si
 `KnotSession.removeRope` sigue con las demás cuerdas donde estaban, y `redraw` dice qué enlace queda, igual que al
 cambiar un cruce. `session.ropes` recuerda cuál era cada una, para que no cambie de color.
 
+- A mano se dibuja con hasta `HAND_CROSSINGS`, pero lo que sale de un nudo armado puede tener hasta `MAX_CROSSINGS`:
+  T(7, 7) sin una cuerda es T(6, 6), que no se dibuja con menos de 30.
 - Que sus polinomios sean los de cuerdas sueltas no las separa: con la repulsión cercana, la cadena brunniana queda
   trabada. Por eso, mientras quedan piezas así, se relaja con `LOOSENING`. Termina cuando ya no se cruzan, o a los
   `LOOSENING_STEPS`. Los pasos siguen siendo los de siempre: ninguna cuerda atraviesa a otra.

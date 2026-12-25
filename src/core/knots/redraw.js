@@ -51,7 +51,7 @@ function drawView(knot, direction, crossings, spacing) {
         const total = Math.max(MIN_POINTS, Math.round(closedLength(points) / spacing));
         return resampleClosed(points, total).map(([x, y]) => [Math.round(x), Math.round(y)]);
     });
-    const drawing = createDrawing(curves);
+    const drawing = createDrawing(curves, null, MAX_CROSSINGS);
     if (drawing?.crossings.length !== crossings.length) return null;
     const pointAt = (at) => {
         const i = Math.floor(at), t = at - i, [a, b] = [flat[i], flat[knot.next[i]]];

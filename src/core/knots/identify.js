@@ -1,6 +1,6 @@
 /**
  * identify.js — Qué nudo es un diagrama: se comparan sus polinomios de Alexander y de Jones con los de la enciclopedia.
- * En un enlace, los de Jones y los números de enlace.
+ * En un enlace, los de Jones y los números de enlace, y también se busca entre los tóricos.
  *
  * Que coincidan no siempre alcanza: hay nudos distintos con los mismos. Pero están todos los que se dibujan con hasta
  * diez cruces, primos o sumas de primos: con uno de esos dibujos la respuesta es segura, o queda entre dos.
@@ -11,6 +11,7 @@ import {findCrossings, FRONT, linkingNumbers} from '../topology/crossings.js';
 import {jonesPolynomial} from '../topology/jones.js';
 import {buildKnot} from './catalog.js';
 import {ENCYCLOPEDIA} from './encyclopedia.js';
+import {TORUS_KNOTS} from './torus-knots.js';
 
 /** Todos los nudos que se dibujan con hasta estos cruces están en la tabla. */
 export const COMPLETE_CROSSINGS = 10;
@@ -38,7 +39,8 @@ export function identify(componentCount, crossings) {
     return piecesOf(componentCount, crossings).map(({components, crossings: own}) => {
         const key = keyOf({components}, own);
         // En un dibujo de pocos cruces no puede estar uno que necesita más
-        const [entries = [], ...others] = (table().get(key) ?? []).filter((found) => (
+        const known = table().get(key) ?? torusLinks(components.length).get(key) ?? [];
+        const [entries = [], ...others] = known.filter((found) => (
             own.length > COMPLETE_CROSSINGS || crossingSum(found) <= own.length));
         const isKnot = components.length === 1, trivial = isKnot && entries[0]?.crossings === 0;
         return {
@@ -96,6 +98,26 @@ export function table() {
     };
     knots.forEach(({entry, alexander, jones}, k) => addSums({entries: [entry], alexander, jones}, k));
     return cachedTable = found;
+}
+
+/** Por cantidad de cuerdas: ver torusLinks(). @type {Map<number, ReturnType<typeof table>>} */
+const cachedTorusLinks = new Map();
+
+/**
+ * Los enlaces tóricos con esa cantidad de cuerdas, por sus polinomios, como en table(). Van aparte porque llevan muchos
+ * cruces: se arman recién si hacen falta, y solo los que podrían ser.
+ * @param {number} count — de cuerdas; con 1 no hay ninguno
+ * @returns {ReturnType<typeof table>}
+ */
+function torusLinks(count) {
+    if (!cachedTorusLinks.has(count)) {
+        const links = TORUS_KNOTS.filter(({components}) => components === count && count > 1);
+        cachedTorusLinks.set(count, new Map(links.map((entry) => {
+            const {knot, crossings} = diagramOf(entry);
+            return [keyOf(knot, crossings), [[entry]]];
+        })));
+    }
+    return cachedTorusLinks.get(count);
 }
 
 /**

@@ -209,7 +209,7 @@ export const SPANISH = Object.freeze({
     /** Quitar una cuerda de un enlace. */
     removal: Object.freeze({
         button: (number) => `Quitar la cuerda ${number}`,
-        refused: 'Así como está, quedaría demasiado enredado. Probá con otra cuerda, o cuando se acomode.',
+        refused: 'Lo que quedaría está demasiado enredado para saber qué es. Si todavía se está acomodando, esperá.',
     }),
     /** Un nudo con cruces cambiados, hebras unidas o cuerdas quitadas. `button`: por CrossingAction. */
     changed: Object.freeze({

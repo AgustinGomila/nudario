@@ -177,7 +177,7 @@ export const ENGLISH = Object.freeze({
     }),
     removal: Object.freeze({
         button: (number) => `Remove rope ${number}`,
-        refused: 'As it is, it would be left too tangled. Try another rope, or wait until it settles.',
+        refused: 'What would be left is too tangled to tell what it is. If it is still settling, wait.',
     }),
     changed: Object.freeze({
         button: Object.freeze({

@@ -10,8 +10,10 @@ import {planeDistance} from '../geometry/vectors.js';
 
 /** Lado del cuadro donde se dibuja: los puntos son enteros de 0 a BOARD. */
 export const BOARD = 1000;
-/** Más cruces no se aceptan: la cuerda sería muy larga para relajarla a buen ritmo. */
-export const MAX_CROSSINGS = 20;
+/** Más cruces no se aceptan a mano: la cuerda sería muy larga para relajarla a buen ritmo. */
+export const HAND_CROSSINGS = 20;
+/** Ni de un nudo ya armado, al cambiarlo: alcanza para el más largo del catálogo sin una de sus cuerdas. */
+export const MAX_CROSSINGS = 60;
 
 /** Distancia entre los puntos que se guardan de un trazo: menos que esto es temblor de la mano. */
 const SPACING = 35;
@@ -83,11 +85,12 @@ export function closeStroke(points) {
  * Busca los cruces, y decide cuál pasa por arriba: alternando, que es lo que da nudos más anudados.
  * @param {PlanePoint[][]} curves
  * @param {Drawing|null} [previous] — el dibujo anterior, que tenía las mismas primeras curvas: sus cruces no cambian
+ * @param {number} [most] — con más cruces no se acepta
  * @returns {Drawing|null} null si no se puede leer: demasiados cruces, o curvas que se tocan sin cruzarse
  */
-export function createDrawing(curves, previous = null) {
+export function createDrawing(curves, previous = null, most = HAND_CROSSINGS) {
     const smooth = curves.map(smoothCurve), crossings = findDrawnCrossings(smooth);
-    if (crossings.length > MAX_CROSSINGS) return null;
+    if (crossings.length > most) return null;
     const known = new Map(previous?.crossings.map((crossing) => [crossingKey(crossing), crossing.firstOver]));
     const levels = alternate(curves.length, crossings, known);
     if (!levels) return null;
@@ -127,7 +130,7 @@ export function readDrawing(id) {
     const curves = points.split('.').map((text) => Array.from({length: text.length / (2 * DIGITS)}, (_, i) => (
         [0, 1].map((c) => parseInt(text.slice((2 * i + c) * DIGITS, (2 * i + c + 1) * DIGITS), RADIX)))));
     if (curves.some((curve) => curve.length < MIN_POINTS || curve.flat().some((v) => v > BOARD))) return null;
-    const drawing = createDrawing(curves);
+    const drawing = createDrawing(curves, null, MAX_CROSSINGS);
     if (drawing?.crossings.length !== levels.length) return null;
     const crossings = drawing.crossings.map((crossing, k) => ({...crossing, firstOver: levels[k] === '1'}));
     return {...drawing, crossings};

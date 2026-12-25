@@ -7,7 +7,7 @@
 
 import {planeDistance} from '../core/geometry/vectors.js';
 import {
-    BOARD, closeStroke, createDrawing, flipCrossing, MAX_CROSSINGS, pointAt,
+    BOARD, closeStroke, createDrawing, flipCrossing, HAND_CROSSINGS, MAX_CROSSINGS, pointAt,
 } from '../core/knots/drawing.js';
 import {drawnEntry} from '../core/knots/entries.js';
 import {crossingName, PRESS_KEYS} from './diagram-svg.js';
@@ -64,7 +64,8 @@ export class DrawingDialog {
         this._board.addEventListener('pointercancel', () => this._drop());
         this._undo.addEventListener('click', () => {
             const curves = this._drawing.curves.slice(0, -1);
-            this._set(curves.length ? createDrawing(curves, this._drawing) : null);
+            // Si el dibujo salió de un nudo armado, puede seguir con más cruces que los que se aceptan a mano
+            this._set(curves.length ? createDrawing(curves, this._drawing, MAX_CROSSINGS) : null);
         });
         this._clear.addEventListener('click', () => this._set(null));
         this._show.addEventListener('click', () => {
@@ -127,7 +128,7 @@ export class DrawingDialog {
         }
         const drawing = createDrawing([...this._drawing?.curves ?? [], curve], this._drawing);
         if (drawing) this._set(drawing);
-        else this._status.textContent = TEXT.rejected(MAX_CROSSINGS);
+        else this._status.textContent = TEXT.rejected(HAND_CROSSINGS);
     }
 
     /** Cambia el cruce más cercano, si se tocó alguno. @param {import('../core/knots/drawing.js').PlanePoint} point */
