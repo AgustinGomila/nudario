@@ -13,7 +13,9 @@ export const ThemeChoice = Object.freeze({AUTO: 'auto', LIGHT: 'light', DARK: 'd
 export const ColorProperty = Object.freeze({
     BACKGROUND: '--stage', WALL: '--wall', GRID: '--wall-grid', DIAGRAM: '--diagram', ARROW: '--arrow',
     PANEL: '--panel', MARBLE: '--marble', PAINTED_ARROW: '--painted-arrow',
-    STRANDS: Object.freeze(['--strand-1', '--strand-2', '--strand-3', '--strand-4']),
+    // Tantos como MAX_COLORS (render/strand-color.js)
+    STRANDS: Object.freeze(['--strand-1', '--strand-2', '--strand-3', '--strand-4', '--strand-5', '--strand-6',
+        '--strand-7', '--strand-8']),
     ARCS: Object.freeze(['--arc-1', '--arc-2', '--arc-3']),
     SIGNS: Object.freeze(['--sign-plus', '--sign-minus']),
     SEIFERT: Object.freeze(['--seifert-front', '--seifert-back']),

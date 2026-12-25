@@ -19,8 +19,10 @@ import {invariantsOf} from '../src/core/topology/invariants.js';
 import {jonesPolynomial} from '../src/core/topology/jones.js';
 import {COMPARED, repeatedOvers, roundedKnot} from '../src/ui/alternation-figure.js';
 import {DRAWN_STEPS, ENTRIES_OF, Filter, filtered, Item, Kind, Primality} from '../src/ui/encyclopedia-page.js';
+import {MAX_COLORS} from '../src/render/strand-color.js';
 import {jonesText} from '../src/ui/polynomial-text.js';
 import {knotText} from '../src/ui/knot-text.js';
+import {ColorProperty} from '../src/ui/theme.js';
 
 /** Determinantes publicados, en el orden de las tablas. */
 const DETERMINANTS = {
@@ -257,6 +259,13 @@ function times(a, b) {
     }));
     return {lowest: a.lowest + b.lowest, coefficients};
 }
+
+test('cada cuerda tiene su color, y el dibujo 3D repite cuando repite la página', () => {
+    const most = Math.max(...Object.values(ENTRIES_OF).flat().map(({components}) => components));
+    assert.equal(most, 8);
+    assert.ok(ColorProperty.STRANDS.length >= most && ColorProperty.STRANDS.length === MAX_COLORS);
+    assert.equal(new Set(ColorProperty.STRANDS).size, MAX_COLORS);
+});
 
 test('los filtros del catálogo', () => {
     const count = (kind, chosen) => filtered(ENTRIES_OF[kind].map((entry) => new Item(entry)),
