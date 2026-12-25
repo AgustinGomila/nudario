@@ -1,0 +1,66 @@
+/** Viajar por la cinta con la canica: la vista, los controles, pasar de una cuerda a otra, y volver. */
+export default async (p) => {
+    const {app} = p, {session, view, ride, camera} = app, output = {}, canvas = app.renderer.canvas;
+    const label = (id) => p.$(id).closest('label');
+    p.$('topic-look-tab').click();
+    p.load('trefoil');
+    p.frames(300);
+    p.expect(p.$('ride').disabled, 'sin cinta ni canica no hay viaje');
+    p.change('ribbon', true);
+    p.change('marble', true);
+    p.frames(1);
+    p.expect(!p.$('ride').disabled && label('ride'), 'con las dos, sí');
+    const before = [...camera.viewProjection];
+    p.change('ride', true);
+    p.frames(60);
+    output.start = p.snapshot();
+    p.expect(app.pointer.camera === ride && p.$('ride-next').hidden, 'hay una sola cuerda');
+    p.expect([...document.querySelectorAll('#layers .chip')].some((e) => !e.hidden && e.textContent === 'De viaje'),
+        'una etiqueta lo dice');
+
+    // Arrastrar es mirar alrededor: la cuerda no se toma
+    const {left, top, width, height} = canvas.getBoundingClientRect(), x = left + width / 2, y = top + height / 2;
+    const send = (type, dx) => canvas.dispatchEvent(new PointerEvent(type, {
+        pointerId: 1, pointerType: 'mouse', button: 0, clientX: x + dx, clientY: y, bubbles: true,
+    }));
+    canvas.setPointerCapture = () => undefined;
+    const {right} = ride.basis;
+    send('pointerdown', 0);
+    send('pointermove', 80);
+    p.expect(session.grabbedVertex === null && right.some((v, c) => Math.abs(v - ride.basis.right[c]) > 0.1),
+        'arrastrar mira alrededor');
+    send('pointerup', 80);
+    p.press('c');
+    p.frames(1);
+
+    // Una vuelta después está del otro lado
+    p.change('marble-speed', 60);
+    for (let k = 0; k < 400 && !p.$('live-marble').textContent.includes('segunda'); k++) p.frames(5);
+    p.frames(10);
+    p.expect(p.$('live-marble').textContent.includes('del otro lado'), p.$('live-marble').textContent);
+    output.otherSide = p.snapshot();
+    p.press('Escape');
+    p.frames(1);
+    p.expect(!view.riding && !p.$('ride').checked && app.pointer.camera === camera, 'Escape termina el viaje');
+    p.expect(camera.viewProjection.every((v, i) => Math.abs(v - before[i]) < 0.05), 'y se vuelve a ver como antes');
+
+    p.load('borromean');
+    p.change('ride', true);
+    p.frames(5);
+    p.expect(!p.$('ride-next').hidden, 'en un enlace se puede cambiar de cuerda');
+    p.$('ride-next').click();
+    p.frames(30);
+    p.expect(ride.component === 1, 'pasa a la segunda');
+    output.second = p.snapshot();
+    p.change('ribbon', false);
+    p.frames(1);
+    p.expect(!view.riding && p.$('ride').disabled, 'sin cinta se termina');
+    p.change('ribbon', true);
+    p.frames(1);
+    p.expect(!view.riding, 'y no vuelve solo');
+    p.change('ride', true);
+    p.load('figureEight');
+    p.frames(1);
+    p.expect(!view.riding, 'al cargar otro nudo, primero se lo ve entero');
+    return output;
+};

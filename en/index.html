@@ -85,6 +85,7 @@
     <link href="../src/core/topology/seifert-mesh.js" rel="modulepreload">
     <link href="../src/core/topology/seifert-surface.js" rel="modulepreload">
     <link href="../src/render/arc-painter.js" rel="modulepreload">
+    <link href="../src/render/camera.js" rel="modulepreload">
     <link href="../src/render/diagram-marks.js" rel="modulepreload">
     <link href="../src/render/diagram-outline.js" rel="modulepreload">
     <link href="../src/render/diagram-strokes.js" rel="modulepreload">
@@ -99,6 +100,7 @@
     <link href="../src/render/piece-renderer.js" rel="modulepreload">
     <link href="../src/render/projection-room.js" rel="modulepreload">
     <link href="../src/render/ribbon-mesh.js" rel="modulepreload">
+    <link href="../src/render/ride-camera.js" rel="modulepreload">
     <link href="../src/render/room-renderer.js" rel="modulepreload">
     <link href="../src/render/room-shaders.js" rel="modulepreload">
     <link href="../src/render/solid-files.js" rel="modulepreload">
@@ -264,6 +266,10 @@
             <div>
                 <dt>Zoom in or out</dt>
                 <dd><kbd>+</kbd> and <kbd>−</kbd></dd>
+            </div>
+            <div>
+                <dt>Stop traveling along the ribbon</dt>
+                <dd><kbd>Esc</kbd></dd>
             </div>
         </dl>
     </section>
@@ -561,10 +567,14 @@
                     <input aria-label="Marble speed" id="marble-speed" max="60" min="2" step="2"
                            type="range"></label>
                 <label class="check"><input id="marble-trail" type="checkbox"><span>Trail</span></label>
+                <label class="check"><input id="ride" type="checkbox"><span>Travel with the marble</span></label>
+                <div class="actions">
+                    <button hidden id="ride-next" type="button">Go to another rope</button>
+                </div>
             </div>
-            <p class="hint">On the ribbon it rolls without ever crossing the edge: if there is a single side, after one
-                lap it goes past the other side of its own trail. In the rope it goes inside: to see it, lower the
-                opacity.</p>
+            <p class="hint">On the ribbon it rolls without ever crossing the edge: if there is a single
+                side, after one lap it goes past the other side of its own trail. Travel with it to see
+                that from the ribbon. In the rope it goes inside: to see it, lower the opacity.</p>
         </div>
         <div class="option">
             <div class="actions">

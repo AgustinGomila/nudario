@@ -92,6 +92,7 @@
     <link href="src/core/topology/seifert-mesh.js" rel="modulepreload">
     <link href="src/core/topology/seifert-surface.js" rel="modulepreload">
     <link href="src/render/arc-painter.js" rel="modulepreload">
+    <link href="src/render/camera.js" rel="modulepreload">
     <link href="src/render/diagram-marks.js" rel="modulepreload">
     <link href="src/render/diagram-outline.js" rel="modulepreload">
     <link href="src/render/diagram-strokes.js" rel="modulepreload">
@@ -106,6 +107,7 @@
     <link href="src/render/piece-renderer.js" rel="modulepreload">
     <link href="src/render/projection-room.js" rel="modulepreload">
     <link href="src/render/ribbon-mesh.js" rel="modulepreload">
+    <link href="src/render/ride-camera.js" rel="modulepreload">
     <link href="src/render/room-renderer.js" rel="modulepreload">
     <link href="src/render/room-shaders.js" rel="modulepreload">
     <link href="src/render/solid-files.js" rel="modulepreload">
@@ -271,6 +273,10 @@
             <div>
                 <dt>Acercar o alejar</dt>
                 <dd><kbd>+</kbd> y <kbd>−</kbd></dd>
+            </div>
+            <div>
+                <dt>Dejar de viajar por la cinta</dt>
+                <dd><kbd>Esc</kbd></dd>
             </div>
         </dl>
     </section>
@@ -569,10 +575,14 @@
                     <input aria-label="Velocidad de la canica" id="marble-speed" max="60" min="2" step="2"
                            type="range"></label>
                 <label class="check"><input id="marble-trail" type="checkbox"><span>Estela</span></label>
+                <label class="check"><input id="ride" type="checkbox"><span>Viajar con la canica</span></label>
+                <div class="actions">
+                    <button hidden id="ride-next" type="button">Pasar a otra cuerda</button>
+                </div>
             </div>
-            <p class="hint">En la cinta rueda sin cruzar nunca el borde: si tiene una sola cara, después de una vuelta
-                pasa por el otro lado de su propia estela. En la cuerda va por adentro: para verla, bajá la
-                opacidad.</p>
+            <p class="hint">En la cinta rueda sin cruzar nunca el borde: si tiene una sola cara, después de
+                una vuelta pasa por el otro lado de su propia estela. Viajando con ella se lo ve desde la
+                cinta. En la cuerda va por adentro: para verla, bajá la opacidad.</p>
         </div>
         <div class="option">
             <div class="actions">

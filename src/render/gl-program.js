@@ -23,7 +23,7 @@ export function fitCanvas(canvas) {
 
 /**
  * Hacia dónde está la luz, que acompaña a la cámara.
- * @param {import('./orbit-camera.js').OrbitCamera} camera
+ * @param {import('./camera.js').Camera} camera
  */
 export function lightOf({basis: {right, up, back}}) {
     return [0, 1, 2].map((c) => LIGHT[0] * right[c] + LIGHT[1] * up[c] + LIGHT[2] * back[c]);

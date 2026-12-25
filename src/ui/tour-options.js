@@ -14,7 +14,7 @@ const TOUR_NUMBERS = Object.freeze([
     [ElementId.WAVE_PERIOD, 'wavePeriod'], [ElementId.WAVE_PULSES, 'wavePulses'],
 ]);
 /** Son del nudo que se está viendo: al terminar un recorrido se apagan, aunque antes estuvieran prendidas en otro. */
-const KNOT_CHECKS = Object.freeze([ElementId.FOUR, ElementId.UNTANGLE]);
+const KNOT_CHECKS = Object.freeze([ElementId.FOUR, ElementId.UNTANGLE, ElementId.RIDE]);
 
 export class TourOptions {
     /**

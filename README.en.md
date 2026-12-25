@@ -56,7 +56,8 @@ screen and works offline.
 - A challenge: unknotting ten knots with the fewest changes.
 - A live chart of how it settles: the average crossings and the total curvature, with their theoretical minimum.
 - The rope as a ribbon, with as many half twists as one likes: with an odd number it is a Möbius band.
-  A marble travels along it and leaves a trail, to show that it has a single side.
+  A marble travels along it and leaves a trail, to show that it has a single side. You can
+  travel with it.
 - A translucent rope, with adjustable opacity, and a marble traveling inside it.
 - How much the rope coils and how much the ribbon twists, live: what one loses, the other gains.
 - The rope colored by how much it bends, as beads and sticks, or with painted arrows that show its orientation.

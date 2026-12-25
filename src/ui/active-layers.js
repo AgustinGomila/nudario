@@ -6,7 +6,7 @@ import {STRINGS} from './strings.js';
 /** Las casillas que cambian lo que se ve, en el orden de los temas. Las paredes no: están desde el comienzo. */
 export const LAYERS = Object.freeze([
     ElementId.COLOR_ALONG, ElementId.COLOR_CURVATURE, ElementId.BEADS, ElementId.RIBBON, ElementId.MARBLE,
-    ElementId.ORIENTATION, ElementId.AUTO_ROTATE, ElementId.WAVE, ElementId.PINNING, ElementId.GRAVITY,
+    ElementId.RIDE, ElementId.ORIENTATION, ElementId.AUTO_ROTATE, ElementId.WAVE, ElementId.PINNING, ElementId.GRAVITY,
     ElementId.COLOR_ARCS, ElementId.SIGNS, ElementId.CHANGE_CROSSINGS, ElementId.MOVES, ElementId.SEIFERT,
     ElementId.FOUR, ElementId.UNTANGLE,
 ]);

@@ -148,6 +148,8 @@ export const ElementId = Object.freeze({
     MARBLE: 'marble',
     MARBLE_SPEED: 'marble-speed',
     MARBLE_TRAIL: 'marble-trail',
+    RIDE: 'ride',
+    RIDE_NEXT: 'ride-next',
     ORIENTATION: 'orientation',
     ARROW_SIZE: 'arrow-size',
     RECENTER: 'recenter',

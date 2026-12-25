@@ -57,6 +57,7 @@ export const SPANISH = Object.freeze({
             + 'tomarla',
         pull: 'Flechas: tirar de la cuerda · Enter: soltarla',
         four: 'Flechas: girar la vista · Con Alt: girar el nudo · En 4D no se puede tirar de la cuerda',
+        ride: 'Flechas: mirar alrededor · + y −: acercarse a la canica o alejarse · Esc: terminar el viaje',
     }),
     steps: (n) => `${n.toLocaleString('es')} pasos`,
     /**
@@ -133,7 +134,7 @@ export const SPANISH = Object.freeze({
     /** Por id de la casilla: su etiqueta sobre el dibujo (ui/active-layers.js). */
     layers: Object.freeze({
         'color-along': 'Color a lo largo', 'color-curvature': 'Curvatura', beads: 'Cuentas', ribbon: 'Cinta',
-        marble: 'Canica', orientation: 'Orientación',
+        marble: 'Canica', ride: 'De viaje', orientation: 'Orientación',
         'auto-rotate': 'Girando', wave: 'Ondas',
         'color-arcs': 'Tres colores', signs: 'Signos',
         pinning: 'Fijar puntos', gravity: 'Gravedad',

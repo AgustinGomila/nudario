@@ -125,6 +125,7 @@ export class ControlPanel {
      * @param {{strandsCss: string[]}} options.theme
      * @param {(id: string) => void} options.onSelect
      * @param {() => void} options.onRecenter
+     * @param {() => void} options.onNextRope — viajando, pasar a otra cuerda
      * @param {() => void} options.onDraw — abrir la ventana para dibujar
      * @param {() => void} options.onCeltic — abrir la ventana de los nudos célticos
      * @param {() => void} options.onExport — abrir la ventana para exportar
@@ -132,7 +133,7 @@ export class ControlPanel {
      * @param {(choice: string) => void} options.onTheme — ThemeChoice
      */
     constructor(document, {
-        session, view, theme, onSelect, onRecenter, onDraw, onCeltic, onExport, onExplain, onTheme,
+        session, view, theme, onSelect, onRecenter, onNextRope, onDraw, onCeltic, onExport, onExplain, onTheme,
     }) {
         this._document = document;
         this._session = session;
@@ -157,6 +158,7 @@ export class ControlPanel {
         this._buildCatalog();
         this.showTheme(theme);
         this._bindControls(onRecenter);
+        this._element(ElementId.RIDE_NEXT).addEventListener('click', onNextRope);
         this._element(ElementId.DRAWING_OPEN).addEventListener('click', onDraw);
         this._element(ElementId.CELTIC_OPEN).addEventListener('click', onCeltic);
         this._element(ElementId.EXPORT_OPEN).addEventListener('click', onExport);
@@ -322,16 +324,24 @@ export class ControlPanel {
     }
 
     /**
-     * En los datos en vivo, por qué vuelta va la canica de la primera cuerda.
+     * En los datos en vivo, por qué vuelta va la canica de una cuerda.
      * @param {number|null} travelled — lo que rodó, en lados; null si no hay
+     * @param {number} component — de qué cuerda: la que se viaja, o la primera
      */
-    showMarble(travelled) {
+    showMarble(travelled, component) {
         const row = this._element(ElementId.LIVE_MARBLE), {halfTurns, ribbonPlane} = this._view;
         // Por adentro de la cuerda no hay lados que distinguir
         row.hidden = travelled === null || !this._view.ribbon;
         if (row.hidden) return;
-        const laps = lapsToReturn(halfTurns), lap = Math.floor(travelled / this._session.knot.components[0].count);
+        const laps = lapsToReturn(halfTurns),
+            lap = Math.floor(travelled / this._session.knot.components[component].count);
         this._text(ElementId.LIVE_MARBLE, STRINGS.marble(lap % laps, laps, ribbonPlane === RibbonPlane.CROSS));
+    }
+
+    /** @param {boolean} on — se está viajando por la cinta */
+    showRiding(on) {
+        this._element(ElementId.RIDE).checked = on;
+        this._element(ElementId.RIDE_NEXT).hidden = !on || this._session.knot.components.length < 2;
     }
 
     /** Etiquetas de lo que está prendido. */
@@ -399,6 +409,11 @@ export class ControlPanel {
         });
         this._enableControls();
 
+        // No se guarda: al volver, lo primero es ver el nudo
+        this._bindCheck(ElementId.RIDE, view.riding, (v) => {
+            view.riding = v;
+            if (v) this.collapse(true);
+        });
         this._bindCheck(ElementId.UNTANGLE, session.untangler !== null, (v) => session.setUntangling(v));
         this._bindCheck(ElementId.FOUR, session.four !== null, (v) => session.setFour(v));
         this._bindNumber(ElementId.FOUR_ANGLE, 0, (degrees) => {
@@ -454,7 +469,8 @@ export class ControlPanel {
         for (const id of [ElementId.RIBBON_WIDTH, ElementId.HALF_TURNS]) this._element(id).disabled = !ribbon;
         this._element(ElementId.MARBLE).disabled = !marbleShown;
         this._element(ElementId.MARBLE_SPEED).disabled = !marbleShown || !marble;
-        this._element(ElementId.MARBLE_TRAIL).disabled = !ribbon || !marble;
+        for (const id of [ElementId.MARBLE_TRAIL, ElementId.RIDE]) this._element(id).disabled = !ribbon || !marble;
+        if (!ribbon || !marble) this._view.riding = false;
         this._element(ElementId.ARROW_SIZE).disabled = !orientation;
     }
 
@@ -524,6 +540,10 @@ export class ControlPanel {
      * @param {KeyboardEvent} e
      */
     _onKey(e) {
+        if (e.key === 'Escape' && this._view.riding && !this._document.querySelector('dialog[open], :popover-open')) {
+            this._view.riding = false;
+            return;
+        }
         // En un control o en una ventana abierta, las teclas son de ahí
         if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('button, input, summary, a, dialog')) return;
         const action = {

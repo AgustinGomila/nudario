@@ -620,6 +620,11 @@ cinta es también el diámetro que respeta la relajación, así que dos tramos n
   `render/marble.js` ubica la canica y su estela. Hay una por cuerda, y ruedan aunque la relajación esté en pausa.
 - La estela es opcional. Con una sola cara mide una vuelta más un tramo en que se desvanece, para que se vea del otro
   lado de donde va la canica. Con dos caras, una vuelta como mucho: si no, se pisaría.
+- `render/ride-camera.js` viaja detrás de la canica; `render/camera.js` es lo que comparte con la cámara de siempre. Va
+  a menos de un ancho de su cuerda, donde no llega ninguna otra hebra. Mira a un punto de más adelante y gira de a poco,
+  para no sacudirse. `App` le da a la canica menos velocidad durante el viaje (`RIDE_PACE`): si no, las curvas marean.
+- La cámara se ubica sobre la malla del mismo cuadro. Por eso `KnotRenderer.prepare` la pone al día antes de dibujar.
+- El viaje no se guarda para la próxima vez, y se termina al cargar otro nudo: lo primero es verlo entero.
 - La exportación usa los mismos `twists`: sale la cinta que se ve. Con medios giros impares, el último anillo se une con
   el primero dado vuelta.
 

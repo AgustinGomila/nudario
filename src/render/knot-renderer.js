@@ -16,10 +16,6 @@ import {SurfaceRenderer} from './surface-renderer.js';
 import {TubeMesh, VERTEX_FLOATS, VERTEX_LAYOUT} from './tube-mesh.js';
 import {FRAGMENT_SHADER, VERTEX_SHADER} from './tube-shaders.js';
 
-/**
- * Lo de atrás se funde con el fondo: desde dónde, en radios del nudo hacia la cámara. Termina a un radio del centro.
- */
-const VEIL_START = 0.3;
 /** Centro y radio de lo señalado. */
 const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
 
@@ -63,6 +59,8 @@ export class KnotRenderer {
         this._gl = gl;
         this._knot = null;
         this._mesh = null;
+        /** La malla ya tiene las posiciones de este cuadro. */
+        this._isReady = false;
         /** Cuántas veces se perdió lo dibujado, con todo lo que había en la placa de video. */
         this.losses = 0;
         this._createResources();
@@ -79,6 +77,7 @@ export class KnotRenderer {
         this._knot = knot;
         // La malla se arma al dibujar: depende de si es un tubo o una cinta
         this._mesh = null;
+        this._isReady = false;
     }
 
     /** Lo que se tuerce cada cuerda de la cinta sin contar los medios giros, en radianes; null si no hay cinta. */
@@ -113,13 +112,23 @@ export class KnotRenderer {
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this._mesh.indices, gl.STATIC_DRAW);
     }
 
+    /**
+     * Pone al día la malla antes de dibujar, para quien ubica la cámara sobre ella. Después hay que llamar a render().
+     * @param {KnotStyle} style
+     */
+    prepare(style) {
+        this._updateMesh(style);
+        this._isReady = true;
+        return this._mesh;
+    }
+
     /** Ajusta el lienzo a su tamaño en pantalla. @returns {number} proporción ancho / alto */
     resize() {
         return fitCanvas(this.canvas);
     }
 
     /**
-     * @param {import('./orbit-camera.js').OrbitCamera} camera
+     * @param {import('./camera.js').Camera} camera
      * @param {KnotStyle} style
      * @param {import('./projection-room.js').ProjectionRoom|null} [room]
      * @param {{surface: import('../core/topology/seifert-surface.js').SeifertSurface, frame: Float64Array}|null}
@@ -148,7 +157,7 @@ export class KnotRenderer {
         });
     }
 
-    /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
+    /** @param {import('./camera.js').Camera} camera @param {KnotStyle} style */
     _drawTube(camera, style) {
         const gl = this._gl, mesh = this._updateMesh(style);
         this._use(this._tube, camera, style);
@@ -159,13 +168,13 @@ export class KnotRenderer {
     /**
      * La cuerda translúcida, sobre lo que se ve a través de ella. Solo las caras que miran al ojo: las de atrás de cada
      * tramo la harían más opaca de lo elegido.
-     * @param {import('./orbit-camera.js').OrbitCamera} camera
+     * @param {import('./camera.js').Camera} camera
      * @param {KnotStyle} style
      */
     _drawClearTube(camera, style) {
         const gl = this._gl, {radius, travelled, marble, opacity} = style, mesh = this._updateMesh(style);
         if (travelled !== null) {
-            this._drawMarks(camera, style, PieceShape.BEAD, innerMarblePieces(mesh, radius, travelled), marble);
+            this._drawMarks(camera, style, PieceShape.MARBLE, innerMarblePieces(mesh, radius, travelled), marble);
         }
         this._drawPins(camera, style);
         // Las que quedan detrás de otra hebra; las de adelante se pintan de nuevo sobre la cuerda
@@ -191,10 +200,14 @@ export class KnotRenderer {
     }
 
     /**
-     * La malla con las posiciones actuales, ya en la placa de video.
+     * La malla con las posiciones actuales, ya en la placa de video. Si la dejó prepare(), no la rehace.
      * @param {KnotStyle} style
      */
     _updateMesh({ribbon, radius, scale}) {
+        if (this._isReady) {
+            this._isReady = false;
+            return this._mesh;
+        }
         const gl = this._gl, mesh = this._meshFor(ribbon);
         mesh.update(ribbon ? ribbon.width / 2 : radius, scale?.values);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._vertexBuffer);
@@ -202,7 +215,7 @@ export class KnotRenderer {
         return mesh;
     }
 
-    /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
+    /** @param {import('./camera.js').Camera} camera @param {KnotStyle} style */
     _drawArrows(camera, style) {
         const {beads, radius, arrowSize, colorAlong, scale, arrow, paintedArrow} = style;
         if (beads) this._drawMarks(camera, style, PieceShape.ARROW, arrowPieces(this._knot, radius, arrowSize));
@@ -212,13 +225,13 @@ export class KnotRenderer {
         }
     }
 
-    /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
+    /** @param {import('./camera.js').Camera} camera @param {KnotStyle} style */
     _drawPins(camera, style) {
         const pins = pinPieces(this._knot, style.radius, style.pins);
         if (pins.length) this._drawMarks(camera, style, PieceShape.BEAD, pins);
     }
 
-    /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
+    /** @param {import('./camera.js').Camera} camera @param {KnotStyle} style */
     _drawBeads(camera, style) {
         const {radius, scale} = style, values = scale?.values ?? null, pieces = this._pieceRenderer;
         this._use(pieces.shader, camera, style);
@@ -226,16 +239,16 @@ export class KnotRenderer {
         pieces.draw(PieceShape.BEAD, beadPieces(this._knot, radius, values));
     }
 
-    /** @param {import('./orbit-camera.js').OrbitCamera} camera @param {KnotStyle} style */
+    /** @param {import('./camera.js').Camera} camera @param {KnotStyle} style */
     _drawMarble(camera, style) {
         const {ribbon: {width}, travelled, trail, marble} = style, mesh = this._mesh;
         if (trail) this._drawPaint(camera, style, paintedTrail(mesh, width, travelled), marble);
-        this._drawMarks(camera, style, PieceShape.BEAD, marblePieces(mesh, width, travelled), marble);
+        this._drawMarks(camera, style, PieceShape.MARBLE, marblePieces(mesh, width, travelled), marble);
     }
 
     /**
      * Lo pintado sobre la cuerda.
-     * @param {import('./orbit-camera.js').OrbitCamera} camera
+     * @param {import('./camera.js').Camera} camera
      * @param {KnotStyle} style
      * @param {Float32Array} vertices — de paint.js
      * @param {number[]} color — RGB 0..1
@@ -260,7 +273,7 @@ export class KnotRenderer {
 
     /**
      * Flechas de las cuentas, puntos fijos o la canica.
-     * @param {import('./orbit-camera.js').OrbitCamera} camera
+     * @param {import('./camera.js').Camera} camera
      * @param {KnotStyle} style
      * @param {Float32Array} shape — PieceShape
      * @param {Float32Array} marks — una pieza por marca
@@ -275,7 +288,7 @@ export class KnotRenderer {
     /**
      * Pone en uso un programa con el sombreado del tubo.
      * @param {ReturnType<typeof createProgram>} shader
-     * @param {import('./orbit-camera.js').OrbitCamera} camera
+     * @param {import('./camera.js').Camera} camera
      * @param {KnotStyle} style
      */
     _use({program, uniforms: u}, camera, style) {
@@ -291,8 +304,7 @@ export class KnotRenderer {
         gl.uniform1i(u.uByScale, scale ? 1 : 0);
         if (scale) gl.uniform3fv(u.uScaleColors, scale.colors.flat());
         gl.uniform4fv(u.uHighlight, highlight ? [...highlight.point, highlight.radius] : NO_HIGHLIGHT);
-        const reach = this._knot.radius();
-        gl.uniform2f(u.uDepthRange, camera.distance - VEIL_START * reach, camera.distance + reach);
+        gl.uniform2f(u.uDepthRange, ...camera.veil(this._knot.radius()));
     }
 
     _createResources() {

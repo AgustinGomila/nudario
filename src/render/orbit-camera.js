@@ -6,8 +6,7 @@
  */
 
 import {DEGREE} from '../core/geometry/rotation.js';
-import {dot} from '../core/geometry/vectors.js';
-import {multiply, perspective, view} from './matrix.js';
+import {Camera} from './camera.js';
 
 const FOV = 35 * DEGREE;
 const INITIAL = Object.freeze({yaw: 0.75, pitch: 0.5, distance: 50});
@@ -17,16 +16,23 @@ const FIT_MARGIN = 1.12;
 const FOLLOW = 0.08;
 /** Lo que se dibuja, en distancias al centro. */
 const CLIP = Object.freeze({near: 0.02, far: 4});
+/** Lo de atrás se funde con el fondo: desde dónde, en radios hacia la cámara. Termina a un radio del centro. */
+const VEIL_START = 0.3;
 const ZOOM_RANGE = Object.freeze([3, 400]);
 
-export class OrbitCamera {
+export class OrbitCamera extends Camera {
     constructor() {
-        this.aspect = 1;
+        super(FOV);
         this.distance = INITIAL.distance;
         this.recenter();
     }
 
-    /** Ejes de la pantalla en el espacio. */
+    /** Se puede tomar la cuerda. */
+    get canGrab() {
+        return true;
+    }
+
+    /** @returns {import('./camera.js').Basis} */
     get basis() {
         const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
         return {right: [cy, 0, -sy], up: [-sy * sp, cp, -cy * sp], back: [sy * cp, sp, cy * cp]};
@@ -36,9 +42,13 @@ export class OrbitCamera {
         return this.basis.back.map((v) => v * this.distance);
     }
 
-    get viewProjection() {
-        const projection = perspective(FOV, this.aspect, CLIP.near * this.distance, CLIP.far * this.distance);
-        return multiply(projection, view(this.eye, this.basis));
+    get clip() {
+        return {near: CLIP.near * this.distance, far: CLIP.far * this.distance};
+    }
+
+    /** @param {number} reach — radio del nudo @returns {number[]} dónde empieza y termina el velo, desde el ojo */
+    veil(reach) {
+        return [this.distance - VEIL_START * reach, this.distance + reach];
     }
 
     /** Vuelve a la vista inicial y a seguir el tamaño. */
@@ -77,29 +87,5 @@ export class OrbitCamera {
         const halfAngle = Math.min(FOV / 2, Math.atan(Math.tan(FOV / 2) * this.aspect));
         const target = FIT_MARGIN * radius / Math.sin(halfAngle);
         this.distance += (immediate ? 1 : FOLLOW) * (target - this.distance);
-    }
-
-    /**
-     * Punto del espacio a coordenadas de pantalla normalizadas.
-     * @param {number[]} point — xyz
-     * @returns {{x: number, y: number, depth: number}} x, y en −1..1 (y hacia arriba)
-     */
-    project(point) {
-        const {right, up, back} = this.basis;
-        const depth = this.distance - dot(point, back);
-        const scale = 1 / (depth * Math.tan(FOV / 2));
-        return {x: dot(point, right) * scale / this.aspect, y: dot(point, up) * scale, depth};
-    }
-
-    /**
-     * Inversa de project(): el punto que se ve en (x, y) a esa profundidad.
-     * @param {number} x — −1..1
-     * @param {number} y — −1..1, hacia arriba
-     * @param {number} depth — distancia a la cámara, según hacia dónde mira
-     */
-    unproject(x, y, depth) {
-        const {right, up, back} = this.basis;
-        const h = depth * Math.tan(FOV / 2);
-        return [0, 1, 2].map((c) => right[c] * x * h * this.aspect + up[c] * y * h + back[c] * (this.distance - depth));
     }
 }

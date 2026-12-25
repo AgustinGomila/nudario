@@ -100,7 +100,7 @@ export class ProjectionRoom {
 
     /**
      * Deja solo el piso, sin diagrama.
-     * @param {import('./orbit-camera.js').OrbitCamera} camera
+     * @param {import('./camera.js').Camera} camera
      */
     showFloor(camera) {
         this.forgetMoves();
@@ -113,7 +113,7 @@ export class ProjectionRoom {
     /**
      * Rehace las paredes para esta vista.
      * @param {import('../core/knots/knot.js').Knot} knot
-     * @param {import('./orbit-camera.js').OrbitCamera} camera
+     * @param {import('./camera.js').Camera} camera
      * @param {{colorArcs?: boolean, signs?: boolean, moves?: boolean}} [show] — coloreo con tres colores; signos de
      *   los cruces; movimientos de Reidemeister
      */

@@ -8,6 +8,7 @@ import {Anomaly} from '../core/dynamics/strain.js';
 import {originOf} from '../core/games/unknotting.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
+import {RideCamera} from '../render/ride-camera.js';
 import {AXES, ProjectionRoom} from '../render/projection-room.js';
 import {AlexanderDialog} from '../ui/alexander-dialog.js';
 import {CelticDialog} from '../ui/celtic-dialog.js';
@@ -56,6 +57,8 @@ const HIGHLIGHT_RADIUS = 2.2;
 const CLEAR_FADE = 0.6;
 /** Cuánto se acercan al fondo las cuerdas que no se señalan. */
 const FADED = 0.75;
+/** A qué parte de su velocidad va la canica cuando se viaja con ella: a la de siempre, las curvas marean. */
+const RIDE_PACE = 0.4;
 /** Cuánto dura un aviso. */
 const NOTICE_MS = 5000;
 const PROBLEMS = Object.freeze(Object.values(Anomaly));
@@ -65,6 +68,8 @@ export class App {
     constructor(document) {
         this.session = new KnotSession();
         this.camera = new OrbitCamera();
+        /** La que viaja por la cinta. */
+        this.ride = new RideCamera();
         this.room = new ProjectionRoom();
         this.wallLabels = new FloatingLabels(findElement(document, ElementId.WALL_LABELS), STRINGS.wall);
         this.moves = new MoveHistory();
@@ -98,7 +103,8 @@ export class App {
         this.panel = new ControlPanel(document, {
             session: this.session, view: this.view, theme: this.theme,
             onSelect: (id) => this.load(id),
-            onRecenter: () => this.camera.recenter(),
+            onRecenter: () => this._viewer.recenter(),
+            onNextRope: () => this.ride.board((this.ride.component + 1) % this.session.knot.components.length),
             onDraw: () => this.drawing.open(this.session.entry.drawing ?? null),
             onCeltic: () => this.celtic.open(this.session.entry.pattern ?? null),
             onExport: () => this._export(),
@@ -158,11 +164,19 @@ export class App {
         requestAnimationFrame(this._frame);
     }
 
+    /** La cámara con que se mira: la que viaja por la cinta, o la que gira alrededor del nudo. */
+    get _viewer() {
+        return this.view.riding ? this.ride : this.camera;
+    }
+
     /**
      * Cambia el nudo en pantalla.
      * @param {string} id — de findEntry()
      */
     load(id) {
+        // Lo primero es ver cuál es
+        this.view.riding = false;
+        this.ride.component = 0;
         this.session.load(id);
         this.pointer.reset();
         this.keyboard.forget();
@@ -208,7 +222,8 @@ export class App {
     /** Los botones de los cruces, en las paredes que se ven bien. */
     _showCrossings() {
         const {session, view, room, camera} = this;
-        const shown = view.walls && view.changeCrossings && session.graspable && session.grabbedVertex === null;
+        const shown = view.walls && view.changeCrossings && !view.riding && session.graspable
+            && session.grabbedVertex === null;
         this.crossingButtons.show(!shown ? [] : room.walls.filter(({fade}) => fade >= CLEAR_FADE).flatMap((wall) => (
             wall.diagram.crossings.map((crossing) => ({
                 ...camera.project(room.wallPoint(wall, session.knot, crossing.over)), wall: wall.axis, crossing,
@@ -327,15 +342,19 @@ export class App {
             this._marble.travelled = 0;
             this.pointer.forgetHover();
             this.keyboard.forget();
+            // Puede tener menos cuerdas
+            this.ride.board(this.ride.component % session.knot.components.length);
         }
+        this._changeViewer();
 
         const travelled = this._rollMarble(seconds);
         this.panel.showRibbon();
-        this.panel.showMarble(travelled);
-        camera.aspect = this.renderer.resize();
+        this.panel.showMarble(travelled, view.riding ? this.ride.component : 0);
+        this.panel.showRiding(view.riding);
+        camera.aspect = this.ride.aspect = this.renderer.resize();
         this._fitView();
         this._updateSurface();
-        const isDrawn = this._draw(travelled);
+        const isDrawn = this._draw(travelled, seconds);
         this._showWallLabels();
         this._showCrossings();
         this._showRopes();
@@ -345,25 +364,42 @@ export class App {
         requestAnimationFrame(this._frame);
     }
 
+    /** Al empezar o terminar el viaje por la cinta, el puntero y el teclado pasan a mover la otra cámara. */
+    _changeViewer() {
+        const {_viewer: viewer, pointer, keyboard} = this;
+        if (pointer.camera === viewer) return;
+        pointer.reset();
+        keyboard.forget();
+        pointer.camera = keyboard.camera = viewer;
+        this.ride.restart();
+        this.ride.recenter();
+        // Este dibujo no se parece al último, aunque el nudo esté igual
+        this._scene.forget();
+    }
+
     /**
-     * Dibuja, si algo es distinto del último dibujo.
+     * Dibuja, si algo es distinto del último dibujo. Viajando por la cinta, siempre lo es.
      * @param {number|null} travelled — de _rollMarble()
+     * @param {number} seconds — desde el cuadro anterior
      * @returns {boolean} si dibujó
      */
-    _draw(travelled) {
-        const {session, camera, view, room, renderer, surface} = this, style = this._style(travelled);
+    _draw(travelled, seconds) {
+        const {session, _viewer: camera, view, room, renderer, surface} = this, style = this._style(travelled);
         const {width, height} = renderer.canvas;
         // La escala de color sale de las posiciones, o de la altura, que cambia con los pasos
-        if (!this._scene.changes(session.knot, {
+        if (!view.riding && !this._scene.changes(session.knot, {
             style, view: {...view}, camera: camera.viewProjection, width, height, losses: renderer.losses,
             room: room.halfSize, floor: session.floor, changing: session.changing, steps: session.steps,
             surface: surface.changes,
         })) return false;
+        const colored = {...style, scale: this._colorScale()};
+        // Va sobre la cinta como está en este cuadro
+        if (view.riding) this.ride.follow(renderer.prepare(colored), view.ribbonWidth, travelled, seconds);
         // Una hebra que atraviesa a otra no es un movimiento de Reidemeister
         if (view.walls) room.update(session.knot, camera, {...view, moves: view.moves && !session.changing});
         else if (session.floor !== null) room.showFloor(camera);
         else room.forgetMoves();
-        renderer.render(camera, {...style, scale: this._colorScale()},
+        renderer.render(camera, colored,
             view.walls || session.floor !== null ? room : null, this._shownSurface());
         return true;
     }
@@ -404,11 +440,11 @@ export class App {
      * @returns {number|null} lo que rodó, en lados; null si no hay
      */
     _rollMarble(seconds) {
-        const {ribbon, marble, marbleSpeed, halfTurns, ribbonPlane} = this.view;
+        const {ribbon, marble, marbleSpeed, halfTurns, ribbonPlane, riding} = this.view;
         const on = ribbon ? `${ribbonPlane} ${halfTurns}` : '', shown = marble && showsMarble(this.view);
         if (!shown || this._marble.on !== on) this._marble = {travelled: 0, on};
         if (!shown) return null;
-        this._marble.travelled += marbleSpeed * seconds;
+        this._marble.travelled += (riding ? RIDE_PACE : 1) * marbleSpeed * seconds;
         return this._marble.travelled;
     }
 
@@ -457,7 +493,8 @@ export class App {
     }
 
     _showWallLabels() {
-        const walls = this.view.walls ? this.room.walls : [];
+        // De viaje, pueden quedar atrás
+        const walls = this.view.walls && !this.view.riding ? this.room.walls : [];
         this.wallLabels.show(walls.map((wall) => ({
             ...this.camera.project(this.room.labelPoint(wall)),
             axis: AXES[wall.axis], crossings: wall.diagram.crossings.length, opacity: wall.fade,
@@ -481,7 +518,7 @@ export class App {
                 if (wall.fade > 0 && wall.moves.some((move) => move.type !== null)) this._heldUntil = time + HOLD_MS;
             }
         }
-        this.moveLabels.show(!shown ? [] : moves.recent(time).map(({type, change, at, axis, age}) => ({
+        this.moveLabels.show(!shown || view.riding ? [] : moves.recent(time).map(({type, change, at, axis, age}) => ({
             ...camera.project(room.wallPoint(room.walls[axis], this.session.knot, at)),
             // Entero la primera mitad y después se apaga
             type, change, opacity: room.walls[axis].fade * Math.min(1, 2 * (1 - age)),

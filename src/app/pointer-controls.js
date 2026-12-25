@@ -1,8 +1,9 @@
 /**
  * PointerControls — Traduce puntero, rueda y pellizco a acciones sobre la cuerda y la cámara.
  *
- * Arrastrar la cuerda tira de ella; arrastrar el fondo gira la vista; con Alt, en cualquier parte,
- * gira el nudo en su lugar; la rueda o dos dedos acercan. Salvo Alt, sirve igual con mouse, lápiz o dedo.
+ * Arrastrar la cuerda tira de ella; arrastrar el fondo gira la vista; con Alt, en cualquier parte, gira el nudo en su
+ * lugar; la rueda o dos dedos acercan. Viajando por la cinta, arrastrar es mirar alrededor. Salvo Alt, sirve igual con
+ * mouse, lápiz o dedo.
  */
 
 /** Distancia máxima a la cuerda, en píxeles, para agarrarla. */
@@ -16,12 +17,13 @@ const Cursor = Object.freeze({MOVE: 'move', GRAB: 'grab', GRABBING: 'grabbing'})
 export class PointerControls {
     /**
      * @param {HTMLCanvasElement} canvas
-     * @param {import('../render/orbit-camera.js').OrbitCamera} camera
+     * @param {import('../render/orbit-camera.js').OrbitCamera|import('../render/ride-camera.js').RideCamera} camera
      * @param {import('./knot-session.js').KnotSession} session
      */
     constructor(canvas, camera, session) {
         this._canvas = canvas;
-        this._camera = camera;
+        /** Quien viaja por la cinta la cambia. */
+        this.camera = camera;
         this._session = session;
         this._pointers = new Map();
         this._grabDepth = 0;
@@ -36,7 +38,7 @@ export class PointerControls {
         canvas.addEventListener('pointerleave', () => this._hover(null));
         canvas.addEventListener('wheel', (e) => {
             e.preventDefault();
-            camera.zoom(Math.exp(e.deltaY * WHEEL_SPEED));
+            this.camera.zoom(Math.exp(e.deltaY * WHEEL_SPEED));
         }, {passive: false});
     }
 
@@ -85,13 +87,13 @@ export class PointerControls {
         if (this._pointers.size > 1) {
             const before = this._spread();
             this._pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
-            this._camera.zoom(before / Math.max(1, this._spread()));
+            this.camera.zoom(before / Math.max(1, this._spread()));
             return;
         }
         const turnX = (e.clientX - last.x) * ROTATE_SPEED, turnY = (e.clientY - last.y) * ROTATE_SPEED;
         if (this._session.grabbedVertex !== null) this._session.grab(this._session.grabbedVertex, this._pointAt(e));
         else if (this._turning) this._turnKnot(turnX, turnY);
-        else this._camera.rotate(-turnX, turnY);
+        else this.camera.rotate(-turnX, turnY);
         this._pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
     }
 
@@ -110,7 +112,7 @@ export class PointerControls {
      * @param {number} turnY — ídem, en vertical
      */
     _turnKnot(turnX, turnY) {
-        const {right, up} = this._camera.basis;
+        const {right, up} = this.camera.basis;
         this._session.rotate(up, turnX);
         this._session.rotate(right, turnY);
     }
@@ -120,14 +122,14 @@ export class PointerControls {
      * @param {PointerEvent} e
      */
     _pick(e) {
-        if (!this._session.graspable) return null;
+        if (!this._session.graspable || !this.camera.canGrab) return null;
         const {width, height} = this._canvas.getBoundingClientRect();
         const {x, y} = this._normalized(e);
         const max = PICK_DISTANCE[e.pointerType] ?? PICK_DISTANCE.mouse;
         const {positions: p, vertexCount} = this._session.knot;
         let best = null;
         for (let i = 0; i < vertexCount; i++) {
-            const s = this._camera.project([p[3 * i], p[3 * i + 1], p[3 * i + 2]]);
+            const s = this.camera.project([p[3 * i], p[3 * i + 1], p[3 * i + 2]]);
             const distance = Math.hypot((s.x - x) * width / 2, (s.y - y) * height / 2);
             if (distance > max) continue;
             // Un lado de diferencia en profundidad pesa como un píxel de distancia
@@ -143,7 +145,7 @@ export class PointerControls {
      */
     _pointAt(e) {
         const {x, y} = this._normalized(e);
-        return this._camera.unproject(x, y, this._grabDepth);
+        return this.camera.unproject(x, y, this._grabDepth);
     }
 
     /**

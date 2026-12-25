@@ -14,8 +14,8 @@ export const SHAPE_LAYOUT = Object.freeze([2, 4]);
 export const PIECE_LAYOUT = Object.freeze([3, 3, 1, 3]);
 export const PIECE_FLOATS = floatsOf(PIECE_LAYOUT);
 
-/** Caras alrededor del eje, y de un polo al otro de la cuenta. */
-const SIDES = 16, BEAD_STEPS = 10;
+/** Caras alrededor del eje, y de un polo al otro de la cuenta. Las de la canica, más finas: se la mira de cerca. */
+const SIDES = 16, BEAD_STEPS = 10, MARBLE_SIDES = 48, MARBLE_STEPS = 24;
 /** Radio de la varilla respecto del de la cuenta. */
 const STICK_RADIUS = 0.35;
 /**
@@ -31,16 +31,24 @@ const PIN_MARGIN = 0.9;
  * @typedef {[number, number, number, number]} ProfilePoint
  */
 
-/** @type {ProfilePoint[]} de polo a polo */
-const BEAD_PROFILE = Array.from({length: BEAD_STEPS + 1}, (_, k) => {
-    const angle = Math.PI * k / BEAD_STEPS, cos = Math.cos(angle), sin = Math.sin(angle);
-    // La normal se corrige por lo que se estira: el diámetro a lo largo, el radio a lo ancho
-    return [sin, (1 - cos) / 2, sin, -2 * cos];
-});
+/**
+ * El perfil de una bola, de polo a polo.
+ * @param {number} steps — en cuántos tramos
+ * @returns {[ProfilePoint, ProfilePoint][]}
+ */
+function ballProfile(steps) {
+    const points = Array.from({length: steps + 1}, (_, k) => {
+        const angle = Math.PI * k / steps, cos = Math.cos(angle), sin = Math.sin(angle);
+        // La normal se corrige por lo que se estira: el diámetro a lo largo, el radio a lo ancho
+        return [sin, (1 - cos) / 2, sin, -2 * cos];
+    });
+    return points.slice(1).map((end, k) => [points[k], end]);
+}
 
 /** Formas como triángulos sueltos, listos para dibujar. */
 export const PieceShape = Object.freeze({
-    BEAD: revolve(BEAD_PROFILE.slice(1).map((end, k) => [BEAD_PROFILE[k], end])),
+    BEAD: revolve(ballProfile(BEAD_STEPS)),
+    MARBLE: revolve(ballProfile(MARBLE_STEPS), MARBLE_SIDES),
     STICK: revolve([[[1, 0, 1, 0], [1, 1, 1, 0]]]),
     ARROW: revolve([[[0, 0, 0, -1], [1, 0, 0, -1]], [[1, 0, 1, 1], [0, 1, 1, 1]]]),
 });
@@ -48,12 +56,13 @@ export const PieceShape = Object.freeze({
 /**
  * Hace girar un perfil alrededor del eje.
  * @param {[ProfilePoint, ProfilePoint][]} sections
+ * @param {number} [sides] — caras alrededor del eje
  */
-function revolve(sections) {
+function revolve(sections, sides = SIDES) {
     const out = [];
     for (const [start, end] of sections) {
-        for (let s = 0; s < SIDES; s++) {
-            const [a, b] = [s, s + 1].map((k) => 2 * Math.PI * k / SIDES).map((t) => [Math.cos(t), Math.sin(t)]);
+        for (let s = 0; s < sides; s++) {
+            const [a, b] = [s, s + 1].map((k) => 2 * Math.PI * k / sides).map((t) => [Math.cos(t), Math.sin(t)]);
             for (const [side, point] of [[a, start], [b, start], [a, end], [a, end], [b, start], [b, end]]) {
                 out.push(...side, ...point);
             }

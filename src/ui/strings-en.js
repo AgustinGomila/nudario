@@ -51,6 +51,7 @@ export const ENGLISH = Object.freeze({
             + 'it',
         pull: 'Arrows: pull the rope · Enter: let go',
         four: 'Arrows: rotate the view · With Alt: rotate the knot · In 4D the rope cannot be pulled',
+        ride: 'Arrows: look around · + and −: closer to or farther from the marble · Esc: end the trip',
     }),
     steps: (n) => `${n.toLocaleString('en')} steps`,
     wall: ({axis, crossings, uncolored, signSum, linked}) => [
@@ -113,7 +114,7 @@ export const ENGLISH = Object.freeze({
     }),
     layers: Object.freeze({
         'color-along': 'Color along the rope', 'color-curvature': 'Curvature', beads: 'Beads', ribbon: 'Ribbon',
-        marble: 'Marble', orientation: 'Orientation', 'auto-rotate': 'Rotating', wave: 'Waves',
+        marble: 'Marble', ride: 'Traveling', orientation: 'Orientation', 'auto-rotate': 'Rotating', wave: 'Waves',
         'color-arcs': 'Three colors', signs: 'Signs',
         pinning: 'Pin points', gravity: 'Gravity',
         'change-crossings': 'Change crossings',
