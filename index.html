@@ -522,11 +522,12 @@
                     <input aria-label="Velocidad del giro del nudo" id="rotation-speed" max="4" min="0.05" step="0.05"
                            type="range"></label>
                 <fieldset class="segmented is-inline">
-                    <legend class="visually-hidden">Eje de giro</legend>
-                    <label><input name="rotation-axis" type="radio" value="x"><span>Eje x</span></label>
-                    <label><input name="rotation-axis" type="radio" value="y"><span>Eje y</span></label>
-                    <label><input name="rotation-axis" type="radio" value="z"><span>Eje z</span></label>
+                    <legend class="visually-hidden">Ejes de giro</legend>
+                    <label><input name="rotation-axis" type="checkbox" value="x"><span>Eje x</span></label>
+                    <label><input name="rotation-axis" type="checkbox" value="y"><span>Eje y</span></label>
+                    <label><input name="rotation-axis" type="checkbox" value="z"><span>Eje z</span></label>
                 </fieldset>
+                <p class="hint">Se pueden combinar: con más de uno, el nudo gira sobre su diagonal.</p>
             </div>
         </div>
     </section>

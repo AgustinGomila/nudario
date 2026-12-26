@@ -33,7 +33,7 @@ import {chooseTheme, paintBar, readTheme, watchTheme} from '../ui/theme.js';
 import {TourGuide} from '../ui/tour-guide.js';
 import {step as tourStep, TourId} from '../ui/tours.js';
 import {UnknottingCard} from '../ui/unknotting-card.js';
-import {CrossingAction, DEFAULT_VIEW, RopeColoring, showsMarble} from '../ui/view-options.js';
+import {CrossingAction, DEFAULT_VIEW, RopeColoring, rotationVector, showsMarble} from '../ui/view-options.js';
 import {Welcome} from '../ui/welcome.js';
 import {Benchmark, BENCHMARK_FORMAT, BENCHMARK_VERSION} from './benchmark.js';
 import {describeDevice} from './device.js';
@@ -393,7 +393,7 @@ export class App {
             this.remote.stop();
         }
         if (view.autoRotate && !held && session.grabbedVertex === null) {
-            session.rotate(axisVector(AXES.indexOf(view.rotationAxis)), view.rotationSpeed * seconds);
+            session.rotate(rotationVector(view.rotationAxis), view.rotationSpeed * seconds);
         }
 
         if (session.four && view.fourPlay && !held) {

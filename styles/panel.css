@@ -260,6 +260,11 @@
     color: var(--on-accent);
 }
 
+/* Donde se eligen varias, dos vecinas prendidas no se tienen que ver como una sola */
+.segmented label:has(input:checked) + label input:checked + span {
+    box-shadow: inset 1px 0 var(--on-accent);
+}
+
 .field {
     display: grid;
     grid-template-columns: var(--label-width, 80px) 1fr;

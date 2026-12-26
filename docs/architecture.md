@@ -227,6 +227,9 @@ Con el nudo quieto, dibujar lo mismo en cada cuadro gastaba batería. `App._draw
 Girar la vista mueve la cámara: las paredes solo cambian de lado. Girar el nudo (`KnotSession.rotate`) mueve sus
 vértices, y con ellos los diagramas. Es un movimiento rígido: no lo deforma ni interrumpe la relajación.
 
+Girar solo puede ir sobre varios ejes a la vez. Son los de la escena, así que las velocidades se suman y lo que resulta
+es un giro común sobre la diagonal (`rotationVector`): vuelve a su lugar en una vuelta, y a la velocidad elegida.
+
 ## Con el teclado
 
 Todo lo que se hace con el puntero se puede hacer con el teclado, con el dibujo o el cuadro enfocados.

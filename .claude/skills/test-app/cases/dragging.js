@@ -39,10 +39,19 @@ export default async (p) => {
     p.change('auto-rotate', true);
     p.frames(30);
     const axis = (c) => session.knot.positions[c], onY = axis(1);
-    document.querySelector('input[name="rotation-axis"][value="x"]').click();
+    p.choose('rotation-axis', 'x');
+    p.choose('rotation-axis', 'y');
     const onX = axis(0);
     p.frames(30);
     p.expect(Math.abs(axis(0) - onX) < 1e-9 && Math.abs(axis(1) - onY) > 1e-3, 'gira sobre el eje elegido');
+    p.choose('rotation-axis', 'x');
+    p.expect(p.app.view.rotationAxis === 'x' && document.querySelector('[name="rotation-axis"][value="x"]').checked,
+        'siempre queda un eje');
+    p.choose('rotation-axis', 'z');
+    const diagonal = axis(0) + axis(2), [apart, height] = [axis(0) - axis(2), axis(1)];
+    p.frames(30);
+    p.expect(p.app.view.rotationAxis === 'xz' && Math.abs(axis(0) + axis(2) - diagonal) < 1e-9
+        && Math.hypot(axis(0) - axis(2) - apart, axis(1) - height) > 1e-3, 'con dos ejes, sobre su diagonal');
     p.change('auto-rotate', false);
     p.expect(camera.yaw === still && session.knot.positions.some((v, i) => Math.abs(v - previous[i]) > 0.5),
         'girar solo mueve el nudo, no la vista');

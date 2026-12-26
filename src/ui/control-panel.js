@@ -75,7 +75,6 @@ const VIEW_CHOICES = Object.freeze([
     [OptionGroup.ROPE_SHAPE, 'shape'],
     [OptionGroup.ROPE_COLORING, 'coloring'],
     [OptionGroup.RIBBON_PLANE, 'ribbonPlane'],
-    [OptionGroup.ROTATION_AXIS, 'rotationAxis'],
     [OptionGroup.CROSSING_ACTION, 'crossingAction'],
 ]);
 /** Los que cambian algo en las paredes. */
@@ -427,6 +426,7 @@ export class ControlPanel {
                 this._setView(option, v);
             });
         }
+        this._bindSeveral(OptionGroup.ROTATION_AXIS, view.rotationAxis, (v) => this._setView('rotationAxis', v));
         this._enableControls();
 
         // No se guarda: al volver, lo primero es ver el nudo
@@ -530,6 +530,24 @@ export class ControlPanel {
         for (const option of optionsOf(this._document, group)) {
             option.checked = option.value === value;
             option.addEventListener('change', () => apply(option.value));
+        }
+    }
+
+    /**
+     * Une un grupo de opciones, de las que se eligen una o varias.
+     * @param {string} group — OptionGroup
+     * @param {string} value — las elegidas al empezar, una letra cada una
+     * @param {(value: string) => void} apply — recibe lo mismo, en el orden de la página
+     */
+    _bindSeveral(group, value, apply) {
+        const options = optionsOf(this._document, group);
+        for (const option of options) {
+            option.checked = value.includes(option.value);
+            option.addEventListener('change', () => {
+                // La última no se puede sacar
+                if (!options.some(({checked}) => checked)) option.checked = true;
+                apply(options.filter(({checked}) => checked).map((chosen) => chosen.value).join(''));
+            });
         }
     }
 

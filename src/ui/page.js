@@ -307,7 +307,7 @@ export const MOVE_COUNTERS = Object.freeze({
     [MoveType.LOOP]: 'moves-1', [MoveType.PAIR]: 'moves-2', [MoveType.TRIANGLE]: 'moves-3',
 });
 
-/** @enum {string} — name de cada grupo de opciones, de las que se elige una */
+/** @enum {string} — name de cada grupo de opciones, de las que se elige una; los ejes de giro, varias */
 export const OptionGroup = Object.freeze({
     REPULSION: 'repulsion', ROTATION_AXIS: 'rotation-axis', RIBBON_PLANE: 'ribbon-plane', THEME: 'theme',
     CROSSING_ACTION: 'crossing-action', ROPE_SHAPE: 'rope-shape', ROPE_COLORING: 'rope-coloring',

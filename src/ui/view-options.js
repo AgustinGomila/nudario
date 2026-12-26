@@ -1,8 +1,9 @@
 /** view-options.js — Lo que se elige en el panel sobre cómo se ve el nudo y cómo se mueve. */
 
 import {DEFAULT_INERTIA} from '../core/dynamics/relaxer.js';
+import {unit} from '../core/geometry/vectors.js';
 import {Turn} from '../core/topology/crossing-join.js';
-import {Axis} from '../render/projection-room.js';
+import {AXES, Axis} from '../render/projection-room.js';
 import {RibbonPlane} from '../render/ribbon-mesh.js';
 import {RopeShape} from '../render/rope-shape.js';
 import {LiveFold} from './live-panel.js';
@@ -18,6 +19,16 @@ export const CrossingAction = Object.freeze({PASS: 'pass', LEFT: Turn.LEFT, RIGH
  * @enum {string}
  */
 export const RopeColoring = Object.freeze({ROPE: 'rope', ALONG: 'along', CURVATURE: 'curvature'});
+
+/** Sobre qué ejes puede girar solo el nudo: uno, o varios a la vez. Cada uno, los de Axis que combina, en orden. */
+export const ROTATION_AXES = Object.freeze(['x', 'y', 'z', 'xy', 'xz', 'yz', 'xyz']);
+
+/**
+ * El eje que resulta. Girar sobre varios a la vez, a la misma velocidad, es girar sobre su diagonal.
+ * @param {string} axes — de ROTATION_AXES
+ * @returns {number[]} unitario
+ */
+export const rotationVector = (axes) => unit(AXES.map((axis) => (axes.includes(axis) ? 1 : 0)));
 
 /**
  * @typedef {Object} ViewOptions
@@ -48,8 +59,8 @@ export const RopeColoring = Object.freeze({ROPE: 'rope', ALONG: 'along', CURVATU
  * @property {boolean} fourPlay — en 4D, girar solo
  * @property {number} fourSpeed — radianes por segundo
  * @property {boolean} autoRotate — girar solo el nudo
- * @property {'x'|'y'|'z'} rotationAxis — Axis
- * @property {number} rotationSpeed — radianes por segundo
+ * @property {string} rotationAxis — de ROTATION_AXES: sobre qué eje, o sobre cuáles a la vez
+ * @property {number} rotationSpeed — radianes por segundo, con cualquier cantidad de ejes
  * @property {number} stepsPerFrame — pasos de relajación cada 1/60 s
  * @property {number} repulsionStrength — cuántas veces la de siempre
  * @property {number} inertia — parte de su movimiento que conserva la cuerda de un paso al otro

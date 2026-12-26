@@ -515,11 +515,12 @@
                     <input aria-label="Knot rotation speed" id="rotation-speed" max="4" min="0.05" step="0.05"
                            type="range"></label>
                 <fieldset class="segmented is-inline">
-                    <legend class="visually-hidden">Rotation axis</legend>
-                    <label><input name="rotation-axis" type="radio" value="x"><span>x axis</span></label>
-                    <label><input name="rotation-axis" type="radio" value="y"><span>y axis</span></label>
-                    <label><input name="rotation-axis" type="radio" value="z"><span>z axis</span></label>
+                    <legend class="visually-hidden">Rotation axes</legend>
+                    <label><input name="rotation-axis" type="checkbox" value="x"><span>x axis</span></label>
+                    <label><input name="rotation-axis" type="checkbox" value="y"><span>y axis</span></label>
+                    <label><input name="rotation-axis" type="checkbox" value="z"><span>z axis</span></label>
                 </fieldset>
+                <p class="hint">They can be combined: with more than one, the knot rotates about their diagonal.</p>
             </div>
         </div>
     </section>
