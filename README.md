@@ -62,6 +62,7 @@ completa y funciona sin conexión.
 - Cuánto se enrosca la cuerda y cuánto se tuerce la cinta, en vivo: lo que pierde una lo gana la otra.
 - La cuerda coloreada según cuánto se dobla, y con flechas que muestran su orientación.
 - Coloreo de los diagramas con tres colores, para ver por qué el trébol no se deshace.
+- Números en equilibrio en los diagramas, que siguen al nudo mientras se mueve.
 - Signos de los cruces y número de enlace, con la suma que se ve desde cada pared.
 - Movimientos de Reidemeister, marcados en las paredes en el momento en que ocurren.
 - Superficie de Seifert translúcida, con opacidad regulable y su género: sigue al nudo mientras se mueve.

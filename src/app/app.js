@@ -68,6 +68,8 @@ const MAX_FRAME_MS = 100;
 /** Cuánto se frena el nudo en cada movimiento de Reidemeister, si se pidió. */
 const HOLD_MS = 1000;
 const HIGHLIGHT_RADIUS = 2.2;
+/** Con los números en equilibrio, pasos entre una vez y la siguiente que se los mira: con más se podrían perder. */
+const NUMBERED_STEPS = 6;
 /** Desde qué opacidad de una pared se pueden tocar sus cruces: de canto quedarían amontonados. */
 const CLEAR_FADE = 0.6;
 /** Cuánto se acercan al fondo las cuerdas que no se señalan. */
@@ -110,6 +112,8 @@ export class App {
         this._shownEntry = null;
         this.surface = new KnotSurface();
         this.fourSurface = new FourSurface();
+        this.numberLabels = new FloatingLabels(findElement(document, ElementId.NUMBER_LABELS),
+            ({value}) => String(value), CssClass.NUMBER);
         this.moveLabels = new FloatingLabels(findElement(document, ElementId.MOVE_LABELS),
             ({type, change}) => STRINGS.move(type, change), CssClass.MOVE);
         this.theme = readTheme(document);
@@ -428,6 +432,7 @@ export class App {
         this._updateSurface();
         const isDrawn = this._draw(travelled, seconds);
         this._showWallLabels();
+        this._showNumbers();
         this._showCrossings();
         this._showRopes();
         this._showMoves(time, isDrawn);
@@ -444,14 +449,29 @@ export class App {
      */
     _simulate(frames) {
         const {session, remote, view: {stepsPerFrame, moves, holdMoves}, _pacer: pacer} = this;
-        // Si hay que frenarlo en cada movimiento de Reidemeister, no puede ir por su cuenta
-        const mayLeave = session.canLeave && !(moves && holdMoves) && (this._shownScene?.threaded ?? true);
+        // Si hay que frenarlo en cada movimiento de Reidemeister, o seguir los números, no puede ir por su cuenta
+        const mayLeave = session.canLeave && !(moves && holdMoves) && this._modulus === null
+            && (this._shownScene?.threaded ?? true);
         if (!mayLeave) remote.stop();
         else if (remote.advance(session, stepsPerFrame, frames)) {
             pacer.forget();
             return;
         }
-        session.advance(pacer.due(stepsPerFrame * frames), performance.now() + this._budget.ms, {frames});
+        const steps = pacer.due(stepsPerFrame * frames), deadline = performance.now() + this._budget.ms;
+        const parts = this._modulus === null ? 1 : Math.max(1, Math.ceil(steps / NUMBERED_STEPS));
+        for (let left = parts; left > 0; left--) {
+            // Repartidos parejo, sin pasarse del total
+            session.advance(Math.floor(steps * (parts - left + 1) / parts) - Math.floor(steps * (parts - left) / parts),
+                deadline, {frames: frames / parts});
+            if (left > 1 && this._modulus !== null) this.room.followNumbers(session.knot, this._modulus);
+            if (performance.now() >= deadline) break;
+        }
+    }
+
+    /** El N de los números que se ven en las paredes; null si no se ven, o no hay. */
+    get _modulus() {
+        const {session, view} = this, modulus = view.walls && view.balancedNumbers ? session.modulus : null;
+        return modulus !== null && modulus > 1 && Number.isFinite(modulus) ? modulus : null;
     }
 
     // ─── Prueba de rendimiento ────────────────────────────────────────────
@@ -478,6 +498,7 @@ export class App {
             Object.assign(camera, eye);
             Object.assign(room, place);
             room.forgetMoves();
+            room.forgetNumbers();
             bringBack();
             Object.assign(this, {moves, samples, diagnostics, _heldUntil: heldUntil, _shownEntry: session.entry});
             this.panel.collapse(isCollapsed);
@@ -571,9 +592,14 @@ export class App {
         if (view.riding) this.ride.follow(renderer.prepare(colored), view.shape, this._reach, travelled, seconds);
         times.mark(FramePart.REST);
         // Una hebra que atraviesa a otra no es un movimiento de Reidemeister
-        if (view.walls) room.update(session.knot, camera, {...view, moves: view.moves && !session.changing});
+        if (view.walls) room.update(session.knot, camera, {
+            ...view, moves: view.moves && !session.changing, modulus: this._modulus,
+            // Los números también son colores
+            colorArcs: view.colorArcs && !view.balancedNumbers,
+        });
         else if (session.floor !== null) room.showFloor(camera);
         else room.forgetMoves();
+        if (!view.walls) room.forgetNumbers();
         times.mark(FramePart.WALLS);
         renderer.render(camera, colored,
             view.walls || session.floor !== null ? room : null, this._shownSurface());
@@ -697,9 +723,18 @@ export class App {
         this.wallLabels.show(walls.map((wall) => ({
             ...this.camera.project(this.room.labelPoint(wall)),
             axis: AXES[wall.axis], crossings: wall.diagram.crossings.length, opacity: wall.fade,
-            uncolored: this.view.colorArcs && !wall.coloring,
+            uncolored: this.view.colorArcs && !this.view.balancedNumbers && !wall.coloring,
+            modulus: this.view.balancedNumbers ? this.session.modulus : null,
             signSum: wall.signs?.sum ?? null, linked: this.session.knot.components.length > 1,
         })));
+    }
+
+    /** El número de cada arco de las paredes que se ven bien. */
+    _showNumbers() {
+        const {room, view, camera, session: {knot}} = this;
+        const walls = view.walls && !view.riding ? room.walls.filter(({numbers, fade}) => numbers && fade > 0) : [];
+        this.numberLabels.show(walls.flatMap((wall) => room.numberPoints(wall, knot)
+            .map(({value, point}) => ({...camera.project(point), value, opacity: wall.fade}))));
     }
 
     /**

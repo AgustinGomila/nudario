@@ -7,7 +7,8 @@ import {STRINGS} from './strings.js';
 export const LAYERS = Object.freeze([
     ElementId.MARBLE, ElementId.RIDE, ElementId.ORIENTATION, ElementId.AUTO_ROTATE, ElementId.WAVE,
     ElementId.PINNING, ElementId.GRAVITY,
-    ElementId.COLOR_ARCS, ElementId.SIGNS, ElementId.CHANGE_CROSSINGS, ElementId.MOVES, ElementId.SEIFERT,
+    ElementId.COLOR_ARCS, ElementId.BALANCED_NUMBERS, ElementId.SIGNS, ElementId.CHANGE_CROSSINGS, ElementId.MOVES,
+    ElementId.SEIFERT,
     ElementId.FOUR, ElementId.UNTANGLE,
 ]);
 

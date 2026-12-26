@@ -67,9 +67,10 @@ export class RoomRenderer {
             if (wall.fade === 0 || !points) continue;
             const color = wallColor(style, wall.axis);
             this._useOnWall(this._stroke, room, wall, viewProjection, color, style);
-            setStrandColor(gl, this._stroke.uniforms, diagramColors(style, wall.coloring !== null));
-            const {axis, diagram: {arcs}, coloring, signs} = wall, {lineRadius} = room;
-            this._drawStrokes(diagramStrokes(knot, points, arcs, axis, coloring), lineRadius);
+            setStrandColor(gl, this._stroke.uniforms, diagramColors(style, wall));
+            const {axis, diagram: {arcs}, coloring, numbers, signs} = wall, {lineRadius} = room;
+            const turns = numbers?.values.map((value) => value / numbers.modulus);
+            this._drawStrokes(diagramStrokes(knot, points, arcs, axis, coloring, turns), lineRadius);
             if (!signs) continue;
             setStrandColor(gl, this._stroke.uniforms, {colors: [style.arrow], colorAlong: false});
             this._drawStrokes(arrowStrokes(knot, arcs, axis, lineRadius), ARROW_WIDTH * lineRadius, 0);
@@ -135,12 +136,15 @@ function wallColor(style, axis) {
 }
 
 /**
- * Los colores de los trazos de un diagrama. Los tres del coloreo mandan sobre el color único: ahí el color es el dato.
+ * Los colores de los trazos de un diagrama. Los de los números y los tres del coloreo mandan sobre el color único: ahí
+ * el color es el dato.
  * @param {import('./knot-renderer.js').KnotStyle} style
- * @param {boolean} isColored — con los tres colores
+ * @param {import('./projection-room.js').ProjectionRoom['walls'][number]} wall
  * @returns {{colors: number[][], colorAlong: boolean}}
  */
-function diagramColors(style, isColored) {
-    if (isColored) return {colors: style.arcColors, colorAlong: false};
+function diagramColors(style, {coloring, numbers}) {
+    // Con la rueda de colores: ver `turns` en diagramStrokes()
+    if (numbers) return {colors: style.arcColors, colorAlong: true};
+    if (coloring) return {colors: style.arcColors, colorAlong: false};
     return style.diagram ? {colors: [style.diagram], colorAlong: false} : style;
 }

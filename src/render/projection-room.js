@@ -6,11 +6,12 @@
  * pared. Sin WebGL: solo geometría.
  */
 
-import {smoothPoint} from '../core/geometry/curves.js';
+import {smoothPoint, wrap} from '../core/geometry/curves.js';
 import {axisVector} from '../core/geometry/vectors.js';
 import {approach} from '../core/pace.js';
-import {NearbySides, signedCrossings} from '../core/topology/crossings.js';
+import {findCrossings, NearbySides, signedCrossings} from '../core/topology/crossings.js';
 import {buildDiagram} from '../core/topology/diagram.js';
+import {EquilibriumFollower, fromBehind} from '../core/topology/equilibrium.js';
 import {ReidemeisterTracker} from '../core/topology/reidemeister.js';
 import {ArcPainter} from './arc-painter.js';
 
@@ -36,6 +37,8 @@ const VIEW_RADIUS = 1.65, KNOT_VIEW_RADIUS = 0.77;
 const FADE_RANGE = Object.freeze([0.03, 0.2]);
 /** Posición de las etiquetas, en medias habitaciones. */
 const LABEL_AT = 0.86;
+/** Lo más corto que puede ser un arco para llevar su número, en medias habitaciones. */
+const NUMBERED_ARC = 0.12;
 
 /**
  * Medio ancho del trazo, y luz entre un arco cortado y la hebra que lo tapa, en medias habitaciones. No dependen del
@@ -50,9 +53,11 @@ export class ProjectionRoom {
         /**
          * `coloring`: color de cada arco, 0..2; null si no se pidió o no hay ninguno con más de un color.
          * `signs`: los cruces a marcar y su suma; null si no se pidieron.
+         * `numbers`: el número de cada arco, en equilibrio módulo N; null si no se pidieron o no los hay.
          * `moves`: movimientos de Reidemeister desde el cuadro anterior; vacío si no se pidieron.
          * @type {{axis: number, side: 1|-1, fade: number, diagram: ReturnType<typeof buildDiagram>,
-         *   coloring: number[]|null, signs: ReturnType<typeof signedCrossings>|null,
+         *   coloring: number[]|null, numbers: {values: number[], modulus: number}|null,
+         *   signs: ReturnType<typeof signedCrossings>|null,
          *   moves: import('../core/topology/reidemeister.js').Move[]}[]}
          */
         this.walls = [];
@@ -60,6 +65,8 @@ export class ProjectionRoom {
         this._painters = AXES.map(() => new ArcPainter());
         // Siempre desde el lado positivo: que la pared cambie de lado no es un movimiento
         this._trackers = AXES.map((_, axis) => new ReidemeisterTracker(axisVector(axis)));
+        // Ídem, y además siguen lo que se ve desde el otro lado
+        this._followers = AXES.map((_, axis) => new EquilibriumFollower(axisVector(axis)));
     }
 
     /** Medio ancho del trazo de los diagramas. */
@@ -109,7 +116,8 @@ export class ProjectionRoom {
         this.forgetMoves();
         this.walls = [{
             axis: AXES.indexOf(Axis.Y), side: 1, diagram: {arcs: [], crossings: []},
-            fade: smoothstep(...FADE_RANGE, camera.basis.back[1]), coloring: null, signs: null, moves: [],
+            fade: smoothstep(...FADE_RANGE, camera.basis.back[1]), coloring: null, numbers: null, signs: null,
+            moves: [],
         }];
     }
 
@@ -117,12 +125,13 @@ export class ProjectionRoom {
      * Rehace las paredes para esta vista.
      * @param {import('../core/knots/knot.js').Knot} knot
      * @param {import('./camera.js').Camera} camera
-     * @param {{colorArcs?: boolean, signs?: boolean, moves?: boolean}} [show] — coloreo con tres colores; signos de
-     *   los cruces; movimientos de Reidemeister
+     * @param {{colorArcs?: boolean, signs?: boolean, moves?: boolean, modulus?: number|null}} [show] — coloreo con
+     *   tres colores; signos de los cruces; movimientos de Reidemeister; N de los números en equilibrio, o null
      */
-    update(knot, camera, {colorArcs = false, signs = false, moves = false} = {}) {
+    update(knot, camera, {colorArcs = false, signs = false, moves = false, modulus = null} = {}) {
         const {back} = camera.basis, cut = 2 * this.lineRadius + GAP * this.halfSize;
         if (!moves) this.forgetMoves();
+        if (modulus === null) this.forgetNumbers();
         this.walls = AXES.map((_, axis) => {
             const side = back[axis] < 0 ? -1 : 1;
             // Medio trazo de cada hebra, más la luz
@@ -130,10 +139,42 @@ export class ProjectionRoom {
             return {
                 axis, side, diagram, fade: smoothstep(...FADE_RANGE, Math.abs(back[axis])),
                 coloring: colorArcs ? this._painters[axis].paint(knot, diagram) : null,
+                numbers: modulus === null ? null : this._numbersOf(knot, axis, side, diagram.crossings, modulus),
                 signs: signs ? signedCrossings(diagram.crossings, knot.components.length) : null,
                 moves: moves ? this._trackers[axis].update(knot) : [],
             };
         });
+    }
+
+    /**
+     * Los números de una pared.
+     * @param {import('../core/knots/knot.js').Knot} knot
+     * @param {number} axis
+     * @param {1|-1} side — desde dónde se la mira
+     * @param {import('../core/topology/crossings.js').Crossing[]} crossings — desde ese lado
+     * @param {number} modulus
+     */
+    _numbersOf(knot, axis, side, crossings, modulus) {
+        const {front, back} = this._followers[axis].follow(knot, modulus,
+            side > 0 ? crossings : crossings.map(fromBehind));
+        const values = side > 0 ? front : back;
+        return values && {values, modulus};
+    }
+
+    /**
+     * Lleva los números hasta donde está el nudo, sin rehacer las paredes: para cuando se mueve varias veces por
+     * cuadro.
+     * @param {import('../core/knots/knot.js').Knot} knot
+     * @param {number} modulus
+     */
+    followNumbers(knot, modulus) {
+        this._followers.forEach((follower, axis) => follower.follow(knot, modulus,
+            findCrossings(knot, axisVector(axis), this._nearby[axis].of(knot))));
+    }
+
+    /** Los próximos números son nuevos. */
+    forgetNumbers() {
+        for (const follower of this._followers) follower.forget();
     }
 
     /** Lo que pase hasta el próximo update() no cuenta como movimiento. */
@@ -152,6 +193,20 @@ export class ProjectionRoom {
         smoothPoint(knot, vertex, at - vertex, point);
         point[wall.axis] = -wall.side * this.halfSize;
         return point;
+    }
+
+    /**
+     * Dónde va el número de cada arco de una pared: en la mitad. Los arcos más chicos que el número no lo llevan.
+     * @param {ProjectionRoom['walls'][number]} wall — con números
+     * @param {import('../core/knots/knot.js').Knot} knot
+     * @returns {{value: number, point: number[]}[]}
+     */
+    numberPoints(wall, knot) {
+        return wall.diagram.arcs.flatMap(({component, from, to}, arc) => {
+            if (to - from < NUMBERED_ARC * this.halfSize) return [];
+            const {start, count} = knot.components[component], at = start + wrap((from + to) / 2, count);
+            return [{value: wall.numbers.values[arc], point: this.wallPoint(wall, knot, at)}];
+        });
     }
 
     /**

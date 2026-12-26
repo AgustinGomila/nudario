@@ -54,6 +54,7 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.WALLS, 'walls'],
     [ElementId.PLAIN_DIAGRAMS, 'plainDiagrams'],
     [ElementId.COLOR_ARCS, 'colorArcs'],
+    [ElementId.BALANCED_NUMBERS, 'balancedNumbers'],
     [ElementId.SIGNS, 'signs'],
     [ElementId.CHANGE_CROSSINGS, 'changeCrossings'],
     [ElementId.MOVES, 'moves'],
@@ -81,7 +82,7 @@ const VIEW_CHOICES = Object.freeze([
 /** Los que cambian algo en las paredes. */
 const WALL_CONTROLS = Object.freeze([
     ElementId.WALL_OPACITY, ElementId.PLAIN_DIAGRAMS,
-    ElementId.COLOR_ARCS, ElementId.SIGNS, ElementId.CHANGE_CROSSINGS, ElementId.MOVES,
+    ElementId.COLOR_ARCS, ElementId.BALANCED_NUMBERS, ElementId.SIGNS, ElementId.CHANGE_CROSSINGS, ElementId.MOVES,
 ]);
 /** Los que dan forma a las ondas. */
 const WAVE_CONTROLS = Object.freeze([

@@ -105,6 +105,25 @@ de un color no prueba que estén unidos.
   que más se parece al anterior: así los colores no saltan.
 - Se colorean las paredes y no el tubo porque los arcos dependen de dónde se mire: la cuerda en 3D no los tiene.
 
+## Números en equilibrio
+
+Es el coloreo con *N* colores: un número módulo *N* por arco, y en cada cruce *sale* ≡ 2 · *arriba* − *entra*. *N* es el
+determinante o, si pasa de 99, un divisor (`naturalModulus`). `balancedValues` da el estado inicial con la matriz
+llevada
+a una diagonal módulo *N*, que no tiene por qué ser primo.
+
+- `EquilibriumFollower` lleva los números de un diagrama al siguiente sin clasificar movimientos: el de un punto de la
+  cuerda solo cambia si otra hebra le pasa por encima. Los arcos con más vértices conservan el suyo, los demás se
+  deducen,
+  y se comprueba que todos los cruces cumplan.
+- Salteando cuadros se pierde, y a veces sin aviso, porque queda otro equilibrio. Por eso la relajación va en la página,
+  y se los mira cada 6 pasos (`NUMBERED_STEPS`). Un giro grande se parte: en línea recta entre dos posiciones giradas
+  menos de media vuelta, ninguna hebra atraviesa a otra.
+- Se siguen a la vez las dos caras de cada pared, que tienen los mismos cruces con arriba y abajo cambiados. Así vuelven
+  los mismos números cuando la pared cambia de lado.
+- En 4D y mientras se cambia un cruce no hay números: el nudo puede ser otro. Después empiezan de nuevo.
+- La prueba es que las vueltas cierren: después de girar el nudo una vuelta entera, los números son los del comienzo.
+
 ## Signos y número de enlace
 
 `findCrossings` ya da el signo de cada cruce. `signedCrossings` elige cuáles se muestran: en un nudo, todos, y su suma
@@ -738,8 +757,8 @@ velocidad y casi toda.
   tiene aplicados. Mientras tanto `pins` y `grabbedVertex` dicen lo que se pidió, y `applied`, lo que rige.
 - El informe de diagnóstico anota lo que rige, y en qué paso empezó (`touchedAt`). Con eso se repite igual, porque los
   dos hilos dan los mismos pasos desde el mismo estado.
-- Van en la página: girar solo, frenar en cada movimiento de Reidemeister, separar cuerdas sueltas, 4D y los cambios
-  de cruce.
+- Van en la página: girar solo, frenar en cada movimiento de Reidemeister, los números en equilibrio, separar cuerdas
+  sueltas, 4D y los cambios de cruce.
 - Si el navegador no lo permite, todo va en la página. En las pruebas de Chrome también, salvo en el caso `thread`.
 
 ## Tema

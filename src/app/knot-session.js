@@ -15,6 +15,7 @@ import {redraw} from '../core/knots/redraw.js';
 import {alexanderPolynomial, gradualAlexander, knotDeterminant} from '../core/topology/alexander.js';
 import {arcPresentation} from '../core/topology/arc-presentation.js';
 import {threeColorings} from '../core/topology/coloring.js';
+import {naturalModulus} from '../core/topology/equilibrium.js';
 import {changeCrossing} from '../core/topology/crossing-change.js';
 import {joinCrossing, joinedKnot} from '../core/topology/crossing-join.js';
 import {gradualSimplestView, linkingNumbers, simplestView} from '../core/topology/crossings.js';
@@ -586,6 +587,11 @@ export class KnotSession {
     startShape() {
         if (!this.graspable) return null;
         return {step: this.steps, turns: totalTurns(this.knot), areas: new AreaCount(this.knot)};
+    }
+
+    /** El N de los números en equilibrio: ver naturalModulus(). null en 4D y mientras cambia un cruce. */
+    get modulus() {
+        return this.graspable ? naturalModulus(knotDeterminant(this._reference)) : null;
     }
 
     /** Lo menos que pueden dar esas medidas en este nudo. @returns {import('../ui/shape-charts.js').ShapeFloors} */

@@ -85,7 +85,7 @@ test('girar el nudo es rígido: no lo deforma, no lo despierta y no altera la re
 });
 
 test('etiqueta de pared y número de enlace como texto', () => {
-    const wall = {axis: 'x', crossings: 8, uncolored: false, signSum: null, linked: false};
+    const wall = {axis: 'x', crossings: 8, uncolored: false, signSum: null, linked: false, modulus: null};
     assert.equal(STRINGS.wall(wall), 'x · 8 cruces');
     assert.equal(STRINGS.wall({...wall, crossings: 1, signSum: -1}), 'x · 1 cruce · suman −1');
     assert.equal(STRINGS.wall({...wall, signSum: 2, linked: true, uncolored: true}),

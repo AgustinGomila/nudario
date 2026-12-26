@@ -129,6 +129,19 @@ body:has(#ride:checked) :is(.caption, .status) {
     font-weight: 600;
 }
 
+/* El número de un arco, del color de la pared para que no tape la línea más de lo necesario */
+.wall-labels .arc-number {
+    min-width: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: var(--wall);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+}
+
 .crossing-button {
     position: absolute;
     left: var(--x);

@@ -39,6 +39,7 @@ export const rotationVector = (axes) => unit(AXES.map((axis) => (axes.includes(a
  * @property {number} wallOpacity — 0..1; los diagramas se ven igual
  * @property {boolean} plainDiagrams — diagramas de un solo color, y no de los de la cuerda
  * @property {boolean} colorArcs — diagramas con tres colores
+ * @property {boolean} balancedNumbers — un número por arco, en equilibrio: ver core/topology/equilibrium.js
  * @property {boolean} signs — signos de los cruces
  * @property {boolean} changeCrossings — botones en los cruces de las paredes, para cambiarlos
  * @property {string} crossingAction — CrossingAction: qué hacen
@@ -92,6 +93,7 @@ export const DEFAULT_VIEW = Object.freeze({
     wallOpacity: 1,
     plainDiagrams: false,
     colorArcs: false,
+    balancedNumbers: false,
     signs: false,
     changeCrossings: false,
     crossingAction: CrossingAction.PASS,

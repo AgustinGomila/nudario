@@ -12,8 +12,8 @@ export default async (p) => {
         'gravity-strength': 0.012, 'wave-amplitude': 2.5, 'wave-length': 14, 'wave-period': 100, 'wave-pulses': 3,
         'ribbon-width': 2.4, 'half-turns': -3, 'marble-speed': 30, 'arrow-size': 3.5
     };
-    const checkboxes = ['color-arcs', 'signs', 'change-crossings', 'moves', 'hold-moves', 'seifert', 'marble',
-        'orientation', 'auto-rotate', 'tumbling', 'pinning', 'gravity', 'wave'];
+    const checkboxes = ['color-arcs', 'balanced-numbers', 'signs', 'change-crossings', 'moves', 'hold-moves',
+        'seifert', 'marble', 'orientation', 'auto-rotate', 'tumbling', 'pinning', 'gravity', 'wave'];
     for (const [id, value] of Object.entries(numbers)) p.change(id, value);
     for (const id of checkboxes) p.change(id, true);
     p.change('marble-trail', false);

@@ -62,13 +62,16 @@ export const SPANISH = Object.freeze({
     steps: (n) => `${n.toLocaleString('es')} pasos`,
     /**
      * Etiqueta de una pared. `uncolored`: se pidió colorearla y no se puede. `signSum`: suma de los signos,
-     * null si no se muestran; con `linked`, solo de los cruces entre cuerdas distintas.
+     * null si no se muestran; con `linked`, solo de los cruces entre cuerdas distintas. `modulus`: el N de los números,
+     * null si no se muestran; 1: solo sirve el mismo en todos los arcos; Infinity: es demasiado grande.
      */
-    wall: ({axis, crossings, uncolored, signSum, linked}) => [
+    wall: ({axis, crossings, uncolored, signSum, linked, modulus}) => [
         axis,
         plural(crossings, 'cruce', 'cruces'),
         ...(signSum === null ? [] : [`${linked ? 'entre cuerdas suman' : 'suman'} ${signed(signSum)}`]),
         ...(uncolored ? ['no se colorea'] : []),
+        ...(modulus === null ? [] : [modulus === 1 ? 'solo con un mismo número'
+            : Number.isFinite(modulus) ? `N = ${modulus}` : 'N demasiado grande']),
     ].join(' · '),
     /** Movimiento de Reidemeister, con los cruces que suma o quita. */
     move: (type, change) => (change === 0 ? `R${type}` : `R${type} ${signed(change)}`),
@@ -135,7 +138,7 @@ export const SPANISH = Object.freeze({
     layers: Object.freeze({
         marble: 'Canica', ride: 'De viaje', orientation: 'Orientación',
         'auto-rotate': 'Girando', wave: 'Ondas',
-        'color-arcs': 'Tres colores', signs: 'Signos',
+        'color-arcs': 'Tres colores', 'balanced-numbers': 'Números', signs: 'Signos',
         pinning: 'Fijar puntos', gravity: 'Gravedad',
         'change-crossings': 'Cambiar cruces',
         moves: 'Reidemeister', seifert: 'Superficie', four: 'Girar en 4D', untangle: 'Desatar en 4D',

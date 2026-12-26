@@ -462,6 +462,17 @@
   },
   {
     "section": "automata",
+    "opening": "En la app, «Números en",
+    "hash": "5378f11c052a",
+    "reviewed": "2026-12-26",
+    "support": [
+      "tests/equilibrium.test.js: ida y vuelta por el mismo camino, relajando y tirando, vuelve a los mismos números",
+      "src/core/topology/equilibrium.js",
+      "razón: R1 no cambia ningún número, y en R2 y R3 solo cambia el tramo que queda abajo"
+    ]
+  },
+  {
+    "section": "automata",
     "opening": "La condición anterior es un",
     "hash": "fe38a34d2d17",
     "reviewed": "2026-12-26",

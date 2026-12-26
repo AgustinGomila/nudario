@@ -86,6 +86,7 @@
     <link href="../src/core/topology/crossing-join.js" rel="modulepreload">
     <link href="../src/core/topology/crossings.js" rel="modulepreload">
     <link href="../src/core/topology/diagram.js" rel="modulepreload">
+    <link href="../src/core/topology/equilibrium.js" rel="modulepreload">
     <link href="../src/core/topology/grid-drawing.js" rel="modulepreload">
     <link href="../src/core/topology/jones.js" rel="modulepreload">
     <link href="../src/core/topology/reidemeister.js" rel="modulepreload">
@@ -315,6 +316,7 @@
     <canvas aria-label="Knot in 3D" id="stage" role="application" tabindex="0"></canvas>
     <p aria-live="polite" class="keys-hint" id="keys-hint"></p>
     <div class="wall-labels" id="wall-labels"></div>
+    <div aria-hidden="true" class="wall-labels" id="number-labels"></div>
     <div aria-hidden="true" class="wall-labels" id="move-labels"></div>
     <div class="wall-labels" id="crossing-buttons"></div>
     <div class="live-room">
@@ -629,6 +631,19 @@
                         <p>Three arcs meet at each crossing: they must be all the same or all different. If it can be
                             done from one side, it can be done from any.
                             <a href="theory.html#colors">In the theory</a></p>
+                    </details>
+                </div>
+                <div class="option">
+                    <label class="check"><input id="balanced-numbers"
+                                                type="checkbox"><span>Balanced numbers</span></label>
+                    <p class="hint">A number on each arc. They change as the knot moves, but every crossing still adds
+                        up.</p>
+                    <details class="more-info">
+                        <summary>Learn more</summary>
+                        <p>At each crossing, the two arcs underneath add up to twice the one on top, modulo N: on
+                            reaching N it goes back to 0. N is the determinant or, if it is very large, a divisor. They
+                            are not shown with the rope in 4D.
+                            <a href="theory.html#automata">In the theory</a></p>
                     </details>
                 </div>
                 <div class="option">

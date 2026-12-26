@@ -62,6 +62,7 @@ screen and works offline.
 - How much the rope coils and how much the ribbon twists, live: what one loses, the other gains.
 - The rope colored by how much it bends, and with arrows that show its orientation.
 - Coloring of the diagrams with three colors, to see why the trefoil cannot be undone.
+- Balanced numbers on the diagrams, which follow the knot as it moves.
 - Crossing signs and linking number, with the sum seen from each wall.
 - Reidemeister moves, marked on the walls as they happen.
 - A translucent Seifert surface, with adjustable opacity and its genus: it follows the knot as it moves.

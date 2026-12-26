@@ -102,6 +102,7 @@ const FILES = [
     'src/core/topology/crossing-join.js',
     'src/core/topology/crossings.js',
     'src/core/topology/diagram.js',
+    'src/core/topology/equilibrium.js',
     'src/core/topology/grid-drawing.js',
     'src/core/topology/invariants.js',
     'src/core/topology/jones.js',

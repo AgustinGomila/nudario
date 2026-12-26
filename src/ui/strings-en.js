@@ -54,11 +54,13 @@ export const ENGLISH = Object.freeze({
         ride: 'Arrows: look around · + and −: closer to or farther from the marble · Esc: end the trip',
     }),
     steps: (n) => `${n.toLocaleString('en')} steps`,
-    wall: ({axis, crossings, uncolored, signSum, linked}) => [
+    wall: ({axis, crossings, uncolored, signSum, linked, modulus}) => [
         axis,
         plural(crossings, 'crossing', 'crossings'),
         ...(signSum === null ? [] : [`${linked ? 'sum between ropes' : 'sum'} ${signed(signSum)}`]),
         ...(uncolored ? ['not colorable'] : []),
+        ...(modulus === null ? [] : [modulus === 1 ? 'only with a single number'
+            : Number.isFinite(modulus) ? `N = ${modulus}` : 'N too large']),
     ].join(' · '),
     move: (type, change) => (change === 0 ? `R${type}` : `R${type} ${signed(change)}`),
     surface: ({pieces, genus}, minimum) => {
@@ -114,7 +116,7 @@ export const ENGLISH = Object.freeze({
     }),
     layers: Object.freeze({
         marble: 'Marble', ride: 'Traveling', orientation: 'Orientation', 'auto-rotate': 'Rotating', wave: 'Waves',
-        'color-arcs': 'Three colors', signs: 'Signs',
+        'color-arcs': 'Three colors', 'balanced-numbers': 'Numbers', signs: 'Signs',
         pinning: 'Pin points', gravity: 'Gravity',
         'change-crossings': 'Change crossings',
         moves: 'Reidemeister', seifert: 'Surface', four: 'Rotate in 4D', untangle: 'Untie in 4D',

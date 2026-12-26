@@ -93,6 +93,7 @@
     <link href="src/core/topology/crossing-join.js" rel="modulepreload">
     <link href="src/core/topology/crossings.js" rel="modulepreload">
     <link href="src/core/topology/diagram.js" rel="modulepreload">
+    <link href="src/core/topology/equilibrium.js" rel="modulepreload">
     <link href="src/core/topology/grid-drawing.js" rel="modulepreload">
     <link href="src/core/topology/jones.js" rel="modulepreload">
     <link href="src/core/topology/reidemeister.js" rel="modulepreload">
@@ -322,6 +323,7 @@
     <canvas aria-label="Nudo en 3D" id="stage" role="application" tabindex="0"></canvas>
     <p aria-live="polite" class="keys-hint" id="keys-hint"></p>
     <div class="wall-labels" id="wall-labels"></div>
+    <div aria-hidden="true" class="wall-labels" id="number-labels"></div>
     <div aria-hidden="true" class="wall-labels" id="move-labels"></div>
     <div class="wall-labels" id="crossing-buttons"></div>
     <div class="live-room">
@@ -638,6 +640,19 @@
                         <p>En cada cruce se tocan tres arcos: tienen que ser todos iguales o todos
                             distintos. Si se puede desde un lado, se puede desde cualquiera.
                             <a href="theory.html#colors">En la teoría</a></p>
+                    </details>
+                </div>
+                <div class="option">
+                    <label class="check"><input id="balanced-numbers"
+                                                type="checkbox"><span>Números en equilibrio</span></label>
+                    <p class="hint">Un número en cada arco. Al moverse el nudo cambian, pero la cuenta sigue dando en
+                        cada cruce.</p>
+                    <details class="more-info">
+                        <summary>Saber más</summary>
+                        <p>En cada cruce, los dos arcos de abajo suman el doble del de arriba, módulo N: al llegar a N
+                            se vuelve a 0. N es el determinante o, si es muy grande, un divisor. Con la cuerda en 4D no
+                            se muestran.
+                            <a href="theory.html#automata">En la teoría</a></p>
                     </details>
                 </div>
                 <div class="option">
