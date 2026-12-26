@@ -30,7 +30,7 @@ test('Enter toma la cuerda, las flechas tiran de ella y Enter la suelta', () => 
     assert.deepEqual([session.grabbedVertex, controls.mode], [vertex, KeyMode.PULL]);
     for (let k = 0; k < 100; k++) {
         press('ArrowRight');
-        session.advance(5, Infinity, () => 0);
+        session.advance(5, Infinity);
     }
     assert.ok(seen().x > x + 0.2 && seen().x < 1, 'va hacia la derecha, sin salirse');
     assert.equal(camera.yaw, yaw, 'la vista no gira mientras tanto');

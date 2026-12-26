@@ -230,6 +230,7 @@ export const ENGLISH = Object.freeze({
             clearance: 'Closest strands', movement: 'Movement per step', rest: 'Resting distance',
             shapeStrength: 'Repulsion strength', pullStrength: 'Hand strength',
             vertex: 'Vertex in hand', x: 'Where the hand pulls to, in x', y: 'Same, in y', z: 'Same, in z',
+            frames: 'Frames of 1/60 s since the previous one',
         }),
         events: Object.freeze({
             knot: 'Another knot', grab: 'Rope grabbed', release: 'Rope released', setup: 'An option changed',

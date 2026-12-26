@@ -53,7 +53,7 @@ test('en todo el catálogo, los movimientos explican cada cambio de los diagrama
         trackers.forEach((tracker) => tracker.update(session.knot));
         for (let frame = 0; frame < 120; frame++) {
             // Relajar, y a la vez girar: como en la app
-            session.advance(6, Infinity, () => 0);
+            session.advance(6, Infinity);
             session.rotate([0, 1, 0], 0.02);
             const now = AXES.map((axis) => count(findCrossings(session.knot, axis)));
             trackers.forEach((tracker, k) => {

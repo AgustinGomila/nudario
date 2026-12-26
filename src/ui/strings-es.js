@@ -276,6 +276,7 @@ export const SPANISH = Object.freeze({
             clearance: 'Hebras más cercanas', movement: 'Movimiento por paso', rest: 'Distancia de apoyo',
             shapeStrength: 'Fuerza de la repulsión', pullStrength: 'Fuerza de la mano',
             vertex: 'Vértice en la mano', x: 'Hacia dónde tira la mano, en x', y: 'Ídem, en y', z: 'Ídem, en z',
+            frames: 'Cuadros de 1/60 s desde el anterior',
         }),
         /** Por Happening (app/diagnostics.js) y Anomaly (core/dynamics/strain.js). */
         events: Object.freeze({

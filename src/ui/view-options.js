@@ -50,7 +50,7 @@ export const RopeColoring = Object.freeze({ROPE: 'rope', ALONG: 'along', CURVATU
  * @property {boolean} autoRotate — girar solo el nudo
  * @property {'x'|'y'|'z'} rotationAxis — Axis
  * @property {number} rotationSpeed — radianes por segundo
- * @property {number} stepsPerFrame — pasos de relajación
+ * @property {number} stepsPerFrame — pasos de relajación cada 1/60 s
  * @property {number} repulsionStrength — cuántas veces la de siempre
  * @property {number} inertia — parte de su movimiento que conserva la cuerda de un paso al otro
  * @property {boolean} live — el cuadro con los datos en vivo

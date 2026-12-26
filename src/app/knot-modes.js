@@ -11,6 +11,7 @@ import {Stage, Untangler} from '../core/dynamics/untangler.js';
 import {FourTurn} from '../core/geometry/four-turn.js';
 import {fromFrame, toFrame} from '../core/geometry/rotation.js';
 import {Knot} from '../core/knots/knot.js';
+import {approach, Pacer} from '../core/pace.js';
 
 /** Movimiento por paso (en lados) por debajo del cual el nudo se da por acomodado. */
 const SETTLED_MOVEMENT = 2e-4;
@@ -52,6 +53,7 @@ export const Phase = Object.freeze({
  * Hasta cuándo simular en un cuadro.
  * @typedef {Object} Budget
  * @property {number} maxSteps
+ * @property {number} frames — cuántos cuadros de 1/60 s vale: ver pace.js
  * @property {number} deadline — cuándo dejar de simular, según `now`
  * @property {() => number} now
  */
@@ -187,15 +189,19 @@ export class Relaxation {
         this.wake();
     }
 
-    /** Con algún punto fijo no se recentra: lo correría de lugar. Con piso, solo de costado. */
-    _center() {
+    /**
+     * Con algún punto fijo no se recentra: lo correría de lugar. Con piso, solo de costado.
+     * @param {number} [frames] — ver Budget
+     */
+    _center(frames = 1) {
         if (this.pins.size > 0) {
             this._gliding = false;
             return;
         }
         const [x, y, z] = this.knot.middle, offset = [-x, this.floor === null ? -y : 0, -z];
         if (Math.hypot(...offset) < ARRIVED) this._gliding = false;
-        this.knot.move(this._gliding ? offset.map((v) => GLIDE * v) : offset);
+        const part = this._gliding ? approach(GLIDE, frames) : 1;
+        this.knot.move(offset.map((v) => part * v));
     }
 
     /** Termina de volver al centro, de una vez. */
@@ -269,7 +275,7 @@ export class Relaxation {
      * @param {boolean} running — en pausa solo se mueve por los tirones
      * @param {Rope} rope
      */
-    advance({maxSteps, deadline, now}, running, rope) {
+    advance({maxSteps, deadline, now, frames}, running, rope) {
         const {repulsion, repulsionStrength, diameter, inertia, shake, gravity} = rope, relaxer = this._relaxer;
         relaxer.diameter = diameter;
         relaxer.repulsion = running ? repulsion : null;
@@ -289,7 +295,7 @@ export class Relaxation {
             if (now() >= deadline) break;
         }
         // Mientras se arrastra, recentrar movería la cuerda bajo el puntero
-        if (relaxer.pull === null) this._center();
+        if (relaxer.pull === null) this._center(frames);
     }
 }
 
@@ -346,6 +352,7 @@ export class Untangling {
     constructor(resting) {
         this.knot = resting.clone();
         this.untangler = new Untangler(this.knot);
+        this._pacer = new Pacer();
     }
 
     /** @param {boolean} running */
@@ -372,7 +379,7 @@ export class Untangling {
      * @param {boolean} running
      */
     advance({maxSteps, deadline, now}, running) {
-        for (let k = 0; k < maxSteps / UNTANGLE_SLOWNESS && this.active(running); k++) {
+        for (let left = this._pacer.due(maxSteps / UNTANGLE_SLOWNESS); left > 0 && this.active(running); left--) {
             this.untangler.step();
             if (now() >= deadline) break;
         }
@@ -414,9 +421,9 @@ export class CrossingChange {
         for (const knot of [this.knot, this._from, this.changed]) knot.rotate(axis, angle);
     }
 
-    /** Un cuadro más, sin importar la velocidad de la relajación. */
-    advance() {
-        this._frame++;
+    /** Sigue, sin importar la velocidad de la relajación. @param {Budget} budget */
+    advance({frames}) {
+        this._frame += frames;
         const u = Math.min(1, this._frame / CHANGE_FRAMES), t = u * u * (3 - 2 * u);
         const {positions: from} = this._from, {positions: to} = this.changed;
         for (let k = 0; k < from.length; k++) this.knot.positions[k] = from[k] + t * (to[k] - from[k]);

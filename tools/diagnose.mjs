@@ -48,7 +48,9 @@ export function replay(fields, segments, onFrame) {
                 arrange(relaxation, setup);
             }
             pull(relaxation, row);
-            const budget = {maxSteps: row.step - relaxation.steps, deadline: Infinity, now: () => 0};
+            // Los informes de antes no lo tienen: cada cuadro valía uno
+            const {frames = 1} = row;
+            const budget = {maxSteps: row.step - relaxation.steps, deadline: Infinity, now: () => 0, frames};
             relaxation.advance(budget, setup.relaxing, setup.rope);
             onFrame(relaxation, row);
         });

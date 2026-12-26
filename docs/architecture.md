@@ -662,6 +662,17 @@ demás páginas, solo `main`, `panel`, `dialogs` y `mobile`, y después la propi
 - El orden importa: con la misma precisión gana la última regla. `mobile.css` va al final porque corrige a las demás.
 - Lo que usan todas las páginas va en una de esas cuatro.
 
+## Velocidad
+
+Todo va a la misma velocidad en cualquier monitor. Los «pasos por cuadro» y las fracciones «por cuadro» son por cada
+1/60 s (`core/pace.js`), y `App` calcula cuánto vale el cuadro de verdad.
+
+- `Pacer` reparte cantidades enteras: a 144 Hz, 6 pasos por cuadro son 2 o 3. `approach` compone fracciones: volver al
+  centro en dos medios cuadros es lo mismo que en uno.
+- Una máquina lenta da más pasos por cuadro, hasta los de `MAX_FRAMES`, y siempre dentro de `FRAME_BUDGET_MS`. Si no
+  alcanza, el nudo va más despacio.
+- El informe de diagnóstico anota cuánto valió cada cuadro (`frames`): sin eso no se podría repetir igual.
+
 ## Tema
 
 `styles/main.css` define cada color una vez, con `light-dark()`. `readTheme` los resuelve para WebGL y las miniaturas,

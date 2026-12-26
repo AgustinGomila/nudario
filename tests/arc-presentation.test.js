@@ -103,7 +103,7 @@ test('la sesión da la del nudo que se ve: no cambia al relajarse, y desatándol
     for (const {id} of CATALOG) {
         session.load(id);
         const {arcs} = session.measure();
-        session.advance(50, Infinity, () => 0);
+        session.advance(50, Infinity);
         assert.equal(session.measure().arcs, arcs, id);
     }
     session.setUntangling(true);

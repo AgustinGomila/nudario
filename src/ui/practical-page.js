@@ -9,6 +9,7 @@ import {DEGREE} from '../core/geometry/rotation.js';
 import {PracticalKnot} from '../core/rope/practical-knots.js';
 import {HAND, Outcome, Trial} from '../core/rope/trial.js';
 import {FULL_TENSION, Tying} from '../core/rope/tying.js';
+import {Pacer} from '../core/pace.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
 import {RopeRenderer} from '../render/rope-renderer.js';
 import {arrowOf} from './keys.js';
@@ -87,6 +88,8 @@ export class PracticalPage {
             previous: find(PracticalId.STEP_PREVIOUS),
         };
         this._lastFrame = 0;
+        /** Los grupos de pasos que tocan en cada cuadro. */
+        this._pacer = new Pacer();
     }
 
     start() {
@@ -211,7 +214,7 @@ export class PracticalPage {
             return;
         }
         const start = performance.now();
-        for (let left = elapsed * STEPS_PER_SECOND / 1000; left > 0; left -= STEP_GROUP) {
+        for (let left = this._pacer.due(elapsed * STEPS_PER_SECOND / 1000 / STEP_GROUP); left > 0; left--) {
             this.trial.advance(STEP_GROUP);
             if (performance.now() - start > FRAME_BUDGET_MS) break;
         }

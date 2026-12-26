@@ -6,6 +6,7 @@
  */
 
 import {DEGREE} from '../core/geometry/rotation.js';
+import {approach} from '../core/pace.js';
 import {Camera} from './camera.js';
 
 const FOV = 35 * DEGREE;
@@ -81,11 +82,12 @@ export class OrbitCamera extends Camera {
      * Acerca la distancia a la que encuadra una esfera de este radio.
      * @param {number} radius
      * @param {boolean} [immediate]
+     * @param {number} [frames] — cuántos cuadros de 1/60 s pasaron
      */
-    follow(radius, immediate = false) {
+    follow(radius, immediate = false, frames = 1) {
         if (!this._following) return;
         const halfAngle = Math.min(FOV / 2, Math.atan(Math.tan(FOV / 2) * this.aspect));
         const target = FIT_MARGIN * radius / Math.sin(halfAngle);
-        this.distance += (immediate ? 1 : FOLLOW) * (target - this.distance);
+        this.distance += (immediate ? 1 : approach(FOLLOW, frames)) * (target - this.distance);
     }
 }

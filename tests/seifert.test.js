@@ -185,11 +185,11 @@ test('con tirones violentos la malla no se rompe en picos', () => {
     for (const id of ['trefoil', 'borromean']) {
         const session = new KnotSession(), holder = new KnotSurface();
         session.load(id);
-        session.advance(300, Infinity, () => 0);
+        session.advance(300, Infinity);
         for (let frame = 0; frame < 90; frame++) {
             const turn = 0.35 * frame;
             session.grab(0, [14 * Math.cos(turn), 14 * Math.sin(turn), 6 * Math.sin(0.7 * turn)]);
-            session.advance(6, Infinity, () => 0);
+            session.advance(6, Infinity);
             // Como en la app, cada malla se reparte entre varios cuadros
             let clock = 0;
             holder.update(session.knot, session.frame, 20, () => clock++);

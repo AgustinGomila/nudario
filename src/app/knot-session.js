@@ -48,6 +48,8 @@ const TOUCH_REACH = 0.5;
 export class KnotSession {
     constructor() {
         this.entry = null;
+        /** Cuadros de 1/60 s que lleva avanzados, con decimales. */
+        this.elapsed = 0;
         /** Ejes propios del nudo, uno detrás de otro: giran con él. */
         this.frame = identity();
         /** @type {Relaxation|null} siempre está, aunque se vea otra cosa: tiene el nudo al que se vuelve */
@@ -449,11 +451,13 @@ export class KnotSession {
      * Avanza hasta `maxSteps` pasos o hasta que `now()` pase `deadline`.
      * @param {number} maxSteps
      * @param {number} deadline
-     * @param {() => number} [now]
+     * @param {{now?: () => number, frames?: number}} [options] — `frames`: cuántos cuadros de 1/60 s vale, para lo que
+     *   no va por pasos
      */
-    advance(maxSteps, deadline, now = () => performance.now()) {
+    advance(maxSteps, deadline, {now = () => performance.now(), frames = 1} = {}) {
         const loosening = this._loosening && this.graspable;
-        if (this.active) this._mode.advance({maxSteps, deadline, now}, this._relaxing, this._ropeNow);
+        this.elapsed += frames;
+        if (this.active) this._mode.advance({maxSteps, deadline, now, frames}, this._relaxing, this._ropeNow);
         if (loosening && this.steps >= LOOSENING_STEPS) this._stopLoosening();
         if (this._change?.done) this._finishChange();
     }

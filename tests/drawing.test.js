@@ -129,7 +129,7 @@ test('trazos al azar: la cuerda es la del dibujo, la dirección lo guarda entero
         if (seed > 20) continue;
         const session = new KnotSession();
         session.load(entry.id);
-        session.advance(60, Infinity, () => 0);
+        session.advance(60, Infinity);
         assert.ok(session.measure().intact, String(seed));
     }
     assert.ok(tried > 45 && built >= 0.95 * tried && crossed > 4 * built);

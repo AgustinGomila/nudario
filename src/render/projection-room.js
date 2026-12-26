@@ -8,6 +8,7 @@
 
 import {smoothPoint} from '../core/geometry/curves.js';
 import {axisVector} from '../core/geometry/vectors.js';
+import {approach} from '../core/pace.js';
 import {signedCrossings} from '../core/topology/crossings.js';
 import {buildDiagram} from '../core/topology/diagram.js';
 import {ReidemeisterTracker} from '../core/topology/reidemeister.js';
@@ -91,10 +92,11 @@ export class ProjectionRoom {
      * Va hacia el tamaño elegido, o hacia uno mayor si lo que se ve en 4D no entra.
      * @param {number} shownRadius — en 4D, el de lo que se ve; si no, 0
      * @param {boolean} [immediate] — de una vez, y no de a poco
+     * @param {number} [frames] — cuántos cuadros de 1/60 s pasaron
      */
-    fit(shownRadius, immediate = false) {
+    fit(shownRadius, immediate = false, frames = 1) {
         const least = MIN_SIZE * shownRadius;
-        this.halfSize += (immediate ? 1 : FOLLOW) * (Math.max(this._size, least) - this.halfSize);
+        this.halfSize += (immediate ? 1 : approach(FOLLOW, frames)) * (Math.max(this._size, least) - this.halfSize);
         this.halfSize = Math.max(this.halfSize, least);
     }
 

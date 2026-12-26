@@ -213,7 +213,7 @@ test('los círculos sueltos no se cruzan, y tienen los invariantes que les tocan
         const [{unlinked}, ...others] = identify(components, []);
         assert.ok(!unlinked && others.length === components - 1, symbol);
         session.load(entry.id);
-        session.advance(300, Infinity, () => 0);
+        session.advance(300, Infinity);
         assert.ok(session.measure().intact && session.knot.positions.every(Number.isFinite), symbol);
         assert.equal(findCrossings(session.knot, FRONT).length, 0, symbol);
         assert.ok(knotText(entry).name.includes(symbol) && knotText(entry).note.includes(components), symbol);
@@ -323,7 +323,7 @@ test('se abren en la app, con nombre, y siguen siendo el mismo nudo', () => {
         .filter(({round}, k) => !round || k % 10 === 0);
     for (const entry of opened) {
         session.load(entry.id);
-        session.advance(30, Infinity, () => 0);
+        session.advance(30, Infinity);
         assert.ok(session.measure().intact, entry.symbol);
         assert.ok(knotText(entry).name && knotText(entry).note, entry.symbol);
     }

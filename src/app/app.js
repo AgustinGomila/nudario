@@ -5,6 +5,7 @@
 import {curvatureScale} from '../core/geometry/curvature.js';
 import {axisVector} from '../core/geometry/vectors.js';
 import {advance} from '../core/gradual.js';
+import {FRAMES_PER_SECOND, Pacer} from '../core/pace.js';
 import {Anomaly} from '../core/dynamics/strain.js';
 import {originOf} from '../core/games/unknotting.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
@@ -52,6 +53,8 @@ const SURFACE_BUDGET_MS = 2.5;
 const MEASURE_INTERVAL_MS = 500;
 /** Lo que se calcula de esas medidas por cuadro: con muchos cruces llevan varios. */
 const MEASURE_BUDGET_MS = 1;
+/** Una máquina lenta da más pasos por cuadro para no quedarse atrás, hasta los de tantos cuadros de 1/60 s. */
+const MAX_FRAMES = 3;
 /** Tras una pestaña oculta el salto de tiempo no debe girar el nudo de golpe. */
 const MAX_FRAME_MS = 100;
 /** Cuánto se frena el nudo en cada movimiento de Reidemeister, si se pidió. */
@@ -154,7 +157,9 @@ export class App {
         });
         this._drawnKnot = null;
         this._scene = new DrawnScene();
-        this._lastFrame = 0;
+        this._lastFrame = null;
+        /** Los pasos de la relajación que tocan en cada cuadro. */
+        this._pacer = new Pacer();
         this._heldUntil = -Infinity;
         this._lastMeasure = -Infinity;
         this._measured = false;
@@ -309,7 +314,8 @@ export class App {
      * @param {number} time — milisegundos, de requestAnimationFrame
      */
     _onFrame(time) {
-        const seconds = Math.min(time - this._lastFrame, MAX_FRAME_MS) / 1000;
+        const elapsed = time - (this._lastFrame ?? time), seconds = Math.min(elapsed, MAX_FRAME_MS) / 1000;
+        const frames = Math.min(MAX_FRAMES, seconds * FRAMES_PER_SECOND);
         this._lastFrame = time;
         const {session, camera, view} = this;
         // Con la ventana abierta queda todo quieto, como estaba. Antes hay que haberlo dibujado una vez
@@ -328,7 +334,10 @@ export class App {
         });
         if (session.pinning !== view.pinning) session.pinning = view.pinning;
         const active = session.active;
-        if (active && !held) session.advance(view.stepsPerFrame, performance.now() + FRAME_BUDGET_MS);
+        if (active && !held) {
+            const steps = this._pacer.due(view.stepsPerFrame * frames);
+            session.advance(steps, performance.now() + FRAME_BUDGET_MS, {frames});
+        } else this._pacer.forget();
         if (view.autoRotate && !held && session.grabbedVertex === null) {
             session.rotate(axisVector(AXES.indexOf(view.rotationAxis)), view.rotationSpeed * seconds);
         }
@@ -357,7 +366,7 @@ export class App {
         this.panel.showMarble(travelled, view.riding ? this.ride.component : 0);
         this.panel.showRiding(view.riding);
         camera.aspect = this.ride.aspect = this.renderer.resize();
-        this._fitView();
+        this._fitView(false, frames);
         this._updateSurface();
         const isDrawn = this._draw(travelled, seconds);
         this._showWallLabels();
@@ -502,15 +511,17 @@ export class App {
      * Pone la habitación y la cámara. Son siempre las mismas para cada nudo: si siguieran su forma, no se sabría si
      * cambia el nudo o el lugar. Solo en 4D, si hace falta, se agrandan.
      * @param {boolean} [immediate] — sin acercarse de a poco
+     * @param {number} [frames] — cuántos cuadros de 1/60 s pasaron
      */
-    _fitView(immediate = false) {
+    _fitView(immediate = false, frames = 1) {
         const {session, room, view} = this, flat = session.graspable || session.changing;
         const stands = view.gravity && flat;
-        room.fit(flat ? 0 : session.four?.radius ?? session.knot.radius(), immediate);
+        room.fit(flat ? 0 : session.four?.radius ?? session.knot.radius(), immediate, frames);
         session.bounds = room.halfSize;
         session.floor = stands ? -room.halfSize : null;
         // Con la cuerda en la mano, mover la cámara cambiaría el punto que se arrastra
-        if (session.grabbedVertex === null) this.camera.follow(room.viewRadius(view.walls || stands), immediate);
+        if (session.grabbedVertex !== null) return;
+        this.camera.follow(room.viewRadius(view.walls || stands), immediate, frames);
     }
 
     _showWallLabels() {

@@ -7,7 +7,8 @@
  */
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const FRAME_MS = 16;
+/** Un cuadro de los que cuenta la app: así cada uno vale por uno justo. */
+const FRAME_MS = 1000 / 60;
 
 /**
  * Espera a que se cumpla una condición; falla si no llega.
@@ -39,6 +40,8 @@ class TestCase {
         this._frame = app._onFrame.bind(app);
         app._onFrame = () => {
         };
+        // Lo que pasó hasta ahora es del reloj de verdad
+        app._lastFrame = this._clock;
         // Los eventos de prueba no tienen un puntero real que capturar
         app.renderer.canvas.setPointerCapture = () => {
         };
@@ -103,11 +106,11 @@ class TestCase {
     }
 
     /** Avanza y dibuja n cuadros. */
-    frames(n) {
+    frames(n, ms = FRAME_MS) {
         // Con el reloj quieto, el tope de tiempo por cuadro no corta pasos en una máquina lenta
         performance.now = () => this._clock;
         try {
-            for (let k = 0; k < n; k++) this._frame(this._clock += FRAME_MS);
+            for (let k = 0; k < n; k++) this._frame(this._clock += ms);
         } finally {
             delete performance.now;
         }

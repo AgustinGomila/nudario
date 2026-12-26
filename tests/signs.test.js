@@ -79,7 +79,7 @@ test('girar el nudo es rígido: no lo deforma, no lo despierta y no altera la re
     assert.equal(turned.measure().intact, true);
 
     turned.load('trefoil');
-    turned.advance(20000, Infinity, () => 0);
+    turned.advance(20000, Infinity);
     turned.rotate(axis, angle);
     assert.equal(turned.active, false);
 });

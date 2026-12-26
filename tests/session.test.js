@@ -49,7 +49,7 @@ test('soltar la cuerda o cambiar la repulsión reanuda la relajación', () => {
 test('respeta el tiempo límite del cuadro', () => {
     const s = session();
     let clock = 0;
-    s.advance(100, 3, () => ++clock);
+    s.advance(100, 3, {now: () => ++clock});
     assert.equal(s.steps, 3);
 });
 

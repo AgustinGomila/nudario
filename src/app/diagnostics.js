@@ -14,9 +14,9 @@ const SEGMENT_FRAMES = 120, SEGMENTS = 5;
 const CAPTURES = 4;
 /** Cuántas cosas de las que pasaron se recuerdan. */
 const EVENTS = 60;
-/** Cuadros sin un problema para que, si vuelve, cuente como otro. */
+/** Cuadros de 1/60 s sin un problema para que, si vuelve, cuente como otro. */
 const REARM_FRAMES = 60;
-/** Cuadros sin tocar nada para que la cuerda tenga que estar tranquila, y con todo su lugar. */
+/** Ídem, sin tocar nada para que la cuerda tenga que estar tranquila, y con todo su lugar. */
 const CALM_FRAMES = 240;
 /** Cifras de las medidas. Los lugares de la mano van enteros: hacen falta para repetir. */
 const DIGITS = 4;
@@ -32,7 +32,7 @@ export const REPORT_FORMAT = 'nudario-diagnostics', REPORT_VERSION = 1;
  */
 export const FIELDS = Object.freeze([
     'time', 'step', 'longest', 'longestAt', 'shortest', 'sharp', 'sharpest', 'sharpestAt', 'clearance', 'movement',
-    'rest', 'shapeStrength', 'pullStrength', 'vertex', 'x', 'y', 'z',
+    'rest', 'shapeStrength', 'pullStrength', 'vertex', 'x', 'y', 'z', 'frames',
 ]);
 
 /**
@@ -86,6 +86,8 @@ export class Diagnostics {
     _forget() {
         this._knot = null;
         this._step = -1;
+        /** Cuánto llevaba la sesión en la última muestra: KnotSession.elapsed. */
+        this._elapsed = this._session.elapsed;
         this._vertex = null;
         this._setup = '';
         this._frame = '';
@@ -132,7 +134,7 @@ export class Diagnostics {
     _add() {
         const {_session: session} = this, segment = this._segments.at(-1), {setup, pull} = session;
         const text = JSON.stringify(setup), frame = session.frame.join();
-        const changed = text !== this._setup;
+        const changed = text !== this._setup, frames = session.elapsed - this._elapsed;
         const vertex = pull?.vertex ?? null, grabbed = vertex !== null && vertex !== this._vertex;
         if (grabbed) this._note(Happening.GRAB, vertex);
         else if (vertex === null && this._vertex !== null) this._note(Happening.RELEASE, this._vertex);
@@ -142,8 +144,9 @@ export class Diagnostics {
         }
         if (frame !== this._frame) segment.turned = true;
         const {rope: {waveAmplitude, shake, diameter}, relaxing} = setup;
-        this._loose = vertex !== null || changed || !relaxing ? 0 : this._loose + 1;
-        this._calm = this._loose === 0 || waveAmplitude > 0 || shake > 0 || frame !== this._frame ? 0 : this._calm + 1;
+        this._loose = vertex !== null || changed || !relaxing ? 0 : this._loose + frames;
+        const restless = this._loose === 0 || waveAmplitude > 0 || shake > 0 || frame !== this._frame;
+        this._calm = restless ? 0 : this._calm + frames;
         this._setup = text;
         this._vertex = vertex;
         this._frame = frame;
@@ -153,9 +156,9 @@ export class Diagnostics {
         this.anomalies = anomaliesOf(this.sample, {
             loose: this._loose >= CALM_FRAMES, diameter, calm: this._calm >= CALM_FRAMES,
         });
-        for (const [type, frames] of this._recent) {
-            if (frames === 0) this._recent.delete(type);
-            else this._recent.set(type, frames - 1);
+        for (const [type, left] of this._recent) {
+            if (left <= 0) this._recent.delete(type);
+            else this._recent.set(type, left - frames);
         }
         for (const type of this.anomalies) this._detect(type, this._placeOf(type));
         if (segment.rows.length >= SEGMENT_FRAMES) this._openSegment();
@@ -167,7 +170,10 @@ export class Diagnostics {
         const measured = {...measureStrain(session.restingKnot), ...session.effort};
         for (const [name, value] of Object.entries(measured)) measured[name] = Number(value.toFixed(DIGITS));
         this._step = session.steps;
-        this.sample = {time: this._time, step: this._step, ...measured, vertex, x, y, z};
+        this.sample = {
+            time: this._time, step: this._step, ...measured, vertex, x, y, z, frames: session.elapsed - this._elapsed,
+        };
+        this._elapsed = session.elapsed;
     }
 
     /** Empieza un tramo desde como está la cuerda ahora. */
