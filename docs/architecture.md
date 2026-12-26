@@ -67,6 +67,11 @@ Se proyecta el nudo, se buscan los cruces, se arma la matriz de Fox y se calcula
 puntos módulo un primo e interpolando. El resultado se normaliza en signo y en potencia de *t*. Un polinomio cero se
 representa como `[]`.
 
+La app lo vuelve a calcular dos veces por segundo, para comprobar que el nudo sigue siendo el mismo. Con 60 cruces lleva
+más de 10 ms, así que se reparte entre cuadros (`gradualMeasure`, `core/gradual.js`): cada punto es un determinante
+aparte.
+El diagrama se toma al empezar, y no importa que el nudo se mueva mientras tanto.
+
 `alexanderSteps` hace la misma cuenta sobre un solo diagrama y devuelve todo lo intermedio, para `AlexanderDialog`. La
 matriz se escribe con una regla que no menciona el signo del cruce: desde la hebra de arriba, 1 − *t* para ella, *t*
 para el arco de la derecha y −1 para el de la izquierda. La ventana trabaja sobre una copia del nudo, así no se mueve

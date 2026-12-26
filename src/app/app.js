@@ -4,6 +4,7 @@
 
 import {curvatureScale} from '../core/geometry/curvature.js';
 import {axisVector} from '../core/geometry/vectors.js';
+import {advance} from '../core/gradual.js';
 import {Anomaly} from '../core/dynamics/strain.js';
 import {originOf} from '../core/games/unknotting.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
@@ -49,6 +50,8 @@ const FRAME_BUDGET_MS = 9;
 const SURFACE_BUDGET_MS = 2.5;
 /** Cada cuánto se rehacen las medidas (polinomio y demás) mientras el nudo se mueve. */
 const MEASURE_INTERVAL_MS = 500;
+/** Lo que se calcula de esas medidas por cuadro: con muchos cruces llevan varios. */
+const MEASURE_BUDGET_MS = 1;
 /** Tras una pestaña oculta el salto de tiempo no debe girar el nudo de golpe. */
 const MAX_FRAME_MS = 100;
 /** Cuánto se frena el nudo en cada movimiento de Reidemeister, si se pidió. */
@@ -155,6 +158,8 @@ export class App {
         this._heldUntil = -Infinity;
         this._lastMeasure = -Infinity;
         this._measured = false;
+        /** Las medidas que se están calculando, y de qué nudo; null si no hay. */
+        this._measuring = null;
         this._frame = (time) => this._onFrame(time);
     }
 
@@ -203,7 +208,7 @@ export class App {
     _showEntry(tourId) {
         const {entry} = this.session;
         this._shownEntry = entry;
-        this._lastMeasure = -Infinity;
+        this._forgetMeasure();
         this.panel.showEntry(entry);
         this.navigation.update();
         this.tour.knotChanged(tourId);
@@ -214,7 +219,6 @@ export class App {
     _showChangedEntry() {
         const {session} = this, {entry} = session;
         this.room.measure(session.restingKnot, session.shapeFloors.crossings === 0, this.room.size);
-        this._measured = false;
         if (entry.changes !== this._shownEntry.changes) this._restartHistory();
         else this.panel.showShapeFloors(session.shapeFloors);
         this._showEntry(originOf(entry).id);
@@ -583,11 +587,30 @@ export class App {
         const {sample, events} = this.diagnostics;
         this.diagnosticsPanel.update(time, {sample, events, problems: PROBLEMS});
         if (active) this._measured = false;
-        if (this._measured || (this.session.active && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
-        this._lastMeasure = time;
-        this._measured = !this.session.active;
-        this.session.identifyAgain();
-        const measures = this.session.measure();
+        this._measure(time);
+    }
+
+    /** Las medidas a medio hacer, y las de antes, son de otro nudo: hacen falta otras enseguida. */
+    _forgetMeasure() {
+        this._measuring = null;
+        this._lastMeasure = -Infinity;
+        this._measured = false;
+    }
+
+    /** @param {number} time — milisegundos, del cuadro */
+    _measure(time) {
+        const {session} = this;
+        if (this._measuring && this._measuring.knot !== session.studiedKnot) this._forgetMeasure();
+        if (!this._measuring) {
+            if (this._measured || (session.active && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
+            this._lastMeasure = time;
+            this._measured = !session.active;
+            session.identifyAgain();
+            this._measuring = {knot: session.studiedKnot, work: session.gradualMeasure()};
+        }
+        const measures = advance(this._measuring.work, performance.now() + MEASURE_BUDGET_MS);
+        if (!measures) return;
+        this._measuring = null;
         if (!measures.intact && !measures.untangling) this.diagnostics.reportBroken();
         this.panel.showMeasures(measures);
     }

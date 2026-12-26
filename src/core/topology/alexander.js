@@ -10,6 +10,7 @@
  * de polinomios.
  */
 
+import {finish} from '../gradual.js';
 import {simplestView} from './crossings.js';
 import {arcRelations} from './diagram.js';
 
@@ -31,8 +32,18 @@ export function alexanderPolynomial(knot) {
  * @param {import('./crossings.js').Crossing[]} crossings
  */
 export function alexanderOf(knot, crossings) {
+    return finish(gradualAlexander(knot, crossings));
+}
+
+/**
+ * Ídem, para repartirla entre cuadros: con 60 cruces son 60 determinantes, y más de 10 ms.
+ * @param {{components: Object[]}} knot
+ * @param {import('./crossings.js').Crossing[]} crossings
+ * @returns {Generator<undefined, number[]>}
+ */
+export function* gradualAlexander(knot, crossings) {
     const {relations, arcCount} = arcRelations(knot, crossings);
-    return normalize(foxDeterminant(relations, arcCount));
+    return normalize(yield* gradualFox(relations, arcCount));
 }
 
 /** Determinante del nudo: |Δ(−1)|. @param {number[]} polynomial */
@@ -47,12 +58,25 @@ export function knotDeterminant(polynomial) {
  * @returns {number[]} coeficientes desde t⁰, con ceros en las puntas; todos cero o vacío es el polinomio 0
  */
 export function foxDeterminant(relations, arcCount) {
+    return finish(gradualFox(relations, arcCount));
+}
+
+/**
+ * Ídem, de a un valor de t por vez.
+ * @param {ReturnType<typeof arcRelations>['relations']} relations
+ * @param {number} arcCount
+ * @returns {Generator<undefined, number[]>}
+ */
+function* gradualFox(relations, arcCount) {
     if (arcCount === 1) return [1];
     // Una componente siempre por encima se puede separar del resto
     if (arcCount > relations.length) return [];
-    const size = relations.length - 1;
+    const size = relations.length - 1, values = [];
     // Grado ≤ size: size + 1 valores alcanzan
-    const values = Array.from({length: size + 1}, (_, t) => determinant(alexanderMatrix(relations, size, t), size));
+    for (let t = 0; t <= size; t++) {
+        values.push(determinant(alexanderMatrix(relations, size, t), size));
+        yield;
+    }
     // De residuos a enteros con signo
     return interpolate(values).map((c) => (c > PRIME / 2 ? c - PRIME : c));
 }

@@ -61,6 +61,7 @@ const FILES = [
     'src/core/geometry/superpose.js',
     'src/core/geometry/vectors.js',
     'src/core/geometry/writhe.js',
+    'src/core/gradual.js',
     'src/core/knots/braid.js',
     'src/core/knots/catalog.js',
     'src/core/knots/celtic.js',

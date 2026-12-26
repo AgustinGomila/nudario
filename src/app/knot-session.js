@@ -8,10 +8,11 @@ import {DEFAULT_INERTIA, Repulsion} from '../core/dynamics/relaxer.js';
 import {AreaCount} from '../core/geometry/average-crossings.js';
 import {totalTurns} from '../core/geometry/curvature.js';
 import {rotateVectors} from '../core/geometry/rotation.js';
+import {finish} from '../core/gradual.js';
 import {buildKnot} from '../core/knots/catalog.js';
 import {findEntry, minimumCrossings} from '../core/knots/entries.js';
 import {redraw} from '../core/knots/redraw.js';
-import {alexanderPolynomial, knotDeterminant} from '../core/topology/alexander.js';
+import {alexanderPolynomial, gradualAlexander, knotDeterminant} from '../core/topology/alexander.js';
 import {arcPresentation} from '../core/topology/arc-presentation.js';
 import {threeColorings} from '../core/topology/coloring.js';
 import {changeCrossing} from '../core/topology/crossing-change.js';
@@ -571,18 +572,29 @@ export class KnotSession {
      * @returns {import('../ui/control-panel.js').Measures}
      */
     measure() {
-        const knot = this.studiedKnot;
-        const polynomial = alexanderPolynomial(knot), {crossings} = simplestView(knot);
+        return finish(this.gradualMeasure());
+    }
+
+    /**
+     * Ídem, repartidos entre cuadros. Son del nudo como está al empezar, aunque se mueva mientras tanto: de su forma
+     * solo dependen la vista y el largo, que se toman primero.
+     * @returns {Generator<undefined, import('../ui/control-panel.js').Measures>}
+     */
+    * gradualMeasure() {
+        const knot = this.studiedKnot, {crossings} = simplestView(knot), length = knot.length();
+        const reference = this._reference.join(), untangling = this._untangling !== null;
+        yield;
+        const polynomial = yield* gradualAlexander(knot, crossings);
         return {
             polynomial,
             determinant: knotDeterminant(polynomial),
             colorings: threeColorings(knot, crossings).length,
             linking: linkingNumbers(crossings, knot.components.length),
-            intact: polynomial.join() === this._reference.join(),
-            untangling: this._untangling !== null,
-            arcs: this._untangling ? null : this._arcs,
+            intact: polynomial.join() === reference,
+            untangling,
+            arcs: untangling ? null : this._arcs,
             components: knot.components.length,
-            length: knot.length(),
+            length,
         };
     }
 }
