@@ -677,6 +677,22 @@ export const ENGLISH = Object.freeze({
             walls: (count, before, summary) => `With ${plural(count, 'wall', 'walls')}: ${
                 summary} Without walls it was ${plural(before, 'rope', 'ropes')}.`,
         }),
+        automaton: Object.freeze({
+            run: 'Run',
+            pause: 'Pause',
+            modulus: (n) => `N = ${n}`,
+            arc: (number, value) => `Arc ${number}, value ${value}`,
+            state: ({steps, crossing, broken, singleValue, period}) => {
+                const repaired = crossing === null ? '' : `Step ${steps}: ${crossing} was corrected. `;
+                if (broken === 0) {
+                    return `${repaired}Balanced, ${singleValue ? 'with the same number on every arc'
+                        : 'and with more than one number'}.`;
+                }
+                const left = `${plural(broken, 'crossing fails', 'crossings fail')}.`;
+                return repaired + (period === null ? left
+                    : `It is a cycle: every ${period} steps it returns to the same state, and it never balances.`);
+            },
+        }),
         catalogColumns: Object.freeze(
             ['Knot', 'Symbol', 'Polynomial', 'Determinant', 'Three-colorable', 'Minimum genus']),
         arc: (number, color) => `Arc ${number}, ${color === null ? 'unpainted' : `color ${color + 1}`}`,

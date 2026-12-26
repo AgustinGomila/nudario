@@ -754,6 +754,26 @@ export const SPANISH = Object.freeze({
             walls: (count, before, summary) => `Con ${plural(count, 'muro', 'muros')}: ${summary} Sin muros ${
                 before === 1 ? 'era una sola cuerda' : `eran ${before}`}.`,
         }),
+        automaton: Object.freeze({
+            run: 'Correr',
+            pause: 'Pausar',
+            modulus: (n) => `N = ${n}`,
+            arc: (number, value) => `Arco ${number}, vale ${value}`,
+            /**
+             * Cómo está. `crossing`: el que se acaba de corregir, o null; `broken`: cuántos no cumplen; `singleValue`:
+             * todos los arcos valen lo mismo; `period`: pasos del ciclo, o null.
+             */
+            state: ({steps, crossing, broken, singleValue, period}) => {
+                const repaired = crossing === null ? '' : `Paso ${steps}: se corrigió ${crossing}. `;
+                if (broken === 0) {
+                    return `${repaired}En equilibrio, ${singleValue ? 'con el mismo número en todos los arcos'
+                        : 'y con más de un número'}.`;
+                }
+                const left = `${plural(broken, 'cruce no cumple', 'cruces no cumplen')}.`;
+                return repaired + (period === null ? left
+                    : `Es un ciclo: cada ${period} pasos vuelve al mismo estado, y no se equilibra nunca.`);
+            },
+        }),
         catalogColumns: Object.freeze(
             ['Nudo', 'Símbolo', 'Polinomio', 'Determinante', 'Se colorea con tres', 'Género mínimo']),
         /** Un arco del diagrama para colorear; `color`, 0..2, o null sin pintar. */

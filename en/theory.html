@@ -41,6 +41,7 @@
             <li><a href="#linking">Signs and linking number</a></li>
             <li><a href="#brunnian">Brunnian links</a></li>
             <li><a href="#alexander">The Alexander polynomial</a></li>
+            <li><a href="#automata">Knot automata</a></li>
             <li><a href="#jones">The Jones polynomial</a></li>
             <li><a href="#chirality">Chirality</a></li>
             <li><a href="#alternation">Alternation</a></li>
@@ -328,6 +329,78 @@
         <p>That of the circle is 1. But there are real knots, such as the Conway knot, with eleven crossings, that also
             give 1: this invariant does not tell everything apart either. In the app, “See the polynomial step by step”
             does this calculation with the knot as it is.</p>
+    </section>
+
+    <section id="automata">
+        <h2>Knot automata</h2>
+        <p>In 1994, Louis Kauffman proposed looking at a diagram as a machine. Each arc stores a whole number, from 0 to
+            <i>N</i> − 1, and each crossing sets a condition. Following the strand underneath, one arc goes into the
+            crossing
+            and another comes out:</p>
+        <math display="block">
+            <mtext>out</mtext>
+            <mo>=</mo>
+            <mn>2</mn>
+            <mo>·</mo>
+            <mtext>over</mtext>
+            <mo>−</mo>
+            <mtext>in</mtext>
+            <mspace width="1em"></mspace>
+            <mo stretchy="false">(</mo>
+            <mtext>modulo</mtext>
+            <mi>N</mi>
+            <mo stretchy="false">)</mo>
+        </math>
+        <p>The calculation is modulo <i>N</i>: after <i>N</i> − 1 it goes back to 0, as on a clock. With <i>N</i> = 3,
+            the
+            condition is the three-color rule.</p>
+        <p>If some crossings fail the condition, the machine corrects just one: the arc coming out gets the number the
+            condition asks for. That may upset another crossing. Then it corrects another, and so on. If at
+            some point none fails, it is balanced. Which one is corrected at each step can be decided at random, or with
+            a fixed order: always the
+            first
+            one that fails, in alphabetical order.</p>
+        <p>Try it: each click on an arc adds 1 to it. The highlighted letters are the crossings that fail.</p>
+        <div class="workbench">
+            <fieldset class="segmented">
+                <legend class="visually-hidden">Knot of the automaton</legend>
+                <label><input name="automaton-knot" type="radio" value="cinquefoil"><span>5₁</span></label>
+                <label><input name="automaton-knot" type="radio" value="trefoil"><span>3₁</span></label>
+                <label><input name="automaton-knot" type="radio" value="figureEight"><span>4₁</span></label>
+                <label><input name="automaton-knot" type="radio" value="sixThree"><span>6₃</span></label>
+                <label><input name="automaton-knot" type="radio" value="tangledCircle"><span>Circle</span></label>
+            </fieldset>
+            <fieldset class="segmented">
+                <legend class="visually-hidden">How many numbers there are</legend>
+                <label><input name="automaton-modulus" type="radio" value="determinant"><span>N = 5</span></label>
+                <label><input name="automaton-modulus" type="radio" value="three"><span>N = 3</span></label>
+            </fieldset>
+            <fieldset class="segmented">
+                <legend class="visually-hidden">Which crossing is corrected</legend>
+                <label><input name="automaton-order" type="radio"
+                              value="random"><span>Correct one at random</span></label>
+                <label><input name="automaton-order" type="radio" value="fixed"><span>Correct the first</span></label>
+            </fieldset>
+            <svg aria-label="Diagram of the automaton" class="diagram" id="theory-automaton" role="group"></svg>
+            <p aria-live="polite" id="theory-automaton-result"></p>
+            <div class="actions">
+                <button id="theory-automaton-step" type="button">One step</button>
+                <button id="theory-automaton-run" type="button">Run</button>
+                <button id="theory-automaton-scramble" type="button">Shuffle</button>
+                <button id="theory-automaton-restart" type="button">Restart</button>
+            </div>
+        </div>
+        <p>With the same number on every arc it is always balanced. In a knot there are other balanced states exactly
+            when
+            <i>N</i> and the determinant have a common divisor greater than 1: that is why the bench offers the
+            determinant
+            as <i>N</i>. That of the circle is 1, so even when tangled it only balances with a single number.</p>
+        <p>No Reidemeister move changes the number of balanced states. The way there, however, depends on the diagram,
+            the
+            order and the initial numbers. With 5₁, <i>N</i> = 3 and the fixed order, the bench enters a cycle
+            of 6 steps and never balances. If the correction is at random, the diagrams of this bench reach balance with
+            probability 1.</p>
+        <p>Kauffman left open the question of how this behavior is related to the topology of the knot.</p>
     </section>
 
     <section id="jones">
@@ -949,6 +1022,8 @@
             </li>
             <li>Kenneth Perko, <cite>On the Classification of Knots</cite> (1974). The paper that uncovered the repeated
                 knot.
+            </li>
+            <li>Louis Kauffman, <cite>Knot Automata</cite> (1994). Diagrams as machines, and the questions left open.
             </li>
             <li>Jonathan Gross and Thomas Tucker, <cite>A Celtic Framework for Knots and Links</cite> (2011). Why every
                 alternating link comes from a Celtic grid.

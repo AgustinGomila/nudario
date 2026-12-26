@@ -382,6 +382,85 @@
     ]
   },
   {
+    "section": "automata",
+    "opening": "En 1994, Louis Kauffman propuso",
+    "hash": "876736bb0736",
+    "reviewed": "2026-12-26",
+    "support": [
+      "https://homepages.math.uic.edu/~kauffman/",
+      "razón: Kauffman, «Knot Automata», Proc. 24th Int. Symp. on Multiple-Valued Logic (1994), págs. 328-333, sección 3"
+    ]
+  },
+  {
+    "section": "automata",
+    "opening": "sale = 2 · arriba",
+    "hash": "44b2aaf7cf10",
+    "reviewed": "2026-12-26",
+    "support": [
+      "tests/knot-automaton.test.js: con N = 3, en equilibrio es un coloreo con tres colores",
+      "razón: es la regla aRb = 2b − a de Kauffman (1994), pág. 330; al revés da la misma condición"
+    ]
+  },
+  {
+    "section": "automata",
+    "opening": "La cuenta es módulo N:",
+    "hash": "4f54b04fb176",
+    "reviewed": "2026-12-26",
+    "support": [
+      "tests/knot-automaton.test.js: con N = 3, en equilibrio es un coloreo con tres colores"
+    ]
+  },
+  {
+    "section": "automata",
+    "opening": "Si hay cruces que no",
+    "hash": "e5d83c641ac4",
+    "reviewed": "2026-12-26",
+    "support": [
+      "tests/knot-automaton.test.js: cada paso corrige un solo arco, y con el orden fijo es el del primer cruce que no cumple",
+      "razón: es el modelo de la sección 2 de Kauffman (1994), pág. 329, con el orden alfabético como permutación"
+    ]
+  },
+  {
+    "section": "automata",
+    "opening": "Probá: cada clic en un",
+    "hash": "a2d5c58124a3",
+    "reviewed": "2026-12-26",
+    "support": [
+      "src/ui/automaton-bench.js"
+    ]
+  },
+  {
+    "section": "automata",
+    "opening": "Con el mismo número en",
+    "hash": "aedb2d86a872",
+    "reviewed": "2026-12-26",
+    "support": [
+      "https://mathworld.wolfram.com/FoxColoring.html",
+      "tests/knot-automaton.test.js: hay equilibrios con más de un número justo cuando N y el determinante tienen un divisor común",
+      "tests/knot-automaton.test.js: al azar, los del banco se equilibran, y el círculo enredado con un solo número"
+    ]
+  },
+  {
+    "section": "automata",
+    "opening": "Ningún movimiento de Reidemeister cambia",
+    "hash": "6e9000520f64",
+    "reviewed": "2026-12-26",
+    "support": [
+      "tests/knot-automaton.test.js: con el orden fijo y los números iniciales del banco, 5₁ con N = 3 entra en un ciclo de 6 pasos",
+      "tests/knot-automaton.test.js: desde cualquier estado del banco se puede llegar al equilibrio",
+      "razón: la regla cumple los tres pedidos de Kauffman (1994), pág. 330: a con a da a, repetirla la deshace, y se distribuye; y si desde todo estado, de finitos, hay camino al equilibrio, al azar se llega con probabilidad 1"
+    ]
+  },
+  {
+    "section": "automata",
+    "opening": "Kauffman dejó abierta la pregunta",
+    "hash": "b7ef59fcc102",
+    "reviewed": "2026-12-26",
+    "support": [
+      "razón: Kauffman (1994), pág. 330: «It remains to be seen how the transition behaviour of these automata is related to the topology»"
+    ]
+  },
+  {
     "section": "jones",
     "opening": "En 1984, Vaughan Jones encontró",
     "hash": "4687850e3723",
@@ -1405,6 +1484,16 @@
     "reviewed": "2026-12-23",
     "support": [
       "https://www.ams.org/proc/1974-045-02/S0002-9939-1974-0353294-X/"
+    ]
+  },
+  {
+    "section": "reading",
+    "opening": "Louis Kauffman, Knot Automata (1994).",
+    "hash": "3fdb5c9b8c04",
+    "reviewed": "2026-12-26",
+    "support": [
+      "https://homepages.math.uic.edu/~kauffman/",
+      "razón: el artículo, leído entero"
     ]
   },
   {

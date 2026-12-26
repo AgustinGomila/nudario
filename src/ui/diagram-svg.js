@@ -58,6 +58,8 @@ export class DiagramSvg {
         this._svg = svg;
         this._onArc = onArc;
         this._arcs = [];
+        /** Los textos con el número de cada arco. */
+        this._numbers = [];
         this._crossings = [];
     }
 
@@ -75,10 +77,14 @@ export class DiagramSvg {
         this._svg.setAttribute('viewBox', [minX, minY, maxX - minX, maxY - minY].map((v) => v.toFixed(3)).join(' '));
         this._svg.style.setProperty('--line', String(LINE * size));
 
+        this._labelRadius = LABEL * size;
+        this._numbers = [];
         this._arcs = outline.arcs.map((line, k) => {
             const own = line.map(flip), group = this._create('g', {class: CssClass.ARC});
+            const [circle, number] = this._label(own[own.length >> 1], String(k + 1), this._labelRadius);
+            this._numbers.push(number);
             group.append(this._create('path', {d: path(own)}), this._create('path', {d: arrow(own, BARB * size)}),
-                ...this._label(own[own.length >> 1], String(k + 1), LABEL * size));
+                circle, number);
             if (this._onArc) this._makePressable(group, k, own, CONTOUR_LINES * LINE * size);
             return group;
         });
@@ -117,6 +123,29 @@ export class DiagramSvg {
             arc.setAttribute('class', colors[k] === null ? CssClass.ARC : `${CssClass.ARC} ${colorClass(colors[k])}`);
             arc.setAttribute('aria-label', STRINGS.theory.arc(k + 1, colors[k]));
         });
+        this._markWrong(wrong);
+    }
+
+    /**
+     * Escribe en cada arco un número en lugar del suyo, con un color de la rueda, y marca los cruces que no cumplen.
+     * @param {number[]} values — por arco, de 0 a modulus − 1
+     * @param {number} modulus
+     * @param {boolean[]} wrong — por cruce
+     */
+    showValues(values, modulus, wrong) {
+        this._arcs.forEach((arc, k) => {
+            const content = String(values[k]);
+            arc.setAttribute('class', `${CssClass.ARC} ${CssClass.VALUED}`);
+            arc.style.setProperty('--turn', String(values[k] / modulus));
+            arc.setAttribute('aria-label', STRINGS.theory.automaton.arc(k + 1, values[k]));
+            this._numbers[k].textContent = content;
+            this._numbers[k].setAttribute('font-size', String(numberSize(content) * this._labelRadius));
+        });
+        this._markWrong(wrong);
+    }
+
+    /** @param {boolean[]} wrong — por cruce */
+    _markWrong(wrong) {
         this._crossings.forEach((text, k) => text.classList.toggle(CssClass.WRONG, wrong[k]));
     }
 
@@ -149,7 +178,7 @@ export class DiagramSvg {
      */
     _label([x, y], content, radius) {
         const text = this._create('text',
-            {x, y, 'font-size': (content.length > 1 ? NUMBER_SIZE.long : NUMBER_SIZE.short) * radius});
+            {x, y, 'font-size': numberSize(content) * radius});
         text.textContent = content;
         return [this._create('circle', {cx: x, cy: y, r: radius}), text];
     }
@@ -165,6 +194,12 @@ export class DiagramSvg {
         return element;
     }
 }
+
+/**
+ * Tamaño de un número, en radios de su círculo.
+ * @param {string} content
+ */
+const numberSize = (content) => (content.length > 1 ? NUMBER_SIZE.long : NUMBER_SIZE.short);
 
 /**
  * Atributo `d` de una línea quebrada.

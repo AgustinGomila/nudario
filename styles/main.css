@@ -25,6 +25,8 @@
     --arc-1: light-dark(#2b4c9b, #6d92f0);
     --arc-2: light-dark(#e3a21a, #f0b93a);
     --arc-3: light-dark(#c9407a, #ec6a9f);
+    /* claridad e intensidad de la rueda de colores, para los números de un diagrama */
+    --wheel: light-dark(oklch(0.55 0.15 0), oklch(0.74 0.13 0));
     /* sobre la cuerda: tiene que contrastar con todos sus colores */
     --arrow: light-dark(#16181c, #ffffff);
     /* la flecha pintada en una cuerda de un solo color, que es más oscuro */

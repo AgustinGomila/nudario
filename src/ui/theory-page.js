@@ -12,6 +12,7 @@ import {genusBound} from '../core/topology/seifert-surface.js';
 import {drawThumbnail} from '../render/thumbnail.js';
 import {AlternationFigure} from './alternation-figure.js';
 import {arcPairs, drawArcs} from './arc-figure.js';
+import {AutomatonBench} from './automaton-bench.js';
 import {BraidBench} from './braid-bench.js';
 import {braidText, drawBraid} from './braid-figure.js';
 import {CelticBench} from './celtic-bench.js';
@@ -55,6 +56,7 @@ export class TheoryPage {
         this._perko = new PerkoBench(this._document);
         this._coloring = new ColoringBench(this._document);
         this._showLinking();
+        new AutomatonBench(this._document);
         this._showJones();
         this._chirality = new ChiralityBench(this._document);
         this._alternation = new AlternationFigure(this._document);

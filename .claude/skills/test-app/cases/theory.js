@@ -14,7 +14,7 @@ export default async (p) => {
     p.expect(output.braids.length === 3 && output.post.length === 5, 'trenzas y tabla del poste');
 
     const result = () => $('theory-coloring-result').textContent;
-    const arcs = () => [...doc.querySelectorAll('.paintable .arc')];
+    const arcs = () => [...doc.querySelectorAll('#theory-coloring .arc')];
     for (const option of doc.querySelectorAll('input[name="theory-knot"]')) {
         option.click();
         const texts = [result()];

@@ -9,6 +9,7 @@ import {findEntry} from '../src/core/knots/entries.js';
 import {COLORS} from '../src/core/topology/coloring.js';
 import {PracticalKnot} from '../src/core/rope/practical-knots.js';
 import {MAX_LOAD, Outcome} from '../src/core/rope/trial.js';
+import {RepairOrder} from '../src/core/topology/knot-automaton.js';
 import {MoveType} from '../src/core/topology/reidemeister.js';
 import {AXES} from '../src/render/projection-room.js';
 import {LAYERS} from '../src/ui/active-layers.js';
@@ -32,6 +33,7 @@ import {
     Topic,
 } from '../src/ui/page.js';
 import {CLOSED, VIEWS} from '../src/ui/practical-page.js';
+import {ModulusChoice} from '../src/ui/automaton-bench.js';
 import {STRINGS} from '../src/ui/strings.js';
 import {ColorProperty, STORAGE_KEY, ThemeChoice} from '../src/ui/theme.js';
 import {TourId, TOURS} from '../src/ui/tours.js';
@@ -135,12 +137,14 @@ test('las opciones de la página son los valores del código', () => {
         const found = [...page.matchAll(new RegExp(`name="${group}" type="radio" value="([^"]*)"`, 'g'))];
         assert.deepEqual(found.map(([, value]) => value), Object.values(Layout), group);
     }
-    const knots = [...theory.matchAll(/<input name="([^"]*)" type="radio" value="([^"]*)">/g)];
-    assert.ok(knots.length > 1);
-    for (const [, group, id] of knots) {
-        assert.equal(group, OptionGroup.THEORY_KNOT);
-        assert.ok(CATALOG.some((entry) => entry.id === id), id);
+    const choices = [...theory.matchAll(/<input name="([^"]*)" type="radio"\s+value="([^"]*)">/g)];
+    const valuesOf = (group) => choices.filter(([, name]) => name === group).map(([, , value]) => value);
+    for (const group of [OptionGroup.THEORY_KNOT, OptionGroup.AUTOMATON_KNOT]) {
+        assert.ok(valuesOf(group).length > 1, group);
+        for (const id of valuesOf(group)) assert.ok(CATALOG.some((entry) => entry.id === id), id);
     }
+    assert.deepEqual(valuesOf(OptionGroup.AUTOMATON_MODULUS), Object.values(ModulusChoice));
+    assert.deepEqual(valuesOf(OptionGroup.AUTOMATON_ORDER), Object.values(RepairOrder));
 });
 
 test('las opciones de la enciclopedia son los valores del código, y cada clasificación tiene sus textos', () => {

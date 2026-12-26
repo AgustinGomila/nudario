@@ -372,6 +372,13 @@ los diagramas y las tablas salen del catálogo, así que no pueden contradecir a
 `ColoringBench` controla la regla de los tres colores en cada cruce, sobre el mismo `DiagramSvg` del polinomio paso a
 paso.
 
+`AutomatonBench` maneja un `KnotAutomaton`: un número módulo *N* por arco, y en cada paso se corrige un solo cruce de
+los
+que no cumplen *sale* ≡ 2 · *arriba* − *entra*. Con el orden fijo, cada estado lleva siempre al mismo, y si uno se
+repite
+es un ciclo. Al azar eso no prueba nada, así que no se avisa. Los pasos y los ciclos dependen del diagrama: no son
+invariantes. Los colores salen de una rueda (`--wheel`), porque los números también dan la vuelta.
+
 `ChiralityBench` muestra un trébol y su reflejo en un espejo puesto entre los dos. Así, al girarlo media vuelta sobre un
 eje paralelo al espejo, la silueta es exactamente la del otro y solo cambia qué hebra pasa por arriba: se detiene ahí y
 marca los cruces. Gira uno por vez, porque con los dos a media vuelta dejarían de coincidir.

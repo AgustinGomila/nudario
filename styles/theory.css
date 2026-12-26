@@ -176,6 +176,18 @@
     font-size: 15px;
 }
 
+.workbench .segmented + .segmented {
+    margin-top: 10px;
+}
+
+.workbench label[hidden] {
+    display: none;
+}
+
+.workbench label[hidden] + label > span {
+    border-radius: 8px;
+}
+
 .workbench svg {
     display: block;
     width: 100%;
@@ -202,6 +214,7 @@
 }
 
 .workbench .actions {
+    flex-wrap: wrap;
     font-size: 15px;
 }
 
@@ -220,6 +233,11 @@
 
 .paintable .is-color-3 {
     color: var(--arc-3);
+}
+
+/* Los números módulo N dan la vuelta, como los tonos: 0 es el rojo, y N − 1 queda al lado */
+.paintable .is-valued {
+    color: oklch(from var(--wheel) l c calc(var(--turn) * 360 + 20));
 }
 
 /* Más ancho que la línea, para acertarle, sin llegar a tapar la hebra que cruza */
