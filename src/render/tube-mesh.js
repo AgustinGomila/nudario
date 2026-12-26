@@ -252,11 +252,17 @@ export class TubeMesh {
         const {_path: p, _tangent: t, _normal: n, vertices: out, _outline: outline} = this;
         // El de cierre se dibuja sobre el primero, ya con lo que le faltaba para cerrar
         const beyond = total - this._closingTwist(from, rings);
+        // El ángulo avanza parejo: girar el de antes tarda mucho menos que calcular su seno y su coseno
+        const stepCos = Math.cos(total / rings), stepSin = Math.sin(total / rings);
+        let cos = Math.cos(start), sin = Math.sin(start);
         let v = (from + component) * this.section.points.length * VERTEX_FLOATS;
         for (let k = 0; k <= rings; k++) {
             const closing = k === rings, o = 3 * (closing ? from : from + k);
             const [bx, by, bz] = binormal(t, n, o), value = values ? this._valueAt(values, o / 3) : 0;
-            const angle = start + (closing ? beyond : total * k / rings), cos = Math.cos(angle), sin = Math.sin(angle);
+            if (closing) {
+                cos = Math.cos(start + beyond);
+                sin = Math.sin(start + beyond);
+            }
             const ax = cos * n[o] + sin * bx, ay = cos * n[o + 1] + sin * by, az = cos * n[o + 2] + sin * bz;
             const cx = cos * bx - sin * n[o], cy = cos * by - sin * n[o + 1], cz = cos * bz - sin * n[o + 2];
             const x = p[o], y = p[o + 1], z = p[o + 2], advance = k / rings;
@@ -272,6 +278,7 @@ export class TubeMesh {
                 out[v++] = component;
                 out[v++] = value;
             }
+            [cos, sin] = [cos * stepCos - sin * stepSin, sin * stepCos + cos * stepSin];
         }
     }
 

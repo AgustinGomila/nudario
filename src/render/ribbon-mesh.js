@@ -10,7 +10,7 @@
 
 import {rotateVectors} from '../core/geometry/rotation.js';
 import {bestTurn} from '../core/geometry/superpose.js';
-import {axisVector, cross, dot, unit} from '../core/geometry/vectors.js';
+import {axisVector, cross, unit} from '../core/geometry/vectors.js';
 import {writheChanges, writhes} from '../core/geometry/writhe.js';
 import {SUBDIVISIONS, TubeMesh} from './tube-mesh.js';
 
@@ -98,8 +98,8 @@ export class RibbonMesh extends TubeMesh {
         /** Cómo quedó en el cuadro anterior: los vértices, y el costado de la cinta en cada anillo. */
         this._lastPositions = null;
         this._sides = new Float64Array(this._normal.length);
-        /** De trabajo: ver _setFrame(). */
-        this._frame = [new Float64Array(3), new Float64Array(3)];
+        /** De trabajo: ver _layFrames(). */
+        this._frames = [new Float64Array(this._normal.length), new Float64Array(this._normal.length)];
     }
 
     /** Por cuerda, lo que se tuerce la cinta sin contar los medios giros, en radianes. @returns {number[]} */
@@ -216,25 +216,47 @@ export class RibbonMesh extends TubeMesh {
         const twist = closing + TURN * Math.round((expected - closing) / TURN);
         this._twists[component] = twist;
         const total = twist + Math.PI * this.halfTurns;
-        const start = this._lastPositions ? this._followed(from, rings, total) : this._laidDown(component, total);
-        this._keepSides(from, rings, start, total);
+        this._layFrames(from, rings, total);
+        const start = this._lastPositions ? this._followed(from, rings) : this._laidDown(component, from, rings);
+        this._keepSides(from, rings, start);
         return {start, total};
+    }
+
+    /**
+     * Los dos costados de cada anillo, como si el primero no estuviera girado. Los usan las tres que siguen.
+     * @param {number} from
+     * @param {number} rings
+     * @param {number} total — lo que se tuerce, en radianes
+     */
+    _layFrames(from, rings, total) {
+        const {_normal: n, _tangent: t, _frames: [side, other]} = this;
+        const stepCos = Math.cos(total / rings), stepSin = Math.sin(total / rings);
+        // El ángulo avanza parejo: girar el de antes tarda mucho menos que calcular su seno y su coseno
+        for (let k = 0, cos = 1, sin = 0; k < rings; k++) {
+            const o = 3 * (from + k);
+            const nx = n[o], ny = n[o + 1], nz = n[o + 2], tx = t[o], ty = t[o + 1], tz = t[o + 2];
+            const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
+            side[o] = cos * nx + sin * bx;
+            side[o + 1] = cos * ny + sin * by;
+            side[o + 2] = cos * nz + sin * bz;
+            other[o] = cos * bx - sin * nx;
+            other[o + 1] = cos * by - sin * ny;
+            other[o + 2] = cos * bz - sin * nz;
+            [cos, sin] = [cos * stepCos - sin * stepSin, sin * stepCos + cos * stepSin];
+        }
     }
 
     /**
      * El ángulo que más se parece a la cinta del cuadro anterior.
      * @param {number} from
      * @param {number} rings
-     * @param {number} total — lo que se tuerce, en radianes
      */
-    _followed(from, rings, total) {
-        const frame = this._frame, [side, other] = frame, before = this._sides;
+    _followed(from, rings) {
+        const {_frames: [side, other], _sides: before} = this;
         let along = 0, across = 0;
-        for (let k = 0; k < rings; k++) {
-            const o = 3 * (from + k);
-            this._setFrame(from + k, total * k / rings, frame);
-            along += side[0] * before[o] + side[1] * before[o + 1] + side[2] * before[o + 2];
-            across += other[0] * before[o] + other[1] * before[o + 1] + other[2] * before[o + 2];
+        for (let o = 3 * from; o < 3 * (from + rings); o++) {
+            along += side[o] * before[o];
+            across += other[o] * before[o];
         }
         return Math.atan2(across, along);
     }
@@ -242,16 +264,15 @@ export class RibbonMesh extends TubeMesh {
     /**
      * El ángulo con que la cinta queda lo más acostada posible sobre el plano de su cuerda.
      * @param {number} component
-     * @param {number} total — lo que se tuerce, en radianes
+     * @param {number} from
+     * @param {number} rings
      */
-    _laidDown(component, total) {
-        const {start, count} = this._knot.components[component], rings = count * SUBDIVISIONS;
-        const axis = this._planeOf(component);
-        const frame = this._frame, [side, other] = frame;
+    _laidDown(component, from, rings) {
+        const {_frames: [side, other]} = this, [x, y, z] = this._planeOf(component);
         let difference = 0, product = 0;
-        for (let k = 0; k < rings; k++) {
-            this._setFrame(start * SUBDIVISIONS + k, total * k / rings, frame);
-            const a = dot(side, axis), b = dot(other, axis);
+        for (let o = 3 * from; o < 3 * (from + rings); o += 3) {
+            const a = side[o] * x + side[o + 1] * y + side[o + 2] * z;
+            const b = other[o] * x + other[o + 1] * y + other[o + 2] * z;
             difference += a * a - b * b;
             product += 2 * a * b;
         }
@@ -274,36 +295,14 @@ export class RibbonMesh extends TubeMesh {
     }
 
     /**
-     * Los dos costados de un anillo, girados desde su normal. Son miles por cuadro: se escriben siempre en los mismos.
-     * @param {number} ring
-     * @param {number} angle — radianes
-     * @param {Float64Array[]} frame — donde se escriben: xyz de cada costado
-     */
-    _setFrame(ring, angle, [side, other]) {
-        const o = 3 * ring, n = this._normal, t = this._tangent, cos = Math.cos(angle), sin = Math.sin(angle);
-        const nx = n[o], ny = n[o + 1], nz = n[o + 2], tx = t[o], ty = t[o + 1], tz = t[o + 2];
-        const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
-        side[0] = cos * nx + sin * bx;
-        side[1] = cos * ny + sin * by;
-        side[2] = cos * nz + sin * bz;
-        other[0] = cos * bx - sin * nx;
-        other[1] = cos * by - sin * ny;
-        other[2] = cos * bz - sin * nz;
-    }
-
-    /**
      * Guarda cómo queda, para el cuadro siguiente.
      * @param {number} from
      * @param {number} rings
      * @param {number} start — ángulo del primer anillo
-     * @param {number} total — lo que se tuerce, en radianes
      */
-    _keepSides(from, rings, start, total) {
-        const frame = this._frame;
-        for (let k = 0; k < rings; k++) {
-            this._setFrame(from + k, start + total * k / rings, frame);
-            this._sides.set(frame[0], 3 * (from + k));
-        }
+    _keepSides(from, rings, start) {
+        const {_frames: [side, other], _sides: kept} = this, cos = Math.cos(start), sin = Math.sin(start);
+        for (let o = 3 * from; o < 3 * (from + rings); o++) kept[o] = cos * side[o] + sin * other[o];
     }
 }
 
@@ -320,11 +319,23 @@ function outline(corners) {
     return Object.freeze({points, faces: corners.map((_, k) => [2 * k, 2 * k + 1])});
 }
 
-/** Las posiciones respecto de su centro. @param {Float64Array} positions — xyz de cada una */
+/**
+ * Las posiciones respecto de su centro.
+ * @param {Float64Array} positions — xyz de cada una
+ */
 function centered(positions) {
-    const middle = [0, 0, 0], count = positions.length / 3;
-    positions.forEach((v, a) => {
-        middle[a % 3] += v / count;
-    });
-    return positions.map((v, a) => v - middle[a % 3]);
+    const count = positions.length / 3, out = new Float64Array(positions.length);
+    // En cada cuadro: con map() y forEach() tarda más que buscar el giro
+    let x = 0, y = 0, z = 0;
+    for (let o = 0; o < positions.length; o += 3) {
+        x += positions[o] / count;
+        y += positions[o + 1] / count;
+        z += positions[o + 2] / count;
+    }
+    for (let o = 0; o < positions.length; o += 3) {
+        out[o] = positions[o] - x;
+        out[o + 1] = positions[o + 1] - y;
+        out[o + 2] = positions[o + 2] - z;
+    }
+    return out;
 }

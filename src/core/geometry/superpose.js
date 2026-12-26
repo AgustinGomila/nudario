@@ -58,11 +58,19 @@ export function reindex(positions, step, shift) {
  * @returns {{axis: number[], angle: number, overlap: number}} `overlap`: suma de los productos escalares, ya girados
  */
 export function bestTurn(from, to, first = ANY_TURN) {
-    const m = new Float64Array(9);
+    let xx = 0, xy = 0, xz = 0, yx = 0, yy = 0, yz = 0, zx = 0, zy = 0, zz = 0;
     for (let i = 0; i < from.length; i += 3) {
-        for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) m[3 * a + b] += from[i + a] * to[i + b];
+        const x = from[i], y = from[i + 1], z = from[i + 2], u = to[i], v = to[i + 1], w = to[i + 2];
+        xx += x * u;
+        xy += x * v;
+        xz += x * w;
+        yx += y * u;
+        yy += y * v;
+        yz += y * w;
+        zx += z * u;
+        zy += z * v;
+        zz += z * w;
     }
-    const [xx, xy, xz, yx, yy, yz, zx, zy, zz] = m;
     const matrix = [
         [xx + yy + zz, yz - zy, zx - xz, xy - yx], [yz - zy, xx - yy - zz, xy + yx, zx + xz],
         [zx - xz, xy + yx, yy - xx - zz, yz + zy], [xy - yx, zx + xz, yz + zy, zz - xx - yy],
