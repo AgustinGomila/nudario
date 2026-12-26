@@ -67,6 +67,49 @@ dl + .actions {
     margin-top: 0;
 }
 
+/* Mientras corre, abajo y sin velo: lo que se mide es el dibujo */
+.explainer.is-running {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+}
+
+.explainer.is-running::backdrop {
+    background: none;
+}
+
+#benchmark-progress {
+    width: 100%;
+    accent-color: var(--accent);
+}
+
+#benchmark-list {
+    display: block;
+    margin: 0 0 12px;
+}
+
+#benchmark-list dt {
+    color: var(--ink);
+}
+
+#benchmark-list dd {
+    text-align: start;
+    margin: 0 0 8px;
+    color: var(--muted);
+}
+
+#benchmark .actions {
+    flex-wrap: wrap;
+    margin-top: 14px;
+}
+
+#benchmark .actions button {
+    flex: 1 1 110px;
+}
+
+#benchmark-intro .actions button {
+    flex: 0 1 150px;
+}
+
 #export-info {
     min-height: 3lh;
 }

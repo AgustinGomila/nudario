@@ -34,9 +34,12 @@
     <link href="styles/live.css" rel="stylesheet">
     <link href="styles/mobile.css" rel="stylesheet">
     <link href="src/app/app.js" rel="modulepreload">
+    <link href="src/app/benchmark.js" rel="modulepreload">
+    <link href="src/app/device.js" rel="modulepreload">
     <link href="src/app/diagnostics.js" rel="modulepreload">
     <link href="src/app/drawn-scene.js" rel="modulepreload">
     <link href="src/app/four-surface.js" rel="modulepreload">
+    <link href="src/app/frame-times.js" rel="modulepreload">
     <link href="src/app/keyboard-controls.js" rel="modulepreload">
     <link href="src/app/knot-modes.js" rel="modulepreload">
     <link href="src/app/knot-session.js" rel="modulepreload">
@@ -124,6 +127,7 @@
     <link href="src/ui/active-layers.js" rel="modulepreload">
     <link href="src/ui/alexander-dialog.js" rel="modulepreload">
     <link href="src/ui/arc-figure.js" rel="modulepreload">
+    <link href="src/ui/benchmark-dialog.js" rel="modulepreload">
     <link href="src/ui/celtic-dialog.js" rel="modulepreload">
     <link href="src/ui/celtic-editor.js" rel="modulepreload">
     <link href="src/ui/control-panel.js" rel="modulepreload">
@@ -288,6 +292,9 @@
         <label class="check"><input id="diagnostics-on" type="checkbox"><span>Mostrar el diagnóstico</span></label>
         <p class="hint">Una ventana con lo que le pasa a la cuerda por dentro. Desde ahí se descarga un informe de los
             últimos segundos, para que lo analice alguien o una IA. No se envía a ningún lado.</p>
+        <div class="actions">
+            <button id="benchmark-open" type="button">Prueba de rendimiento</button>
+        </div>
     </section>
 </div>
 
@@ -334,6 +341,7 @@
                 <div class="actions">
                     <button id="diagnostics-download" type="button">Descargar informe</button>
                     <button id="diagnostics-copy" type="button">Copiar resumen</button>
+                    <button id="benchmark-from-panel" type="button">Prueba de rendimiento</button>
                 </div>
                 <p aria-live="polite" class="hint" id="diagnostics-status"></p>
             </div>
@@ -909,6 +917,39 @@
     <div class="actions">
         <button id="celtic-clear" type="button">Sacar los muros</button>
         <button class="primary" id="celtic-show" type="button">Ver en 3D</button>
+    </div>
+</dialog>
+
+<dialog aria-labelledby="benchmark-title" class="explainer is-narrow is-short" id="benchmark">
+    <header>
+        <h2 id="benchmark-title">Prueba de rendimiento</h2>
+        <button aria-label="Cerrar" id="benchmark-close" type="button">×</button>
+    </header>
+    <div id="benchmark-intro">
+        <p>Corre las mismas escenas en cualquier equipo, para comparar cómo anda la app en cada uno.
+            <span id="benchmark-length"></span></p>
+        <p class="hint">Dejá la página a la vista hasta el final. Después vuelve tu nudo, tal como está ahora.</p>
+        <p aria-live="polite" class="hint" id="benchmark-notice"></p>
+        <div class="actions">
+            <button class="primary" id="benchmark-start" type="button">Empezar</button>
+        </div>
+    </div>
+    <div hidden id="benchmark-running">
+        <p aria-live="polite" id="benchmark-scene"></p>
+        <progress aria-labelledby="benchmark-title" id="benchmark-progress" max="1" value="0"></progress>
+    </div>
+    <div hidden id="benchmark-result">
+        <dl id="benchmark-list"></dl>
+        <p class="hint">El informe lleva estos datos y los del equipo: modelo, procesador, placa de video, pantalla y
+            navegador. No se
+            envía solo: lo mandás vos.</p>
+        <div class="actions">
+            <button id="benchmark-again" type="button">Repetir</button>
+            <button id="benchmark-download" type="button">Descargar</button>
+            <button id="benchmark-copy" type="button">Copiar</button>
+            <button class="primary" id="benchmark-share" type="button">Compartir</button>
+        </div>
+        <p aria-live="polite" class="hint" id="benchmark-status"></p>
     </div>
 </dialog>
 

@@ -230,7 +230,9 @@ export const ENGLISH = Object.freeze({
             clearance: 'Closest strands', movement: 'Movement per step', rest: 'Resting distance',
             shapeStrength: 'Repulsion strength', pullStrength: 'Hand strength',
             vertex: 'Vertex in hand', x: 'Where the hand pulls to, in x', y: 'Same, in y', z: 'Same, in z',
-            frames: 'Frames of 1/60 s since the previous one',
+            frames: 'Frames of 1/60 s since the previous one', simulationMs: 'Milliseconds spent simulating',
+            wallsMs: 'Same, building the walls',
+            drawingMs: 'Same, preparing the drawing', restMs: 'Same, everything else',
         }),
         events: Object.freeze({
             knot: 'Another knot', grab: 'Rope grabbed', release: 'Rope released', setup: 'An option changed',
@@ -243,6 +245,39 @@ export const ENGLISH = Object.freeze({
         copied: 'Summary copied.',
         notCopied: 'Could not copy it. Download the report.',
         file: 'nudario-diagnostics',
+    }),
+    benchmark: Object.freeze({
+        title: 'Nudario performance test',
+        about: 'Each scene runs the same on any device. fps: frames per second. interval: milliseconds between frames. '
+            + 'parts: milliseconds per frame spent simulating (simulation), building the walls (walls), preparing the '
+            + 'drawing (drawing) and on everything else (rest); gpu is the wait for the graphics card, measured in '
+            + 'separate frames. busy: the sum, without gpu. stepMs: milliseconds per relaxation step. speed: steps '
+            + 'taken over steps due, 1 is normal speed. limit: what slows it down the most. refresh: frames per second '
+            + 'of the screen. clockMs: clock precision.',
+        length: (seconds) => `It takes about ${seconds} seconds.`,
+        scenes: Object.freeze({
+            idle: 'Idle screen', simple: 'Trefoil with waves', tube: 'Torus T(7,10), tube without walls',
+            walls: 'Torus T(7,10), tube with walls', ribbon: 'Torus T(7,10), ribbon with walls',
+        }),
+        limits: Object.freeze({
+            none: 'runs well', other: 'slowed by something outside the app', simulation: 'slowed by the simulation',
+            walls: 'slowed by the walls', drawing: 'slowed by preparing the drawing',
+            gpu: 'slowed by the graphics card', rest: 'slowed by the data and the rest of the page',
+        }),
+        result: ({fps, speed, limit}) => `${Math.round(fps)} frames per second, at ${Math.round(100 * speed)}% of `
+            + `normal speed; ${ENGLISH.benchmark.limits[limit]}`,
+        parts: ({parts: {simulation, walls, drawing, rest, gpu}, stepMs}) => `ms per frame: simulating ${simulation}, `
+            + `walls ${walls}, drawing ${drawing}, rest ${rest}, graphics card ${gpu}; ${stepMs} per step`,
+        device: ({model, platform, userAgent, cores, memory, gpu, screen, pixelRatio, canvas}) => [
+            model, platform ?? userAgent, cores && `${cores} threads`,
+            memory && `${memory} GB of memory${memory < 8 ? '' : ' or more'}`, gpu,
+            `${screen.join(' × ')} screen at ${pixelRatio}`, `${canvas.join(' × ')} canvas`,
+        ].filter(Boolean).join(' · '),
+        refresh: (refresh) => `Screen: ${Math.round(refresh)} frames per second`,
+        interrupted: 'It was interrupted: the page has to stay in view until the end.',
+        copied: 'Report copied.',
+        notCopied: 'Could not copy it. Download the report.',
+        file: 'nudario-performance',
     }),
     export: Object.freeze({
         sizes: ({size, thickness, gap, width = 0}) => [

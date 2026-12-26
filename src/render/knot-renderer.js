@@ -135,6 +135,22 @@ export class KnotRenderer {
         return this._mesh;
     }
 
+    /** La placa de video, según el navegador, y con cuántas muestras por píxel dibuja. */
+    get hardware() {
+        const gl = this._gl, names = gl.getExtension('WEBGL_debug_renderer_info');
+        return {
+            gpu: String(gl.getParameter(names?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER)),
+            samples: gl.getParameter(gl.SAMPLES),
+        };
+    }
+
+    /** Espera a que la placa termine de dibujar. Solo para medirla: frena todo. */
+    finish() {
+        const gl = this._gl;
+        // finish() no espera en todos los navegadores; leer un píxel sí
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    }
+
     /** Ajusta el lienzo a su tamaño en pantalla. @returns {number} proporción ancho / alto */
     resize() {
         return fitCanvas(this.canvas);

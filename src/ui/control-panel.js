@@ -316,6 +316,11 @@ export class ControlPanel {
         this._tabs.collapse(on);
     }
 
+    /** Ver collapse(). */
+    get isCollapsed() {
+        return this._tabs.isCollapsed;
+    }
+
     /** Cuántas caras tiene la cinta. */
     showRibbon() {
         const {shape, halfTurns, ribbonPlane} = this._view;

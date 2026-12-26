@@ -276,7 +276,9 @@ export const SPANISH = Object.freeze({
             clearance: 'Hebras más cercanas', movement: 'Movimiento por paso', rest: 'Distancia de apoyo',
             shapeStrength: 'Fuerza de la repulsión', pullStrength: 'Fuerza de la mano',
             vertex: 'Vértice en la mano', x: 'Hacia dónde tira la mano, en x', y: 'Ídem, en y', z: 'Ídem, en z',
-            frames: 'Cuadros de 1/60 s desde el anterior',
+            frames: 'Cuadros de 1/60 s desde el anterior', simulationMs: 'Milisegundos en simular',
+            wallsMs: 'Ídem, en armar las paredes',
+            drawingMs: 'Ídem, en preparar el dibujo', restMs: 'Ídem, en lo demás',
         }),
         /** Por Happening (app/diagnostics.js) y Anomaly (core/dynamics/strain.js). */
         events: Object.freeze({
@@ -290,6 +292,42 @@ export const SPANISH = Object.freeze({
         copied: 'Resumen copiado.',
         notCopied: 'No se pudo copiar. Descargá el informe.',
         file: 'nudario-diagnostico',
+    }),
+    /** La prueba de rendimiento. Los resultados son los de SceneResult (app/benchmark.js), y el equipo, Device. */
+    benchmark: Object.freeze({
+        title: 'Prueba de rendimiento de nudario',
+        about: 'Cada escena corre lo mismo en cualquier equipo. fps: cuadros por segundo. interval: milisegundos entre '
+            + 'cuadros. parts: milisegundos por cuadro en simular (simulation), armar las paredes (walls), preparar el '
+            + 'dibujo (drawing) y lo demás (rest); gpu es la espera a la placa de video, medida en cuadros aparte. '
+            + 'busy: la suma, sin gpu. stepMs: milisegundos por paso de la relajación. speed: pasos dados sobre los '
+            + 'que tocaban, 1 es la velocidad normal. limit: lo que más frena. refresh: cuadros por segundo de la '
+            + 'pantalla. clockMs: precisión del reloj.',
+        length: (seconds) => `Tarda unos ${seconds} segundos.`,
+        /** Por escena (SCENES). */
+        scenes: Object.freeze({
+            idle: 'Pantalla quieta', simple: 'Trébol con ondas', tube: 'Toro T(7,10), tubo sin paredes',
+            walls: 'Toro T(7,10), tubo con paredes', ribbon: 'Toro T(7,10), cinta con paredes',
+        }),
+        /** Por Limit. */
+        limits: Object.freeze({
+            none: 'va bien', other: 'frena algo fuera de la app', simulation: 'frena la simulación',
+            walls: 'frenan las paredes', drawing: 'frena preparar el dibujo', gpu: 'frena la placa de video',
+            rest: 'frenan los datos y el resto de la página',
+        }),
+        result: ({fps, speed, limit}) => `${Math.round(fps)} cuadros por segundo, a ${Math.round(100 * speed)} % de la `
+            + `velocidad normal; ${SPANISH.benchmark.limits[limit]}`,
+        parts: ({parts: {simulation, walls, drawing, rest, gpu}, stepMs}) => `ms por cuadro: simular ${simulation}, `
+            + `paredes ${walls}, dibujo ${drawing}, resto ${rest}, placa ${gpu}; ${stepMs} por paso`,
+        device: ({model, platform, userAgent, cores, memory, gpu, screen, pixelRatio, canvas}) => [
+            model, platform ?? userAgent, cores && `${cores} hilos`,
+            memory && `${memory} GB de memoria${memory < 8 ? '' : ' o más'}`, gpu,
+            `pantalla de ${screen.join(' × ')} a ${pixelRatio}`, `lienzo de ${canvas.join(' × ')}`,
+        ].filter(Boolean).join(' · '),
+        refresh: (refresh) => `Pantalla: ${Math.round(refresh)} cuadros por segundo`,
+        interrupted: 'Se interrumpió: la página tiene que quedar a la vista hasta el final.',
+        copied: 'Informe copiado.',
+        notCopied: 'No se pudo copiar. Descargá el informe.',
+        file: 'nudario-rendimiento',
     }),
     /** La ventana para exportar. Todo en milímetros; `gap`: entre hebras; `width`: de la cinta, 0 si es una cuerda. */
     export: Object.freeze({

@@ -22,7 +22,7 @@ export class TopicTabs {
         this._tabs = [...bar.querySelectorAll('[role="tab"]')];
         for (const tab of this._tabs) {
             tab.addEventListener('click', () => {
-                this.collapse(tab.ariaSelected === 'true' && !this._panel.classList.contains(CssClass.COLLAPSED));
+                this.collapse(tab.ariaSelected === 'true' && !this.isCollapsed);
                 this._select(tab);
             });
         }
@@ -53,6 +53,10 @@ export class TopicTabs {
     /** Solo se nota en el celular: con lugar de sobra, el panel está siempre. @param {boolean} on */
     collapse(on) {
         this._panel.classList.toggle(CssClass.COLLAPSED, on);
+    }
+
+    get isCollapsed() {
+        return this._panel.classList.contains(CssClass.COLLAPSED);
     }
 
     /** @param {KeyboardEvent} e */

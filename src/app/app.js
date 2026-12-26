@@ -6,6 +6,7 @@ import {curvatureScale} from '../core/geometry/curvature.js';
 import {axisVector} from '../core/geometry/vectors.js';
 import {advance} from '../core/gradual.js';
 import {FRAMES_PER_SECOND, Pacer} from '../core/pace.js';
+import {Repulsion} from '../core/dynamics/relaxer.js';
 import {Anomaly} from '../core/dynamics/strain.js';
 import {originOf} from '../core/games/unknotting.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
@@ -14,6 +15,7 @@ import {RideCamera} from '../render/ride-camera.js';
 import {RopeShape} from '../render/rope-shape.js';
 import {AXES, ProjectionRoom} from '../render/projection-room.js';
 import {AlexanderDialog} from '../ui/alexander-dialog.js';
+import {BenchmarkDialog} from '../ui/benchmark-dialog.js';
 import {CelticDialog} from '../ui/celtic-dialog.js';
 import {ControlPanel} from '../ui/control-panel.js';
 import {CrossingButtons} from '../ui/crossing-buttons.js';
@@ -31,11 +33,14 @@ import {chooseTheme, paintBar, readTheme, watchTheme} from '../ui/theme.js';
 import {TourGuide} from '../ui/tour-guide.js';
 import {step as tourStep, TourId} from '../ui/tours.js';
 import {UnknottingCard} from '../ui/unknotting-card.js';
-import {CrossingAction, RopeColoring, showsMarble} from '../ui/view-options.js';
+import {CrossingAction, DEFAULT_VIEW, RopeColoring, showsMarble} from '../ui/view-options.js';
 import {Welcome} from '../ui/welcome.js';
+import {Benchmark, BENCHMARK_FORMAT, BENCHMARK_VERSION} from './benchmark.js';
+import {describeDevice} from './device.js';
 import {Diagnostics} from './diagnostics.js';
 import {DrawnScene} from './drawn-scene.js';
 import {FourSurface} from './four-surface.js';
+import {FramePart, FrameTimes} from './frame-times.js';
 import {Phase} from './knot-modes.js';
 import {KeyboardControls} from './keyboard-controls.js';
 import {KnotSession} from './knot-session.js';
@@ -68,6 +73,14 @@ const FADED = 0.75;
 const RIDE_PACE = 0.4;
 /** Cuánto dura un aviso. */
 const NOTICE_MS = 5000;
+/** Para la prueba de rendimiento: los gráficos se calculan, pero no se borran los del nudo que se estaba viendo. */
+const NO_CHARTS = Object.freeze({
+    restartShape() {
+    }, addShape() {
+    }, addTwist() {
+    }, showShape() {
+    },
+});
 const PROBLEMS = Object.freeze(Object.values(Anomaly));
 
 export class App {
@@ -126,6 +139,19 @@ export class App {
         this.diagnosticsPanel = new DiagnosticsPanel(document, {
             onReport: () => this.diagnostics.report(this._reportContext(document)),
             onSummary: () => this.diagnostics.summary(this._reportContext(document)),
+        });
+        this._times = new FrameTimes();
+        /** La prueba de rendimiento en curso. @type {Benchmark|null} */
+        this._benchmark = null;
+        this.benchmarkDialog = new BenchmarkDialog(document, {
+            seconds: Benchmark.seconds, onStart: () => this._startBenchmark(document),
+            onStop: () => this._endBenchmark(),
+        });
+        // Con la página tapada no hay cuadros que medir
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden || !this._benchmark) return;
+            this._endBenchmark();
+            this.benchmarkDialog.interrupt();
         });
         watchTheme(document, () => this._refreshTheme(document));
         this.overlay = new PageOverlay(document, {
@@ -314,6 +340,8 @@ export class App {
      * @param {number} time — milisegundos, de requestAnimationFrame
      */
     _onFrame(time) {
+        const times = this._times;
+        times.start();
         const elapsed = time - (this._lastFrame ?? time), seconds = Math.min(elapsed, MAX_FRAME_MS) / 1000;
         const frames = Math.min(MAX_FRAMES, seconds * FRAMES_PER_SECOND);
         this._lastFrame = time;
@@ -336,7 +364,9 @@ export class App {
         const active = session.active;
         if (active && !held) {
             const steps = this._pacer.due(view.stepsPerFrame * frames);
+            times.mark(FramePart.REST);
             session.advance(steps, performance.now() + FRAME_BUDGET_MS, {frames});
+            times.mark(FramePart.SIMULATION);
         } else this._pacer.forget();
         if (view.autoRotate && !held && session.grabbedVertex === null) {
             session.rotate(axisVector(AXES.indexOf(view.rotationAxis)), view.rotationSpeed * seconds);
@@ -375,7 +405,87 @@ export class App {
         this._showMoves(time, isDrawn);
 
         this._report(time, active, held);
+        times.mark(FramePart.REST);
+        if (this._benchmark) this._followBenchmark(time, active);
         requestAnimationFrame(this._frame);
+    }
+
+    // ─── Prueba de rendimiento ────────────────────────────────────────────
+
+    /** Aparta todo lo que se estaba viendo y empieza por la primera escena. @param {Document} document */
+    _startBenchmark(document) {
+        this._endBenchmark();
+        const {view, camera, session, room, moves, samples, diagnostics, _heldUntil: heldUntil} = this;
+        const options = {...view}, eye = {...camera}, bringBack = session.setAside();
+        const place = {...room}, isCollapsed = this.panel.isCollapsed;
+        // Los de verdad quedan esperando: no tienen que enterarse
+        this.moves = new MoveHistory();
+        this.samples = new LiveSamples(session, view, this.renderer, NO_CHARTS);
+        this.diagnostics = new Diagnostics(session);
+        this.panel.collapse(true);
+        this._device = describeDevice(document.defaultView, this.renderer);
+        const light = keepScreenOn(document);
+        this._benchmark = new Benchmark(DEFAULT_VIEW.stepsPerFrame);
+        this._shownScene = null;
+        this._putBack = () => {
+            Object.assign(view, options);
+            Object.assign(camera, eye);
+            Object.assign(room, place);
+            room.forgetMoves();
+            bringBack();
+            Object.assign(this, {moves, samples, diagnostics, _heldUntil: heldUntil, _shownEntry: session.entry});
+            this.panel.collapse(isCollapsed);
+            this._forgetMeasure();
+            this._scene.forget();
+            light();
+        };
+        this._showScene();
+    }
+
+    /** Vuelve a lo que se estaba viendo, tal como estaba. */
+    _endBenchmark() {
+        if (!this._benchmark) return;
+        this._benchmark = null;
+        this._putBack();
+    }
+
+    /** Pone la escena que toca, siempre con las mismas opciones: las elegidas no cuentan. */
+    _showScene() {
+        const {session, view, camera, _benchmark: {scene}} = this;
+        this._shownScene = scene;
+        Object.assign(view, DEFAULT_VIEW, scene.view);
+        session.load(scene.knot);
+        session.repulsion = Repulsion.NEAR;
+        session.relaxing = scene.relaxing;
+        // El panel sigue mostrando el de antes: es el que vuelve
+        this._shownEntry = session.entry;
+        this._heldUntil = -Infinity;
+        camera.aspect = this.renderer.resize();
+        camera.recenter();
+        this.room.measure(session.knot, session.shapeFloors.crossings === 0);
+        this._fitView(true);
+        this._forgetMeasure();
+    }
+
+    /**
+     * Le cuenta a la prueba cómo fue el cuadro, y pasa a la escena que sigue o termina.
+     * @param {number} time — milisegundos, del cuadro
+     * @param {boolean} active — en este cuadro se simuló
+     */
+    _followBenchmark(time, active) {
+        const {_benchmark: benchmark, session: {steps}} = this;
+        benchmark.add({time, parts: this._times.parts, steps, active});
+        const {scene, progress, results} = benchmark;
+        if (scene) {
+            this.benchmarkDialog.showProgress(scene.id, progress);
+            if (scene !== this._shownScene) this._showScene();
+            return;
+        }
+        this._endBenchmark();
+        this._device.then((device) => this.benchmarkDialog.showReport({
+            format: BENCHMARK_FORMAT, version: BENCHMARK_VERSION, about: STRINGS.benchmark.about,
+            date: new Date().toISOString(), device, refresh: 1000 / results[0].interval.median, scenes: results,
+        }));
     }
 
     /** Al empezar o terminar el viaje, el puntero y el teclado pasan a mover la otra cámara. */
@@ -398,7 +508,8 @@ export class App {
      * @returns {boolean} si dibujó
      */
     _draw(travelled, seconds) {
-        const {session, _viewer: camera, view, room, renderer, surface} = this, style = this._style(travelled);
+        const {session, _viewer: camera, view, room, renderer, surface, _times: times} = this,
+            style = this._style(travelled);
         const {width, height} = renderer.canvas;
         // La escala de color sale de las posiciones, o de la altura, que cambia con los pasos
         if (!view.riding && !this._scene.changes(session.knot, {
@@ -409,12 +520,19 @@ export class App {
         const colored = {...style, scale: this._colorScale()};
         // Va sobre la cuerda como está en este cuadro
         if (view.riding) this.ride.follow(renderer.prepare(colored), view.shape, this._reach, travelled, seconds);
+        times.mark(FramePart.REST);
         // Una hebra que atraviesa a otra no es un movimiento de Reidemeister
         if (view.walls) room.update(session.knot, camera, {...view, moves: view.moves && !session.changing});
         else if (session.floor !== null) room.showFloor(camera);
         else room.forgetMoves();
+        times.mark(FramePart.WALLS);
         renderer.render(camera, colored,
             view.walls || session.floor !== null ? room : null, this._shownSurface());
+        times.mark(FramePart.DRAWING);
+        if (this._benchmark?.isProbing) {
+            renderer.finish();
+            times.mark(FramePart.GPU);
+        }
         return true;
     }
 
@@ -594,7 +712,8 @@ export class App {
         this.panel.showPhase(held && (active || this.session.four) ? Phase.HELD : this.session.phase,
             this.session.steps);
         this.samples.update(time);
-        this.diagnostics.update(time);
+        this._times.mark(FramePart.REST);
+        this.diagnostics.update(time, this._times.parts);
         const {sample, events} = this.diagnostics;
         this.diagnosticsPanel.update(time, {sample, events, problems: PROBLEMS});
         if (active) this._measured = false;
@@ -625,4 +744,15 @@ export class App {
         if (!measures.intact && !measures.untangling) this.diagnostics.reportBroken();
         this.panel.showMeasures(measures);
     }
+}
+
+/**
+ * Pide que la pantalla no se apague sola: en un teléfono, suele hacerlo antes de que termine la prueba.
+ * @param {Document} document
+ * @returns {() => void} ya no hace falta
+ */
+function keepScreenOn({defaultView: {navigator}}) {
+    // No todos los navegadores lo tienen, y con poca batería lo niegan
+    const lock = navigator.wakeLock?.request('screen').catch(() => null);
+    return () => lock?.then((held) => held?.release());
 }

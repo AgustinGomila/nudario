@@ -7,6 +7,7 @@
  */
 
 import {Anomaly, anomaliesOf, measureStrain} from '../core/dynamics/strain.js';
+import {FramePart} from './frame-times.js';
 
 /** Cuadros de cada tramo, y cuántos se guardan: unos diez segundos. */
 const SEGMENT_FRAMES = 120, SEGMENTS = 5;
@@ -20,6 +21,12 @@ const REARM_FRAMES = 60;
 const CALM_FRAMES = 240;
 /** Cifras de las medidas. Los lugares de la mano van enteros: hacen falta para repetir. */
 const DIGITS = 4;
+/** Ídem, de los milisegundos. */
+const TIME_DIGITS = 2;
+/** Las partes del cuadro que se anotan. La espera de la placa de video se mide solo en la prueba de rendimiento. */
+const PARTS = Object.freeze([FramePart.SIMULATION, FramePart.WALLS, FramePart.DRAWING, FramePart.REST]);
+/** Cómo se llama su dato: `rest`, solo, ya es la distancia de apoyo. @param {string} part — FramePart */
+const timeField = (part) => `${part}Ms`;
 /** Cuadros del resumen que se copia, y cada cuántos va uno. */
 const SUMMARY_ROWS = 30, SUMMARY_EVERY = 8;
 
@@ -33,6 +40,7 @@ export const REPORT_FORMAT = 'nudario-diagnostics', REPORT_VERSION = 1;
 export const FIELDS = Object.freeze([
     'time', 'step', 'longest', 'longestAt', 'shortest', 'sharp', 'sharpest', 'sharpestAt', 'clearance', 'movement',
     'rest', 'shapeStrength', 'pullStrength', 'vertex', 'x', 'y', 'z', 'frames',
+    ...PARTS.map(timeField),
 ]);
 
 /**
@@ -76,6 +84,8 @@ export class Diagnostics {
         /** @type {{event: DiagnosticEvent, segments: Segment[]}[]} */
         this._captures = [];
         this._nextId = 0;
+        /** Lo que tardó este cuadro, por FramePart; null: no se midió. */
+        this._parts = null;
         this._forget();
         /** Por problema, cuántos cuadros faltan para que pueda contarse de nuevo. @type {Map<string, number>} */
         this._recent = new Map();
@@ -100,9 +110,11 @@ export class Diagnostics {
     /**
      * Se llama en cada cuadro, después de simular.
      * @param {number} time — milisegundos, del cuadro
+     * @param {Record<string, number>|null} [parts] — cuánto tardó cada parte: ver FrameTimes
      */
-    update(time) {
+    update(time, parts = null) {
         const {_session: session} = this;
+        this._parts = parts;
         this._time = Math.round(time);
         if (!session.graspable) {
             if (this._knot) this._forget();
@@ -172,6 +184,9 @@ export class Diagnostics {
         this._step = session.steps;
         this.sample = {
             time: this._time, step: this._step, ...measured, vertex, x, y, z, frames: session.elapsed - this._elapsed,
+            ...Object.fromEntries(PARTS.map((part) => [
+                timeField(part), this._parts && Number(this._parts[part].toFixed(TIME_DIGITS)),
+            ])),
         };
         this._elapsed = session.elapsed;
     }

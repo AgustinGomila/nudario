@@ -583,8 +583,30 @@ ventana esté cerrada: cuando se ve una falla, ya pasó.
 - `node tools/diagnose.mjs informe.json` lo muestra y repite cada tramo con el código de hoy. Da exactamente lo mismo,
   salvo que se haya girado el nudo, que no se anota, o que se estuvieran separando cuerdas sueltas, que lleva azar. Para
   investigar, `replay` avisa en cada cuadro y da la `Relaxation`.
+- Cada cuadro anota también en qué se fue el tiempo (`FrameTimes`): simular, armar las paredes, preparar el dibujo y lo
+  demás. La placa de video trabaja aparte, y ahí no se la mide.
 - Lo que cambie cómo se mueve la cuerda tiene que estar en `KnotSession.setup` o en `Relaxer.save`: si no, el informe no
   repite lo mismo.
+
+## Prueba de rendimiento
+
+Corre las mismas escenas (`SCENES`, en `app/benchmark.js`) en cualquier equipo, con las mismas opciones y el mismo
+tiempo,
+y arma un informe para mandar. Usa la app de verdad: `App` pone cada escena y le cuenta a `Benchmark` cómo fue cada
+cuadro.
+
+- Mientras corre, la ventana es modal: nadie puede tocar nada. `App` aparta el nudo (`KnotSession.setAside`), las
+  opciones, la cámara, los gráficos y el diagnóstico, y al final los devuelve como estaban.
+- La primera escena no hace nada: dice a cuántos cuadros por segundo va la pantalla, que es contra lo que se compara.
+- La placa se mide en unos cuadros aparte, al final de cada escena, leyendo un píxel (`KnotRenderer.finish`): eso obliga
+  a
+  esperarla, y hace más lento el cuadro.
+- `limit` dice qué frena: la parte que más tarda, si ocupa al menos medio cuadro. Si no, es algo de afuera, como el
+  ahorro
+  de energía.
+- El tamaño del lienzo es el de cada pantalla, y va en el informe: con más píxeles, la placa trabaja más.
+- Si se cambia una escena, una duración o una opción inicial que influya, subir `BENCHMARK_VERSION`: los informes de
+  versiones distintas no se comparan.
 
 ## La cuerda a la vista
 

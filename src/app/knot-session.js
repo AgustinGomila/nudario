@@ -162,6 +162,16 @@ export class KnotSession {
     }
 
     /**
+     * Aparta lo que hay, para mostrar otros nudos por un rato.
+     * @returns {() => void} lo deja todo como estaba
+     */
+    setAside() {
+        // Cargar otro no cambia nada por dentro, salvo la cuerda: pone objetos nuevos
+        const kept = {...this, _rope: {...this._rope}};
+        return () => Object.assign(this, kept);
+    }
+
+    /**
      * Carga un nudo, desde su forma inicial.
      * @param {string} id — de findEntry()
      */
