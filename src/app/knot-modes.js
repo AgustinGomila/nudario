@@ -87,6 +87,8 @@ export class Relaxation {
         this._settled = false;
         /** Quedó lejos del centro y está volviendo de a poco. */
         this._gliding = false;
+        /** Cambia cada vez que algo de afuera la toca: ver RemoteRelaxation. */
+        this.revision = 0;
     }
 
     /**
@@ -114,6 +116,28 @@ export class Relaxation {
             bounds: relaxer.bounds, steps: this.steps, settled: this._settled, gliding: this._gliding,
             relaxer: relaxer.save(),
         };
+    }
+
+    /** Lo que cambia al avanzar, sin lo que se elige: alcanza para que otra igual siga desde acá. Ver follow(). */
+    progress() {
+        const {knot: {positions}, _relaxer: relaxer} = this, {lastMovement, clearance, growing} = relaxer;
+        return {
+            positions: positions.slice(), steps: this.steps, settled: this._settled, gliding: this._gliding,
+            last: {lastMovement, clearance, growing}, relaxer: relaxer.save(),
+        };
+    }
+
+    /**
+     * Queda como otra que avanzó desde el mismo lugar, con las mismas opciones.
+     * @param {ReturnType<Relaxation['progress']>} progress
+     */
+    follow({positions, steps, settled, gliding, last, relaxer}) {
+        this.knot.positions.set(positions);
+        this.steps = steps;
+        this._settled = settled;
+        this._gliding = gliding;
+        this._relaxer.restore(relaxer);
+        Object.assign(this._relaxer, last);
     }
 
     get grabbedVertex() {
@@ -206,12 +230,14 @@ export class Relaxation {
 
     /** Termina de volver al centro, de una vez. */
     arrive() {
+        this.revision++;
         this._gliding = false;
         this._center();
     }
 
     /** Distancia del centro a las paredes. @param {number} distance */
     set bounds(distance) {
+        if (distance !== this._relaxer.bounds) this.revision++;
         // Si se acercan, puede haber quedado algo afuera
         if (distance < this._relaxer.bounds) this._settled = false;
         this._relaxer.bounds = distance;
@@ -226,6 +252,7 @@ export class Relaxation {
     set floor(height) {
         const before = this.floor;
         if (height === before) return;
+        this.revision++;
         this._relaxer.floor = height;
         if (height !== null && before !== null && this.pins.size === 0) this.knot.move([0, height - before, 0]);
         else {
@@ -246,6 +273,7 @@ export class Relaxation {
 
     /** Algo cambió: aunque estuviera acomodado, hay que volver a relajarlo. */
     wake() {
+        this.revision++;
         this._settled = false;
         this._relaxer.rest();
     }
@@ -256,6 +284,7 @@ export class Relaxation {
      * @param {number} angle — radianes
      */
     rotate(axis, angle) {
+        this.revision++;
         if (this.floor === null && !this._gliding) {
             this._relaxer.rotate(axis, angle);
             // Una punta larga pudo haber pasado de una pared

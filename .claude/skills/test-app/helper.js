@@ -42,6 +42,8 @@ class TestCase {
         };
         // Lo que pasó hasta ahora es del reloj de verdad
         app._lastFrame = this._clock;
+        // El otro hilo va por su cuenta: con él, dos corridas no darían lo mismo. Lo prueba el caso `thread`
+        if (app.remote) app.remote.isEnabled = false;
         // Los eventos de prueba no tienen un puntero real que capturar
         app.renderer.canvas.setPointerCapture = () => {
         };

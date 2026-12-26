@@ -149,8 +149,8 @@ export class App {
         this._benchmark = null;
         /** La que se ve. @type {import('./benchmark.js').BenchmarkScene|null} */
         this._shownScene = null;
-        /** La relajación en otro hilo, mientras dura la prueba. @type {RemoteRelaxation|null} */
-        this._remote = null;
+        /** La relajación en otro hilo, para cuando nadie toca la cuerda. */
+        this.remote = new RemoteRelaxation();
         this.benchmarkDialog = new BenchmarkDialog(document, {
             seconds: Benchmark.seconds, onStart: () => this._startBenchmark(document),
             onStop: () => this._endBenchmark(),
@@ -367,6 +367,7 @@ export class App {
         const {session, camera, view} = this;
         // Con la ventana abierta queda todo quieto, como estaba. Antes hay que haberlo dibujado una vez
         if (this.overlay.isOpen && this._drawnKnot === session.knot) {
+            this.remote.stop();
             requestAnimationFrame(this._frame);
             return;
         }
@@ -382,14 +383,15 @@ export class App {
         if (session.pinning !== view.pinning) session.pinning = view.pinning;
         const active = session.active;
         if (active && !held) {
-            const steps = this._pacer.due(view.stepsPerFrame * frames);
             times.mark(FramePart.REST);
             const before = session.steps;
-            if (this._shownScene?.threaded) this._followRemote();
-            else session.advance(steps, performance.now() + this._budget.ms, {frames});
+            this._simulate(frames);
             this._stepsGiven = Math.max(0, session.steps - before);
             times.mark(FramePart.SIMULATION);
-        } else this._pacer.forget();
+        } else {
+            this._pacer.forget();
+            this.remote.stop();
+        }
         if (view.autoRotate && !held && session.grabbedVertex === null) {
             session.rotate(axisVector(AXES.indexOf(view.rotationAxis)), view.rotationSpeed * seconds);
         }
@@ -433,6 +435,22 @@ export class App {
         requestAnimationFrame(this._frame);
     }
 
+    /**
+     * Avanza lo que toca en un cuadro, acá o en el otro hilo.
+     * @param {number} frames — cuántos cuadros de 1/60 s vale
+     */
+    _simulate(frames) {
+        const {session, remote, view: {stepsPerFrame, moves, holdMoves}, _pacer: pacer} = this;
+        // Si hay que frenarlo en cada movimiento de Reidemeister, no puede ir por su cuenta
+        const mayLeave = session.isAlone && !(moves && holdMoves) && (this._shownScene?.threaded ?? true);
+        if (!mayLeave) remote.stop();
+        else if (remote.advance(session, stepsPerFrame, frames)) {
+            pacer.forget();
+            return;
+        }
+        session.advance(pacer.due(stepsPerFrame * frames), performance.now() + this._budget.ms, {frames});
+    }
+
     // ─── Prueba de rendimiento ────────────────────────────────────────────
 
     /** Aparta todo lo que se estaba viendo y empieza por la primera escena. @param {Document} document */
@@ -450,10 +468,8 @@ export class App {
         const light = keepScreenOn(document);
         this._benchmark = new Benchmark({stepsPerFrame: DEFAULT_VIEW.stepsPerFrame, budget: FRAME_BUDGET_MS});
         // Desde ahora, para que ya esté cargado cuando le toque
-        this._remote = new RemoteRelaxation();
+        this.remote.load();
         this._putBack = () => {
-            this._remote.close();
-            this._remote = null;
             this._shownScene = null;
             Object.assign(view, options);
             Object.assign(camera, eye);
@@ -480,7 +496,6 @@ export class App {
     _showScene() {
         const {session, view, camera, _benchmark: {scene}} = this;
         this._shownScene = scene;
-        this._remote.stop();
         Object.assign(view, DEFAULT_VIEW, scene.view);
         session.load(scene.knot);
         session.repulsion = Repulsion.NEAR;
@@ -495,13 +510,6 @@ export class App {
         this._forgetMeasure();
     }
 
-    /** Un cuadro con la relajación en otro hilo. Empieza recién acá: ya se sabe cómo es la cuerda. */
-    _followRemote() {
-        const {session, view: {stepsPerFrame}, _remote: remote} = this;
-        if (remote.isRunning) remote.update(session);
-        else remote.start({state: session.save(), rope: session.setup.rope, stepsPerFrame});
-    }
-
     /**
      * Le cuenta a la prueba cómo fue el cuadro, y pasa a la escena que sigue o termina.
      * @param {number} time — milisegundos, del cuadro
@@ -511,7 +519,7 @@ export class App {
         const {_benchmark: benchmark, session: {steps}} = this;
         benchmark.add({
             time, parts: this._times.parts, steps, active, budget: this._budget.ms,
-            remote: this._shownScene.threaded ? this._remote.busy : null,
+            remote: this._shownScene.threaded && this.remote.isEnabled ? this.remote.busy : null,
         });
         const {scene, progress, results} = benchmark;
         if (scene) {

@@ -606,9 +606,8 @@ cada cuadro.
   sirve.
 - Va como con los datos en vivo plegados, que es como arrancan en un celular.
 - El tamaño del lienzo es el de cada pantalla, y va en el informe: con más píxeles, la placa trabaja más.
-- Las dos últimas escenas son un prototipo: repiten otras dos con la relajación en otro hilo (`RemoteRelaxation` y
-  `relaxation-worker.js`), para saber cuánto se ganaría. Fuera de la prueba no se usa. Empieza del estado guardado
-  (`Relaxation.save`), va a su propio ritmo (`SteadyRelaxation`) y devuelve posiciones en un array que va y viene.
+- Las dos últimas escenas repiten otras con la relajación en otro hilo, que es como va cuando nadie toca la cuerda. Las
+  demás la hacen en la página, como al tirar.
 - Si se cambia una escena, una duración o una opción inicial que influya, subir `BENCHMARK_VERSION`: los informes de
   versiones distintas no se comparan.
 
@@ -700,6 +699,22 @@ Todo va a la misma velocidad en cualquier monitor. Los «pasos por cuadro» y la
 - Ese tiempo es de 9 ms, para dibujar a 60 cuadros por segundo. Si igual no llega, y sobra lugar en cada cuadro, prueba
   con más. Si los cuadros se alargan, lo deshace: que sobre no es seguro, porque el navegador trabaja en lo suyo.
 - El informe de diagnóstico anota cuánto valió cada cuadro (`frames`): sin eso no se podría repetir igual.
+
+## Otro hilo
+
+Mientras nadie toca la cuerda (`KnotSession.isAlone`), se relaja en un Web Worker, y la página solo dibuja. En un
+celular lento es la diferencia entre la mitad de la velocidad y casi toda.
+
+- `RemoteRelaxation` está del lado de la página, `relaxation-worker.js` del otro, y `SteadyRelaxation` es la que
+  avanza, con su propio reloj. Usan la misma `Relaxation` que la página.
+- Llega el estado completo (`Relaxation.progress`), así que la página puede seguir desde ahí en cualquier momento. Lo
+  hace ante cualquier cambio: todo lo que toque la relajación desde afuera tiene que cambiar `Relaxation.revision`. Si
+  no, el otro hilo seguiría como si nada, y el cambio se perdería.
+- Los dos dan los mismos pasos desde el mismo estado. Por eso, al pasar, la página sigue hasta que el otro la alcanza,
+  y no hay salto. Y por eso el informe de diagnóstico se repite igual.
+- Van en la página: arrastrar, girar solo, frenar en cada movimiento de Reidemeister, separar cuerdas sueltas, 4D y
+  los cambios de cruce.
+- Si el navegador no lo permite, todo va en la página. En las pruebas de Chrome también, salvo en el caso `thread`.
 
 ## Tema
 

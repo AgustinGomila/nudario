@@ -31,22 +31,25 @@ const HEAVY = 'torus-7-10';
  * @property {string} id — sus textos están en STRINGS.benchmark.scenes
  * @property {string} knot — su id
  * @property {boolean} relaxing
- * @property {boolean} [threaded] — la relajación va en otro hilo
+ * @property {boolean} threaded — la relajación va en otro hilo, como siempre que nadie toca la cuerda
  * @property {number} duration — milisegundos que se miden
  * @property {Partial<import('../ui/view-options.js').ViewOptions>} view — lo que cambia de DEFAULT_VIEW
  */
 
 /**
  * La primera no hace nada: dice a cuántos cuadros por segundo va la pantalla. Con ondas, el trébol nunca se acomoda.
- * Las dos últimas repiten otras con la relajación en otro hilo: es un prototipo, para saber cuánto se ganaría.
+ * Las dos últimas repiten otras con la relajación en otro hilo. En las demás va en la página, como al tirar.
  * @type {readonly BenchmarkScene[]}
  */
 export const SCENES = Object.freeze([
-    {id: 'idle', knot: 'trefoil', relaxing: false, duration: 1500, view: {walls: false}},
-    {id: 'simple', knot: 'trefoil', relaxing: true, duration: 5000, view: {walls: true, waving: true}},
-    {id: 'tube', knot: HEAVY, relaxing: true, duration: 5000, view: {walls: false}},
-    {id: 'walls', knot: HEAVY, relaxing: true, duration: 5000, view: {walls: true}},
-    {id: 'ribbon', knot: HEAVY, relaxing: true, duration: 5000, view: {walls: true, shape: RopeShape.RIBBON}},
+    {id: 'idle', knot: 'trefoil', relaxing: false, threaded: false, duration: 1500, view: {walls: false}},
+    {id: 'simple', knot: 'trefoil', relaxing: true, threaded: false, duration: 5000, view: {walls: true, waving: true}},
+    {id: 'tube', knot: HEAVY, relaxing: true, threaded: false, duration: 5000, view: {walls: false}},
+    {id: 'walls', knot: HEAVY, relaxing: true, threaded: false, duration: 5000, view: {walls: true}},
+    {
+        id: 'ribbon', knot: HEAVY, relaxing: true, threaded: false, duration: 5000,
+        view: {walls: true, shape: RopeShape.RIBBON},
+    },
     {
         id: 'simpleThread', knot: 'trefoil', relaxing: true, threaded: true, duration: 5000,
         view: {walls: true, waving: true},

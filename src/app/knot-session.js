@@ -472,14 +472,14 @@ export class KnotSession {
         if (this._change?.done) this._finishChange();
     }
 
-    /**
-     * Pone la cuerda como quedó en otro hilo. Ver RemoteRelaxation.
-     * @param {Float64Array} positions — xyz de cada vértice
-     * @param {number} steps — los que lleva
-     */
-    follow(positions, steps) {
-        this.restingKnot.positions.set(positions);
-        this._relaxation.steps = steps;
+    /** El nudo en reposo y cómo se relaja. @returns {Relaxation|null} */
+    get relaxation() {
+        return this._relaxation;
+    }
+
+    /** Se relaja sin que nadie lo toque: puede ir en otro hilo. Separar cuerdas sueltas no, porque lleva azar. */
+    get isAlone() {
+        return this.graspable && this._relaxing && !this._loosening && this.grabbedVertex === null;
     }
 
     /** La cuerda como se la está simulando. @returns {import('./knot-modes.js').Rope} */
