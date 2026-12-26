@@ -50,6 +50,7 @@ import {KnotSurface} from './knot-surface.js';
 import {Navigation} from './navigation.js';
 import {PointerControls} from './pointer-controls.js';
 import {RemoteRelaxation} from './remote-relaxation.js';
+import {Sharpness} from './sharpness.js';
 import {FRAME_BUDGET_MS, SimulationBudget} from './simulation-budget.js';
 
 /** Ídem, para armar la malla de la superficie de Seifert. Acompañar a la cuerda lleva otro tanto. */
@@ -195,6 +196,11 @@ export class App {
         /** Los pasos de la relajación que tocan en cada cuadro. */
         this._pacer = new Pacer();
         this._budget = new SimulationBudget();
+        this._sharpness = new Sharpness();
+        /** Lo que se veía al medirla: ver _chooseResolution(). */
+        this._sharpFor = '';
+        /** Si se dibujó en el último cuadro. */
+        this._isDrawn = false;
         /** Los que se dieron en el último. */
         this._stepsGiven = 0;
         this._heldUntil = -Infinity;
@@ -358,9 +364,11 @@ export class App {
             seconds = Math.min(elapsed, MAX_FRAME_MS) / 1000;
         const frames = Math.min(MAX_FRAMES, seconds * FRAMES_PER_SECOND);
         this._lastFrame = time;
+        const busy = Object.values(parts).reduce((sum, ms) => sum + ms, 0);
+        this._sharpness.add({interval: elapsed, busy, isDrawn: this._isDrawn});
+        this._isDrawn = false;
         this._budget.add({
-            interval: elapsed, busy: Object.values(parts).reduce((sum, ms) => sum + ms, 0),
-            simulation: parts[FramePart.SIMULATION], steps: this._stepsGiven,
+            interval: elapsed, busy, simulation: parts[FramePart.SIMULATION], steps: this._stepsGiven,
         });
         this._stepsGiven = 0;
         times.start();
@@ -419,11 +427,11 @@ export class App {
         this.panel.showRibbon();
         this.panel.showMarble(travelled, view.riding ? this.ride.component : 0);
         this.panel.showRiding(view.riding);
-        this.renderer.resolution = this._benchmark?.resolution ?? 1;
+        this.renderer.resolution = this._chooseResolution();
         camera.aspect = this.ride.aspect = this.renderer.resize();
         this._fitView(false, frames);
         this._updateSurface();
-        const isDrawn = this._draw(travelled, seconds);
+        const isDrawn = this._isDrawn = this._draw(travelled, seconds);
         this._showWallLabels();
         this._showCrossings();
         this._showRopes();
@@ -449,6 +457,17 @@ export class App {
             return;
         }
         session.advance(pacer.due(stepsPerFrame * frames), performance.now() + this._budget.ms, {frames});
+    }
+
+    /** Qué parte de los píxeles se usa en este cuadro. Con otras cosas a la vista, la placa tarda otra cosa. */
+    _chooseResolution() {
+        const {_benchmark: benchmark, _sharpness: sharpness, view, renderer: {canvas, leastResolution}} = this;
+        if (benchmark && !(benchmark.scene.adaptive && !benchmark.isProbing)) return benchmark.resolution;
+        const {walls, shape, seifert, riding} = view;
+        const shown = [walls, shape, seifert, riding, canvas.clientWidth, canvas.clientHeight].join();
+        if (shown !== this._sharpFor) sharpness.reset();
+        this._sharpFor = shown;
+        return Math.max(leastResolution, sharpness.resolution);
     }
 
     // ─── Prueba de rendimiento ────────────────────────────────────────────
@@ -520,6 +539,7 @@ export class App {
         benchmark.add({
             time, parts: this._times.parts, steps, active, budget: this._budget.ms,
             remote: this._shownScene.threaded && this.remote.isEnabled ? this.remote.busy : null,
+            resolution: this.renderer.resolution,
         });
         const {scene, progress, results} = benchmark;
         if (scene) {
@@ -766,12 +786,13 @@ export class App {
         this._measure(time);
     }
 
-    /** Las medidas a medio hacer, las de antes y el tiempo para simular son de otro nudo: empiezan de nuevo. */
+    /** Las medidas a medio hacer, las de antes, el tiempo para simular y la nitidez son de otro nudo: de nuevo. */
     _forgetMeasure() {
         this._measuring = null;
         this._lastMeasure = -Infinity;
         this._measured = false;
         this._budget.reset();
+        this._sharpness.reset();
     }
 
     /** @param {number} time — milisegundos, del cuadro */

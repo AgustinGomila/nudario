@@ -50,6 +50,7 @@ const FILES = [
     'src/app/pointer-controls.js',
     'src/app/relaxation-worker.js',
     'src/app/remote-relaxation.js',
+    'src/app/sharpness.js',
     'src/app/simulation-budget.js',
     'src/app/steady-relaxation.js',
     'src/core/dynamics/relaxer.js',

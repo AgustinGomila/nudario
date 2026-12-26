@@ -256,13 +256,16 @@ export const ENGLISH = Object.freeze({
             + 'taken over steps due, 1 is normal speed. gpuQuarter: gpu with a quarter of the pixels. limit: '
             + 'what makes it less smooth. budget: milliseconds per frame for simulating, 9 is normal. pace: '
             + 'why the knot is not at its speed. refresh: frames per second of the screen. '
-            + 'threaded: it was simulated on another thread. clockMs: clock precision.',
+            + 'threaded: it was simulated on another thread. resolution: share of the pixels, across and down; gpu is '
+            + 'always measured with all of them. clockMs: clock precision.',
         length: (seconds) => `It takes about ${seconds} seconds.`,
         scenes: Object.freeze({
             idle: 'Idle screen', simple: 'Trefoil with waves', tube: 'Torus T(7,10), tube without walls',
             walls: 'Torus T(7,10), tube with walls', ribbon: 'Torus T(7,10), ribbon with walls',
             simpleThread: 'Trefoil with waves, on another thread',
             tubeThread: 'Torus T(7,10), tube without walls, on another thread',
+            simpleSharp: 'Trefoil with waves, at the resolution that keeps up',
+            tubeSharp: 'Torus T(7,10), tube without walls, at the resolution that keeps up',
         }),
         limits: Object.freeze({
             none: 'smooth', other: 'slowed by something outside the app', simulation: 'slowed by the simulation',
@@ -282,10 +285,11 @@ export const ENGLISH = Object.freeze({
         parts: ({
                     parts: {simulation, walls, drawing, rest, gpu},
                     gpuQuarter,
-                    stepMs
+                    stepMs,
+                    resolution
                 }) => `ms per frame: simulating ${simulation}, `
             + `walls ${walls}, drawing ${drawing}, rest ${rest}, graphics card ${gpu} (with a quarter of `
-            + `the pixels, ${gpuQuarter}); ${stepMs} per step`,
+            + `the pixels, ${gpuQuarter}); ${stepMs} per step; resolution ${resolution}`,
         device: ({model, platform, userAgent, cores, memory, gpu, screen, pixelRatio, canvas}) => [
             model, platform ?? userAgent, cores && `${cores} threads`,
             memory && `${memory} GB of memory${memory < 8 ? '' : ' or more'}`, gpu,

@@ -5,6 +5,9 @@ import {floatsOf} from './vertex-layout.js';
 const MAX_PIXEL_RATIO = 2;
 const LIGHT = Object.freeze([-0.35, 0.75, 0.56]);   // relativa a la cámara: derecha, arriba, atrás
 
+/** Píxeles por punto de la página, con toda la resolución. */
+export const pixelRatio = () => Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+
 /**
  * Ajusta el lienzo a su tamaño en pantalla.
  * @param {HTMLCanvasElement} canvas
@@ -12,7 +15,7 @@ const LIGHT = Object.freeze([-0.35, 0.75, 0.56]);   // relativa a la cámara: de
  * @returns {number} proporción ancho / alto
  */
 export function fitCanvas(canvas, resolution = 1) {
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO) * resolution;
+    const ratio = pixelRatio() * resolution;
     const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
     const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
     if (canvas.width !== width || canvas.height !== height) {

@@ -606,8 +606,9 @@ cada cuadro.
   sirve.
 - Va como con los datos en vivo plegados, que es como arrancan en un celular.
 - El tamaño del lienzo es el de cada pantalla, y va en el informe: con más píxeles, la placa trabaja más.
-- Las dos últimas escenas repiten otras con la relajación en otro hilo, que es como va casi siempre. Las demás la hacen
-  en la página, como al girar solo.
+- Dos escenas repiten otras con la relajación en otro hilo, que es como va casi siempre. Las de antes la hacen en la
+  página, como al girar solo. Todas se dibujan con todos los píxeles, menos las dos últimas, que son como la app de
+  verdad: tardan más en empezar a medir, porque antes tienen que encontrar la resolución.
 - Si se cambia una escena, una duración o una opción inicial que influya, subir `BENCHMARK_VERSION`: los informes de
   versiones distintas no se comparan.
 
@@ -717,6 +718,18 @@ velocidad y casi toda.
 - Van en la página: girar solo, frenar en cada movimiento de Reidemeister, separar cuerdas sueltas, 4D y los cambios
   de cruce.
 - Si el navegador no lo permite, todo va en la página. En las pruebas de Chrome también, salvo en el caso `thread`.
+
+## Nitidez
+
+Si la placa de video no llega, `Sharpness` dibuja con menos píxeles mientras la imagen se mueve, y con todos apenas
+queda quieta.
+
+- Cuánto tarda la placa no se sabe sin esperarla, así que se prueba: solo si los cuadros son largos y el procesador no
+  está ocupado. Si no se gana fluidez, vuelve a todos los píxeles y espera cada vez más antes de insistir.
+- Lo aprendido vale para lo que se está viendo: con otro nudo, otra forma, las paredes o la ventana, empieza de nuevo.
+- Nunca baja de un píxel por punto de la página, porque una cuerda fina se vería cortada. En una pantalla común, de uno
+  por punto, no cambia nada.
+- El dibujo que recupera la nitidez no cuenta como movimiento. Si contara, no pararía nunca.
 
 ## Tema
 
