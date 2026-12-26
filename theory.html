@@ -339,9 +339,9 @@
 
     <section id="automata">
         <h2>Autómatas de nudos</h2>
-        <p>En 1994, Louis Kauffman propuso mirar un diagrama como una máquina. Cada arco guarda un número entero, de 0 a
-            <i>N</i> − 1, y cada cruce pone una condición. Siguiendo la hebra de abajo, un arco entra al cruce y otro
-            sale:</p>
+        <p>En 1994, Louis Kauffman propuso mirar un diagrama como una máquina. Cada arco guarda un número entero,
+            de 0 a <i>N</i> − 1, y cada cruce pone una condición. Siguiendo la hebra de abajo, un arco entra al
+            cruce y otro sale:</p>
         <math display="block">
             <mtext>sale</mtext>
             <mo>=</mo>
@@ -353,18 +353,18 @@
             <mspace width="1em"></mspace>
             <mo stretchy="false">(</mo>
             <mtext>módulo</mtext>
+            <mspace width="0.3em"></mspace>
             <mi>N</mi>
             <mo stretchy="false">)</mo>
         </math>
-        <p>La cuenta es módulo <i>N</i>: después de <i>N</i> − 1 se vuelve a 0, como en un reloj. Con <i>N</i> = 3, la
-            condición es la regla de los tres colores.</p>
-        <p>Si hay cruces que no cumplen, la máquina corrige uno solo: al arco que sale le pone el número que pide la
-            condición. Eso puede desarreglar otro cruce. Entonces corrige otro, y así sigue. Si en algún
-            momento todos cumplen, queda en equilibrio. Cuál se corrige en cada paso se puede decidir al azar, o con un
-            orden fijo: siempre el primero
-            que
-            no cumple, por orden alfabético.</p>
-        <p>Probá: cada clic en un arco le suma 1. Las letras resaltadas son los cruces que no cumplen.</p>
+        <p>La cuenta es módulo <i>N</i>: después de <i>N</i> − 1 se vuelve a 0, como en un reloj. Con <i>N</i> =
+            3, la condición es la regla de los tres colores.</p>
+        <p>Si hay cruces que no cumplen, la máquina corrige uno solo: al arco que sale le pone el número que pide
+            la condición. Eso puede desarreglar otro cruce. Entonces corrige otro, y así sigue. Si en algún
+            momento todos cumplen, queda en equilibrio. Cuál se corrige en cada paso se puede decidir al azar, o
+            con un orden fijo: siempre el primero que no cumple, por orden alfabético.</p>
+        <p>Probá: cada clic en un arco le suma 1. Las letras resaltadas son los cruces que no cumplen. Con
+            <i>t</i> = −1 se usa esta condición; el otro valor se explica más abajo.</p>
         <div class="workbench">
             <fieldset class="segmented">
                 <legend class="visually-hidden">Nudo del autómata</legend>
@@ -375,9 +375,14 @@
                 <label><input name="automaton-knot" type="radio" value="tangledCircle"><span>Círculo</span></label>
             </fieldset>
             <fieldset class="segmented">
+                <legend class="visually-hidden">Valor de t</legend>
+                <label><input name="automaton-rule" type="radio" value="coloring"><span>t = −1</span></label>
+                <label><input name="automaton-rule" type="radio" value="alexander"><span>t = 2</span></label>
+            </fieldset>
+            <fieldset class="segmented">
                 <legend class="visually-hidden">Cuántos números hay</legend>
-                <label><input name="automaton-modulus" type="radio" value="determinant"><span>N = 5</span></label>
-                <label><input name="automaton-modulus" type="radio" value="three"><span>N = 3</span></label>
+                <label><input name="automaton-modulus" type="radio" value="natural"><span>N = 5</span></label>
+                <label><input name="automaton-modulus" type="radio" value="compared"><span>N = 3</span></label>
             </fieldset>
             <fieldset class="segmented">
                 <legend class="visually-hidden">Qué cruce se corrige</legend>
@@ -394,18 +399,48 @@
                 <button id="theory-automaton-restart" type="button">Reiniciar</button>
             </div>
         </div>
-        <p>Con el mismo número en todos los arcos siempre hay equilibrio. En un nudo hay otros justo cuando <i>N</i> y
-            el
-            determinante tienen un divisor común mayor que 1: por eso el banco ofrece el determinante como <i>N</i>. El
-            del
-            círculo es 1, así que aunque esté enredado solo se equilibra con un único número.</p>
+        <p>Con el mismo número en todos los arcos siempre hay equilibrio. En un nudo, con <i>t</i> = −1 hay otros
+            justo cuando <i>N</i> y el determinante tienen un divisor común mayor que 1: por eso el banco ofrece
+            el determinante como <i>N</i>. El del círculo es 1, así que aunque esté enredado solo se equilibra con
+            un único número.</p>
         <p>Ningún movimiento de Reidemeister cambia la cantidad de equilibrios. El camino para llegar, en cambio,
-            depende del
-            diagrama, del orden y de los números iniciales. Con el 5₁, <i>N</i> = 3 y el orden fijo, el banco entra en
-            un ciclo de 6 pasos y no se equilibra nunca. Si se corrige al azar, en los diagramas de este banco se llega
-            al
-            equilibrio con probabilidad 1.</p>
-        <p>Kauffman dejó abierta la pregunta de cómo se relaciona ese comportamiento con la topología del nudo.</p>
+            depende del diagrama, del orden y de los números iniciales. Con el 5₁, <i>t</i> = −1, <i>N</i> = 3 y
+            el orden fijo, el banco entra en un ciclo de 6 pasos y no se equilibra nunca. Si se corrige al azar,
+            con las opciones de este banco se llega al equilibrio con probabilidad 1.</p>
+        <p>Kauffman dejó abierta la pregunta de cómo se relaciona ese comportamiento con la topología del
+            nudo.</p>
+        <h3>La regla de Alexander</h3>
+        <p>La condición anterior es un caso de otra más general, que también está en ese artículo. Se elige un
+            número entero <i>t</i> que tenga inverso módulo <i>N</i>: otro que, multiplicado por él, dé 1 en esa
+            cuenta. En los cruces de signo + se pide:</p>
+        <math display="block">
+            <mtext>sale</mtext>
+            <mo>=</mo>
+            <mi>t</mi>
+            <mo>·</mo>
+            <mtext>entra</mtext>
+            <mo>+</mo>
+            <mo stretchy="false">(</mo>
+            <mn>1</mn>
+            <mo>−</mo>
+            <mi>t</mi>
+            <mo stretchy="false">)</mo>
+            <mo>·</mo>
+            <mtext>arriba</mtext>
+            <mspace width="1em"></mspace>
+            <mo stretchy="false">(</mo>
+            <mtext>módulo</mtext>
+            <mspace width="0.3em"></mspace>
+            <mi>N</mi>
+            <mo stretchy="false">)</mo>
+        </math>
+        <p>En los de signo −, lo mismo con el inverso en lugar de <i>t</i>. El −1 es su propio inverso, y con él
+            queda la condición del principio. En general, es la ecuación de cada cruce del polinomio de Alexander,
+            con un número en el lugar de <i>t</i>.</p>
+        <p>Por eso, en un nudo hay equilibrios con más de un número justo cuando <i>N</i> y Δ(<i>t</i>) tienen un
+            divisor común mayor que 1. El determinante es el caso <i>t</i> = −1. En el trébol, Δ(−2) = 7: el banco
+            ofrece <i>t</i> = −2 con <i>N</i> = 7. El polinomio del círculo vale 1 para cualquier <i>t</i>, así
+            que tampoco con esta regla se equilibra con más de un número.</p>
     </section>
 
     <section id="jones">

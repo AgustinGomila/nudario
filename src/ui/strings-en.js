@@ -680,6 +680,7 @@ export const ENGLISH = Object.freeze({
         automaton: Object.freeze({
             run: 'Run',
             pause: 'Pause',
+            t: (t) => `t = ${String(t).replace('-', MINUS)}`,
             modulus: (n) => `N = ${n}`,
             arc: (number, value) => `Arc ${number}, value ${value}`,
             state: ({steps, crossing, broken, singleValue, period}) => {

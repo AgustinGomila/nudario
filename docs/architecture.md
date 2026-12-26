@@ -373,11 +373,13 @@ los diagramas y las tablas salen del catálogo, así que no pueden contradecir a
 paso.
 
 `AutomatonBench` maneja un `KnotAutomaton`: un número módulo *N* por arco, y en cada paso se corrige un solo cruce de
-los
-que no cumplen *sale* ≡ 2 · *arriba* − *entra*. Con el orden fijo, cada estado lleva siempre al mismo, y si uno se
-repite
-es un ciclo. Al azar eso no prueba nada, así que no se avisa. Los pasos y los ciclos dependen del diagrama: no son
-invariantes. Los colores salen de una rueda (`--wheel`), porque los números también dan la vuelta.
+los que no cumplen *sale* ≡ *t* · *entra* + (1 − *t*) · *arriba* (en los de signo −, con el inverso de *t*). Con *t* =
+−1 son los coloreos. En un nudo hay equilibrios con más de un número si y solo si *N* y Δ(*t*) tienen un divisor
+común, y por eso se ofrece *N* = |Δ(*t*)|. Con el orden fijo, cada estado lleva siempre al mismo, y si uno se repite
+es un ciclo. Al azar eso no prueba nada, así que no se avisa. Desde cualquier estado del banco se llega al equilibrio,
+pero no vale en general: el trébol con *t* = −2 y *N* = 5 tiene estados sin salida. Los pasos y los ciclos dependen
+del diagrama: no son invariantes. Los colores salen de una rueda (`--wheel`), porque los números también dan la
+vuelta.
 
 `ChiralityBench` muestra un trébol y su reflejo en un espejo puesto entre los dos. Así, al girarlo media vuelta sobre un
 eje paralelo al espejo, la silueta es exactamente la del otro y solo cambia qué hebra pasa por arriba: se detiene ahí y

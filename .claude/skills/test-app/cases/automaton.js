@@ -14,7 +14,7 @@ export default async (p) => {
     output.step = `${numbers()} · ${text()}`;
     p.expect(text().startsWith('Paso 1: se corrigió '), text());
 
-    choose('modulus', 'three');
+    choose('modulus', 'compared');
     $('theory-automaton-run').click();
     p.expect(running(), 'corre');
     await p.until(() => !running(), 'completa el ciclo');
@@ -25,6 +25,18 @@ export default async (p) => {
     $('theory-automaton-run').click();
     $('theory-automaton-run').click();
     p.expect(!running(), 'se pausa');
+
+    // La regla de Alexander: un solo N, |Δ(t)|, y con más de un número en equilibrio
+    choose('knot', 'trefoil');
+    choose('rule', 'alexander');
+    const rule = doc.querySelector('input[name="automaton-rule"][value="alexander"]').parentElement;
+    p.expect(rule.textContent === 't = −2', rule.textContent);
+    choose('order', 'fixed');
+    $('theory-automaton-run').click();
+    await p.until(() => !running(), 'se equilibra');
+    p.expect(text().includes('con más de un número'), text());
+    output.alexander = `${numbers()} · ${text()}`;
+    choose('rule', 'coloring');
 
     // Con determinante 1 solo queda N = 3
     choose('knot', 'tangledCircle');

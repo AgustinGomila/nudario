@@ -423,7 +423,7 @@
   {
     "section": "automata",
     "opening": "Probá: cada clic en un",
-    "hash": "a2d5c58124a3",
+    "hash": "9de0ef7b0f02",
     "reviewed": "2026-12-26",
     "support": [
       "src/ui/automaton-bench.js"
@@ -432,7 +432,7 @@
   {
     "section": "automata",
     "opening": "Con el mismo número en",
-    "hash": "aedb2d86a872",
+    "hash": "5463289f2edb",
     "reviewed": "2026-12-26",
     "support": [
       "https://mathworld.wolfram.com/FoxColoring.html",
@@ -443,7 +443,7 @@
   {
     "section": "automata",
     "opening": "Ningún movimiento de Reidemeister cambia",
-    "hash": "6e9000520f64",
+    "hash": "ed6659f9a60f",
     "reviewed": "2026-12-26",
     "support": [
       "tests/knot-automaton.test.js: con el orden fijo y los números iniciales del banco, 5₁ con N = 3 entra en un ciclo de 6 pasos",
@@ -458,6 +458,46 @@
     "reviewed": "2026-12-26",
     "support": [
       "razón: Kauffman (1994), pág. 330: «It remains to be seen how the transition behaviour of these automata is related to the topology»"
+    ]
+  },
+  {
+    "section": "automata",
+    "opening": "La condición anterior es un",
+    "hash": "fe38a34d2d17",
+    "reviewed": "2026-12-26",
+    "support": [
+      "tests/knot-automaton.test.js: el banco ofrece N = |Δ(t)|, y al trébol t = −2 con N = 7",
+      "razón: Kauffman (1994), pág. 330: aRb = ta + (1 − t)b, aLb = sa + (1 − s)b con s = t⁻¹, y «We have discussed the case with t = −1»"
+    ]
+  },
+  {
+    "section": "automata",
+    "opening": "sale = t · entra",
+    "hash": "88bc760701c2",
+    "reviewed": "2026-12-26",
+    "support": [
+      "tests/knot-automaton.test.js: el autómata cumple en los mismos estados que la ecuación de cada cruce del polinomio"
+    ]
+  },
+  {
+    "section": "automata",
+    "opening": "En los de signo −,",
+    "hash": "e7500630b7cd",
+    "reviewed": "2026-12-26",
+    "support": [
+      "tests/knot-automaton.test.js: el autómata cumple en los mismos estados que la ecuación de cada cruce del polinomio",
+      "razón: con t = −1, t · entra + (1 − t) · arriba = 2 · arriba − entra"
+    ]
+  },
+  {
+    "section": "automata",
+    "opening": "Por eso, en un nudo",
+    "hash": "698526a073c6",
+    "reviewed": "2026-12-26",
+    "support": [
+      "tests/knot-automaton.test.js: con la regla de Alexander, los hay justo cuando N y Δ(t) tienen un divisor común",
+      "tests/knot-automaton.test.js: el banco ofrece N = |Δ(t)|, y al trébol t = −2 con N = 7",
+      "razón: con el arco 0 en 0, los equilibrios son las soluciones de la matriz de Alexander reducida evaluada en t; hay otra que la nula justo cuando su determinante, Δ(t) salvo una unidad, no tiene inverso módulo N"
     ]
   },
   {

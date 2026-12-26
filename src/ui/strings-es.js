@@ -757,6 +757,7 @@ export const SPANISH = Object.freeze({
         automaton: Object.freeze({
             run: 'Correr',
             pause: 'Pausar',
+            t: (t) => `t = ${String(t).replace('-', MINUS)}`,
             modulus: (n) => `N = ${n}`,
             arc: (number, value) => `Arco ${number}, vale ${value}`,
             /**

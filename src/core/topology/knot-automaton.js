@@ -1,24 +1,31 @@
 /**
  * knot-automaton.js — El autómata de un diagrama (Louis Kauffman, «Knot Automata», 1994).
  *
- * Cada arco guarda un número módulo N, y cada cruce pide sale = 2 · arriba − entra. En cada paso se
- * corrige un solo cruce de los que no cumplen. Los equilibrios son los coloreos de Fox: cuántos hay no
- * depende del diagrama. El camino, los pasos y los ciclos sí dependen.
+ * Cada arco guarda un número módulo N, y cada cruce + pide sale = t · entra + (1 − t) · arriba; los −, lo
+ * mismo con el inverso de t. Con t = −1 queda sale = 2 · arriba − entra. En cada paso se corrige un solo
+ * cruce de los que no cumplen. Con t = −1, los equilibrios son los coloreos de Fox. Cuántos hay no depende
+ * del diagrama. El camino, los pasos y los ciclos sí dependen.
  */
+
+/** El t de los coloreos: es su propio inverso, y no importa el signo de los cruces. */
+export const COLORING_T = -1;
 
 /** @enum {string} — cuál se corrige de los cruces que no cumplen: uno al azar, o el primero */
 export const RepairOrder = Object.freeze({RANDOM: 'random', FIXED: 'fixed'});
 
 export class KnotAutomaton {
     /**
-     * @param {{relations: {over: number, incoming: number, outgoing: number}[], arcCount: number}} diagram — lo que da
-     *   `arcRelations`
-     * @param {number} modulus — N, de 2 en adelante
-     * @param {string} order — RepairOrder
-     * @param {() => number} [random] — de 0 a 1, como Math.random
+     * @param {ReturnType<typeof import('./diagram.js').arcRelations>} diagram
+     * @param {Object} options
+     * @param {number} options.modulus — N, de 2 en adelante
+     * @param {string} options.order — RepairOrder
+     * @param {number} [options.t] — entero con inverso módulo N
+     * @param {() => number} [options.random] — de 0 a 1, como Math.random
      */
-    constructor({relations, arcCount}, modulus, order, random = Math.random) {
+    constructor({relations, arcCount}, {modulus, order, t = COLORING_T, random = Math.random}) {
         this._relations = relations;
+        /** Lo que multiplica al arco que entra en un cruce + y en uno −. */
+        this._factors = {plus: remainder(t, modulus), minus: inverseModulo(t, modulus)};
         this._random = random;
         this.modulus = modulus;
         this.order = order;
@@ -76,11 +83,11 @@ export class KnotAutomaton {
 
     /**
      * Lo que tiene que valer el arco que sale de un cruce.
-     * @param {{over: number, incoming: number}} relation
+     * @param {{sign: number, over: number, incoming: number}} relation
      */
-    _required({over, incoming}) {
-        // Se suma N para que el resto no dé negativo
-        return (2 * this.values[over] - this.values[incoming] + this.modulus) % this.modulus;
+    _required({sign, over, incoming}) {
+        const factor = sign > 0 ? this._factors.plus : this._factors.minus;
+        return remainder(factor * this.values[incoming] + (1 - factor) * this.values[over], this.modulus);
     }
 
     /** Con el orden fijo, cada estado lleva siempre al mismo: si uno se repite, es un ciclo. */
@@ -94,4 +101,23 @@ export class KnotAutomaton {
             this._cycleFoundAt = this.steps;
         }
     }
+}
+
+/**
+ * El resto, de 0 a n − 1 aunque el número sea negativo.
+ * @param {number} value
+ * @param {number} n
+ */
+function remainder(value, n) {
+    return (value % n + n) % n;
+}
+
+/**
+ * El número que multiplicado por t da 1 módulo n.
+ * @param {number} t
+ * @param {number} n
+ */
+function inverseModulo(t, n) {
+    for (let candidate = 1; candidate < n; candidate++) if (remainder(t * candidate, n) === 1) return candidate;
+    throw new RangeError(`${t} no tiene inverso módulo ${n}`);
 }

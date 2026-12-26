@@ -33,7 +33,7 @@ import {
     Topic,
 } from '../src/ui/page.js';
 import {CLOSED, VIEWS} from '../src/ui/practical-page.js';
-import {ModulusChoice} from '../src/ui/automaton-bench.js';
+import {ALEXANDER_T, ModulusChoice, RuleChoice} from '../src/ui/automaton-bench.js';
 import {STRINGS} from '../src/ui/strings.js';
 import {ColorProperty, STORAGE_KEY, ThemeChoice} from '../src/ui/theme.js';
 import {TourId, TOURS} from '../src/ui/tours.js';
@@ -143,6 +143,8 @@ test('las opciones de la página son los valores del código', () => {
         assert.ok(valuesOf(group).length > 1, group);
         for (const id of valuesOf(group)) assert.ok(CATALOG.some((entry) => entry.id === id), id);
     }
+    assert.deepEqual(valuesOf(OptionGroup.AUTOMATON_KNOT), Object.keys(ALEXANDER_T));
+    assert.deepEqual(valuesOf(OptionGroup.AUTOMATON_RULE), Object.values(RuleChoice));
     assert.deepEqual(valuesOf(OptionGroup.AUTOMATON_MODULUS), Object.values(ModulusChoice));
     assert.deepEqual(valuesOf(OptionGroup.AUTOMATON_ORDER), Object.values(RepairOrder));
 });

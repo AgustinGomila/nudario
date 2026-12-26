@@ -47,8 +47,15 @@ export function* gradualAlexander(knot, crossings) {
 }
 
 /** Determinante del nudo: |Δ(−1)|. @param {number[]} polynomial */
-export function knotDeterminant(polynomial) {
-    return Math.abs(polynomial.reduce((sum, c, k) => sum + (k % 2 ? -c : c), 0));
+export const knotDeterminant = (polynomial) => Math.abs(polynomialAt(polynomial, -1));
+
+/**
+ * Cuánto vale un polinomio en un número.
+ * @param {number[]} polynomial — coeficientes desde t⁰
+ * @param {number} t
+ */
+export function polynomialAt(polynomial, t) {
+    return polynomial.reduceRight((sum, coefficient) => sum * t + coefficient, 0);
 }
 
 /**

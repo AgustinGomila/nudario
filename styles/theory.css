@@ -184,7 +184,8 @@
     display: none;
 }
 
-.workbench label[hidden] + label > span {
+.workbench label[hidden] + label > span,
+.workbench label:has(+ label[hidden]) > span {
     border-radius: 8px;
 }
 
