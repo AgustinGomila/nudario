@@ -6,7 +6,7 @@
  * el giro que sobra al cerrar la vuelta se reparte a lo largo de la curva.
  */
 
-import {smoothPoint} from '../core/geometry/curves.js';
+import {smoothCurve} from '../core/geometry/curves.js';
 import {axisVector, cross} from '../core/geometry/vectors.js';
 import {farthestOrder} from './draw-order.js';
 import {floatsOf} from './vertex-layout.js';
@@ -132,7 +132,7 @@ export class TubeMesh {
     _onRing(o, _lap, {eye}, across, lift) {
         const at = [...this._path.subarray(o, o + 3)], tangent = [...this._tangent.subarray(o, o + 3)];
         const front = [0, 0, 0], angle = across / this._radius, reach = this._radius + lift;
-        perpendicular(eye.map((v, c) => v - at[c]), tangent, 0, front, 0);
+        perpendicular(eye.map((v, c) => v - at[c]), 0, tangent, 0, front, 0);
         const side = cross(tangent, front);
         const normal = front.map((v, c) => Math.cos(angle) * v + Math.sin(angle) * side[c]);
         return [...at.map((v, c) => v + reach * normal[c]), ...normal];
@@ -190,24 +190,12 @@ export class TubeMesh {
      */
     update(radius, values = null) {
         this._radius = radius;
-        this._smooth();
+        smoothCurve(this._knot, SUBDIVISIONS, this._path, this._tangent);
         this._knot.components.forEach(({start, count}, c) => {
             const from = start * SUBDIVISIONS, rings = count * SUBDIVISIONS;
             this._transport(from, rings);
             this._emit(from, rings, c, radius, this._twistOf(c, from, rings), values);
         });
-    }
-
-    _smooth() {
-        const path = this._path, tangent = this._tangent;
-        for (let i = 0; i < this._knot.vertexCount; i++) {
-            for (let s = 0; s < SUBDIVISIONS; s++) {
-                const o = 3 * (i * SUBDIVISIONS + s);
-                smoothPoint(this._knot, i, s / SUBDIVISIONS, path, o, tangent);
-                const length = Math.hypot(tangent[o], tangent[o + 1], tangent[o + 2]) || 1;
-                for (let c = 0; c < 3; c++) tangent[o + c] /= length;
-            }
-        }
     }
 
     /**
@@ -219,12 +207,10 @@ export class TubeMesh {
         const {_tangent: t, _normal: n} = this;
         const first = 3 * from;
         // Cualquier perpendicular sirve para empezar: se usa el eje menos alineado
+        // Float64Array, como las normales: si se mezclan tipos, perpendicular() tarda el triple
         const axis = [0, 1, 2].reduce((a, b) => (Math.abs(t[first + b]) < Math.abs(t[first + a]) ? b : a));
-        perpendicular(axisVector(axis), t, first, n, first);
-        for (let k = 1; k < rings; k++) {
-            const o = first + 3 * k;
-            perpendicular([n[o - 3], n[o - 2], n[o - 1]], t, o, n, o);
-        }
+        perpendicular(Float64Array.from(axisVector(axis)), 0, t, first, n, first);
+        for (let o = first + 3; o < first + 3 * rings; o += 3) perpendicular(n, o - 3, t, o, n, o);
     }
 
     /**
@@ -245,8 +231,8 @@ export class TubeMesh {
      */
     _closingTwist(from, rings) {
         const {_tangent: t, _normal: n} = this;
-        const first = 3 * from, last = first + 3 * (rings - 1), carried = [0, 0, 0];
-        perpendicular([n[last], n[last + 1], n[last + 2]], t, first, carried, 0);
+        const first = 3 * from, last = first + 3 * (rings - 1), carried = new Float64Array(3);
+        perpendicular(n, last, t, first, carried, 0);
         const [bx, by, bz] = binormal(t, n, first);
         const x = carried[0] * n[first] + carried[1] * n[first + 1] + carried[2] * n[first + 2];
         const y = carried[0] * bx + carried[1] * by + carried[2] * bz;
@@ -323,17 +309,19 @@ function buildIndices(knot, rings, {points, faces}) {
 }
 
 /**
- * Escribe en out[o..] la parte unitaria de `v` perpendicular a la tangente t[at..].
- * @param {ArrayLike<number>} v — xyz
+ * Escribe en out[o..] la parte unitaria del vector v[i..] perpendicular a la tangente t[at..].
+ * @param {ArrayLike<number>} v — vectores, xyz de cada uno
+ * @param {number} i — dónde empieza el vector en `v`
  * @param {ArrayLike<number>} t — tangentes unitarias, xyz de cada una
  * @param {number} at — dónde empieza la tangente en `t`
  * @param {number[]|Float64Array|Float32Array} out
  * @param {number} o — dónde escribir en `out`
  */
-function perpendicular(v, t, at, out, o) {
-    const dot = v[0] * t[at] + v[1] * t[at + 1] + v[2] * t[at + 2];
-    const x = v[0] - dot * t[at], y = v[1] - dot * t[at + 1], z = v[2] - dot * t[at + 2];
-    const length = Math.hypot(x, y, z) || 1;
+function perpendicular(v, i, t, at, out, o) {
+    const vx = v[i], vy = v[i + 1], vz = v[i + 2], tx = t[at], ty = t[at + 1], tz = t[at + 2];
+    const dot = vx * tx + vy * ty + vz * tz, x = vx - dot * tx, y = vy - dot * ty, z = vz - dot * tz;
+    // Math.hypot tarda varias veces más, y esto se pide en cada anillo de cada cuadro
+    const length = Math.sqrt(x * x + y * y + z * z) || 1;
     out[o] = x / length;
     out[o + 1] = y / length;
     out[o + 2] = z / length;

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {closedLength, resampleClosed, sampleClosed} from '../src/core/geometry/curves.js';
+import {closedLength, resampleClosed, sampleClosed, smoothCurve, smoothPoint} from '../src/core/geometry/curves.js';
 import {segmentDistance, segmentDistance4} from '../src/core/geometry/segments.js';
+import {buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
 import {random} from './helpers.js';
 
 const distance = (...points) => segmentDistance(Float64Array.from(points.flat()), 0, 1, 2, 3);
@@ -47,4 +48,20 @@ test('en cuatro dimensiones, la altura separa a dos segmentos que se cruzan', ()
     assert.equal(at(0), 0);
     assert.equal(at(2), 2);
     assert.deepEqual([...contact], [0.5, 0.5, 0, 0, 0, -2]);
+});
+
+test('la curva suave entera es la misma que punto por punto, con tangentes unitarias', () => {
+    // Un enlace: cada cuerda se cierra sobre sí misma
+    const knot = buildKnot(catalogEntry('hopf')), perSide = 3, size = 3 * perSide * knot.vertexCount;
+    const points = new Float64Array(size), tangents = new Float64Array(size);
+    smoothCurve(knot, perSide, points, tangents);
+    const point = [0, 0, 0], tangent = [0, 0, 0];
+    for (let k = 0; k < size / 3; k++) {
+        smoothPoint(knot, Math.floor(k / perSide), k % perSide / perSide, point, 0, tangent);
+        const length = Math.hypot(...tangent);
+        for (let c = 0; c < 3; c++) {
+            assert.ok(Math.abs(points[3 * k + c] - point[c]) < 1e-12, `punto ${k}`);
+            assert.ok(Math.abs(tangents[3 * k + c] - tangent[c] / length) < 1e-12, `tangente ${k}`);
+        }
+    }
 });

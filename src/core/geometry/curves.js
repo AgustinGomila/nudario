@@ -82,6 +82,34 @@ export function smoothPoint({positions: p, next, previous}, vertex, t, point, o 
 }
 
 /**
+ * La curva suave entera, con smoothPoint() en puntos parejos de cada lado. Está escrita aparte porque se pide en cada
+ * cuadro: así tarda bastante menos que punto por punto.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @param {number} perSide — puntos por lado; el primero es el vértice
+ * @param {Float64Array} points — recibe el xyz de cada punto
+ * @param {Float64Array} tangents — ídem, la dirección de la curva, unitaria
+ */
+export function smoothCurve({positions: p, next, previous, vertexCount}, perSide, points, tangents) {
+    for (let i = 0, o = 0; i < vertexCount; i++) {
+        const p0 = 3 * previous[i], p1 = 3 * i, p2 = 3 * next[i], p3 = 3 * next[next[i]];
+        for (let s = 0; s < perSide; s++, o += 3) {
+            const t = s / perSide;
+            let square = 0;
+            for (let c = 0; c < 3; c++) {
+                const b = (p[p2 + c] - p[p0 + c]) / 2, e = (p[p3 + c] - p[p1 + c]) / 2, d = p[p2 + c] - p[p1 + c];
+                const q = 3 * d - 2 * b - e, r = b + e - 2 * d, slope = b + t * (2 * q + 3 * t * r);
+                points[o + c] = p[p1 + c] + t * (b + t * (q + t * r));
+                tangents[o + c] = slope;
+                square += slope * slope;
+            }
+            // Math.hypot tarda varias veces más
+            const length = Math.sqrt(square) || 1;
+            for (let c = 0; c < 3; c++) tangents[o + c] /= length;
+        }
+    }
+}
+
+/**
  * Centro geométrico de la cuerda: el promedio de sus puntos según el largo, estén como estén repartidos los vértices.
  * @param {Float64Array} p — xyz por vértice
  * @param {Int32Array} next — el siguiente de cada uno
