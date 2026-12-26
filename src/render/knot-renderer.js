@@ -4,7 +4,7 @@
  * No conoce la simulación ni la interfaz: recibe el nudo, la cámara y un estilo por cuadro.
  */
 
-import {createProgram, describeAttributes, fitCanvas, lightOf, pixelRatio} from './gl-program.js';
+import {createProgram, describeAttributes, fitCanvas, lightOf} from './gl-program.js';
 import {
     arrowPieces,
     beadPieces,
@@ -151,11 +151,6 @@ export class KnotRenderer {
         const gl = this._gl;
         // finish() no espera en todos los navegadores; leer un píxel sí
         gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    }
-
-    /** La menor resolución con que se ve bien: con menos de un píxel por punto, una cuerda fina se corta. */
-    get leastResolution() {
-        return Math.min(1, 1 / pixelRatio());
     }
 
     /** Ajusta el lienzo a su tamaño en pantalla. @returns {number} proporción ancho / alto */

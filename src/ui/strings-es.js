@@ -304,9 +304,7 @@ export const SPANISH = Object.freeze({
             + 'que tocaban, 1 es la velocidad normal. gpuQuarter: gpu con un cuarto de los píxeles. limit: qué le '
             + 'quita fluidez. budget: milisegundos por cuadro para simular, 9 es lo normal. pace: por qué '
             + 'el nudo no va a su velocidad. refresh: cuadros por segundo de la pantalla. '
-            + 'threaded: se simuló en otro hilo. resolution: parte de los píxeles, a lo ancho y a lo alto; gpu se mide '
-            + 'siempre con todos. trials: cómo se eligió la resolución, un promedio cada 0,6 s. '
-            + 'clockMs: precisión del reloj.',
+            + 'threaded: se simuló en otro hilo. clockMs: precisión del reloj.',
         length: (seconds) => `Tarda unos ${seconds} segundos.`,
         /** Por escena (SCENES). */
         scenes: Object.freeze({
@@ -314,9 +312,6 @@ export const SPANISH = Object.freeze({
             walls: 'Toro T(7,10), tubo con paredes', ribbon: 'Toro T(7,10), cinta con paredes',
             simpleThread: 'Trébol con ondas, en otro hilo',
             tubeThread: 'Toro T(7,10), tubo sin paredes, en otro hilo',
-            simpleLow: 'Trébol con ondas, con menos píxeles',
-            simpleSharp: 'Trébol con ondas, con la resolución que alcance',
-            tubeSharp: 'Toro T(7,10), tubo sin paredes, con la resolución que alcance',
         }),
         /** Por Limit. */
         limits: Object.freeze({
@@ -338,11 +333,10 @@ export const SPANISH = Object.freeze({
         parts: ({
                     parts: {simulation, walls, drawing, rest, gpu},
                     gpuQuarter,
-                    stepMs,
-                    resolution
+                    stepMs
                 }) => `ms por cuadro: simular ${simulation}, `
             + `paredes ${walls}, dibujo ${drawing}, resto ${rest}, placa ${gpu} (con un cuarto de los píxeles, `
-            + `${gpuQuarter}); ${stepMs} por paso; resolución ${resolution}`,
+            + `${gpuQuarter}); ${stepMs} por paso`,
         device: ({model, platform, userAgent, cores, memory, gpu, screen, pixelRatio, canvas}) => [
             model, platform ?? userAgent, cores && `${cores} hilos`,
             memory && `${memory} GB de memoria${memory < 8 ? '' : ' o más'}`, gpu,

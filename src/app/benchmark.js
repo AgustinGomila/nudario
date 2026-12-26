@@ -12,12 +12,10 @@ import {RopeShape} from '../render/rope-shape.js';
 import {FramePart} from './frame-times.js';
 
 /** Con qué se reconoce un informe, y qué versión de la prueba es. */
-export const BENCHMARK_FORMAT = 'nudario-benchmark', BENCHMARK_VERSION = 5;
+export const BENCHMARK_FORMAT = 'nudario-benchmark', BENCHMARK_VERSION = 3;
 
 /** Lo que se deja pasar al empezar cada escena: carga el nudo y se arman los programas de la placa. */
 const WARM_UP_MS = 1000;
-/** Ídem, si además tiene que encontrar la resolución: ver Sharpness. */
-const ADAPTING_MS = 4000;
 /**
  * Cuadros en que se espera a la placa de video, con cada resolución. Van aparte: esperarla los hace más lentos. Los
  * primeros no cuentan, porque al cambiar el tamaño del lienzo la placa reserva lugar.
@@ -34,16 +32,13 @@ const HEAVY = 'torus-7-10';
  * @property {string} knot — su id
  * @property {boolean} relaxing
  * @property {boolean} threaded — la relajación va en otro hilo, como va casi siempre
- * @property {number} [resolution] — parte de los píxeles, a lo ancho y a lo alto; si no dice, todos
- * @property {boolean} [adaptive] — con la resolución que elija Sharpness
  * @property {number} duration — milisegundos que se miden
  * @property {Partial<import('../ui/view-options.js').ViewOptions>} view — lo que cambia de DEFAULT_VIEW
  */
 
 /**
  * La primera no hace nada: dice a cuántos cuadros por segundo va la pantalla. Con ondas, el trébol nunca se acomoda.
- * Desde `simpleThread` la relajación va en otro hilo; en las de antes, en la página, como al girar solo. `simpleLow`
- * es para saber si los píxeles importan, y las dos últimas son como se ve la app de verdad.
+ * Las dos últimas repiten otras con la relajación en otro hilo. En las demás va en la página, como al girar solo.
  * @type {readonly BenchmarkScene[]}
  */
 export const SCENES = Object.freeze([
@@ -60,22 +55,7 @@ export const SCENES = Object.freeze([
         view: {walls: true, waving: true},
     },
     {id: 'tubeThread', knot: HEAVY, relaxing: true, threaded: true, duration: 5000, view: {walls: false}},
-    {
-        id: 'simpleLow', knot: 'trefoil', relaxing: true, threaded: true, resolution: 0.65, duration: 5000,
-        view: {walls: true, waving: true},
-    },
-    {
-        id: 'simpleSharp', knot: 'trefoil', relaxing: true, threaded: true, adaptive: true, duration: 4000,
-        view: {walls: true, waving: true},
-    },
-    {
-        id: 'tubeSharp', knot: HEAVY, relaxing: true, threaded: true, adaptive: true, duration: 4000,
-        view: {walls: false},
-    },
 ]);
-
-/** Lo que se deja pasar antes de medir, en milisegundos. @param {BenchmarkScene} scene */
-const warmUpOf = ({adaptive}) => (adaptive ? ADAPTING_MS : WARM_UP_MS);
 
 /**
  * Qué le quita fluidez a una escena: la parte del cuadro que más tarda. NONE: va tan fluida como la
@@ -108,8 +88,6 @@ const WORK = Object.freeze([FramePart.SIMULATION, FramePart.WALLS, FramePart.DRA
  * @property {boolean} active — hay algo que simular
  * @property {number} budget — milisegundos que se le dan a la simulación
  * @property {number|null} remote — los que lleva simulando el otro hilo; null: simula este
- * @property {number} resolution — parte de los píxeles, a lo ancho y a lo alto
- * @property {import('./sharpness.js').Trial[]|null} trials — cómo se la eligió; null: no se eligió
  */
 
 export class Benchmark {
@@ -134,12 +112,12 @@ export class Benchmark {
 
     /** Qué parte de los píxeles se usa en este cuadro, a lo ancho y a lo alto. */
     get resolution() {
-        return RESOLUTIONS[this._waits.length - 1] ?? this.scene?.resolution ?? 1;
+        return RESOLUTIONS[this._waits.length - 1] ?? 1;
     }
 
     /** Parte hecha, de 0 a 1. */
     get progress() {
-        const lengthOf = (scene) => warmUpOf(scene) + scene.duration,
+        const lengthOf = ({duration}) => WARM_UP_MS + duration,
             total = this._scenes.reduce((s, v) => s + lengthOf(v), 0);
         const done = this._scenes.slice(0, this.results.length).reduce((s, v) => s + lengthOf(v), 0);
         return Math.min(1, (done + (this.scene ? Math.min(lengthOf(this.scene), this._elapsed) : 0)) / total);
@@ -147,7 +125,7 @@ export class Benchmark {
 
     /** Lo que tarda toda, en segundos, sin contar los cuadros en que se espera a la placa. */
     static get seconds() {
-        return SCENES.reduce((sum, scene) => sum + warmUpOf(scene) + scene.duration, 0) / 1000;
+        return SCENES.reduce((sum, {duration}) => sum + WARM_UP_MS + duration, 0) / 1000;
     }
 
     /** Empieza una escena. */
@@ -177,10 +155,9 @@ export class Benchmark {
             else this._finish();
             return;
         }
-        const warmUp = warmUpOf(this.scene);
-        if (this._elapsed < warmUp) return;
+        if (this._elapsed < WARM_UP_MS) return;
         this._samples.push({...sample, parts: {...sample.parts}});
-        this._probing = this._elapsed >= warmUp + this.scene.duration && this._samples.length > 1;
+        this._probing = this._elapsed >= WARM_UP_MS + this.scene.duration && this._samples.length > 1;
         if (this._probing) this._waits.push([]);
     }
 
@@ -216,20 +193,10 @@ export function summarize(id, samples, waits, {stepsPerFrame, budget, refresh}) 
     const wanted = frames.reduce((sum, {active}, k) => (
         sum + (active ? stepsPerFrame * intervals[k] * FRAMES_PER_SECOND / 1000 : 0)), 0);
     const result = {
-        id,
-        frames: frames.length,
-        fps: 1000 / mean(intervals),
+        id, frames: frames.length, fps: 1000 / mean(intervals),
         interval: {median: quantile(intervals, 0.5), p95: quantile(intervals, 0.95), max: Math.max(...intervals)},
-        parts,
-        busy: mean(busy),
-        busyP95: quantile(busy, 0.95),
-        gpuQuarter,
-        steps,
-        budget: samples.at(-1).budget,
-        resolution: samples.at(-1).resolution,
-        trials: samples.at(-1).trials,
-        threaded,
-        stepMs: steps > 0 ? simulated / steps : 0,
+        parts, busy: mean(busy), busyP95: quantile(busy, 0.95), gpuQuarter, steps, budget: samples.at(-1).budget,
+        threaded, stepMs: steps > 0 ? simulated / steps : 0,
         speed: wanted > 0 ? steps / wanted : null,
     };
     return {...result, limit: limitOf(result, refresh), pace: paceOf(result, budget)};
