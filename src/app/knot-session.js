@@ -477,9 +477,9 @@ export class KnotSession {
         return this._relaxation;
     }
 
-    /** Se relaja sin que nadie lo toque: puede ir en otro hilo. Separar cuerdas sueltas no, porque lleva azar. */
-    get isAlone() {
-        return this.graspable && this._relaxing && !this._loosening && this.grabbedVertex === null;
+    /** Puede ir en otro hilo. Separar cuerdas sueltas no, porque lleva azar; ni lo que no es relajarse. */
+    get canLeave() {
+        return this.graspable && !this._loosening;
     }
 
     /** La cuerda como se la está simulando. @returns {import('./knot-modes.js').Rope} */
@@ -489,9 +489,14 @@ export class KnotSession {
 
     // ─── Diagnóstico ──────────────────────────────────────────────────────
 
-    /** De dónde se tira del nudo en reposo, y hacia dónde; null si nadie lo hace. */
+    /** De dónde se tira del nudo en reposo, y hacia dónde; null si nadie lo hace. Ver Relaxation.applied. */
     get pull() {
-        return this._relaxation.pull;
+        return this._relaxation.applied.pull;
+    }
+
+    /** En qué paso se aplicó lo último que hizo la mano. */
+    get touchedAt() {
+        return this._relaxation.touchedAt;
     }
 
     /** Ver Relaxer.effort. */
@@ -502,8 +507,8 @@ export class KnotSession {
     /** Todo lo que decide cómo se mueve la cuerda, además de la mano. */
     get setup() {
         return {
-            relaxing: this._relaxing, floor: this._floor, bounds: this._bounds, pins: [...this.pins],
-            rope: {...this._ropeNow},
+            relaxing: this._relaxing, floor: this._floor, bounds: this._bounds,
+            pins: this._relaxation.applied.pins, rope: {...this._ropeNow},
         };
     }
 

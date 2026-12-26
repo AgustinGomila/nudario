@@ -1,4 +1,4 @@
-/** Con el reloj y el otro hilo de verdad: el nudo pasa para allá, vuelve al tocarlo, y no salta. */
+/** Con el reloj y el otro hilo de verdad: el nudo pasa para allá, también con la mano, y no salta. */
 export default async (p) => {
     const {app} = p, {session, remote} = app;
     if (!remote) return {};
@@ -29,13 +29,16 @@ export default async (p) => {
     await run(() => session.steps > steps + 200, 'sigue avanzando');
     p.expect(most <= 40, `sin saltos: ${most} pasos en un cuadro`);
 
-    // Al tirar vuelve a la página, y al soltar se va de nuevo
-    const at = [...session.knot.positions.slice(0, 3)];
-    session.grab(0, at.map((v) => v + 2));
-    await run(() => !remote.isAdopted, 'la mano la trae');
-    p.expect(session.grabbedVertex === 0, 'sigue en la mano');
+    // Tirar y soltar no lo interrumpe
+    const at = [...session.knot.positions.slice(0, 3)], id = remote._id;
+    const moved = () => Math.hypot(...at.map((v, c) => session.knot.positions[c] - v));
+    session.grab(0, at.map((v) => v + 6));
+    await run(() => moved() > 5, 'la cuerda sigue a la mano');
+    p.expect(session.grabbedVertex === 0 && session.pull?.vertex === 0, 'sigue en la mano');
     session.release();
-    await run(() => remote.isAdopted, 'vuelve al soltar');
+    await run(() => session.pull === null && Math.hypot(...session.knot.middle) < 0.5, 'vuelve al centro');
+    p.expect(remote.isAdopted && remote._id === id, 'todo en el otro hilo');
+    p.expect(session.measure().intact, 'es el mismo nudo');
     // En pausa se queda donde se veía
     session.relaxing = false;
     await run(() => !remote.isAdopted, 'la pausa la trae');
@@ -48,6 +51,11 @@ export default async (p) => {
     await start('trefoil');
     await run(() => session.phase === 'settled', 'se acomoda', 25_000);
     p.expect(!remote.isAdopted || !session.active, 'ya no trabaja');
+    session.grab(0, [...session.knot.positions.slice(0, 3)].map((v) => v + 4));
+    const settled = frames;
+    await run(() => remote.isAdopted, 'al tirar pasa enseguida');
+    p.expect(frames - settled <= 30, `en ${frames - settled} cuadros`);
+    session.release();
     await start('torus-7-10');
     remote.isEnabled = false;
     remote.stop();

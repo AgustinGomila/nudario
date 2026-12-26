@@ -73,6 +73,13 @@ export const Phase = Object.freeze({
  * @property {number} wavePulses — ídem
  */
 
+/**
+ * Lo que quiere quien toca la cuerda.
+ * @typedef {Object} Hand
+ * @property {import('../core/dynamics/relaxer.js').Pull|null} pull — de dónde tira, y hacia dónde
+ * @property {Iterable<number>} pins — vértices fijos
+ */
+
 /** El nudo en reposo, su relajación y los tirones. */
 export class Relaxation {
     /**
@@ -84,10 +91,21 @@ export class Relaxation {
         this.steps = 0;
         this._relaxer = new Relaxer(knot);
         this._relaxer.pinned = new Set(pins);
+        /** Lo último que se pidió. Con otro hilo, puede no haberse aplicado: lo que rige lo tiene el Relaxer. */
+        this._pull = null;
+        this._pins = new Set(pins);
+        /** Cuántas veces se la tocó. */
+        this.touches = 0;
+        /** En qué paso se aplicó lo último que se pidió. */
+        this.touchedAt = 0;
+        /** Avanza en otro hilo: ver follow(). */
+        this._isFollowing = false;
+        /** Se pidió algo que todavía no rige. */
+        this._isPending = false;
         this._settled = false;
         /** Quedó lejos del centro y está volviendo de a poco. */
         this._gliding = false;
-        /** Cambia cada vez que algo de afuera la toca: ver RemoteRelaxation. */
+        /** Cambia con todo lo que se le hace, menos la mano: ver RemoteRelaxation. */
         this.revision = 0;
     }
 
@@ -97,7 +115,7 @@ export class Relaxation {
      */
     static restore({positions, components, pins, pull, floor, bounds, steps, settled, gliding, relaxer}) {
         const relaxation = new Relaxation(new Knot(Float64Array.from(positions), components), pins);
-        relaxation._relaxer.pull = pull;
+        relaxation._pull = relaxation._relaxer.pull = pull;
         relaxation._relaxer.floor = floor;
         // En JSON, Infinity queda en null
         relaxation._relaxer.bounds = bounds ?? Infinity;
@@ -112,7 +130,7 @@ export class Relaxation {
     save() {
         const {knot: {positions, components}, _relaxer: relaxer} = this;
         return {
-            positions: [...positions], components, pins: [...this.pins], pull: this.pull, floor: this.floor,
+            positions: [...positions], components, pins: [...relaxer.pinned], pull: relaxer.pull, floor: this.floor,
             bounds: relaxer.bounds, steps: this.steps, settled: this._settled, gliding: this._gliding,
             relaxer: relaxer.save(),
         };
@@ -123,15 +141,23 @@ export class Relaxation {
         const {knot: {positions}, _relaxer: relaxer} = this, {lastMovement, clearance, growing} = relaxer;
         return {
             positions: positions.slice(), steps: this.steps, settled: this._settled, gliding: this._gliding,
-            last: {lastMovement, clearance, growing}, relaxer: relaxer.save(),
+            touchedAt: this.touchedAt, last: {lastMovement, clearance, growing}, relaxer: relaxer.save(),
         };
     }
 
     /**
-     * Queda como otra que avanzó desde el mismo lugar, con las mismas opciones.
+     * Queda como otra que avanzó desde el mismo lugar, con las mismas opciones. Desde acá, lo que haga la mano no rige
+     * hasta que la otra lo aplique, o hasta land().
      * @param {ReturnType<Relaxation['progress']>} progress
+     * @param {Hand} hand — la que aplicó la otra
+     * @param {boolean} isLast — es lo último que se pidió
      */
-    follow({positions, steps, settled, gliding, last, relaxer}) {
+    follow({positions, steps, settled, gliding, touchedAt, last, relaxer}, {pull, pins}, isLast) {
+        this._isFollowing = true;
+        this._isPending = !isLast;
+        this._relaxer.pull = pull;
+        this._relaxer.pinned = new Set(pins);
+        this.touchedAt = touchedAt;
         this.knot.positions.set(positions);
         this.steps = steps;
         this._settled = settled;
@@ -140,13 +166,49 @@ export class Relaxation {
         Object.assign(this._relaxer, last);
     }
 
-    get grabbedVertex() {
-        return this._relaxer.pull?.vertex ?? null;
+    /** Vuelve a avanzar sola, desde donde quedó. */
+    land() {
+        this._isFollowing = false;
+        if (this._isPending) this._apply();
     }
 
-    /** De dónde se está tirando, y hacia dónde. @returns {import('../core/dynamics/relaxer.js').Pull|null} */
-    get pull() {
-        return this._relaxer.pull;
+    /** Lo que quiere la mano, para mandarlo a otro hilo. @returns {Hand} */
+    get hand() {
+        return {pull: this._pull, pins: [...this._pins]};
+    }
+
+    /** Lo que rige: con otro hilo, puede ir un poco atrás. @returns {Hand} */
+    get applied() {
+        const {pull, pinned} = this._relaxer;
+        return {pull, pins: [...pinned]};
+    }
+
+    /** Hace lo que quiere la mano. @param {Hand} hand */
+    touch({pull, pins}) {
+        this._pull = pull;
+        this._pins = new Set(pins);
+        this.touches++;
+        if (this._isFollowing) this._isPending = true;
+        else this._apply();
+    }
+
+    /** Desde ahora rige lo último que se pidió. */
+    _apply() {
+        const {_relaxer: relaxer, _pull: pull, _pins: pins} = this;
+        const isReleased = relaxer.pull !== null && pull === null;
+        const isFreed = [...relaxer.pinned].some((pin) => !pins.has(pin));
+        relaxer.pull = pull;
+        relaxer.pinned = new Set(pins);
+        // También en pausa: los giros son alrededor del origen
+        if (isReleased || isFreed) this._gliding = pins.size === 0;
+        if (isReleased) this._center();
+        this._isPending = false;
+        this.touchedAt = this.steps;
+        this._rouse();
+    }
+
+    get grabbedVertex() {
+        return this._pull?.vertex ?? null;
     }
 
     /** Ver Relaxer.effort. */
@@ -162,7 +224,7 @@ export class Relaxation {
 
     /** @param {boolean} running */
     active(running) {
-        return this._gliding || this._simulates(running);
+        return this._gliding || this._isPending || this._pull !== null || this._simulates(running);
     }
 
     /** Hay pasos que dar. @param {boolean} running */
@@ -180,37 +242,35 @@ export class Relaxation {
      * @param {number[]} target — xyz
      */
     grab(vertex, target) {
-        const {pull} = this;
+        const {_pull: pull} = this;
         // Con la mano quieta no hay nada nuevo, y despertarla la frenaría
         if (pull?.vertex === vertex && pull.target.every((v, c) => v === target[c])) return;
-        this._relaxer.pull = {vertex, target};
-        this.wake();
+        this.touch({pull: {vertex, target}, pins: this._pins});
     }
 
     release() {
-        this._relaxer.pull = null;
-        // También en pausa: los giros son alrededor del origen
-        this._gliding = this.pins.size === 0;
-        this._center();
-        this.wake();
+        if (this._pull) this.touch({pull: null, pins: this._pins});
+        else {
+            // Sin nada en la mano igual la recentra: así empieza cada nudo
+            this._gliding = this.pins.size === 0;
+            this._center();
+            this.wake();
+        }
     }
 
     /** Vértices fijos. @returns {ReadonlySet<number>} */
     get pins() {
-        return this._relaxer.pinned;
+        return this._pins;
     }
 
     /** @param {number} vertex */
     pin(vertex) {
-        this._relaxer.pinned.add(vertex);
-        this.wake();
+        this.touch({pull: this._pull, pins: [...this._pins, vertex]});
     }
 
     /** @param {number} vertex */
     unpin(vertex) {
-        this._relaxer.pinned.delete(vertex);
-        this._gliding = this.pins.size === 0;
-        this.wake();
+        this.touch({pull: this._pull, pins: [...this._pins].filter((pin) => pin !== vertex)});
     }
 
     /**
@@ -274,6 +334,10 @@ export class Relaxation {
     /** Algo cambió: aunque estuviera acomodado, hay que volver a relajarlo. */
     wake() {
         this.revision++;
+        this._rouse();
+    }
+
+    _rouse() {
         this._settled = false;
         this._relaxer.rest();
     }

@@ -31,14 +31,14 @@ const HEAVY = 'torus-7-10';
  * @property {string} id — sus textos están en STRINGS.benchmark.scenes
  * @property {string} knot — su id
  * @property {boolean} relaxing
- * @property {boolean} threaded — la relajación va en otro hilo, como siempre que nadie toca la cuerda
+ * @property {boolean} threaded — la relajación va en otro hilo, como va casi siempre
  * @property {number} duration — milisegundos que se miden
  * @property {Partial<import('../ui/view-options.js').ViewOptions>} view — lo que cambia de DEFAULT_VIEW
  */
 
 /**
  * La primera no hace nada: dice a cuántos cuadros por segundo va la pantalla. Con ondas, el trébol nunca se acomoda.
- * Las dos últimas repiten otras con la relajación en otro hilo. En las demás va en la página, como al tirar.
+ * Las dos últimas repiten otras con la relajación en otro hilo. En las demás va en la página, como al girar solo.
  * @type {readonly BenchmarkScene[]}
  */
 export const SCENES = Object.freeze([

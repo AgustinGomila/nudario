@@ -149,7 +149,7 @@ export class App {
         this._benchmark = null;
         /** La que se ve. @type {import('./benchmark.js').BenchmarkScene|null} */
         this._shownScene = null;
-        /** La relajación en otro hilo, para cuando nadie toca la cuerda. */
+        /** La relajación en otro hilo: va ahí casi siempre. */
         this.remote = new RemoteRelaxation();
         this.benchmarkDialog = new BenchmarkDialog(document, {
             seconds: Benchmark.seconds, onStart: () => this._startBenchmark(document),
@@ -442,7 +442,7 @@ export class App {
     _simulate(frames) {
         const {session, remote, view: {stepsPerFrame, moves, holdMoves}, _pacer: pacer} = this;
         // Si hay que frenarlo en cada movimiento de Reidemeister, no puede ir por su cuenta
-        const mayLeave = session.isAlone && !(moves && holdMoves) && (this._shownScene?.threaded ?? true);
+        const mayLeave = session.canLeave && !(moves && holdMoves) && (this._shownScene?.threaded ?? true);
         if (!mayLeave) remote.stop();
         else if (remote.advance(session, stepsPerFrame, frames)) {
             pacer.forget();

@@ -43,6 +43,12 @@ export function replay(fields, segments, onFrame) {
     for (const {rows, changes} of segments) {
         named(fields, rows).forEach((row, k) => {
             const change = changes.find((one) => one.row === k);
+            const isTouched = change || !holds(relaxation, row);
+            // Con otro hilo, la mano no empieza a contar justo al comienzo del cuadro
+            if (isTouched && row.touchedAt > relaxation.steps && row.touchedAt <= row.step) {
+                const early = {maxSteps: row.touchedAt - relaxation.steps, deadline: Infinity, now: () => 0, frames: 0};
+                relaxation.advance(early, setup.relaxing, setup.rope);
+            }
             if (change) {
                 ({setup} = change);
                 arrange(relaxation, setup);
@@ -73,15 +79,26 @@ function arrange(relaxation, setup) {
 }
 
 /**
+ * Si la mano ya está como en ese cuadro.
+ * @param {Relaxation} relaxation
+ * @param {Record<string, number|null>} row
+ */
+function holds(relaxation, {vertex, x, y, z}) {
+    const {pull: now} = relaxation.applied;
+    if (vertex === null || !now) return vertex === null && !now;
+    return now.vertex === vertex && [x, y, z].every((v, c) => v === now.target[c]);
+}
+
+/**
  * Pone la mano donde estaba en ese cuadro.
  * @param {Relaxation} relaxation
  * @param {Record<string, number|null>} row
  */
-function pull(relaxation, {vertex, x, y, z}) {
-    const now = relaxation.pull, target = [x, y, z];
-    if (vertex === null) {
-        if (now) relaxation.release();
-    } else if (now?.vertex !== vertex || now.target.some((v, c) => v !== target[c])) relaxation.grab(vertex, target);
+function pull(relaxation, row) {
+    if (holds(relaxation, row)) return;
+    const {vertex, x, y, z} = row;
+    if (vertex === null) relaxation.release();
+    else relaxation.grab(vertex, [x, y, z]);
 }
 
 /**

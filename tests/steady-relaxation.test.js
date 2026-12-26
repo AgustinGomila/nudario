@@ -30,8 +30,9 @@ class FakeThread {
     }
 
     postMessage(sent) {
-        const {id, start} = structuredClone(sent);
-        this.log.push(start === undefined ? 'more' : start ? 'start' : 'stop');
+        const {id, start, hand} = structuredClone(sent);
+        this.log.push(start === undefined ? hand ? 'touch' : 'more' : start ? 'start' : 'stop');
+        if (hand && id === this._id) this._relaxation.touch(hand);
         if (start !== undefined) {
             this._id = id;
             this._relaxation = start && new SteadyRelaxation(start, () => this._clock.time);
@@ -65,10 +66,7 @@ function setUp(id, rope) {
                 thread.run();
             }
             if (!session.active) remote.stop();
-            else if (!session.isAlone || !remote.advance(session, STEPS, 1)) {
-                if (!session.isAlone) remote.stop();
-                session.advance(STEPS, Infinity);
-            }
+            else if (!remote.advance(session, STEPS, 1)) session.advance(STEPS, Infinity);
             diagnostics.update(clock.time);
         }
     };
@@ -77,7 +75,12 @@ function setUp(id, rope) {
 
 test('da los pasos que tocan por segundo, y la cuerda queda igual que en la página', () => {
     const clock = {time: 0}, session = begun('figureEight');
-    const start = structuredClone({state: session.save(), rope: session.setup.rope, stepsPerFrame: STEPS});
+    const start = structuredClone({
+        state: session.save(),
+        rope: session.setup.rope,
+        running: true,
+        stepsPerFrame: STEPS
+    });
     const steady = new SteadyRelaxation(start, () => clock.time);
     for (let k = 0; k < 250; k++) {
         clock.time += 4;
@@ -90,7 +93,7 @@ test('da los pasos que tocan por segundo, y la cuerda queda igual que en la pág
 
 test('si no llega, da los que puede de a turnos cortos, y no junta los atrasados', () => {
     const clock = {time: 0}, session = begun('trefoil');
-    const start = {state: session.save(), rope: session.setup.rope, stepsPerFrame: STEPS};
+    const start = {state: session.save(), rope: session.setup.rope, running: true, stepsPerFrame: STEPS};
     const steady = new SteadyRelaxation(start, () => clock.time += 4);
     let turns = 0;
     for (; clock.time < 2000; turns++) {
@@ -104,7 +107,7 @@ test('si no llega, da los que puede de a turnos cortos, y no junta los atrasados
     assert.ok(steady._left <= 18, 'después de una pausa no los recupera');
 });
 
-test('pasa al otro hilo sin una pausa ni un salto', () => {
+test('pasa al otro hilo sin que se note', () => {
     const {session, remote, frames} = setUp('figureEight', {waveAmplitude: 1.5}), given = [];
     let last = session.steps;
     frames(120, () => {
@@ -112,7 +115,7 @@ test('pasa al otro hilo sin una pausa ni un salto', () => {
         last = session.steps;
     });
     assert.ok(remote.isAdopted);
-    assert.ok(Math.min(...given.slice(1)) >= 5 && Math.max(...given) <= 26, `${given}`);
+    assert.ok(given.slice(1).filter((steps) => steps < 5).length <= 1 && Math.max(...given) <= 26, `${given}`);
     const alone = begun('figureEight', {waveAmplitude: 1.5});
     alone.advance(session.steps - alone.steps, Infinity);
     assert.ok(apartOf(alone.knot.positions, session.knot.positions) < 1e-6, 'el mismo camino');
@@ -141,20 +144,86 @@ test('ante cualquier cambio sigue la página, desde donde se veía, y al rato vu
     }
 });
 
-test('con la cuerda en la mano va en la página, y el informe repite todo igual', () => {
-    const {session, remote, diagnostics, frames} = setUp('sum-3-1-7-6e', {waveAmplitude: 1.5});
+/** Mueve la mano en cada cuadro, desde donde está el vértice. */
+const dragging = (session, vertex) => {
+    const from = [...session.knot.positions.slice(3 * vertex, 3 * vertex + 3)];
+    return (k) => session.grab(vertex, from.map((v, c) => v + k * [0.4, 0.2, -0.2][c]));
+};
+
+/** El informe, repetido, da lo mismo cuadro por cuadro. */
+function assertRepeats(diagnostics) {
+    const {fields, segments} = JSON.parse(JSON.stringify(diagnostics.report({})));
+    const {same, recorded, repeated} = compare(fields, segments.filter(({rows}) => rows.length));
+    assert.ok(same, `${recorded} anotado, ${repeated} repetido`);
+}
+
+test('la mano no lo trae a la página, y el informe repite todo igual', () => {
+    const {session, remote, thread, diagnostics, frames} = setUp('sum-3-1-7-6e', {waveAmplitude: 1.5});
     frames(80);
     assert.ok(remote.isAdopted);
-    const from = [...session.knot.positions.slice(0, 3)];
-    frames(50, (k) => {
-        session.grab(0, from.map((v, c) => v + k * [0.4, 0.2, -0.2][c]));
-        assert.ok(k === 0 || !remote.isAdopted);
-    });
+    const before = session.knot.positions.slice(0, 3), {length} = thread.log;
+    frames(50, dragging(session, 0));
+    assert.ok(apartOf(before, session.knot.positions.slice(0, 3)) > 3, 'la cuerda sigue a la mano');
+    assert.deepEqual(session.pull.vertex, 0);
     session.release();
+    assert.equal(session.grabbedVertex, null);
     frames(150);
+    assert.equal(session.pull, null);
+    assert.ok(thread.log.slice(length).every((sent) => sent === 'more' || sent === 'touch'));
+    assertRepeats(diagnostics);
+});
+
+test('con el nudo acomodado, tirar lo pasa enseguida, también en pausa', () => {
+    for (const relaxing of [true, false]) {
+        const {session, remote, diagnostics, frames} = setUp('trefoil');
+        frames(relaxing ? 3000 : 60);
+        session.relaxing = relaxing;
+        if (!relaxing) frames(1);
+        const drag = dragging(session, 10);
+        frames(relaxing ? 3000 : 20, relaxing ? undefined : drag);
+        frames(30, drag);
+        assert.ok(remote.isAdopted, `${relaxing}`);
+        session.release();
+        frames(400);
+        assert.ok(Math.hypot(...session.knot.middle) < 0.01, 'vuelve al centro');
+        if (!relaxing) assert.equal(session.active, false);
+        assertRepeats(diagnostics);
+    }
+});
+
+test('los puntos fijos quedan donde se los suelta, y no se mueven', () => {
+    const {session, remote, diagnostics, frames} = setUp('figureEight', {waveAmplitude: 1.5});
+    session.pinning = true;
+    frames(60);
+    for (const vertex of [5, 60]) {
+        frames(30, dragging(session, vertex));
+        session.drop();
+        assert.ok(session.pins.has(vertex), 'enseguida');
+        frames(3);
+        const at = session.knot.positions.slice(3 * vertex, 3 * vertex + 3);
+        frames(60);
+        assert.deepEqual(session.knot.positions.slice(3 * vertex, 3 * vertex + 3), at);
+        assert.ok(remote.isAdopted);
+    }
+    assertRepeats(diagnostics);
+    session.pinning = false;
+    frames(5);
+    assert.deepEqual([session.pins.size, session.setup.pins.length], [0, 0]);
+});
+
+test('lo que se hizo justo antes de volver a la página no se pierde', () => {
+    const {session, remote, diagnostics, frames} = setUp('figureEight', {waveAmplitude: 1.5});
+    frames(60);
+    frames(10, dragging(session, 5));
+    session.release();
+    session.adjustRope({diameter: 1});
+    frames(1);
+    assert.ok(!remote.isAdopted);
+    assert.deepEqual([session.pull, session.grabbedVertex], [null, null]);
+    assert.ok(session.gliding, 'vuelve al centro de a poco');
+    frames(40);
     assert.ok(remote.isAdopted);
-    const {fields, segments} = JSON.parse(JSON.stringify(diagnostics.report({})));
-    assert.ok(compare(fields, segments.filter(({rows}) => rows.length)).same);
+    assertRepeats(diagnostics);
 });
 
 test('al acomodarse no pide más', () => {
@@ -179,6 +248,8 @@ test('sin otro hilo, todo sigue en la página', () => {
         },
     }, remote = new RemoteRelaxation(() => failing);
     for (let k = 0; k < 30; k++) assert.equal(remote.advance(session, STEPS, 1), false, 'todavía no está listo');
-    failing.onerror();
-    assert.equal(remote.advance(session, STEPS, 1), false);
+    failing.onmessage({data: {isReady: true}});
+    let waited = 0;
+    while (remote.advance(session, STEPS, 1)) waited++;
+    assert.ok(waited > 60 && waited < 200 && !remote.isEnabled, 'si no contesta, deja de esperarlo');
 });

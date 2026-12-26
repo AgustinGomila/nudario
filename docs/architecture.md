@@ -606,8 +606,8 @@ cada cuadro.
   sirve.
 - Va como con los datos en vivo plegados, que es como arrancan en un celular.
 - El tamaño del lienzo es el de cada pantalla, y va en el informe: con más píxeles, la placa trabaja más.
-- Las dos últimas escenas repiten otras con la relajación en otro hilo, que es como va cuando nadie toca la cuerda. Las
-  demás la hacen en la página, como al tirar.
+- Las dos últimas escenas repiten otras con la relajación en otro hilo, que es como va casi siempre. Las demás la hacen
+  en la página, como al girar solo.
 - Si se cambia una escena, una duración o una opción inicial que influya, subir `BENCHMARK_VERSION`: los informes de
   versiones distintas no se comparan.
 
@@ -702,18 +702,20 @@ Todo va a la misma velocidad en cualquier monitor. Los «pasos por cuadro» y la
 
 ## Otro hilo
 
-Mientras nadie toca la cuerda (`KnotSession.isAlone`), se relaja en un Web Worker, y la página solo dibuja. En un
-celular lento es la diferencia entre la mitad de la velocidad y casi toda.
+La cuerda se relaja en un Web Worker, y la página solo dibuja. En un celular lento es la diferencia entre la mitad de la
+velocidad y casi toda.
 
 - `RemoteRelaxation` está del lado de la página, `relaxation-worker.js` del otro, y `SteadyRelaxation` es la que
   avanza, con su propio reloj. Usan la misma `Relaxation` que la página.
 - Llega el estado completo (`Relaxation.progress`), así que la página puede seguir desde ahí en cualquier momento. Lo
-  hace ante cualquier cambio: todo lo que toque la relajación desde afuera tiene que cambiar `Relaxation.revision`. Si
-  no, el otro hilo seguiría como si nada, y el cambio se perdería.
-- Los dos dan los mismos pasos desde el mismo estado. Por eso, al pasar, la página sigue hasta que el otro la alcanza,
-  y no hay salto. Y por eso el informe de diagnóstico se repite igual.
-- Van en la página: arrastrar, girar solo, frenar en cada movimiento de Reidemeister, separar cuerdas sueltas, 4D y
-  los cambios de cruce.
+  hace ante cualquier cambio de opciones: todo lo que toque la relajación desde afuera tiene que cambiar
+  `Relaxation.revision`. Si no, el otro hilo seguiría como si nada, y el cambio se perdería.
+- La mano es la excepción: tirar, soltar y fijar puntos van con cada pedido (`Relaxation.hand`), y la respuesta ya los
+  tiene aplicados. Mientras tanto `pins` y `grabbedVertex` dicen lo que se pidió, y `applied`, lo que rige.
+- El informe de diagnóstico anota lo que rige, y en qué paso empezó (`touchedAt`). Con eso se repite igual, porque los
+  dos hilos dan los mismos pasos desde el mismo estado.
+- Van en la página: girar solo, frenar en cada movimiento de Reidemeister, separar cuerdas sueltas, 4D y los cambios
+  de cruce.
 - Si el navegador no lo permite, todo va en la página. En las pruebas de Chrome también, salvo en el caso `thread`.
 
 ## Tema

@@ -230,6 +230,7 @@ export const ENGLISH = Object.freeze({
             clearance: 'Closest strands', movement: 'Movement per step', rest: 'Resting distance',
             shapeStrength: 'Repulsion strength', pullStrength: 'Hand strength',
             vertex: 'Vertex in hand', x: 'Where the hand pulls to, in x', y: 'Same, in y', z: 'Same, in z',
+            touchedAt: 'Step at which the hand’s last action took effect',
             frames: 'Frames of 1/60 s since the previous one', simulationMs: 'Milliseconds spent simulating',
             wallsMs: 'Same, building the walls',
             drawingMs: 'Same, preparing the drawing', restMs: 'Same, everything else',

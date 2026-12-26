@@ -39,7 +39,7 @@ export const REPORT_FORMAT = 'nudario-diagnostics', REPORT_VERSION = 1;
  */
 export const FIELDS = Object.freeze([
     'time', 'step', 'longest', 'longestAt', 'shortest', 'sharp', 'sharpest', 'sharpestAt', 'clearance', 'movement',
-    'rest', 'shapeStrength', 'pullStrength', 'vertex', 'x', 'y', 'z', 'frames',
+    'rest', 'shapeStrength', 'pullStrength', 'vertex', 'x', 'y', 'z', 'touchedAt', 'frames',
     ...PARTS.map(timeField),
 ]);
 
@@ -183,7 +183,8 @@ export class Diagnostics {
         for (const [name, value] of Object.entries(measured)) measured[name] = Number(value.toFixed(DIGITS));
         this._step = session.steps;
         this.sample = {
-            time: this._time, step: this._step, ...measured, vertex, x, y, z, frames: session.elapsed - this._elapsed,
+            time: this._time, step: this._step, ...measured, vertex, x, y, z, touchedAt: session.touchedAt,
+            frames: session.elapsed - this._elapsed,
             ...Object.fromEntries(PARTS.map((part) => [
                 timeField(part), this._parts && Number(this._parts[part].toFixed(TIME_DIGITS)),
             ])),
