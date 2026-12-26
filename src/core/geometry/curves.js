@@ -104,7 +104,11 @@ export function ropeCenter(p, next) {
  * @param {number} at — puede pasarse, para cualquier lado
  * @param {number} count — largo de la vuelta
  */
-export const wrap = (at, count) => ((at % count) + count) % count;
+export function wrap(at, count) {
+    // Casi siempre ya está ahí. Da justo lo mismo que el resto, sin dividir: se llama miles de veces por cuadro
+    const next = at + count;
+    return at >= 0 && next < 2 * count ? next - count : ((at % count) + count) % count;
+}
 
 /**
  * El mismo avance sobre una curva cerrada, por el camino corto.

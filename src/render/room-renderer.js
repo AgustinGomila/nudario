@@ -87,7 +87,7 @@ export class RoomRenderer {
         gl.uniform1f(this._stroke.uniforms.uRadius, radius);
         gl.bindVertexArray(this._strokeArray);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._strokeBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, Float32Array.from(strokes), gl.STREAM_DRAW);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(strokes), gl.STREAM_DRAW);
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, QUAD_CORNERS, strokes.length / STROKE_FLOATS);
     }
 

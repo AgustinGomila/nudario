@@ -6,7 +6,6 @@
  */
 
 import {wrap} from '../geometry/curves.js';
-import {dot} from '../geometry/vectors.js';
 import {findCrossings, viewBasis} from './crossings.js';
 
 /** Tope del corte sobre la curva, en múltiplos de `gap`: con hebras casi paralelas no tendría fin. */
@@ -128,18 +127,26 @@ function cutLength(clears, sign, limit) {
 function clearanceTest(knot, {over, under, underComponent}, {right, up}, gap) {
     const {positions: p, next} = knot;
     const {start, count} = knot.components[underComponent];
-    const plane = (vertex, fraction) => {
+    const [rx, ry, rz] = right, [ux, uy, uz] = up;
+    // Sin armar arrays: son miles por cuadro
+    let x = 0, y = 0;
+    const place = (vertex, fraction) => {
         const a = 3 * vertex, b = 3 * next[vertex];
-        const at = [0, 1, 2].map((c) => p[a + c] + fraction * (p[b + c] - p[a + c]));
-        return [dot(at, right), dot(at, up)];
+        const px = p[a] + fraction * (p[b] - p[a]), py = p[a + 1] + fraction * (p[b + 1] - p[a + 1]);
+        const pz = p[a + 2] + fraction * (p[b + 2] - p[a + 2]);
+        x = px * rx + py * ry + pz * rz;
+        y = px * ux + py * uy + pz * uz;
     };
     const edge = Math.floor(over);
-    const [ax, ay] = plane(edge, 0), [bx, by] = plane(edge, 1);
+    place(edge, 0);
+    const ax = x, ay = y;
+    place(edge, 1);
+    const bx = x, by = y;
     const length = Math.hypot(bx - ax, by - ay) || 1;
     const nx = (ay - by) / length, ny = (bx - ax) / length;
     return (offset) => {
         const at = wrap(under - start + offset, count), vertex = Math.floor(at);
-        const [x, y] = plane(start + vertex, at - vertex);
+        place(start + vertex, at - vertex);
         return Math.abs((x - ax) * nx + (y - ay) * ny) >= gap;
     };
 }

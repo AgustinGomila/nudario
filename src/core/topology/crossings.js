@@ -24,6 +24,8 @@ const DIRECTIONS = [
 
 /** Holgura de las cajas, para que el redondeo no descarte un cruce justo en el borde. */
 const SLACK = 1e-9;
+/** En cuántas columnas se reparte el ancho del dibujo para ordenar los lados. */
+const COLUMNS = 1 << 20;
 
 /**
  * Dos vectores unitarios que con `direction` forman una base ortonormal derecha.
@@ -170,14 +172,21 @@ function touchingBoxes({vertexCount: n, next}, views) {
             top[i] = Math.max(top[i], y[i], y[j]);
         }
     }
-    const order = Uint32Array.from(left, (_, i) => i).sort((a, b) => left[a] - left[b]);
-    const found = [];
+    const order = leftToRight(left), found = [];
+    // Las cajas en ese orden, seguidas: se recorren muchas veces. Float64Array.from() con una función es lento
+    const starts = new Float64Array(n), lows = new Float64Array(n), highs = new Float64Array(n);
+    for (let k = 0; k < n; k++) {
+        const i = order[k];
+        starts[k] = left[i];
+        lows[k] = bottom[i];
+        highs[k] = top[i];
+    }
     for (let a = 0; a < n; a++) {
         const i = order[a], end = right[i] + SLACK, low = bottom[i] - SLACK, high = top[i] + SLACK;
-        for (let b = a + 1; b < n && left[order[b]] <= end; b++) {
+        for (let b = a + 1; b < n && starts[b] <= end; b++) {
+            if (lows[b] > high || highs[b] < low) continue;
             const j = order[b];
-            if (bottom[j] > high || top[j] < low || j === next[i] || i === next[j]) continue;
-            found.push(i < j ? i * n + j : j * n + i);
+            if (j !== next[i] && i !== next[j]) found.push(i < j ? i * n + j : j * n + i);
         }
     }
     const pairs = new Int32Array(2 * found.length);
@@ -186,4 +195,29 @@ function touchingBoxes({vertexCount: n, next}, views) {
         pairs[2 * k + 1] = pair % n;
     });
     return pairs;
+}
+
+/**
+ * Los lados según dónde empiezan. Ordena números sueltos, con la columna y el lado en cada uno: es mucho más rápido que
+ * comparar de a dos con una función. Después corrige el orden dentro de cada columna.
+ * @param {Float64Array} left
+ * @returns {Uint32Array}
+ */
+function leftToRight(left) {
+    const n = left.length;
+    let first = Infinity, last = -Infinity;
+    for (let i = 0; i < n; i++) {
+        first = Math.min(first, left[i]);
+        last = Math.max(last, left[i]);
+    }
+    const scale = COLUMNS / (last - first + SLACK), keys = new Float64Array(n), order = new Uint32Array(n);
+    for (let i = 0; i < n; i++) keys[i] = Math.floor((left[i] - first) * scale) * n + i;
+    keys.sort();
+    for (let k = 0; k < n; k++) {
+        const i = keys[k] - Math.floor(keys[k] / n) * n;
+        let at = k;
+        for (; at > 0 && left[order[at - 1]] > left[i]; at--) order[at] = order[at - 1];
+        order[at] = i;
+    }
+    return order;
 }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {Relaxer} from '../src/core/dynamics/relaxer.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
+import {wrap} from '../src/core/geometry/curves.js';
 import {buildDiagram} from '../src/core/topology/diagram.js';
 import {diagramStrokes, STROKE_FLOATS} from '../src/render/diagram-strokes.js';
 import {OrbitCamera} from '../src/render/orbit-camera.js';
@@ -93,5 +94,13 @@ test('las paredes quedan detrás del nudo desde cualquier ángulo', () => {
             assert.ok(room.halfSize > knot.radius());
             if (fade > 0) assert.ok(camera.eye[axis] * side > 0);
         }
+    }
+});
+
+test('el atajo para volver a la curva da justo lo mismo que el resto', () => {
+    for (const count of [3, 120, 921]) {
+        const places = [0, 1 / 3, count / 2, count - 1e-15, count - count * Number.EPSILON, count, 2 * count, -1e-18,
+            -0.25, -count, 3.7 * count, ...Array.from({length: 500}, (_, k) => count * (Math.sin(k) + 0.5))];
+        for (const at of places) assert.equal(wrap(at, count), ((at % count) + count) % count, `${at} de ${count}`);
     }
 });

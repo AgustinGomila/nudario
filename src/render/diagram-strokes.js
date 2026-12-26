@@ -29,17 +29,18 @@ export function diagramStrokes(knot, arcs, axis, coloring = null) {
         const place = (at) => {
             const wrapped = wrap(at, count), vertex = Math.floor(wrapped);
             smoothPoint(knot, start + vertex, wrapped - vertex, point);
-            return [point[u], point[v]];
         };
-        let previous = place(from), at = from;
+        place(from);
+        let x = point[u], y = point[v], at = from;
         while (at < to) {
             // Se detiene en los múltiplos de 1 / SUBDIVISIONS: los puntos no se deslizan al moverse el corte
             const end = Math.min(to, (Math.floor(at * SUBDIVISIONS + ROUNDING) + 1) / SUBDIVISIONS);
-            const current = place(end);
-            strokes.push(...previous, ...current, wrap((at + end) / 2 / count, 1), color);
-            previous = current;
+            place(end);
+            strokes.push(x, y, point[u], point[v], wrap((at + end) / 2 / count, 1), color);
+            x = point[u];
+            y = point[v];
             at = end;
         }
     });
-    return Float32Array.from(strokes);
+    return new Float32Array(strokes);
 }
