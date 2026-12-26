@@ -76,6 +76,7 @@ const WORK = Object.freeze([FramePart.SIMULATION, FramePart.WALLS, FramePart.DRA
  * @property {Record<string, number>} parts — por FramePart
  * @property {number} steps — los de la sesión
  * @property {boolean} active — hay algo que simular
+ * @property {number} budget — milisegundos que se le dan a la simulación
  */
 
 export class Benchmark {
@@ -181,7 +182,7 @@ export function summarize(id, samples, waits, {stepsPerFrame, budget, refresh}) 
     const result = {
         id, frames: frames.length, fps: 1000 / mean(intervals),
         interval: {median: quantile(intervals, 0.5), p95: quantile(intervals, 0.95), max: Math.max(...intervals)},
-        parts, busy: mean(busy), busyP95: quantile(busy, 0.95), gpuQuarter, steps,
+        parts, busy: mean(busy), busyP95: quantile(busy, 0.95), gpuQuarter, steps, budget: samples.at(-1).budget,
         stepMs: steps > 0 ? parts[FramePart.SIMULATION] * frames.length / steps : 0,
         speed: wanted > 0 ? steps / wanted : null,
     };

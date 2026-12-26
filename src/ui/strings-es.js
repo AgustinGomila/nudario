@@ -301,8 +301,9 @@ export const SPANISH = Object.freeze({
             + 'dibujo (drawing) y lo demás (rest); gpu es la espera a la placa de video, medida en cuadros aparte. '
             + 'busy: la suma, sin gpu. stepMs: milisegundos por paso de la relajación. speed: pasos dados sobre los '
             + 'que tocaban, 1 es la velocidad normal. gpuQuarter: gpu con un cuarto de los píxeles. limit: qué le '
-            + 'quita fluidez. pace: por qué el nudo no va a su velocidad. refresh: cuadros por segundo de la '
-            + 'pantalla. clockMs: precisión del reloj.',
+            + 'quita fluidez. budget: milisegundos por cuadro para simular, 9 es lo normal. pace: por qué '
+            + 'el nudo no va a su velocidad. refresh: cuadros por segundo de la pantalla. '
+            + 'clockMs: precisión del reloj.',
         length: (seconds) => `Tarda unos ${seconds} segundos.`,
         /** Por escena (SCENES). */
         scenes: Object.freeze({

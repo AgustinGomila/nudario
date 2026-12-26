@@ -692,8 +692,10 @@ Todo va a la misma velocidad en cualquier monitor. Los «pasos por cuadro» y la
 
 - `Pacer` reparte cantidades enteras: a 144 Hz, 6 pasos por cuadro son 2 o 3. `approach` compone fracciones: volver al
   centro en dos medios cuadros es lo mismo que en uno.
-- Una máquina lenta da más pasos por cuadro, hasta los de `MAX_FRAMES`, y siempre dentro de `FRAME_BUDGET_MS`. Si no
-  alcanza, el nudo va más despacio.
+- Una máquina lenta da más pasos por cuadro, hasta los de `MAX_FRAMES`, y siempre dentro del tiempo que les da
+  `SimulationBudget`. Si no alcanza, el nudo va más despacio.
+- Ese tiempo es de 9 ms, para dibujar a 60 cuadros por segundo. Si igual no llega, y sobra lugar en cada cuadro, prueba
+  con más. Si los cuadros se alargan, lo deshace: que sobre no es seguro, porque el navegador trabaja en lo suyo.
 - El informe de diagnóstico anota cuánto valió cada cuadro (`frames`): sin eso no se podría repetir igual.
 
 ## Tema

@@ -253,8 +253,8 @@ export const ENGLISH = Object.freeze({
             + 'drawing (drawing) and on everything else (rest); gpu is the wait for the graphics card, measured in '
             + 'separate frames. busy: the sum, without gpu. stepMs: milliseconds per relaxation step. speed: steps '
             + 'taken over steps due, 1 is normal speed. gpuQuarter: gpu with a quarter of the pixels. limit: '
-            + 'what makes it less smooth. pace: why the knot is not at its speed. refresh: frames per second of the '
-            + 'screen. clockMs: clock precision.',
+            + 'what makes it less smooth. budget: milliseconds per frame for simulating, 9 is normal. pace: '
+            + 'why the knot is not at its speed. refresh: frames per second of the screen. clockMs: clock precision.',
         length: (seconds) => `It takes about ${seconds} seconds.`,
         scenes: Object.freeze({
             idle: 'Idle screen', simple: 'Trefoil with waves', tube: 'Torus T(7,10), tube without walls',

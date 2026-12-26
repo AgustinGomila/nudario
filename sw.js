@@ -48,6 +48,7 @@ const FILES = [
     'src/app/move-history.js',
     'src/app/navigation.js',
     'src/app/pointer-controls.js',
+    'src/app/simulation-budget.js',
     'src/core/dynamics/relaxer.js',
     'src/core/dynamics/strain.js',
     'src/core/dynamics/untangler.js',

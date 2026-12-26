@@ -49,9 +49,8 @@ import {MoveHistory} from './move-history.js';
 import {KnotSurface} from './knot-surface.js';
 import {Navigation} from './navigation.js';
 import {PointerControls} from './pointer-controls.js';
+import {FRAME_BUDGET_MS, SimulationBudget} from './simulation-budget.js';
 
-/** Tiempo por cuadro para simular: deja lugar para dibujar a 60 fps. */
-const FRAME_BUDGET_MS = 9;
 /** Ídem, para armar la malla de la superficie de Seifert. Acompañar a la cuerda lleva otro tanto. */
 const SURFACE_BUDGET_MS = 2.5;
 /** Cada cuánto se rehacen las medidas (polinomio y demás) mientras el nudo se mueve. */
@@ -190,6 +189,9 @@ export class App {
         this._lastFrame = null;
         /** Los pasos de la relajación que tocan en cada cuadro. */
         this._pacer = new Pacer();
+        this._budget = new SimulationBudget();
+        /** Los que se dieron en el último. */
+        this._stepsGiven = 0;
         this._heldUntil = -Infinity;
         this._lastMeasure = -Infinity;
         /** Milisegundos entre una y otra, mientras se mueve. */
@@ -347,10 +349,16 @@ export class App {
      */
     _onFrame(time) {
         const times = this._times;
-        times.start();
-        const elapsed = time - (this._lastFrame ?? time), seconds = Math.min(elapsed, MAX_FRAME_MS) / 1000;
+        const {parts} = times, elapsed = time - (this._lastFrame ?? time),
+            seconds = Math.min(elapsed, MAX_FRAME_MS) / 1000;
         const frames = Math.min(MAX_FRAMES, seconds * FRAMES_PER_SECOND);
         this._lastFrame = time;
+        this._budget.add({
+            interval: elapsed, busy: Object.values(parts).reduce((sum, ms) => sum + ms, 0),
+            simulation: parts[FramePart.SIMULATION], steps: this._stepsGiven,
+        });
+        this._stepsGiven = 0;
+        times.start();
         const {session, camera, view} = this;
         // Con la ventana abierta queda todo quieto, como estaba. Antes hay que haberlo dibujado una vez
         if (this.overlay.isOpen && this._drawnKnot === session.knot) {
@@ -371,7 +379,9 @@ export class App {
         if (active && !held) {
             const steps = this._pacer.due(view.stepsPerFrame * frames);
             times.mark(FramePart.REST);
-            session.advance(steps, performance.now() + FRAME_BUDGET_MS, {frames});
+            const before = session.steps;
+            session.advance(steps, performance.now() + this._budget.ms, {frames});
+            this._stepsGiven = Math.max(0, session.steps - before);
             times.mark(FramePart.SIMULATION);
         } else this._pacer.forget();
         if (view.autoRotate && !held && session.grabbedVertex === null) {
@@ -481,7 +491,7 @@ export class App {
      */
     _followBenchmark(time, active) {
         const {_benchmark: benchmark, session: {steps}} = this;
-        benchmark.add({time, parts: this._times.parts, steps, active});
+        benchmark.add({time, parts: this._times.parts, steps, active, budget: this._budget.ms});
         const {scene, progress, results} = benchmark;
         if (scene) {
             this.benchmarkDialog.showProgress(scene.id, progress);
@@ -727,11 +737,12 @@ export class App {
         this._measure(time);
     }
 
-    /** Las medidas a medio hacer, y las de antes, son de otro nudo: hacen falta otras enseguida. */
+    /** Las medidas a medio hacer, las de antes y el tiempo para simular son de otro nudo: empiezan de nuevo. */
     _forgetMeasure() {
         this._measuring = null;
         this._lastMeasure = -Infinity;
         this._measured = false;
+        this._budget.reset();
     }
 
     /** @param {number} time — milisegundos, del cuadro */

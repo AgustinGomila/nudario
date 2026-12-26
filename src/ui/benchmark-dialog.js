@@ -42,6 +42,7 @@ const TEXT = STRINGS.benchmark;
  * @property {number} busyP95
  * @property {number} gpuQuarter — la espera a la placa con un cuarto de los píxeles
  * @property {number} steps
+ * @property {number} budget — milisegundos por cuadro para simular, al final: más de lo normal si sobraba lugar
  * @property {number} stepMs — milisegundos por paso; 0: no hubo
  * @property {number|null} speed — pasos que dio, sobre los que tocaban; null: no tocaba ninguno
  * @property {string} limit — Limit: qué le quita fluidez

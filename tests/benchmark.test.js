@@ -25,7 +25,7 @@ function run(frameOf) {
         last = benchmark.progress;
         if (scene.relaxing) steps += done * STEPS * ms * FRAMES_PER_SECOND / 1000;
         benchmark.add({
-            time: time += ms, steps, active: scene.relaxing,
+            time: time += ms, steps, active: scene.relaxing, budget: 9,
             parts: {
                 simulation: 1,
                 walls: 1,
@@ -73,7 +73,7 @@ test('dice qué frena', () => {
 test('un cuadro largo se ve en el máximo y no en la mediana', () => {
     const parts = {simulation: 2, walls: 0, drawing: 1, rest: 0, gpu: 0};
     const times = [0, 16, 32, 48, 64, 164, 180, 196, 212, 228, 244];
-    const samples = times.map((time, k) => ({time, parts, steps: 4 * k, active: true}));
+    const samples = times.map((time, k) => ({time, parts, steps: 4 * k, active: true, budget: 9}));
     const {interval, frames, steps, stepMs} = summarize('x', samples, [[99, 99, 99, 3, 9, 4], [9, 9, 9, 1]], {
         ...IDEAL, refresh: 16,
     });
