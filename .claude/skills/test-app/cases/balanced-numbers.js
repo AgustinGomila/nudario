@@ -46,18 +46,39 @@ export default async (p) => {
     p.frames(5);
     p.expect(!states().includes(null), 'al volver, sí');
 
-    // Con un cruce cambiado, el ocho pasa a ser otro nudo: mientras cambia no hay números, y después son los del nuevo
+    // Con un cruce cambiado, el ocho pasa a ser otro nudo: los números quedan, y el autómata busca otro equilibrio
     p.load('figureEight');
     p.frames(60);
     p.change('change-crossings', true);
     p.frames(2);
     [...document.querySelectorAll('.crossing-button')].find((e) => e.checkVisibility()).click();
     p.frames(2);
-    p.expect(session.changing && states().every((s) => s === null), 'mientras cambia no hay');
-    for (let k = 0; k < 40 && session.changing; k++) p.frames(10);
-    p.frames(5);
-    output.changed = {modulus: session.modulus, states: states()};
-    p.expect(!session.changing && states().every((s) => (s !== null) === (session.modulus > 1)), 'los del nudo nuevo');
+    p.expect(session.changing && !states().includes(null) && shown().length > 0, 'mientras cambia, quedan');
+    for (let k = 0; k < 200 && session.changing; k++) p.frames(1);
+    p.frames(1);
+    const {steps} = session;
+    p.expect(!session.changing && room.isSearching, 'los números no dan');
+    p.expect(labels().some((text) => /N = 5 · no da en \d+/.test(text)), labels().join());
+    p.frames(3);
+    p.expect(p.$('phase').textContent === 'Buscando otro equilibrio' && session.steps === steps, 'el nudo espera');
+    for (let k = 0; k < 50 && room.isSearching; k++) p.frames(10);
+    p.frames(20);
+    p.expect(!room.isSearching && session.steps > steps, 'encuentra otro, y el nudo sigue');
+    p.expect(session.modulus === 1 && room.walls.every(({numbers}) => new Set(numbers.values).size === 1),
+        'desatado, todos iguales');
+
+    // Unir hebras cambia los vértices, y tirar de la cuerda no espera
+    p.load('cinquefoil');
+    p.frames(60);
+    session.joinCrossing([0, 0, 1], room.walls[2].diagram.crossings[0], 'left');
+    for (let k = 0; k < 200 && !session.changing; k++) p.frames(1);
+    for (let k = 0; k < 200 && session.changing; k++) p.frames(1);
+    p.frames(1);
+    p.expect(!states().includes(null), 'unido, sigue con números');
+    session.grab(0, [...session.knot.positions.slice(0, 3)].map((v) => v + 1));
+    p.frames(3);
+    p.expect(!room.isSearching && !states().includes(null), 'al tirar, termina de buscar');
+    session.release();
     p.change('change-crossings', false);
 
     p.change('walls', false);

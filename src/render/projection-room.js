@@ -53,10 +53,12 @@ export class ProjectionRoom {
         /**
          * `coloring`: color de cada arco, 0..2; null si no se pidió o no hay ninguno con más de un color.
          * `signs`: los cruces a marcar y su suma; null si no se pidieron.
-         * `numbers`: el número de cada arco, en equilibrio módulo N; null si no se pidieron o no los hay.
+         * `numbers`: el número de cada arco, módulo N; null si no se pidieron o no los hay. `broken`: cuántos cruces
+         *   no cumplen, mientras busca otro equilibrio. `gaveUp`: no lo encontró solo.
          * `moves`: movimientos de Reidemeister desde el cuadro anterior; vacío si no se pidieron.
          * @type {{axis: number, side: 1|-1, fade: number, diagram: ReturnType<typeof buildDiagram>,
-         *   coloring: number[]|null, numbers: {values: number[], modulus: number}|null,
+         *   coloring: number[]|null,
+         *   numbers: {values: number[], modulus: number, broken: number, gaveUp: boolean}|null,
          *   signs: ReturnType<typeof signedCrossings>|null,
          *   moves: import('../core/topology/reidemeister.js').Move[]}[]}
          */
@@ -125,13 +127,15 @@ export class ProjectionRoom {
      * Rehace las paredes para esta vista.
      * @param {import('../core/knots/knot.js').Knot} knot
      * @param {import('./camera.js').Camera} camera
-     * @param {{colorArcs?: boolean, signs?: boolean, moves?: boolean, modulus?: number|null}} [show] — coloreo con
-     *   tres colores; signos de los cruces; movimientos de Reidemeister; N de los números en equilibrio, o null
+     * @param {{colorArcs?: boolean, signs?: boolean, moves?: boolean, modulus?: number|null,
+     *   passing?: boolean}} [show] — coloreo con tres colores; signos de los cruces; movimientos de Reidemeister; N de
+     *   los números en equilibrio, o null; una hebra atraviesa a otra, y los números quedan como estaban
      */
-    update(knot, camera, {colorArcs = false, signs = false, moves = false, modulus = null} = {}) {
+    update(knot, camera, {colorArcs = false, signs = false, moves = false, modulus = null, passing = false} = {}) {
         const {back} = camera.basis, cut = 2 * this.lineRadius + GAP * this.halfSize;
         if (!moves) this.forgetMoves();
-        if (modulus === null) this.forgetNumbers();
+        const isNumbered = modulus !== null || passing;
+        if (!isNumbered) this.forgetNumbers();
         this.walls = AXES.map((_, axis) => {
             const side = back[axis] < 0 ? -1 : 1;
             // Medio trazo de cada hebra, más la luz
@@ -139,7 +143,8 @@ export class ProjectionRoom {
             return {
                 axis, side, diagram, fade: smoothstep(...FADE_RANGE, Math.abs(back[axis])),
                 coloring: colorArcs ? this._painters[axis].paint(knot, diagram) : null,
-                numbers: modulus === null ? null : this._numbersOf(knot, axis, side, diagram.crossings, modulus),
+                numbers: isNumbered
+                    ? this._numbersOf(knot, axis, side, diagram.crossings, passing ? null : modulus) : null,
                 signs: signs ? signedCrossings(diagram.crossings, knot.components.length) : null,
                 moves: moves ? this._trackers[axis].update(knot) : [],
             };
@@ -152,13 +157,15 @@ export class ProjectionRoom {
      * @param {number} axis
      * @param {1|-1} side — desde dónde se la mira
      * @param {import('../core/topology/crossings.js').Crossing[]} crossings — desde ese lado
-     * @param {number} modulus
+     * @param {number|null} modulus — null mientras una hebra atraviesa a otra
      */
     _numbersOf(knot, axis, side, crossings, modulus) {
-        const {front, back} = this._followers[axis].follow(knot, modulus,
-            side > 0 ? crossings : crossings.map(fromBehind));
-        const values = side > 0 ? front : back;
-        return values && {values, modulus};
+        const follower = this._followers[axis], fromFront = side > 0 ? crossings : crossings.map(fromBehind);
+        const sides = modulus === null ? follower.pass(knot, fromFront) : follower.follow(knot, modulus, fromFront);
+        const face = side > 0 ? 'front' : 'back', values = sides[face], search = follower.search?.[face];
+        return values && {
+            values, modulus: follower.modulus, broken: search?.broken ?? 0, gaveUp: search?.gaveUp ?? false,
+        };
     }
 
     /**
@@ -170,6 +177,26 @@ export class ProjectionRoom {
     followNumbers(knot, modulus) {
         this._followers.forEach((follower, axis) => follower.follow(knot, modulus,
             findCrossings(knot, axisVector(axis), this._nearby[axis].of(knot))));
+    }
+
+    /** Las paredes tienen números, o los tenían al empezar a cambiar un cruce. */
+    get hasNumbers() {
+        return this._followers.some(({isFollowing}) => isFollowing);
+    }
+
+    /** Después de cambiar un cruce, en alguna de las paredes que se ven los números todavía no dan. */
+    get isSearching() {
+        return this.walls.some(({numbers}) => numbers?.broken > 0);
+    }
+
+    /**
+     * Sigue buscando otro equilibrio en las paredes que se ven. Se ve en el próximo update().
+     * @param {number} seconds — cuánto tiempo pasó; con Infinity, termina
+     */
+    searchNumbers(seconds) {
+        for (const {axis, side} of this.walls) {
+            this._followers[axis].search?.[side > 0 ? 'front' : 'back'].advance(seconds);
+        }
     }
 
     /** Los próximos números son nuevos. */

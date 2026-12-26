@@ -11,6 +11,7 @@ import {wrap} from '../geometry/curves.js';
 import {gcd} from '../knots/generators.js';
 import {findCrossings} from './crossings.js';
 import {arcRelations} from './diagram.js';
+import {EquilibriumSearch} from './equilibrium-search.js';
 
 /** El N más grande que se usa: con más cifras, los números taparían los diagramas. */
 const MAX_MODULUS = 99;
@@ -114,36 +115,164 @@ function smallest(rows, from) {
     return best;
 }
 
-/** Sigue los números de un nudo visto desde una dirección, y también desde atrás. */
+/**
+ * Sigue los números de un nudo visto desde una dirección, y también desde atrás. Si una hebra atraviesa a otra, el nudo
+ * cambia y la regla deja de dar: entonces busca otro equilibrio desde los números que había.
+ */
 export class EquilibriumFollower {
-    /** @param {number[]} direction — hacia el observador */
-    constructor(direction) {
+    /**
+     * @param {number[]} direction — hacia el observador
+     * @param {() => number} [random] — de 0 a 1, como Math.random
+     */
+    constructor(direction, random = Math.random) {
         this._direction = direction;
+        this._random = random;
         this.forget();
     }
 
     /** El próximo diagrama empieza con números nuevos. */
     forget() {
         this._knot = null;
-        this._modulus = 0;
+        /** El N que se pidió, y el que se usa: ver follow(). */
+        this._asked = this._modulus = 0;
         this._positions = null;
         /** El número de cada vértice, visto de frente y de atrás; null si no hay equilibrio. */
         this._front = this._back = null;
+        /** Lo último fue pass(). */
+        this._isPassing = false;
+        /**
+         * Las búsquedas, o null: los números siguen al nudo.
+         * @type {{front: EquilibriumSearch, back: EquilibriumSearch}|null}
+         */
+        this._search = null;
+    }
+
+    /** Hay números que seguir. */
+    get isFollowing() {
+        return this._front !== null || this._back !== null;
+    }
+
+    /** El N que se usa. */
+    get modulus() {
+        return this._modulus;
+    }
+
+    /** Buscando otro equilibrio, o ya encontrado con el nudo quieto; null si no. */
+    get search() {
+        return this._search;
+    }
+
+    /**
+     * Mientras una hebra atraviesa a otra: cada vértice conserva su número, aunque los cruces no cumplan.
+     * @param {import('../knots/knot.js').Knot} knot — el mismo de la vez anterior, o el que sigue desde ese lugar
+     * @param {import('./crossings.js').Crossing[]} crossings — los que se ven de frente
+     * @returns {{front: number[]|null, back: number[]|null}} por arco, en el orden de `buildDiagram`
+     */
+    pass(knot, crossings) {
+        if (!this.isFollowing) return {front: null, back: null};
+        this._settle();
+        this._inherit(knot);
+        this._isPassing = true;
+        return {
+            front: this._votedValues(crossings, this._front),
+            back: this._votedValues(crossings.map(fromBehind), this._back),
+        };
+    }
+
+    /**
+     * Pasa los números a un nudo que está en el mismo lugar que el de antes.
+     * @param {import('../knots/knot.js').Knot} knot
+     */
+    _inherit(knot) {
+        if (knot !== this._knot) {
+            const nearest = nearestVertices(this._positions, knot.positions);
+            this._front = nearest.map((vertex) => this._front[vertex]);
+            this._back = nearest.map((vertex) => this._back[vertex]);
+            this._knot = knot;
+        }
+        this._positions = knot.positions.slice();
+    }
+
+    /**
+     * El número más repetido de cada arco. Un arco sin vértices lleva el que tenía el lado en que está.
+     * @param {import('./crossings.js').Crossing[]} crossings
+     * @param {Int32Array} vertices — el número de cada uno
+     */
+    _votedValues(crossings, vertices) {
+        const {arcCount, relations} = arcRelations(this._knot, crossings);
+        const found = votes(arcOfVertices(this._knot, crossings), vertices, arcCount).map(({value}) => value);
+        // Un arco tan corto empieza y termina en un cruce: se parece al que entra
+        for (let k = 0; k < arcCount && found.includes(UNKNOWN); k++) {
+            for (const {
+                incoming,
+                outgoing
+            } of relations) if (found[outgoing] === UNKNOWN) found[outgoing] = found[incoming];
+        }
+        return found.map((value) => Math.max(0, value));
+    }
+
+    /**
+     * Empieza a buscar otro equilibrio, desde los números que quedaron.
+     * @param {import('./crossings.js').Crossing[]} crossings — de frente
+     */
+    _startSearch(crossings) {
+        const searchOf = (seen, vertices) => {
+            const {_modulus: modulus, _random: random} = this, diagram = arcRelations(this._knot, seen);
+            const values = this._votedValues(seen, vertices).map((value) => value % modulus);
+            const fallback = balancedValues(diagram, modulus) ?? values.map(() => 0);
+            return new EquilibriumSearch(diagram, {modulus, values, fallback, random});
+        };
+        this._search = {
+            front: searchOf(crossings, this._front), back: searchOf(crossings.map(fromBehind), this._back),
+        };
+    }
+
+    /** Termina las búsquedas, y se queda con lo que encontraron. */
+    _settle() {
+        if (!this._search) return;
+        const {front, back} = this._search, crossings = findCrossings({
+            ...this._knot, positions: this._positions,
+        }, this._direction);
+        front.settle();
+        back.settle();
+        const spread = (seen, values) => Int32Array.from(arcOfVertices(this._knot, seen), (arc) => values[arc]);
+        this._front = spread(crossings, front.values);
+        this._back = spread(crossings.map(fromBehind), back.values);
+        this._search = null;
     }
 
     /**
      * @param {import('../knots/knot.js').Knot} knot — el mismo de la vez anterior, movido, o uno nuevo
-     * @param {number} modulus
+     * @param {number} modulus — con 1 no hay más que un número, y no se los sigue. Pero si recién dejó de haberlos,
+     *   porque una hebra atravesó a otra, sigue con el N de antes: se ve cómo quedan todos iguales
      * @param {import('./crossings.js').Crossing[]} [crossings] — los que se ven de frente; si faltan, se los busca
      * @returns {{front: number[]|null, back: number[]|null}} por arco, en el orden de `buildDiagram`
      */
     follow(knot, modulus, crossings = findCrossings(knot, this._direction)) {
-        if (knot !== this._knot || modulus !== this._modulus) {
+        if (this._isPassing) {
+            this._isPassing = false;
+            this._inherit(knot);
+            this._asked = modulus;
+            // Si ya eran todos iguales, seguirían así: con otro nudo, conviene empezar de nuevo
+            const isPlain = [this._front, this._back].every((side) => side.every((value) => value === side[0]));
+            if (modulus > 1) this._modulus = isPlain ? 0 : modulus;
+            if (this._modulus) this._startSearch(crossings);
+        }
+        if (knot !== this._knot || modulus !== this._asked || this._modulus === 0) {
+            this.forget();
             this._knot = knot;
-            this._modulus = modulus;
-            this._front = this._back = new Int32Array(knot.vertexCount).fill(UNKNOWN);
+            this._asked = this._modulus = modulus;
+            if (modulus > 1) this._front = this._back = new Int32Array(knot.vertexCount).fill(UNKNOWN);
             this._positions = knot.positions.slice();
             return this._keep(this._carry(crossings));
+        }
+        if (this._search) {
+            const {front, back} = this._search;
+            if (knot.positions.every((v, i) => v === this._positions[i])) return {
+                front: front.values,
+                back: back.values
+            };
+            this._settle();
         }
         const from = this._positions, to = knot.positions.slice();
         const pieces = Math.max(1, Math.min(MAX_PIECES, Math.ceil(farthest(from, to) / MAX_ADVANCE)));
@@ -204,6 +333,24 @@ export class EquilibriumFollower {
                 || candidates.some(({value, size}, arc) => size >= SURE_VERTICES && value !== carried[arc])),
         };
     }
+}
+
+/**
+ * El vértice más cercano a cada uno de otro nudo.
+ * @param {Float64Array} from — xyz de cada uno
+ * @param {Float64Array} to — xyz de los del otro
+ * @returns {Int32Array} uno de `from` por cada uno de `to`
+ */
+function nearestVertices(from, to) {
+    return Int32Array.from({length: to.length / 3}, (_, i) => {
+        let best = 0, least = Infinity;
+        for (let j = 0; j < from.length / 3; j++) {
+            const distance = Math.hypot(from[3 * j] - to[3 * i], from[3 * j + 1] - to[3 * i + 1],
+                from[3 * j + 2] - to[3 * i + 2]);
+            if (distance < least) [best, least] = [j, distance];
+        }
+        return best;
+    });
 }
 
 /**

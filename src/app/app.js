@@ -70,6 +70,10 @@ const HOLD_MS = 1000;
 const HIGHLIGHT_RADIUS = 2.2;
 /** Con los números en equilibrio, pasos entre una vez y la siguiente que se los mira: con más se podrían perder. */
 const NUMBERED_STEPS = 6;
+/** Al buscar otro equilibrio, segundos entre una vez y la siguiente que cambian los números: más seguido, titilan. */
+const SEARCH_INTERVAL = 0.1;
+/** Pregunta al navegador si se pidió menos movimiento. */
+const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 /** Desde qué opacidad de una pared se pueden tocar sus cruces: de canto quedarían amontonados. */
 const CLEAR_FADE = 0.6;
 /** Cuánto se acercan al fondo las cuerdas que no se señalan. */
@@ -204,6 +208,9 @@ export class App {
         /** Los que se dieron en el último. */
         this._stepsGiven = 0;
         this._heldUntil = -Infinity;
+        /** Segundos desde que los números cambiaron por última vez, mientras buscan otro equilibrio. */
+        this._searchTime = 0;
+        this._lessMotion = document.defaultView.matchMedia(LESS_MOTION);
         this._lastMeasure = -Infinity;
         /** Milisegundos entre una y otra, mientras se mueve. */
         this._measureEvery = MEASURE_INTERVAL_MS;
@@ -234,6 +241,7 @@ export class App {
         this.view.riding = false;
         this.ride.component = 0;
         this.session.load(id);
+        this.room.forgetNumbers();
         this.pointer.reset();
         this.keyboard.forget();
         this._heldUntil = -Infinity;
@@ -379,8 +387,9 @@ export class App {
         }
 
         // Con la cuerda en la mano no se frena: tiene que seguir al puntero
-        const held = !session.changing && view.walls && view.moves && view.holdMoves && session.grabbedVertex === null
-            && time < this._heldUntil;
+        const isFree = !session.changing && view.walls && session.grabbedVertex === null;
+        const searching = isFree && this._searchNumbers(seconds);
+        const held = searching || (isFree && view.moves && view.holdMoves && time < this._heldUntil);
         session.adjustRope({
             diameter: 2 * this._reach, repulsionStrength: view.repulsionStrength,
             inertia: view.inertia, gravity: view.gravityStrength, waveAmplitude: view.waving ? view.waveAmplitude : 0,
@@ -437,7 +446,7 @@ export class App {
         this._showRopes();
         this._showMoves(time, isDrawn);
 
-        this._report(time, active, held);
+        this._report(time, active, searching ? Phase.SEARCHING : held && (active || session.four) ? Phase.HELD : null);
         times.mark(FramePart.REST);
         if (this._benchmark) this._followBenchmark(time, active);
         requestAnimationFrame(this._frame);
@@ -450,7 +459,7 @@ export class App {
     _simulate(frames) {
         const {session, remote, view: {stepsPerFrame, moves, holdMoves}, _pacer: pacer} = this;
         // Si hay que frenarlo en cada movimiento de Reidemeister, o seguir los números, no puede ir por su cuenta
-        const mayLeave = session.canLeave && !(moves && holdMoves) && this._modulus === null
+        const mayLeave = session.canLeave && !(moves && holdMoves) && !this._isNumbered
             && (this._shownScene?.threaded ?? true);
         if (!mayLeave) remote.stop();
         else if (remote.advance(session, stepsPerFrame, frames)) {
@@ -458,7 +467,7 @@ export class App {
             return;
         }
         const steps = pacer.due(stepsPerFrame * frames), deadline = performance.now() + this._budget.ms;
-        const parts = this._modulus === null ? 1 : Math.max(1, Math.ceil(steps / NUMBERED_STEPS));
+        const parts = !this._isNumbered ? 1 : Math.max(1, Math.ceil(steps / NUMBERED_STEPS));
         for (let left = parts; left > 0; left--) {
             // Repartidos parejo, sin pasarse del total
             session.advance(Math.floor(steps * (parts - left + 1) / parts) - Math.floor(steps * (parts - left) / parts),
@@ -468,10 +477,37 @@ export class App {
         }
     }
 
-    /** El N de los números que se ven en las paredes; null si no se ven, o no hay. */
+    /** El N de los números de las paredes; null si no se los pidió, o no se pueden mostrar. */
     get _modulus() {
         const {session, view} = this, modulus = view.walls && view.balancedNumbers ? session.modulus : null;
-        return modulus !== null && modulus > 1 && Number.isFinite(modulus) ? modulus : null;
+        return modulus === null || !Number.isFinite(modulus) ? null : modulus;
+    }
+
+    /** Hay números que tienen que seguir al nudo. Con N = 1, solo si quedaron de antes de cambiar un cruce. */
+    get _isNumbered() {
+        const modulus = this._modulus;
+        return modulus !== null && (modulus > 1 || this.room.hasNumbers);
+    }
+
+    /**
+     * Después de cambiar un cruce, sigue buscando otro equilibrio para los números.
+     * @param {number} seconds — desde el cuadro anterior
+     * @returns {boolean} si todavía busca: el nudo lo espera
+     */
+    _searchNumbers(seconds) {
+        const {room} = this;
+        if (this._modulus === null || !room.isSearching) {
+            this._searchTime = 0;
+            return false;
+        }
+        this._searchTime += seconds;
+        if (this._lessMotion.matches) this._searchTime = Infinity;
+        if (this._searchTime < SEARCH_INTERVAL) return true;
+        room.searchNumbers(this._searchTime);
+        this._searchTime = 0;
+        // Las paredes cambian aunque el nudo esté quieto
+        this._scene.forget();
+        return true;
     }
 
     // ─── Prueba de rendimiento ────────────────────────────────────────────
@@ -594,6 +630,7 @@ export class App {
         // Una hebra que atraviesa a otra no es un movimiento de Reidemeister
         if (view.walls) room.update(session.knot, camera, {
             ...view, moves: view.moves && !session.changing, modulus: this._modulus,
+            passing: view.balancedNumbers && session.changing,
             // Los números también son colores
             colorArcs: view.colorArcs && !view.balancedNumbers,
         });
@@ -724,7 +761,10 @@ export class App {
             ...this.camera.project(this.room.labelPoint(wall)),
             axis: AXES[wall.axis], crossings: wall.diagram.crossings.length, opacity: wall.fade,
             uncolored: this.view.colorArcs && !this.view.balancedNumbers && !wall.coloring,
-            modulus: this.view.balancedNumbers ? this.session.modulus : null,
+            // Mientras busca, el que usa: puede ser todavía el de antes de cambiar el cruce
+            modulus: !this.view.balancedNumbers ? null
+                : wall.numbers?.broken ? wall.numbers.modulus : this.session.modulus,
+            broken: wall.numbers?.broken ?? 0, gaveUp: wall.numbers?.gaveUp ?? false,
             signSum: wall.signs?.sum ?? null, linked: this.session.knot.components.length > 1,
         })));
     }
@@ -790,11 +830,10 @@ export class App {
      * Medidas cada tanto mientras algo se mueve, y una última al detenerse.
      * @param {number} time — milisegundos, del cuadro
      * @param {boolean} active — en este cuadro se simuló
-     * @param {boolean} held — frenado en un movimiento de Reidemeister
+     * @param {string|null} heldPhase — Phase, si está frenado; si no, null
      */
-    _report(time, active, held) {
-        this.panel.showPhase(held && (active || this.session.four) ? Phase.HELD : this.session.phase,
-            this.session.steps);
+    _report(time, active, heldPhase) {
+        this.panel.showPhase(heldPhase ?? this.session.phase, this.session.steps);
         this.samples.update(time);
         this._times.mark(FramePart.REST);
         this.diagnostics.update(time, this._times.parts);

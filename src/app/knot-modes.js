@@ -29,14 +29,16 @@ const UNTANGLE_SLOWNESS = 3;
 const CHANGE_FRAMES = 45;
 
 /**
- * HELD: frenado en un movimiento de Reidemeister, lo decide la app. FOUR: girando en cuatro dimensiones.
+ * HELD: frenado en un movimiento de Reidemeister, lo decide la app. SEARCHING: ídem, mientras los números de las
+ * paredes buscan otro equilibrio. FOUR: girando en cuatro dimensiones.
  * UNTANGLING y UNTANGLED: desatándose en ellas, y ya desatado. CHANGING: una hebra está atravesando a otra, o
  * acercándose para unirse con ella.
  * LOOSENING: relajándose con otras fuerzas, para que se separen cuerdas sueltas (lo decide KnotSession).
  * @enum {string}
  */
 export const Phase = Object.freeze({
-    RELAXING: 'relaxing', SETTLED: 'settled', PAUSED: 'paused', HELD: 'held', FOUR: 'four',
+    RELAXING: 'relaxing', SETTLED: 'settled', PAUSED: 'paused', HELD: 'held', SEARCHING: 'searching',
+    FOUR: 'four',
     UNTANGLING: 'untangling', UNTANGLED: 'untangled', CHANGING: 'changing', LOOSENING: 'loosening',
 });
 

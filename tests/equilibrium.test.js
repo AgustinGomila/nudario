@@ -7,7 +7,9 @@ import {findEntry} from '../src/core/knots/entries.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {alexanderPolynomial, knotDeterminant} from '../src/core/topology/alexander.js';
 import {findCrossings} from '../src/core/topology/crossings.js';
+import {Turn} from '../src/core/topology/crossing-join.js';
 import {arcRelations} from '../src/core/topology/diagram.js';
+import {EquilibriumSearch} from '../src/core/topology/equilibrium-search.js';
 import {balancedValues, EquilibriumFollower, fromBehind, naturalModulus} from '../src/core/topology/equilibrium.js';
 import {KnotAutomaton, RepairOrder} from '../src/core/topology/knot-automaton.js';
 
@@ -110,4 +112,80 @@ test('con otro nudo u otro N empieza de nuevo, y sin equilibrio no hay números'
     assert.deepEqual(follower.follow(circle, 3), {front: null, back: null});
     assert.deepEqual(follower.follow(trefoil, 5), {front: null, back: null});
     assert.ok(follower.follow(trefoil, 3).back);
+});
+
+/** Números al azar, pero siempre los mismos. */
+function seeded(seed) {
+    let state = seed;
+    return () => (state = state * 48271 % 2147483647) / 2147483647;
+}
+
+/** Cambia o une un cruce siguiendo los números, y devuelve cómo quedaron justo después. */
+function changed(id, direction, change) {
+    const session = new KnotSession(), follower = new EquilibriumFollower(direction, seeded(7));
+    session.load(id);
+    const modulus = session.modulus;
+    const see = () => {
+        const crossings = findCrossings(session.knot, direction);
+        return session.changing ? follower.pass(session.knot, crossings)
+            : follower.follow(session.knot, session.modulus, crossings);
+    };
+    see();
+    assert.ok(change(session, findCrossings(session.knot, direction)[0]), id);
+    while (session.changing) {
+        const {front, back} = see();
+        assert.ok([...front, ...back].every((value) => value >= 0 && value < modulus), `${id}: siempre hay números`);
+        session.advance(1, Infinity);
+    }
+    return {session, follower, see, modulus, first: see()};
+}
+
+test('al cambiar o unir un cruce, busca otro equilibrio desde los números que había', () => {
+    const ways = [
+        (session, crossing) => session.changeCrossing(AXES[2], crossing),
+        ...Object.values(Turn).map((turn) => (session, crossing) => session.joinCrossing(AXES[2], crossing, turn)),
+    ];
+    for (const id of ['trefoil', 'figureEight', 'cinquefoil', 'sixThree', 'hopf', 'whitehead']) {
+        for (const [k, change] of ways.entries()) {
+            const {session, follower, see, modulus} = changed(id, AXES[2], change), name = `${id}, ${k}`;
+            assert.equal(follower.modulus, session.modulus === 1 ? modulus : session.modulus, name);
+            for (const face of [follower.search.front, follower.search.back]) {
+                face.advance(Infinity);
+                assert.ok(face.finished && face.broken === 0, name);
+            }
+            const {front, back} = see(), crossings = findCrossings(session.knot, AXES[2]);
+            for (const [values, seen] of [[front, crossings], [back, crossings.map(fromBehind)]]) {
+                const automaton = new KnotAutomaton(arcRelations(session.knot, seen),
+                    {modulus: follower.modulus, order: RepairOrder.FIXED});
+                automaton.restart(values);
+                assert.ok(automaton.balanced, name);
+                if (session.modulus === 1) assert.ok(automaton.singleValue, `${name}: desatado`);
+            }
+            // Al moverse deja de buscar, y los números siguen al nudo
+            session.advance(6, Infinity);
+            see();
+            assert.equal(follower.search, null, name);
+        }
+    }
+});
+
+test('la búsqueda empieza de a un paso, y si no llega usa el equilibrio calculado', () => {
+    // El trébol visto de frente: con N = 5 solo tiene equilibrios de un solo número
+    const knot = buildKnot(catalogEntry('trefoil')), diagram = arcRelations(knot, findCrossings(knot, AXES[2]));
+    // Los dos cruces piden 4 y 2 para el mismo arco
+    const never = {
+        arcCount: 3,
+        relations: [{sign: 1, over: 0, incoming: 1, outgoing: 2}, {sign: 1, over: 1, incoming: 0, outgoing: 2}],
+    };
+    const options = {modulus: 5, fallback: [0, 0, 0], random: seeded(3)};
+    const search = new EquilibriumSearch(diagram, {...options, values: [0, 1, 1]}), start = search.values;
+    search.advance(0.1);
+    assert.deepEqual(search.values, start);
+    search.advance(0.05);
+    assert.equal(search.values.filter((value, arc) => value !== start[arc]).length, 1);
+    const lost = new EquilibriumSearch(never, {...options, values: [0, 1, 0], fallback: [3, 3, 3]});
+    lost.advance(1);
+    assert.ok(!lost.finished && lost.broken > 0);
+    lost.settle();
+    assert.deepEqual([lost.finished, lost.gaveUp, lost.broken, lost.values], [true, true, 0, [3, 3, 3]]);
 });

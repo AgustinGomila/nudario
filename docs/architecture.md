@@ -121,7 +121,14 @@ a una diagonal módulo *N*, que no tiene por qué ser primo.
   menos de media vuelta, ninguna hebra atraviesa a otra.
 - Se siguen a la vez las dos caras de cada pared, que tienen los mismos cruces con arriba y abajo cambiados. Así vuelven
   los mismos números cuando la pared cambia de lado.
-- En 4D y mientras se cambia un cruce no hay números: el nudo puede ser otro. Después empiezan de nuevo.
+- Mientras una hebra atraviesa a otra (`pass`), cada vértice conserva su número. El nudo que queda es otro objeto, con
+  otros vértices si se unieron hebras: cada uno hereda el del más cercano. Desde ahí `EquilibriumSearch` corre el
+  autómata, con el *N* nuevo. Si el determinante nuevo es 1, sigue con el *N* de antes, y termina con todos iguales.
+- El nudo espera mientras busca, unos segundos: un estado sin equilibrio no se puede llevar a otro diagrama. Si alguien
+  tira de la cuerda, la búsqueda termina de golpe.
+- Los pasos van de unos pocos a miles, según el nudo, y una de cada siete de 3552 búsquedas no llegó en 3000. Por eso
+  acelera, y a los 2000 usa `balancedValues`.
+- En 4D no hay números. Después empiezan de nuevo.
 - La prueba es que las vueltas cierren: después de girar el nudo una vuelta entera, los números son los del comienzo.
 
 ## Signos y número de enlace

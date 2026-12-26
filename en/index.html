@@ -86,9 +86,11 @@
     <link href="../src/core/topology/crossing-join.js" rel="modulepreload">
     <link href="../src/core/topology/crossings.js" rel="modulepreload">
     <link href="../src/core/topology/diagram.js" rel="modulepreload">
+    <link href="../src/core/topology/equilibrium-search.js" rel="modulepreload">
     <link href="../src/core/topology/equilibrium.js" rel="modulepreload">
     <link href="../src/core/topology/grid-drawing.js" rel="modulepreload">
     <link href="../src/core/topology/jones.js" rel="modulepreload">
+    <link href="../src/core/topology/knot-automaton.js" rel="modulepreload">
     <link href="../src/core/topology/reidemeister.js" rel="modulepreload">
     <link href="../src/core/topology/seifert-grid.js" rel="modulepreload">
     <link href="../src/core/topology/seifert-mesh.js" rel="modulepreload">
@@ -642,7 +644,10 @@
                         <summary>Learn more</summary>
                         <p>At each crossing, the two arcs underneath add up to twice the one on top, modulo N: on
                             reaching N it goes back to 0. N is the determinant or, if it is very large, a divisor. They
-                            are not shown with the rope in 4D.
+                            are not shown with the rope in 4D.</p>
+                        <p>If a crossing is changed, the knot waits while the numbers are corrected one crossing at a
+                            time, at random, until they add up again. If it takes too long, a calculated balance is
+                            used.
                             <a href="theory.html#automata">In the theory</a></p>
                     </details>
                 </div>

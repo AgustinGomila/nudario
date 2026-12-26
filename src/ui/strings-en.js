@@ -43,6 +43,7 @@ export const ENGLISH = Object.freeze({
     }),
     phases: Object.freeze({
         relaxing: 'Relaxing', settled: 'Settled', paused: 'Paused', held: 'Held at a move',
+        searching: 'Looking for a new balance',
         four: 'Rotating in 4D, not relaxing', untangling: 'Untying in 4D', untangled: 'Untied in 4D',
         changing: 'Changing a crossing', loosening: 'Coming apart',
     }),
@@ -54,13 +55,15 @@ export const ENGLISH = Object.freeze({
         ride: 'Arrows: look around · + and −: closer to or farther from the marble · Esc: end the trip',
     }),
     steps: (n) => `${n.toLocaleString('en')} steps`,
-    wall: ({axis, crossings, uncolored, signSum, linked, modulus}) => [
+    wall: ({axis, crossings, uncolored, signSum, linked, modulus, broken, gaveUp}) => [
         axis,
         plural(crossings, 'crossing', 'crossings'),
         ...(signSum === null ? [] : [`${linked ? 'sum between ropes' : 'sum'} ${signed(signSum)}`]),
         ...(uncolored ? ['not colorable'] : []),
         ...(modulus === null ? [] : [modulus === 1 ? 'only with a single number'
             : Number.isFinite(modulus) ? `N = ${modulus}` : 'N too large']),
+        ...(broken ? [`off at ${broken}`] : []),
+        ...(gaveUp ? ['did not get there alone'] : []),
     ].join(' · '),
     move: (type, change) => (change === 0 ? `R${type}` : `R${type} ${signed(change)}`),
     surface: ({pieces, genus}, minimum) => {

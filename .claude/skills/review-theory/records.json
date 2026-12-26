@@ -463,12 +463,13 @@
   {
     "section": "automata",
     "opening": "En la app, «Números en",
-    "hash": "5378f11c052a",
+    "hash": "761f1e2c09b3",
     "reviewed": "2026-12-26",
     "support": [
+      "tests/equilibrium.test.js: al cambiar o unir un cruce, busca otro equilibrio desde los números que había",
       "tests/equilibrium.test.js: ida y vuelta por el mismo camino, relajando y tirando, vuelve a los mismos números",
-      "src/core/topology/equilibrium.js",
-      "razón: R1 no cambia ningún número, y en R2 y R3 solo cambia el tramo que queda abajo"
+      "src/core/topology/equilibrium-search.js",
+      "razón: con t = −1 los equilibrios son los coloreos de Fox, y el nudo trivial tiene determinante 1: solo admite los de un solo número"
     ]
   },
   {

@@ -93,9 +93,11 @@
     <link href="src/core/topology/crossing-join.js" rel="modulepreload">
     <link href="src/core/topology/crossings.js" rel="modulepreload">
     <link href="src/core/topology/diagram.js" rel="modulepreload">
+    <link href="src/core/topology/equilibrium-search.js" rel="modulepreload">
     <link href="src/core/topology/equilibrium.js" rel="modulepreload">
     <link href="src/core/topology/grid-drawing.js" rel="modulepreload">
     <link href="src/core/topology/jones.js" rel="modulepreload">
+    <link href="src/core/topology/knot-automaton.js" rel="modulepreload">
     <link href="src/core/topology/reidemeister.js" rel="modulepreload">
     <link href="src/core/topology/seifert-grid.js" rel="modulepreload">
     <link href="src/core/topology/seifert-mesh.js" rel="modulepreload">
@@ -651,7 +653,9 @@
                         <summary>Saber más</summary>
                         <p>En cada cruce, los dos arcos de abajo suman el doble del de arriba, módulo N: al llegar a N
                             se vuelve a 0. N es el determinante o, si es muy grande, un divisor. Con la cuerda en 4D no
-                            se muestran.
+                            se muestran.</p>
+                        <p>Si se cambia un cruce, el nudo espera y los números se corrigen de a un cruce, al azar,
+                            hasta que vuelven a dar. Si tarda demasiado, se pone un equilibrio calculado.
                             <a href="theory.html#automata">En la teoría</a></p>
                     </details>
                 </div>

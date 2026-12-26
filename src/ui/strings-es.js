@@ -48,6 +48,7 @@ export const SPANISH = Object.freeze({
     /** Por valor de Phase (app/knot-modes.js). */
     phases: Object.freeze({
         relaxing: 'Relajando', settled: 'Acomodado', paused: 'En pausa', held: 'Frenado en un movimiento',
+        searching: 'Buscando otro equilibrio',
         four: 'Girando en 4D, sin relajarse', untangling: 'Desatándose en 4D', untangled: 'Desatado en 4D',
         changing: 'Cambiando un cruce', loosening: 'Separándose',
     }),
@@ -64,14 +65,17 @@ export const SPANISH = Object.freeze({
      * Etiqueta de una pared. `uncolored`: se pidió colorearla y no se puede. `signSum`: suma de los signos,
      * null si no se muestran; con `linked`, solo de los cruces entre cuerdas distintas. `modulus`: el N de los números,
      * null si no se muestran; 1: solo sirve el mismo en todos los arcos; Infinity: es demasiado grande.
+     * `broken`: en cuántos cruces no dan, mientras busca otro equilibrio; `gaveUp`: no llegó, y se puso uno calculado.
      */
-    wall: ({axis, crossings, uncolored, signSum, linked, modulus}) => [
+    wall: ({axis, crossings, uncolored, signSum, linked, modulus, broken, gaveUp}) => [
         axis,
         plural(crossings, 'cruce', 'cruces'),
         ...(signSum === null ? [] : [`${linked ? 'entre cuerdas suman' : 'suman'} ${signed(signSum)}`]),
         ...(uncolored ? ['no se colorea'] : []),
         ...(modulus === null ? [] : [modulus === 1 ? 'solo con un mismo número'
             : Number.isFinite(modulus) ? `N = ${modulus}` : 'N demasiado grande']),
+        ...(broken ? [`no da en ${broken}`] : []),
+        ...(gaveUp ? ['no llegó solo'] : []),
     ].join(' · '),
     /** Movimiento de Reidemeister, con los cruces que suma o quita. */
     move: (type, change) => (change === 0 ? `R${type}` : `R${type} ${signed(change)}`),
