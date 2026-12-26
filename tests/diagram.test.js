@@ -3,8 +3,9 @@ import {test} from 'node:test';
 import {Relaxer} from '../src/core/dynamics/relaxer.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {wrap} from '../src/core/geometry/curves.js';
+import {findCrossings, NearbySides} from '../src/core/topology/crossings.js';
 import {buildDiagram} from '../src/core/topology/diagram.js';
-import {diagramStrokes, STROKE_FLOATS} from '../src/render/diagram-strokes.js';
+import {diagramStrokes, STROKE_FLOATS, strokePoints} from '../src/render/diagram-strokes.js';
 import {OrbitCamera} from '../src/render/orbit-camera.js';
 import {ProjectionRoom} from '../src/render/projection-room.js';
 
@@ -61,9 +62,35 @@ test('visto desde atrás hay los mismos cruces, con arriba y abajo cambiados', (
     assert.deepEqual(front.map((c) => c.sign).sort(), back.map((c) => c.sign).sort());
 });
 
+test('los cruces son los mismos comparando todos los lados, y conservando la lista de los cercanos', () => {
+    // Un nudo y un enlace, que se mueven poco al relajarse y de golpe al girar
+    for (const id of ['stevedore', 'hopf']) {
+        const knot = buildKnot(catalogEntry(id)), relaxer = new Relaxer(knot), n = knot.vertexCount, all = [];
+        for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) if (j !== knot.next[i] && i !== knot.next[j]) all.push(i, j);
+        }
+        const nearby = AXES.map((axis) => new NearbySides(axis));
+        const lists = new Set();
+        for (let k = 0; k < 60; k++) {
+            relaxer.step();
+            if (k % 20 === 19) {
+                const p = knot.positions;
+                for (let o = 0; o < p.length; o += 3) [p[o], p[o + 1], p[o + 2]] = [p[o + 1], p[o + 2], p[o]];
+            }
+            AXES.forEach((axis, a) => {
+                const pairs = nearby[a].of(knot), expected = findCrossings(knot, axis, Int32Array.from(all));
+                lists.add(pairs);
+                assert.deepEqual(findCrossings(knot, axis), expected, `${id}, paso ${k}`);
+                assert.deepEqual(findCrossings(knot, axis, pairs), expected, `${id}, paso ${k}, conservada`);
+            });
+        }
+        assert.ok(lists.size > 3 && lists.size < 90, `se buscaron ${lists.size} veces`);
+    }
+});
+
 test('los trazos siguen la proyección del nudo', () => {
     const knot = relaxed(catalogEntry('trefoil')), p = knot.positions;
-    const strokes = diagramStrokes(knot, [{component: 0, from: 0, to: knot.vertexCount}], 1);
+    const strokes = diagramStrokes(knot, strokePoints(knot), [{component: 0, from: 0, to: knot.vertexCount}], 1);
     assert.equal(strokes.length / STROKE_FLOATS, 3 * knot.vertexCount);
     for (let i = 0; i < knot.vertexCount; i++) {
         const o = 3 * i * STROKE_FLOATS;

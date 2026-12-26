@@ -84,6 +84,12 @@ arcos sirven para contar cruces, colorear o armar relaciones. `ProjectionRoom` u
 lado opuesto a la cámara, y muestra lo que vería alguien mirándola de frente desde la habitación. Por eso al pasar al
 otro lado el diagrama se invierte: tiene los mismos cruces, con arriba y abajo cambiados.
 
+Lo que más tarda en cada cuadro es encontrar qué lados pueden cruzarse. `touchingBoxes` los reparte en una grilla y
+compara cada uno solo con sus vecinos. `NearbySides` los busca con una holgura de un cuarto de lado y conserva la
+lista hasta que algún vértice la gasta: los cruces son los mismos que buscando siempre. Con el T(7,10) relajándose se
+rehace en uno de cada cuatro cuadros; con las ondas, en todos, y ahí se busca sin holgura. Los trazos de las tres
+paredes salen de la misma curva suavizada (`strokePoints`).
+
 La opacidad de las paredes no necesita transparencia: detrás solo está el fondo, así que `RoomRenderer` mezcla los dos
 colores. Los diagramas quedan enteros. Si van de un solo color, los del coloreo con tres colores mandan igual.
 

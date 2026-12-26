@@ -6,7 +6,7 @@
 
 import {axisVector, planeAxes} from '../core/geometry/vectors.js';
 import {ARROW_WIDTH, arrowStrokes, signStrokes} from './diagram-marks.js';
-import {diagramStrokes, STROKE_FLOATS, STROKE_LAYOUT} from './diagram-strokes.js';
+import {diagramStrokes, STROKE_FLOATS, STROKE_LAYOUT, strokePoints} from './diagram-strokes.js';
 import {createProgram, describeAttributes} from './gl-program.js';
 import {
     STROKE_FRAGMENT_SHADER,
@@ -61,13 +61,15 @@ export class RoomRenderer {
             gl.bindVertexArray(this._emptyArray);
             gl.drawArrays(gl.TRIANGLE_STRIP, 0, QUAD_CORNERS);
         }
+        // El piso solo no tiene diagrama
+        const points = room.walls.some(({diagram}) => diagram.arcs.length > 0) ? strokePoints(knot) : null;
         for (const wall of room.walls) {
-            if (wall.fade === 0) continue;
+            if (wall.fade === 0 || !points) continue;
             const color = wallColor(style, wall.axis);
             this._useOnWall(this._stroke, room, wall, viewProjection, color, style);
             setStrandColor(gl, this._stroke.uniforms, diagramColors(style, wall.coloring !== null));
             const {axis, diagram: {arcs}, coloring, signs} = wall, {lineRadius} = room;
-            this._drawStrokes(diagramStrokes(knot, arcs, axis, coloring), lineRadius);
+            this._drawStrokes(diagramStrokes(knot, points, arcs, axis, coloring), lineRadius);
             if (!signs) continue;
             setStrandColor(gl, this._stroke.uniforms, {colors: [style.arrow], colorAlong: false});
             this._drawStrokes(arrowStrokes(knot, arcs, axis, lineRadius), ARROW_WIDTH * lineRadius, 0);

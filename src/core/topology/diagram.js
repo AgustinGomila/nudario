@@ -24,10 +24,11 @@ const CUT_STEP = 0.1;
  * @param {import('../knots/knot.js').Knot} knot
  * @param {number[]} direction — hacia el observador
  * @param {number} gap — distancia, en el plano, entre el final de un arco y la hebra que lo tapa
+ * @param {Int32Array} [pairs] — como en findCrossings
  * @returns {{crossings: import('./crossings.js').Crossing[], arcs: Arc[]}}
  */
-export function buildDiagram(knot, direction, gap) {
-    const crossings = findCrossings(knot, direction);
+export function buildDiagram(knot, direction, gap, pairs) {
+    const crossings = findCrossings(knot, direction, pairs);
     const basis = viewBasis(direction);
     const arcs = knot.components.flatMap((_, component) => componentArcs(knot, crossings, component, basis, gap));
     return {crossings, arcs};
@@ -129,24 +130,21 @@ function clearanceTest(knot, {over, under, underComponent}, {right, up}, gap) {
     const {start, count} = knot.components[underComponent];
     const [rx, ry, rz] = right, [ux, uy, uz] = up;
     // Sin armar arrays: son miles por cuadro
-    let x = 0, y = 0;
-    const place = (vertex, fraction) => {
-        const a = 3 * vertex, b = 3 * next[vertex];
-        const px = p[a] + fraction * (p[b] - p[a]), py = p[a + 1] + fraction * (p[b + 1] - p[a + 1]);
-        const pz = p[a + 2] + fraction * (p[b + 2] - p[a + 2]);
-        x = px * rx + py * ry + pz * rz;
-        y = px * ux + py * uy + pz * uz;
-    };
-    const edge = Math.floor(over);
-    place(edge, 0);
-    const ax = x, ay = y;
-    place(edge, 1);
-    const bx = x, by = y;
+    const along = (vertex) => p[3 * vertex] * rx + p[3 * vertex + 1] * ry + p[3 * vertex + 2] * rz;
+    const above = (vertex) => p[3 * vertex] * ux + p[3 * vertex + 1] * uy + p[3 * vertex + 2] * uz;
+    const edge = Math.floor(over), ax = along(edge), ay = above(edge), bx = along(next[edge]), by = above(next[edge]);
     const length = Math.hypot(bx - ax, by - ay) || 1;
     const nx = (ay - by) / length, ny = (bx - ax) / length;
+    const distance = (vertex) => (along(vertex) - ax) * nx + (above(vertex) - ay) * ny;
+    // Sobre un lado, la distancia va pareja de una punta a la otra: se calcula solo al pasar a otro
+    let side = -1, first = 0, last = 0;
     return (offset) => {
         const at = wrap(under - start + offset, count), vertex = Math.floor(at);
-        place(start + vertex, at - vertex);
-        return Math.abs((x - ax) * nx + (y - ay) * ny) >= gap;
+        if (vertex !== side) {
+            side = vertex;
+            first = distance(start + vertex);
+            last = distance(next[start + vertex]);
+        }
+        return Math.abs(first + (at - vertex) * (last - first)) >= gap;
     };
 }

@@ -9,7 +9,7 @@
 import {smoothPoint} from '../core/geometry/curves.js';
 import {axisVector} from '../core/geometry/vectors.js';
 import {approach} from '../core/pace.js';
-import {signedCrossings} from '../core/topology/crossings.js';
+import {NearbySides, signedCrossings} from '../core/topology/crossings.js';
 import {buildDiagram} from '../core/topology/diagram.js';
 import {ReidemeisterTracker} from '../core/topology/reidemeister.js';
 import {ArcPainter} from './arc-painter.js';
@@ -56,6 +56,7 @@ export class ProjectionRoom {
          *   moves: import('../core/topology/reidemeister.js').Move[]}[]}
          */
         this.walls = [];
+        this._nearby = AXES.map((_, axis) => new NearbySides(axisVector(axis)));
         this._painters = AXES.map(() => new ArcPainter());
         // Siempre desde el lado positivo: que la pared cambie de lado no es un movimiento
         this._trackers = AXES.map((_, axis) => new ReidemeisterTracker(axisVector(axis)));
@@ -125,7 +126,7 @@ export class ProjectionRoom {
         this.walls = AXES.map((_, axis) => {
             const side = back[axis] < 0 ? -1 : 1;
             // Medio trazo de cada hebra, más la luz
-            const diagram = buildDiagram(knot, axisVector(axis, side), cut);
+            const diagram = buildDiagram(knot, axisVector(axis, side), cut, this._nearby[axis].of(knot));
             return {
                 axis, side, diagram, fade: smoothstep(...FADE_RANGE, Math.abs(back[axis])),
                 coloring: colorArcs ? this._painters[axis].paint(knot, diagram) : null,
