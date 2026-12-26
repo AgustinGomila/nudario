@@ -612,8 +612,8 @@ cada cuadro.
   sirve.
 - Va como con los datos en vivo plegados, que es como arrancan en un celular.
 - El tamaño del lienzo es el de cada pantalla, y va en el informe: con más píxeles, la placa trabaja más.
-- Las dos últimas escenas repiten otras con la relajación en otro hilo, que es como va casi siempre. Las demás la hacen
-  en la página, como al girar solo.
+- Las cuatro últimas escenas repiten otras con la relajación en otro hilo, que es como va casi siempre. Las demás la
+  hacen en la página, como al girar solo.
 - La espera a la placa (`gpu`) incluye lo que cuesta medirla: con la pantalla quieta también da unos 12 ms.
 - Se probó dibujar con menos píxeles al moverse, y se sacó. En un celular lento, con el 58 % menos el trébol pasaba
   de 45 a 52 cuadros por segundo, y el T(7,10) casi no ganaba.

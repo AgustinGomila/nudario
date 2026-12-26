@@ -44,7 +44,9 @@ function run(frameOf) {
 test('dura lo mismo en un equipo rápido y en uno lento, y mide lo que hubo', () => {
     for (const ms of [1000 / 144, 1000 / 60, 50]) {
         const {results, seconds} = run(() => ({ms}));
-        assert.ok(seconds >= Benchmark.seconds && seconds < Benchmark.seconds + 12, `${seconds} s`);
+        // Los cuadros en que se espera a la placa van aparte: 15 con cada resolución, y alguno al cambiar
+        const most = Benchmark.seconds + 33 * SCENES.length * ms / 1000;
+        assert.ok(seconds >= Benchmark.seconds && seconds < most, `${seconds} s`);
         for (const {id, fps, interval, parts, busy, speed, limit, pace, threaded, stepMs} of results) {
             near(fps, 1000 / ms);
             near(interval.median, ms);
@@ -120,7 +122,7 @@ test('el informe entra en un mensaje y lleva todos los datos', () => {
         scenes
     });
     const text = reportText(report);
-    assert.ok(text.length < 5000, `${text.length} letras`);
+    assert.ok(text.length < 6000, `${text.length} letras`);
     assert.ok(text.includes('SM-A035M · Android 13') && text.includes('Pantalla: 30 cuadros por segundo'));
     assert.deepEqual(JSON.parse(text.split('\n').at(-1)), report);
 });

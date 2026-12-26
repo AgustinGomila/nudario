@@ -11,8 +11,8 @@ import {FRAMES_PER_SECOND} from '../core/pace.js';
 import {RopeShape} from '../render/rope-shape.js';
 import {FramePart} from './frame-times.js';
 
-/** Con qué se reconoce un informe, y qué versión de la prueba es. */
-export const BENCHMARK_FORMAT = 'nudario-benchmark', BENCHMARK_VERSION = 3;
+/** Con qué se reconoce un informe, y qué versión de la prueba es. La 4 y la 5 medían la resolución variable. */
+export const BENCHMARK_FORMAT = 'nudario-benchmark', BENCHMARK_VERSION = 6;
 
 /** Lo que se deja pasar al empezar cada escena: carga el nudo y se arman los programas de la placa. */
 const WARM_UP_MS = 1000;
@@ -38,7 +38,7 @@ const HEAVY = 'torus-7-10';
 
 /**
  * La primera no hace nada: dice a cuántos cuadros por segundo va la pantalla. Con ondas, el trébol nunca se acomoda.
- * Las dos últimas repiten otras con la relajación en otro hilo. En las demás va en la página, como al girar solo.
+ * Las cuatro últimas repiten otras con la relajación en otro hilo. En las demás va en la página, como al girar solo.
  * @type {readonly BenchmarkScene[]}
  */
 export const SCENES = Object.freeze([
@@ -55,6 +55,11 @@ export const SCENES = Object.freeze([
         view: {walls: true, waving: true},
     },
     {id: 'tubeThread', knot: HEAVY, relaxing: true, threaded: true, duration: 5000, view: {walls: false}},
+    {id: 'wallsThread', knot: HEAVY, relaxing: true, threaded: true, duration: 5000, view: {walls: true}},
+    {
+        id: 'ribbonThread', knot: HEAVY, relaxing: true, threaded: true, duration: 5000,
+        view: {walls: true, shape: RopeShape.RIBBON},
+    },
 ]);
 
 /**

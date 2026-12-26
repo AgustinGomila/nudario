@@ -312,6 +312,8 @@ export const SPANISH = Object.freeze({
             walls: 'Toro T(7,10), tubo con paredes', ribbon: 'Toro T(7,10), cinta con paredes',
             simpleThread: 'Trébol con ondas, en otro hilo',
             tubeThread: 'Toro T(7,10), tubo sin paredes, en otro hilo',
+            wallsThread: 'Toro T(7,10), tubo con paredes, en otro hilo',
+            ribbonThread: 'Toro T(7,10), cinta con paredes, en otro hilo',
         }),
         /** Por Limit. */
         limits: Object.freeze({

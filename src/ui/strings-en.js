@@ -263,6 +263,8 @@ export const ENGLISH = Object.freeze({
             walls: 'Torus T(7,10), tube with walls', ribbon: 'Torus T(7,10), ribbon with walls',
             simpleThread: 'Trefoil with waves, on another thread',
             tubeThread: 'Torus T(7,10), tube without walls, on another thread',
+            wallsThread: 'Torus T(7,10), tube with walls, on another thread',
+            ribbonThread: 'Torus T(7,10), ribbon with walls, on another thread',
         }),
         limits: Object.freeze({
             none: 'smooth', other: 'slowed by something outside the app', simulation: 'slowed by the simulation',
