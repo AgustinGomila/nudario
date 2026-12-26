@@ -268,8 +268,19 @@ export class ControlPanel {
         this._shapeCharts.add(sample);
     }
 
+    /** La ventana de los datos en vivo está abierta: vale la pena calcularlos. */
+    get showsLive() {
+        return this._live.isOpen;
+    }
+
+    /** La de diagnóstico está abierta. */
+    get showsDiagnostics() {
+        return this._diagnostics.isOpen;
+    }
+
     /** Se llama en cada cuadro. */
     showShape() {
+        if (!this.showsLive) return;
         this._shapeCharts.update();
         this._twistCharts.update();
     }
@@ -372,6 +383,9 @@ export class ControlPanel {
 
     /** @param {boolean} on — se está desatando en 4D, o ya se desató */
     showUntangling(on) {
+        const {checked} = this._element(ElementId.UNTANGLE), {hidden} = this._element(ElementId.HEIGHT_SCALE);
+        // Se llama en cada cuadro, y casi nunca cambia
+        if (checked === on && hidden === !on) return;
         this._element(ElementId.UNTANGLE).checked = on;
         this._element(ElementId.HEIGHT_SCALE).hidden = !on;
         for (const option of optionsOf(this._document, OptionGroup.REPULSION)) option.disabled = on;

@@ -40,10 +40,12 @@ const TEXT = STRINGS.benchmark;
  * @property {Record<string, number>} parts — milisegundos por cuadro, en promedio; la placa, la mediana de la espera
  * @property {number} busy — ídem, todo lo del procesador
  * @property {number} busyP95
+ * @property {number} gpuQuarter — la espera a la placa con un cuarto de los píxeles
  * @property {number} steps
  * @property {number} stepMs — milisegundos por paso; 0: no hubo
  * @property {number|null} speed — pasos que dio, sobre los que tocaban; null: no tocaba ninguno
- * @property {string} limit — Limit
+ * @property {string} limit — Limit: qué le quita fluidez
+ * @property {string} pace — Pace: por qué el nudo no va a su velocidad
  */
 
 /**

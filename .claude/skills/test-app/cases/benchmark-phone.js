@@ -11,7 +11,7 @@ export default async (p) => {
     p.frames(120, 100);
     const running = dialog.getBoundingClientRect(), stage = app.renderer.canvas.getBoundingClientRect();
     p.expect(running.top > stage.top + stage.height / 2, 'mientras corre no tapa el nudo');
-    for (let k = 0; k < 400 && app._benchmark; k++) p.frames(1, 100);
+    for (let k = 0; k < 600 && app._benchmark; k++) p.frames(1, 100);
     await new Promise((resolve) => setTimeout(resolve, 300));
     const {top, bottom} = dialog.getBoundingClientRect();
     p.expect(p.$('benchmark-result').checkVisibility() && top >= 0 && bottom <= innerHeight, 'el informe entra');

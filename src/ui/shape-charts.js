@@ -153,9 +153,11 @@ export class ShapeCharts {
     /** @param {ReturnType<ShapeCharts['_build']>} chart */
     _draw({measure, svg, value, note, moment, floor, pointer, line, dot}) {
         const {samples} = this._history, text = STRINGS.shape;
-        for (const path of [floor, pointer, line, dot]) path.removeAttribute('d');
-        value.textContent = note.textContent = moment.textContent = '';
-        if (samples.length === 0) return;
+        if (samples.length === 0) {
+            for (const path of [floor, pointer, line, dot]) path.removeAttribute('d');
+            value.textContent = note.textContent = moment.textContent = '';
+            return;
+        }
         const [first] = samples, last = samples.at(-1);
         const shown = samples.find(({step}) => step === this._pointed) ?? last;
         const [bottom, top] = this._rangeOf(measure), span = last.step - first.step;
@@ -166,16 +168,17 @@ export class ShapeCharts {
             const y = MARGIN + (HEIGHT - 2 * MARGIN) * depth(sample);
             return `${x.toFixed(1)} ${y.toFixed(1)}`;
         };
-        if (this._floors) floor.setAttribute('d', `M0 ${HEIGHT - MARGIN}H${WIDTH}`);
+        setLine(floor, this._floors ? `M0 ${HEIGHT - MARGIN}H${WIDTH}` : '');
         line.setAttribute('d', `M${samples.map(at).join('L')}`);
         // Un tramo de largo cero, con las puntas redondeadas: un punto que no se deforma al estirar el dibujo
         dot.setAttribute('d', `M${at(shown)}h0`);
-        if (shown !== last) pointer.setAttribute('d', `M${at(shown).split(' ')[0]} 0V${HEIGHT}`);
-        const amount = text.amounts[measure](shown[measure]);
-        value.textContent = amount;
-        if (shown !== last) this._placeStep(moment, shown.step, (shown.step - first.step) / span, depth(shown));
-        note.textContent = this._noteOf(measure);
-        svg.setAttribute('aria-label', `${text.names[measure]}: ${amount}. ${note.textContent}`);
+        setLine(pointer, shown === last ? '' : `M${at(shown).split(' ')[0]} 0V${HEIGHT}`);
+        const amount = text.amounts[measure](shown[measure]), told = this._noteOf(measure);
+        setText(value, amount);
+        if (shown === last) setText(moment, '');
+        else this._placeStep(moment, shown.step, (shown.step - first.step) / span, depth(shown));
+        setText(note, told);
+        svg.setAttribute('aria-label', `${text.names[measure]}: ${amount}. ${told}`);
     }
 
     /**
@@ -221,4 +224,19 @@ export class ShapeCharts {
         return text.note(text.amounts[measure](first[measure]),
             text.floors[measure](this._floors[measure], this._floors.knotted));
     }
+}
+
+/**
+ * Escribe solo si cambia: volver a poner lo mismo hace que el navegador acomode la página de nuevo.
+ * @param {HTMLElement} element
+ * @param {string} text
+ */
+function setText(element, text) {
+    if (element.textContent !== text) element.textContent = text;
+}
+
+/** Ídem, con una línea del dibujo. @param {SVGPathElement} path @param {string} line — vacía: ninguna */
+function setLine(path, line) {
+    if (!line) path.removeAttribute('d');
+    else if (path.getAttribute('d') !== line) path.setAttribute('d', line);
 }

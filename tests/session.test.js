@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {Phase} from '../src/app/knot-modes.js';
 import {KnotSession} from '../src/app/knot-session.js';
+import {finish} from '../src/core/gradual.js';
 import {CATALOG} from '../src/core/knots/catalog.js';
+import {gradualSimplestView, simplestView} from '../src/core/topology/crossings.js';
 import {polynomialText} from '../src/ui/polynomial-text.js';
 import {STRINGS} from '../src/ui/strings.js';
 
@@ -51,6 +53,13 @@ test('respeta el tiempo límite del cuadro', () => {
     let clock = 0;
     s.advance(100, 3, {now: () => ++clock});
     assert.equal(s.steps, 3);
+});
+
+test('la vista más simple da lo mismo repartida entre cuadros', () => {
+    for (const id of ['trefoil', 'torus-7-10', 'whitehead']) {
+        const {knot} = session(id);
+        assert.deepEqual(finish(gradualSimplestView(knot)), simplestView(knot), id);
+    }
 });
 
 test('avisa si el nudo cambió', () => {

@@ -73,6 +73,8 @@ export class KnotRenderer {
         this._mesh = null;
         /** La malla ya tiene las posiciones de este cuadro. */
         this._isReady = false;
+        /** Parte de los píxeles de la pantalla que se usan, a lo ancho y a lo alto. */
+        this.resolution = 1;
         /** Cuántas veces se perdió lo dibujado, con todo lo que había en la placa de video. */
         this.losses = 0;
         this._createResources();
@@ -153,7 +155,7 @@ export class KnotRenderer {
 
     /** Ajusta el lienzo a su tamaño en pantalla. @returns {number} proporción ancho / alto */
     resize() {
-        return fitCanvas(this.canvas);
+        return fitCanvas(this.canvas, this.resolution);
     }
 
     /**

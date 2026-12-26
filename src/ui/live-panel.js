@@ -70,6 +70,11 @@ export class LivePanel {
         });
     }
 
+    /** Se ve lo que hay adentro. */
+    get isOpen() {
+        return !this._root.hidden && !this._body.hidden;
+    }
+
     /** @param {boolean} on */
     show(on) {
         this._root.hidden = !on;

@@ -12,12 +12,17 @@ import {RopeShape} from '../render/rope-shape.js';
 import {FramePart} from './frame-times.js';
 
 /** Con qué se reconoce un informe, y qué versión de la prueba es. */
-export const BENCHMARK_FORMAT = 'nudario-benchmark', BENCHMARK_VERSION = 1;
+export const BENCHMARK_FORMAT = 'nudario-benchmark', BENCHMARK_VERSION = 2;
 
 /** Lo que se deja pasar al empezar cada escena: carga el nudo y se arman los programas de la placa. */
 const WARM_UP_MS = 1000;
-/** Cuadros en que se espera a la placa de video. Van aparte: esperarla los hace más lentos. */
-const PROBE_FRAMES = 15;
+/**
+ * Cuadros en que se espera a la placa de video, con cada resolución. Van aparte: esperarla los hace más lentos. Los
+ * primeros no cuentan, porque al cambiar el tamaño del lienzo la placa reserva lugar.
+ */
+const PROBE_FRAMES = 15, PROBE_SKIPPED = 3;
+/** Con la mitad a lo ancho y a lo alto: si la placa tarda mucho menos, lo que le cuesta son los píxeles. */
+const RESOLUTIONS = Object.freeze([1, 0.5]);
 /** El nudo más pesado del catálogo. */
 const HEAVY = 'torus-7-10';
 
@@ -43,16 +48,25 @@ export const SCENES = Object.freeze([
 ]);
 
 /**
- * Qué frena una escena: la parte del cuadro que más tarda. NONE: va a toda velocidad. OTHER: ninguna de las medidas
- * explica la demora; puede ser el navegador, o el ahorro de energía.
+ * Qué le quita fluidez a una escena: la parte del cuadro que más tarda. NONE: va tan fluida como la
+ * pantalla. OTHER: ninguna de las medidas explica la demora; puede ser el navegador, o el ahorro de energía.
  * @enum {string}
  */
 export const Limit = Object.freeze({NONE: 'none', OTHER: 'other', ...FramePart});
+
+/**
+ * Por qué el nudo no va a su velocidad. NONE: va. SIMULATION: no entran más pasos en el tiempo que se les da. FRAMES:
+ * entrarían, pero hay tan pocos cuadros que se llega al tope de pasos por cuadro.
+ * @enum {string}
+ */
+export const Pace = Object.freeze({NONE: 'none', SIMULATION: 'simulation', FRAMES: 'frames'});
 
 /** Desde qué parte de lo ideal se da por bien. */
 const GOOD = 0.9;
 /** Qué parte del cuadro tiene que ocupar algo para ser lo que lo demora. */
 const BLAMED = 0.5;
+/** Desde qué parte de su tiempo la simulación se da por llena: el último paso puede no entrar. */
+const FULL = 0.7;
 /** Las que hace el procesador. */
 const WORK = Object.freeze([FramePart.SIMULATION, FramePart.WALLS, FramePart.DRAWING, FramePart.REST]);
 
@@ -65,13 +79,10 @@ const WORK = Object.freeze([FramePart.SIMULATION, FramePart.WALLS, FramePart.DRA
  */
 
 export class Benchmark {
-    /**
-     * @param {number} stepsPerFrame — los que tocan cada 1/60 s
-     * @param {readonly BenchmarkScene[]} [scenes]
-     */
-    constructor(stepsPerFrame, scenes = SCENES) {
-        this._stepsPerFrame = stepsPerFrame;
-        this._scenes = scenes;
+    /** @param {{stepsPerFrame: number, budget: number}} ideal — ver summarize() */
+    constructor(ideal) {
+        this._ideal = ideal;
+        this._scenes = SCENES;
         /** @type {import('../ui/benchmark-dialog.js').SceneResult[]} */
         this.results = [];
         this._begin();
@@ -85,6 +96,11 @@ export class Benchmark {
     /** En este cuadro hay que esperar a la placa de video. */
     get isProbing() {
         return this._probing;
+    }
+
+    /** Qué parte de los píxeles se usa en este cuadro, a lo ancho y a lo alto. */
+    get resolution() {
+        return RESOLUTIONS[this._waits.length - 1] ?? 1;
     }
 
     /** Parte hecha, de 0 a 1. */
@@ -107,7 +123,7 @@ export class Benchmark {
         this._probing = false;
         /** @type {FrameSample[]} */
         this._samples = [];
-        /** @type {number[]} */
+        /** Lo que se esperó a la placa, por resolución. @type {number[][]} */
         this._waits = [];
     }
 
@@ -120,19 +136,23 @@ export class Benchmark {
         this._start ??= sample.time;
         this._elapsed = sample.time - this._start;
         if (this._probing) {
-            this._waits.push(sample.parts[FramePart.GPU]);
-            if (this._waits.length >= PROBE_FRAMES) this._finish();
+            const waits = this._waits.at(-1);
+            waits.push(sample.parts[FramePart.GPU]);
+            if (waits.length < PROBE_FRAMES) return;
+            if (this._waits.length < RESOLUTIONS.length) this._waits.push([]);
+            else this._finish();
             return;
         }
         if (this._elapsed < WARM_UP_MS) return;
         this._samples.push({...sample, parts: {...sample.parts}});
         this._probing = this._elapsed >= WARM_UP_MS + this.scene.duration && this._samples.length > 1;
+        if (this._probing) this._waits.push([]);
     }
 
     _finish() {
-        const {scene, _samples: samples, _waits: waits, _stepsPerFrame: stepsPerFrame} = this;
+        const {scene, _samples: samples, _waits: waits, _ideal: ideal} = this;
         const refresh = this.results[0]?.interval.median ?? null;
-        this.results.push(summarize(scene.id, samples, waits, {stepsPerFrame, refresh}));
+        this.results.push(summarize(scene.id, samples, waits, {...ideal, refresh}));
         this._begin();
     }
 }
@@ -141,45 +161,55 @@ export class Benchmark {
  * Las cuentas de una escena.
  * @param {string} id
  * @param {FrameSample[]} samples — al menos dos
- * @param {number[]} waits — milisegundos que se esperó a la placa, en otros cuadros
- * @param {{stepsPerFrame: number, refresh: number|null}} ideal — pasos cada 1/60 s, y milisegundos entre dos cuadros
- *   de la pantalla; null: es la escena que lo mide
+ * @param {number[][]} waits — milisegundos que se esperó a la placa en otros cuadros: con todos los píxeles, y con un
+ *   cuarto
+ * @param {{stepsPerFrame: number, budget: number, refresh: number|null}} ideal — pasos cada 1/60 s; milisegundos por
+ *   cuadro para simular; y los que hay entre dos cuadros de la pantalla, o null si es la escena que lo mide
  * @returns {import('../ui/benchmark-dialog.js').SceneResult}
  */
-export function summarize(id, samples, waits, {stepsPerFrame, refresh}) {
+export function summarize(id, samples, waits, {stepsPerFrame, budget, refresh}) {
     // Del primero no se sabe cuánto duró
     const frames = samples.slice(1), intervals = frames.map(({time}, k) => time - samples[k].time);
     const mean = (values) => values.reduce((sum, v) => sum + v, 0) / values.length;
     const busy = frames.map(({parts}) => WORK.reduce((sum, part) => sum + parts[part], 0));
     const parts = Object.fromEntries(WORK.map((part) => [part, mean(frames.map((frame) => frame.parts[part]))]));
-    parts[FramePart.GPU] = quantile(waits, 0.5);
+    const [gpu, gpuQuarter] = waits.map((all) => quantile(all.slice(PROBE_SKIPPED), 0.5));
+    parts[FramePart.GPU] = gpu;
     const steps = samples.at(-1).steps - samples[0].steps;
     const wanted = frames.reduce((sum, {active}, k) => (
         sum + (active ? stepsPerFrame * intervals[k] * FRAMES_PER_SECOND / 1000 : 0)), 0);
     const result = {
         id, frames: frames.length, fps: 1000 / mean(intervals),
         interval: {median: quantile(intervals, 0.5), p95: quantile(intervals, 0.95), max: Math.max(...intervals)},
-        parts, busy: mean(busy), busyP95: quantile(busy, 0.95), steps,
+        parts, busy: mean(busy), busyP95: quantile(busy, 0.95), gpuQuarter, steps,
         stepMs: steps > 0 ? parts[FramePart.SIMULATION] * frames.length / steps : 0,
         speed: wanted > 0 ? steps / wanted : null,
     };
-    return {...result, limit: limitOf(result, refresh)};
+    return {...result, limit: limitOf(result, refresh), pace: paceOf(result, budget)};
 }
 
 /**
- * Qué frena una escena.
- * @param {Omit<import('../ui/benchmark-dialog.js').SceneResult, 'limit'>} result
+ * Qué le quita fluidez a una escena.
+ * @param {Omit<import('../ui/benchmark-dialog.js').SceneResult, 'limit'|'pace'>} result
  * @param {number|null} refresh — ver summarize()
  * @returns {string} Limit
  */
-function limitOf({fps, speed, parts, busy, interval}, refresh) {
-    const isSmooth = refresh === null || fps * refresh / 1000 >= GOOD;
-    if (isSmooth && (speed === null || speed >= GOOD)) return Limit.NONE;
+function limitOf({fps, parts, busy, interval}, refresh) {
+    if (refresh === null || fps * refresh / 1000 >= GOOD) return Limit.NONE;
     const heaviest = WORK.reduce((most, part) => (parts[part] > parts[most] ? part : most));
-    // Fluida pero lenta: no alcanzó el tiempo que se le da a la simulación
-    if (isSmooth) return FramePart.SIMULATION;
     if (Math.max(busy, parts[FramePart.GPU]) < BLAMED * interval.median) return Limit.OTHER;
     return parts[FramePart.GPU] > busy ? FramePart.GPU : heaviest;
+}
+
+/**
+ * Por qué el nudo va más lento.
+ * @param {{speed: number|null, parts: Record<string, number>}} result
+ * @param {number} budget — ver summarize()
+ * @returns {string} Pace
+ */
+function paceOf({speed, parts}, budget) {
+    if (speed === null || speed >= GOOD) return Pace.NONE;
+    return parts[FramePart.SIMULATION] >= FULL * budget ? Pace.SIMULATION : Pace.FRAMES;
 }
 
 /**

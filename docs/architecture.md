@@ -548,10 +548,10 @@ del lugar libre, de 0 a 1, así que al cambiar el tamaño de la ventana sigue ad
 Quien quiera mostrar algo lo agrega a su cuerpo (`ElementId.LIVE_BODY`); por ahora hay dos gráficos, y con una
 cinta, dos más.
 
-`LiveSamples` decide en cada cuadro si toca tomar otra muestra, y se la pasa al panel. Los cruces y el enroscamiento
-salen de una sola cuenta (`AreaCount`), sobre una copia de la cuerda y con un tope de tiempo por cuadro: con 900
-vértices
-lleva unos 10 ms, y de una vez se notaría como un tirón.
+`LiveSamples` decide en cada cuadro si toca tomar otra muestra, y se la pasa al panel. Con la ventana plegada o
+cerrada toma solo la primera, que dice dónde empezó: en un celular, contar siempre se llevaba varios milisegundos por
+cuadro. Los cruces y el enroscamiento salen de una sola cuenta (`AreaCount`), sobre una copia de la cuerda y con un
+tope de tiempo por cuadro: con 900 vértices lleva unos 10 ms, y de una vez se notaría como un tirón.
 
 `ShapeCharts` muestra dos medidas de la cuerda mientras se relaja. Cada una va en su gráfico, con su mínimo como piso.
 
@@ -591,19 +591,20 @@ ventana esté cerrada: cuando se ve una falla, ya pasó.
 ## Prueba de rendimiento
 
 Corre las mismas escenas (`SCENES`, en `app/benchmark.js`) en cualquier equipo, con las mismas opciones y el mismo
-tiempo,
-y arma un informe para mandar. Usa la app de verdad: `App` pone cada escena y le cuenta a `Benchmark` cómo fue cada
-cuadro.
+tiempo, y arma un informe para mandar. Usa la app de verdad: `App` pone cada escena y le cuenta a `Benchmark` cómo fue
+cada cuadro.
 
 - Mientras corre, la ventana es modal: nadie puede tocar nada. `App` aparta el nudo (`KnotSession.setAside`), las
   opciones, la cámara, los gráficos y el diagnóstico, y al final los devuelve como estaban.
 - La primera escena no hace nada: dice a cuántos cuadros por segundo va la pantalla, que es contra lo que se compara.
-- La placa se mide en unos cuadros aparte, al final de cada escena, leyendo un píxel (`KnotRenderer.finish`): eso obliga
-  a
-  esperarla, y hace más lento el cuadro.
-- `limit` dice qué frena: la parte que más tarda, si ocupa al menos medio cuadro. Si no, es algo de afuera, como el
-  ahorro
-  de energía.
+- La placa se mide en unos cuadros aparte, al final de cada escena, leyendo un píxel (`KnotRenderer.finish`): eso
+  obliga a esperarla, y hace más lento el cuadro.
+- `limit` dice qué le quita fluidez: la parte que más tarda, si ocupa al menos medio cuadro. Si no, es algo de afuera,
+  como el ahorro de energía. `pace` dice por qué el nudo no va a su velocidad, que es otro problema: puede ir fluido y
+  lento.
+- La placa se mide también con un cuarto de los píxeles (`gpuQuarter`): si tarda casi lo mismo, bajar la resolución no
+  sirve.
+- Va como con los datos en vivo plegados, que es como arrancan en un celular.
 - El tamaño del lienzo es el de cada pantalla, y va en el informe: con más píxeles, la placa trabaja más.
 - Si se cambia una escena, una duración o una opción inicial que influya, subir `BENCHMARK_VERSION`: los informes de
   versiones distintas no se comparan.

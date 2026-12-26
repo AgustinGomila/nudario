@@ -65,7 +65,7 @@ export class DiagnosticsPanel {
     }
 
     /**
-     * Pone al día la ventana, si se ve y ya toca.
+     * Pone al día la ventana, si ya toca. Se llama solo con la ventana abierta.
      * @param {number} time — milisegundos, del cuadro
      * @param {Object} state
      * @param {Record<string, number|null>|null} state.sample — null: no hay nada que medir
@@ -73,7 +73,7 @@ export class DiagnosticsPanel {
      * @param {readonly string[]} state.problems — qué cosas que pasan son problemas
      */
     update(time, {sample, events, problems}) {
-        if (time - this._last < INTERVAL_MS || !this._list.checkVisibility()) return;
+        if (time - this._last < INTERVAL_MS) return;
         this._last = time;
         for (const [name, digits, at] of SHOWN) {
             const value = sample?.[name], text = Number.isFinite(value) ? this._format(value, digits) : '—';

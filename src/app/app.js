@@ -58,6 +58,8 @@ const SURFACE_BUDGET_MS = 2.5;
 const MEASURE_INTERVAL_MS = 500;
 /** Lo que se calcula de esas medidas por cuadro: con muchos cruces llevan varios. */
 const MEASURE_BUDGET_MS = 1;
+/** Qué parte del tiempo se les da, como mucho: donde cuestan más, se hacen más espaciadas. */
+const MEASURE_SHARE = 0.02;
 /** Una máquina lenta da más pasos por cuadro para no quedarse atrás, hasta los de tantos cuadros de 1/60 s. */
 const MAX_FRAMES = 3;
 /** Tras una pestaña oculta el salto de tiempo no debe girar el nudo de golpe. */
@@ -73,10 +75,12 @@ const FADED = 0.75;
 const RIDE_PACE = 0.4;
 /** Cuánto dura un aviso. */
 const NOTICE_MS = 5000;
-/** Para la prueba de rendimiento: los gráficos se calculan, pero no se borran los del nudo que se estaba viendo. */
+/** Para la prueba de rendimiento: siempre como con los datos en vivo plegados, y sin borrar los del nudo de antes. */
 const NO_CHARTS = Object.freeze({
+    showsLive: false,
     restartShape() {
     }, addShape() {
+    }, clearTwist() {
     }, addTwist() {
     }, showShape() {
     },
@@ -188,6 +192,8 @@ export class App {
         this._pacer = new Pacer();
         this._heldUntil = -Infinity;
         this._lastMeasure = -Infinity;
+        /** Milisegundos entre una y otra, mientras se mueve. */
+        this._measureEvery = MEASURE_INTERVAL_MS;
         this._measured = false;
         /** Las medidas que se están calculando, y de qué nudo; null si no hay. */
         this._measuring = null;
@@ -395,6 +401,7 @@ export class App {
         this.panel.showRibbon();
         this.panel.showMarble(travelled, view.riding ? this.ride.component : 0);
         this.panel.showRiding(view.riding);
+        this.renderer.resolution = this._benchmark?.resolution ?? 1;
         camera.aspect = this.ride.aspect = this.renderer.resize();
         this._fitView(false, frames);
         this._updateSurface();
@@ -425,7 +432,7 @@ export class App {
         this.panel.collapse(true);
         this._device = describeDevice(document.defaultView, this.renderer);
         const light = keepScreenOn(document);
-        this._benchmark = new Benchmark(DEFAULT_VIEW.stepsPerFrame);
+        this._benchmark = new Benchmark({stepsPerFrame: DEFAULT_VIEW.stepsPerFrame, budget: FRAME_BUDGET_MS});
         this._shownScene = null;
         this._putBack = () => {
             Object.assign(view, options);
@@ -715,7 +722,7 @@ export class App {
         this._times.mark(FramePart.REST);
         this.diagnostics.update(time, this._times.parts);
         const {sample, events} = this.diagnostics;
-        this.diagnosticsPanel.update(time, {sample, events, problems: PROBLEMS});
+        if (this.panel.showsDiagnostics) this.diagnosticsPanel.update(time, {sample, events, problems: PROBLEMS});
         if (active) this._measured = false;
         this._measure(time);
     }
@@ -732,14 +739,16 @@ export class App {
         const {session} = this;
         if (this._measuring && this._measuring.knot !== session.studiedKnot) this._forgetMeasure();
         if (!this._measuring) {
-            if (this._measured || (session.active && time - this._lastMeasure < MEASURE_INTERVAL_MS)) return;
+            if (this._measured || (session.active && time - this._lastMeasure < this._measureEvery)) return;
             this._lastMeasure = time;
             this._measured = !session.active;
             session.identifyAgain();
-            this._measuring = {knot: session.studiedKnot, work: session.gradualMeasure()};
+            this._measuring = {knot: session.studiedKnot, work: session.gradualMeasure(), cost: 0};
         }
-        const measures = advance(this._measuring.work, performance.now() + MEASURE_BUDGET_MS);
+        const start = performance.now(), measures = advance(this._measuring.work, start + MEASURE_BUDGET_MS);
+        this._measuring.cost += performance.now() - start;
         if (!measures) return;
+        this._measureEvery = Math.max(MEASURE_INTERVAL_MS, this._measuring.cost / MEASURE_SHARE);
         this._measuring = null;
         if (!measures.intact && !measures.untangling) this.diagnostics.reportBroken();
         this.panel.showMeasures(measures);

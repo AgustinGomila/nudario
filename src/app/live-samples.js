@@ -44,7 +44,10 @@ export class LiveSamples {
      */
     update(time) {
         if (this._count?.knot !== this._session.knot || !this._session.graspable) this._count = null;
-        const wantsShape = this._isDue(this._lastShape, time), wantsTwist = this._wantsTwist(time);
+        // Con la ventana plegada alcanza con la primera, que dice dónde empezó. Al abrirla, sigue desde ahí
+        const wantsShape = (this._panel.showsLive || this._lastShape === NO_SHAPE)
+            && this._isDue(this._lastShape, time);
+        const wantsTwist = this._wantsTwist(time);
         if (!this._count && (wantsShape || wantsTwist)) this._start(time, wantsShape, wantsTwist);
         if (this._count?.areas.advance(performance.now() + BUDGET_MS)) this._finish();
         this._panel.showShape();
@@ -74,7 +77,8 @@ export class LiveSamples {
             this._lastTwist = {...this._lastTwist, step: NO_TWIST.step};
             return false;
         }
-        return this._ribbon !== this._lastTwist.on || this._isDue(this._lastTwist, time);
+        return this._ribbon !== this._lastTwist.on
+            || (this._panel.showsLive && this._isDue(this._lastTwist, time));
     }
 
     /** Qué cinta es. */

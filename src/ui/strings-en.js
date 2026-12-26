@@ -252,22 +252,36 @@ export const ENGLISH = Object.freeze({
             + 'parts: milliseconds per frame spent simulating (simulation), building the walls (walls), preparing the '
             + 'drawing (drawing) and on everything else (rest); gpu is the wait for the graphics card, measured in '
             + 'separate frames. busy: the sum, without gpu. stepMs: milliseconds per relaxation step. speed: steps '
-            + 'taken over steps due, 1 is normal speed. limit: what slows it down the most. refresh: frames per second '
-            + 'of the screen. clockMs: clock precision.',
+            + 'taken over steps due, 1 is normal speed. gpuQuarter: gpu with a quarter of the pixels. limit: '
+            + 'what makes it less smooth. pace: why the knot is not at its speed. refresh: frames per second of the '
+            + 'screen. clockMs: clock precision.',
         length: (seconds) => `It takes about ${seconds} seconds.`,
         scenes: Object.freeze({
             idle: 'Idle screen', simple: 'Trefoil with waves', tube: 'Torus T(7,10), tube without walls',
             walls: 'Torus T(7,10), tube with walls', ribbon: 'Torus T(7,10), ribbon with walls',
         }),
         limits: Object.freeze({
-            none: 'runs well', other: 'slowed by something outside the app', simulation: 'slowed by the simulation',
+            none: 'smooth', other: 'slowed by something outside the app', simulation: 'slowed by the simulation',
             walls: 'slowed by the walls', drawing: 'slowed by preparing the drawing',
             gpu: 'slowed by the graphics card', rest: 'slowed by the data and the rest of the page',
         }),
-        result: ({fps, speed, limit}) => `${Math.round(fps)} frames per second, at ${Math.round(100 * speed)}% of `
-            + `normal speed; ${ENGLISH.benchmark.limits[limit]}`,
-        parts: ({parts: {simulation, walls, drawing, rest, gpu}, stepMs}) => `ms per frame: simulating ${simulation}, `
-            + `walls ${walls}, drawing ${drawing}, rest ${rest}, graphics card ${gpu}; ${stepMs} per step`,
+        paces: Object.freeze({
+            none: '', simulation: ', because no more steps fit', frames: ', because there are few frames',
+        }),
+        result: ({
+                     fps,
+                     speed,
+                     limit,
+                     pace
+                 }) => `${Math.round(fps)} frames per second: ${ENGLISH.benchmark.limits[limit]}. `
+            + `The knot goes at ${Math.round(100 * speed)}% of its speed${ENGLISH.benchmark.paces[pace]}.`,
+        parts: ({
+                    parts: {simulation, walls, drawing, rest, gpu},
+                    gpuQuarter,
+                    stepMs
+                }) => `ms per frame: simulating ${simulation}, `
+            + `walls ${walls}, drawing ${drawing}, rest ${rest}, graphics card ${gpu} (with a quarter of `
+            + `the pixels, ${gpuQuarter}); ${stepMs} per step`,
         device: ({model, platform, userAgent, cores, memory, gpu, screen, pixelRatio, canvas}) => [
             model, platform ?? userAgent, cores && `${cores} threads`,
             memory && `${memory} GB of memory${memory < 8 ? '' : ' or more'}`, gpu,

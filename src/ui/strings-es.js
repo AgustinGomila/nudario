@@ -300,7 +300,8 @@ export const SPANISH = Object.freeze({
             + 'cuadros. parts: milisegundos por cuadro en simular (simulation), armar las paredes (walls), preparar el '
             + 'dibujo (drawing) y lo demás (rest); gpu es la espera a la placa de video, medida en cuadros aparte. '
             + 'busy: la suma, sin gpu. stepMs: milisegundos por paso de la relajación. speed: pasos dados sobre los '
-            + 'que tocaban, 1 es la velocidad normal. limit: lo que más frena. refresh: cuadros por segundo de la '
+            + 'que tocaban, 1 es la velocidad normal. gpuQuarter: gpu con un cuarto de los píxeles. limit: qué le '
+            + 'quita fluidez. pace: por qué el nudo no va a su velocidad. refresh: cuadros por segundo de la '
             + 'pantalla. clockMs: precisión del reloj.',
         length: (seconds) => `Tarda unos ${seconds} segundos.`,
         /** Por escena (SCENES). */
@@ -310,14 +311,28 @@ export const SPANISH = Object.freeze({
         }),
         /** Por Limit. */
         limits: Object.freeze({
-            none: 'va bien', other: 'frena algo fuera de la app', simulation: 'frena la simulación',
+            none: 'fluido', other: 'frena algo fuera de la app', simulation: 'frena la simulación',
             walls: 'frenan las paredes', drawing: 'frena preparar el dibujo', gpu: 'frena la placa de video',
             rest: 'frenan los datos y el resto de la página',
         }),
-        result: ({fps, speed, limit}) => `${Math.round(fps)} cuadros por segundo, a ${Math.round(100 * speed)} % de la `
-            + `velocidad normal; ${SPANISH.benchmark.limits[limit]}`,
-        parts: ({parts: {simulation, walls, drawing, rest, gpu}, stepMs}) => `ms por cuadro: simular ${simulation}, `
-            + `paredes ${walls}, dibujo ${drawing}, resto ${rest}, placa ${gpu}; ${stepMs} por paso`,
+        /** Por Pace. */
+        paces: Object.freeze({
+            none: '', simulation: ', porque no entran más pasos', frames: ', porque hay pocos cuadros',
+        }),
+        result: ({
+                     fps,
+                     speed,
+                     limit,
+                     pace
+                 }) => `${Math.round(fps)} cuadros por segundo: ${SPANISH.benchmark.limits[limit]}. `
+            + `El nudo va al ${Math.round(100 * speed)} % de su velocidad${SPANISH.benchmark.paces[pace]}.`,
+        parts: ({
+                    parts: {simulation, walls, drawing, rest, gpu},
+                    gpuQuarter,
+                    stepMs
+                }) => `ms por cuadro: simular ${simulation}, `
+            + `paredes ${walls}, dibujo ${drawing}, resto ${rest}, placa ${gpu} (con un cuarto de los píxeles, `
+            + `${gpuQuarter}); ${stepMs} por paso`,
         device: ({model, platform, userAgent, cores, memory, gpu, screen, pixelRatio, canvas}) => [
             model, platform ?? userAgent, cores && `${cores} hilos`,
             memory && `${memory} GB de memoria${memory < 8 ? '' : ' o más'}`, gpu,

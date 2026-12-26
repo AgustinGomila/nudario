@@ -17,7 +17,7 @@ import {arcPresentation} from '../core/topology/arc-presentation.js';
 import {threeColorings} from '../core/topology/coloring.js';
 import {changeCrossing} from '../core/topology/crossing-change.js';
 import {joinCrossing, joinedKnot} from '../core/topology/crossing-join.js';
-import {linkingNumbers, simplestView} from '../core/topology/crossings.js';
+import {gradualSimplestView, linkingNumbers, simplestView} from '../core/topology/crossings.js';
 import {genusBound} from '../core/topology/seifert-surface.js';
 import {CrossingChange, FourTurning, Phase, Relaxation, Untangling} from './knot-modes.js';
 
@@ -591,12 +591,13 @@ export class KnotSession {
 
     /**
      * Ídem, repartidos entre cuadros. Son del nudo como está al empezar, aunque se mueva mientras tanto: de su forma
-     * solo dependen la vista y el largo, que se toman primero.
+     * solo dependen el largo y la vista, que sale de una copia.
      * @returns {Generator<undefined, import('../ui/control-panel.js').Measures>}
      */
     * gradualMeasure() {
-        const knot = this.studiedKnot, {crossings} = simplestView(knot), length = knot.length();
+        const knot = this.studiedKnot, length = knot.length();
         const reference = this._reference.join(), untangling = this._untangling !== null;
+        const {crossings} = yield* gradualSimplestView(knot.clone());
         yield;
         const polynomial = yield* gradualAlexander(knot, crossings);
         return {

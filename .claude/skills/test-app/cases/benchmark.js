@@ -40,7 +40,7 @@ export default async (p) => {
     p.$('benchmark-open').click();
     p.$('benchmark-start').click();
     const seen = new Set();
-    for (let k = 0; k < 400 && app._benchmark; k++) {
+    for (let k = 0; k < 600 && app._benchmark; k++) {
         p.frames(1, 100);
         seen.add(p.$('benchmark-scene').textContent);
     }

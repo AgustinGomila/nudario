@@ -15,19 +15,22 @@ function setUp() {
         return {step: session.steps, turns: 2, areas: {crossings: 3, writhes: [0], advance: () => --left === 0}};
     };
     const view = {shape: RopeShape.TUBE, halfTurns: 1, ribbonPlane: 'flat'}, renderer = {ribbonTwists: null};
-    const samples = new LiveSamples(session, view, renderer, {
-        restartShape: () => log.push('restart'), clearTwist: () => log.push('clear'), showShape: () => {
+    const panel = {
+        showsLive: true,
+        restartShape: () => log.push('restart'),
+        clearTwist: () => log.push('clear'),
+        showShape: () => {
         },
         addShape: ({step}) => log.push(step === session.steps ? 'shape' : `shape ${step}`),
         addTwist: () => log.push('twist'),
-    });
+    }, samples = new LiveSamples(session, view, renderer, panel);
     /** Lo que se anotó en un cuadro. */
     const at = (time) => {
         log.length = 0;
         samples.update(time);
         return log.join(' ');
     };
-    return {session, view, renderer, samples, log, at};
+    return {session, view, renderer, panel, samples, log, at};
 }
 
 test('hay una muestra cada tanto mientras se mueve, y la última al detenerse', () => {
@@ -80,4 +83,16 @@ test('una muestra larga lleva varios cuadros, y es de cuando empezó', () => {
     assert.equal(at(120), '', 'y se espera a la próxima');
     session.steps = 6;
     assert.equal(at(200), 'shape');
+});
+
+test('con la ventana plegada toma solo la primera, y al abrirla sigue enseguida', () => {
+    const {session, view, renderer, panel, at} = setUp();
+    panel.showsLive = false;
+    view.shape = RopeShape.RIBBON;
+    renderer.ribbonTwists = [0];
+    assert.equal(at(0), 'shape twist', 'dónde empezó');
+    session.steps = 5;
+    assert.equal(at(1000), '');
+    panel.showsLive = true;
+    assert.equal(at(1010), 'shape twist');
 });

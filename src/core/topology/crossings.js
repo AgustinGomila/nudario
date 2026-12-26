@@ -91,6 +91,21 @@ export function nearbySides(knot, from, to, direction) {
 export const simplestView = (knot) => viewsOf(knot)[0];
 
 /**
+ * Ídem, una dirección por vez: con muchos cruces, todas juntas se notan en el cuadro. La cuerda no tiene que cambiar.
+ * @param {import('../knots/knot.js').Knot} knot
+ * @returns {Generator<undefined, {direction: number[], crossings: Crossing[]}>}
+ */
+export function* gradualSimplestView(knot) {
+    let best = null;
+    for (const direction of DIRECTIONS) {
+        if (best) yield;
+        const crossings = findCrossings(knot, direction);
+        if (!best || crossings.length < best.crossings.length) best = {direction, crossings};
+    }
+    return best;
+}
+
+/**
  * Las vistas candidatas, de la que tiene menos cruces a la que tiene más.
  * @param {import('../knots/knot.js').Knot} knot
  * @returns {{direction: number[], crossings: Crossing[]}[]}

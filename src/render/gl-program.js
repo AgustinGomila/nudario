@@ -8,10 +8,11 @@ const LIGHT = Object.freeze([-0.35, 0.75, 0.56]);   // relativa a la cámara: de
 /**
  * Ajusta el lienzo a su tamaño en pantalla.
  * @param {HTMLCanvasElement} canvas
+ * @param {number} [resolution] — parte de los píxeles de la pantalla, a lo ancho y a lo alto
  * @returns {number} proporción ancho / alto
  */
-export function fitCanvas(canvas) {
-    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+export function fitCanvas(canvas, resolution = 1) {
+    const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO) * resolution;
     const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
     const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
     if (canvas.width !== width || canvas.height !== height) {
