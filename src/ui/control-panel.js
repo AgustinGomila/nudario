@@ -64,6 +64,7 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.MARBLE_TRAIL, 'marbleTrail'],
     [ElementId.ORIENTATION, 'orientation'],
     [ElementId.AUTO_ROTATE, 'autoRotate'],
+    [ElementId.TUMBLING, 'tumbling'],
     [ElementId.LIVE_DATA, 'live'],
     [ElementId.DIAGNOSTICS_ON, 'diagnostics'],
     [ElementId.WAVE, 'waving'],

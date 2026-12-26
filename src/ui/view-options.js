@@ -60,6 +60,7 @@ export const rotationVector = (axes) => unit(AXES.map((axis) => (axes.includes(a
  * @property {number} fourSpeed — radianes por segundo
  * @property {boolean} autoRotate — girar solo el nudo
  * @property {string} rotationAxis — de ROTATION_AXES: sobre qué eje, o sobre cuáles a la vez
+ * @property {boolean} tumbling — ese eje también se mueve: ver Tumble
  * @property {number} rotationSpeed — radianes por segundo, con cualquier cantidad de ejes
  * @property {number} stepsPerFrame — pasos de relajación cada 1/60 s
  * @property {number} repulsionStrength — cuántas veces la de siempre
@@ -112,6 +113,7 @@ export const DEFAULT_VIEW = Object.freeze({
     fourSpeed: 0.5,
     autoRotate: false,
     rotationAxis: Axis.Y,
+    tumbling: false,
     rotationSpeed: 0.25,
     stepsPerFrame: 6,
     repulsionStrength: 1,

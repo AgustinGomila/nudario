@@ -63,6 +63,7 @@
     <link href="src/core/geometry/segments.js" rel="modulepreload">
     <link href="src/core/geometry/solid-angle.js" rel="modulepreload">
     <link href="src/core/geometry/superpose.js" rel="modulepreload">
+    <link href="src/core/geometry/tumble.js" rel="modulepreload">
     <link href="src/core/geometry/vectors.js" rel="modulepreload">
     <link href="src/core/geometry/writhe.js" rel="modulepreload">
     <link href="src/core/gradual.js" rel="modulepreload">
@@ -528,6 +529,8 @@
                     <label><input name="rotation-axis" type="checkbox" value="z"><span>Eje z</span></label>
                 </fieldset>
                 <p class="hint">Se pueden combinar: con más de uno, el nudo gira sobre su diagonal.</p>
+                <label class="check"><input id="tumbling" type="checkbox"><span>Dar tumbos</span></label>
+                <p class="hint">El eje también se mueve, y de a poco el nudo muestra todas sus caras.</p>
             </div>
         </div>
     </section>

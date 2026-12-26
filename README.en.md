@@ -68,7 +68,8 @@ screen and works offline.
 - Rotation in four dimensions, seen in projection, with its diagrams and its surface.
 - Untying in four dimensions: there every knot comes undone without cutting the rope, and the color shows the height in
   the fourth.
-- Rotation of the knot around the axis of your choice, or several at once. Both rotations have adjustable speed.
+- Rotation of the knot around the axis of your choice, or several at once, and tumbling to see every side of it. Both
+  rotations have adjustable speed.
 - The Alexander polynomial step by step: arcs, one equation per crossing, matrix and determinant, on the knot as it is.
 - Arc presentation of the knot in view: the same knot on a grid, with horizontal and vertical stretches, and the
   vertical ones always on top.

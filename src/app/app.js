@@ -3,6 +3,7 @@
  */
 
 import {curvatureScale} from '../core/geometry/curvature.js';
+import {Tumble} from '../core/geometry/tumble.js';
 import {axisVector} from '../core/geometry/vectors.js';
 import {advance} from '../core/gradual.js';
 import {FRAMES_PER_SECOND, Pacer} from '../core/pace.js';
@@ -95,6 +96,7 @@ export class App {
         /** La que viaja con la canica. */
         this.ride = new RideCamera();
         this.room = new ProjectionRoom();
+        this._tumble = new Tumble();
         this.wallLabels = new FloatingLabels(findElement(document, ElementId.WALL_LABELS), STRINGS.wall);
         this.moves = new MoveHistory();
         this.crossingButtons = new CrossingButtons(findElement(document, ElementId.CROSSING_BUTTONS),
@@ -393,7 +395,8 @@ export class App {
             this.remote.stop();
         }
         if (view.autoRotate && !held && session.grabbedVertex === null) {
-            session.rotate(rotationVector(view.rotationAxis), view.rotationSpeed * seconds);
+            const axis = rotationVector(view.rotationAxis), angle = view.rotationSpeed * seconds;
+            session.rotate(view.tumbling ? this._tumble.turn(axis, angle) : axis, angle);
         }
 
         if (session.four && view.fourPlay && !held) {

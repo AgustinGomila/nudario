@@ -52,6 +52,10 @@ export default async (p) => {
     p.frames(30);
     p.expect(p.app.view.rotationAxis === 'xz' && Math.abs(axis(0) + axis(2) - diagonal) < 1e-9
         && Math.hypot(axis(0) - axis(2) - apart, axis(1) - height) > 1e-3, 'con dos ejes, sobre su diagonal');
+    p.change('tumbling', true);
+    const along = axis(0) + axis(2);
+    p.frames(60);
+    p.expect(Math.abs(axis(0) + axis(2) - along) > 1e-3, 'a los tumbos, el eje también se mueve');
     p.change('auto-rotate', false);
     p.expect(camera.yaw === still && session.knot.positions.some((v, i) => Math.abs(v - previous[i]) > 0.5),
         'girar solo mueve el nudo, no la vista');

@@ -66,6 +66,7 @@ const FILES = [
     'src/core/geometry/segments.js',
     'src/core/geometry/solid-angle.js',
     'src/core/geometry/superpose.js',
+    'src/core/geometry/tumble.js',
     'src/core/geometry/vectors.js',
     'src/core/geometry/writhe.js',
     'src/core/gradual.js',

@@ -230,6 +230,9 @@ vértices, y con ellos los diagramas. Es un movimiento rígido: no lo deforma ni
 Girar solo puede ir sobre varios ejes a la vez. Son los de la escena, así que las velocidades se suman y lo que resulta
 es un giro común sobre la diagonal (`rotationVector`): vuelve a su lugar en una vuelta, y a la velocidad elegida.
 
+A los tumbos (`Tumble`), el eje también se mueve. Son tres giros a la vez, a ritmos que nunca se repiten juntos: con dos
+quedaría siempre una zona sin mostrar. En unas diez vueltas, cualquier cara pasó a menos de 40° de estar de frente.
+
 ## Con el teclado
 
 Todo lo que se hace con el puntero se puede hacer con el teclado, con el dibujo o el cuadro enfocados.

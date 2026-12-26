@@ -155,6 +155,7 @@ export const ElementId = Object.freeze({
     FOUR_PLAY: 'four-play',
     FOUR_SPEED: 'four-speed',
     AUTO_ROTATE: 'auto-rotate',
+    TUMBLING: 'tumbling',
     ROTATION_SPEED: 'rotation-speed',
     CURVATURE_SCALE: 'curvature-scale',
     BEADS_HINT: 'beads-hint',
