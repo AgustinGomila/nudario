@@ -257,13 +257,15 @@ export const ENGLISH = Object.freeze({
             + 'what makes it less smooth. budget: milliseconds per frame for simulating, 9 is normal. pace: '
             + 'why the knot is not at its speed. refresh: frames per second of the screen. '
             + 'threaded: it was simulated on another thread. resolution: share of the pixels, across and down; gpu is '
-            + 'always measured with all of them. clockMs: clock precision.',
+            + 'always measured with all of them. trials: how the resolution was chosen, one average every 0.6 s. '
+            + 'clockMs: clock precision.',
         length: (seconds) => `It takes about ${seconds} seconds.`,
         scenes: Object.freeze({
             idle: 'Idle screen', simple: 'Trefoil with waves', tube: 'Torus T(7,10), tube without walls',
             walls: 'Torus T(7,10), tube with walls', ribbon: 'Torus T(7,10), ribbon with walls',
             simpleThread: 'Trefoil with waves, on another thread',
             tubeThread: 'Torus T(7,10), tube without walls, on another thread',
+            simpleLow: 'Trefoil with waves, with fewer pixels',
             simpleSharp: 'Trefoil with waves, at the resolution that keeps up',
             tubeSharp: 'Torus T(7,10), tube without walls, at the resolution that keeps up',
         }),

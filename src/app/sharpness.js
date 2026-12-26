@@ -25,6 +25,16 @@ const WORTH = 0.9, ALIKE = 1.06;
 const MOVING_MS = 200, STILL_MS = 250;
 /** Cuánto se espera después de una prueba que salió mal; cada vez, el doble. */
 const PATIENCE_MS = 15_000;
+/** Cuántos promedios se recuerdan. */
+const MOST_TRIALS = 12;
+
+/**
+ * Un promedio de los que se usan para decidir.
+ * @typedef {Object} Trial
+ * @property {number} resolution — con cuál se dibujaba
+ * @property {number} interval — milisegundos entre cuadros
+ * @property {number} busy — ídem, los que trabajó la app
+ */
 
 export class Sharpness {
     constructor() {
@@ -46,6 +56,8 @@ export class Sharpness {
         this._isMoving = false;
         /** El próximo dibujo es solo para recuperar la nitidez. */
         this._isRefining = false;
+        /** Los primeros promedios, para saber por qué se eligió. @type {Trial[]} */
+        this.trials = [];
         // Los primeros cuadros tienen además la carga
         this._isWarm = false;
         this._begin();
@@ -99,6 +111,7 @@ export class Sharpness {
         const mean = {interval: this._interval / this._frames, busy: this._busy / this._frames};
         const {_isWarm: isWarm} = this;
         this._isWarm = true;
+        if (this.trials.length < MOST_TRIALS) this.trials.push({resolution: this._chosen, ...mean});
         this._begin();
         if (isWarm) this._decide(mean);
     }

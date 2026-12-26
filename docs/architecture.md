@@ -609,6 +609,9 @@ cada cuadro.
 - Dos escenas repiten otras con la relajación en otro hilo, que es como va casi siempre. Las de antes la hacen en la
   página, como al girar solo. Todas se dibujan con todos los píxeles, menos las dos últimas, que son como la app de
   verdad: tardan más en empezar a medir, porque antes tienen que encontrar la resolución.
+- `simpleLow` va siempre con menos píxeles: comparada con `simpleThread`, dice si la placa de video es lo que frena. La
+  espera a la placa (`gpu`) no alcanza para saberlo, porque medirla ya cuesta: con la pantalla quieta también da varios
+  milisegundos.
 - Si se cambia una escena, una duración o una opción inicial que influya, subir `BENCHMARK_VERSION`: los informes de
   versiones distintas no se comparan.
 

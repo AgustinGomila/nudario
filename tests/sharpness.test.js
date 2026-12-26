@@ -28,6 +28,11 @@ test('si la placa no llega, usa los píxeles que alcanzan', () => {
     const {fps, resolutions} = run({busy: 9, pixels: 26});
     assert.deepEqual(resolutions, [1, 0.65, 0.8, 0.65], 'con 0,8 no era suficiente');
     assert.ok(fps > 59);
+    const sharpness = new Sharpness();
+    run({busy: 9, pixels: 26, sharpness});
+    assert.deepEqual(sharpness.trials.slice(0, 5).map(({resolution}) => resolution), [1, 1, 0.65, 0.8, 0.65]);
+    assert.ok(sharpness.trials[1].interval > 30 && sharpness.trials[2].interval < 17, 'queda por qué la eligió');
+    assert.ok(sharpness.trials.length <= 12);
 });
 
 test('si llega, o lo que demora es otra cosa, quedan todos', () => {

@@ -540,6 +540,7 @@ export class App {
             time, parts: this._times.parts, steps, active, budget: this._budget.ms,
             remote: this._shownScene.threaded && this.remote.isEnabled ? this.remote.busy : null,
             resolution: this.renderer.resolution,
+            trials: this._shownScene.adaptive ? [...this._sharpness.trials] : null,
         });
         const {scene, progress, results} = benchmark;
         if (scene) {

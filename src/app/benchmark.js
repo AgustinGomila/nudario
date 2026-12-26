@@ -12,7 +12,7 @@ import {RopeShape} from '../render/rope-shape.js';
 import {FramePart} from './frame-times.js';
 
 /** Con qué se reconoce un informe, y qué versión de la prueba es. */
-export const BENCHMARK_FORMAT = 'nudario-benchmark', BENCHMARK_VERSION = 4;
+export const BENCHMARK_FORMAT = 'nudario-benchmark', BENCHMARK_VERSION = 5;
 
 /** Lo que se deja pasar al empezar cada escena: carga el nudo y se arman los programas de la placa. */
 const WARM_UP_MS = 1000;
@@ -34,15 +34,16 @@ const HEAVY = 'torus-7-10';
  * @property {string} knot — su id
  * @property {boolean} relaxing
  * @property {boolean} threaded — la relajación va en otro hilo, como va casi siempre
- * @property {boolean} [adaptive] — con la resolución que elija Sharpness; en las demás, siempre toda
+ * @property {number} [resolution] — parte de los píxeles, a lo ancho y a lo alto; si no dice, todos
+ * @property {boolean} [adaptive] — con la resolución que elija Sharpness
  * @property {number} duration — milisegundos que se miden
  * @property {Partial<import('../ui/view-options.js').ViewOptions>} view — lo que cambia de DEFAULT_VIEW
  */
 
 /**
  * La primera no hace nada: dice a cuántos cuadros por segundo va la pantalla. Con ondas, el trébol nunca se acomoda.
- * Desde `simpleThread` la relajación va en otro hilo; en las de antes, en la página, como al girar solo. Las dos
- * últimas son como se ve la app de verdad.
+ * Desde `simpleThread` la relajación va en otro hilo; en las de antes, en la página, como al girar solo. `simpleLow`
+ * es para saber si los píxeles importan, y las dos últimas son como se ve la app de verdad.
  * @type {readonly BenchmarkScene[]}
  */
 export const SCENES = Object.freeze([
@@ -59,6 +60,10 @@ export const SCENES = Object.freeze([
         view: {walls: true, waving: true},
     },
     {id: 'tubeThread', knot: HEAVY, relaxing: true, threaded: true, duration: 5000, view: {walls: false}},
+    {
+        id: 'simpleLow', knot: 'trefoil', relaxing: true, threaded: true, resolution: 0.65, duration: 5000,
+        view: {walls: true, waving: true},
+    },
     {
         id: 'simpleSharp', knot: 'trefoil', relaxing: true, threaded: true, adaptive: true, duration: 4000,
         view: {walls: true, waving: true},
@@ -104,6 +109,7 @@ const WORK = Object.freeze([FramePart.SIMULATION, FramePart.WALLS, FramePart.DRA
  * @property {number} budget — milisegundos que se le dan a la simulación
  * @property {number|null} remote — los que lleva simulando el otro hilo; null: simula este
  * @property {number} resolution — parte de los píxeles, a lo ancho y a lo alto
+ * @property {import('./sharpness.js').Trial[]|null} trials — cómo se la eligió; null: no se eligió
  */
 
 export class Benchmark {
@@ -128,7 +134,7 @@ export class Benchmark {
 
     /** Qué parte de los píxeles se usa en este cuadro, a lo ancho y a lo alto. */
     get resolution() {
-        return RESOLUTIONS[this._waits.length - 1] ?? 1;
+        return RESOLUTIONS[this._waits.length - 1] ?? this.scene?.resolution ?? 1;
     }
 
     /** Parte hecha, de 0 a 1. */
@@ -210,10 +216,20 @@ export function summarize(id, samples, waits, {stepsPerFrame, budget, refresh}) 
     const wanted = frames.reduce((sum, {active}, k) => (
         sum + (active ? stepsPerFrame * intervals[k] * FRAMES_PER_SECOND / 1000 : 0)), 0);
     const result = {
-        id, frames: frames.length, fps: 1000 / mean(intervals),
+        id,
+        frames: frames.length,
+        fps: 1000 / mean(intervals),
         interval: {median: quantile(intervals, 0.5), p95: quantile(intervals, 0.95), max: Math.max(...intervals)},
-        parts, busy: mean(busy), busyP95: quantile(busy, 0.95), gpuQuarter, steps, budget: samples.at(-1).budget,
-        resolution: samples.at(-1).resolution, threaded, stepMs: steps > 0 ? simulated / steps : 0,
+        parts,
+        busy: mean(busy),
+        busyP95: quantile(busy, 0.95),
+        gpuQuarter,
+        steps,
+        budget: samples.at(-1).budget,
+        resolution: samples.at(-1).resolution,
+        trials: samples.at(-1).trials,
+        threaded,
+        stepMs: steps > 0 ? simulated / steps : 0,
         speed: wanted > 0 ? steps / wanted : null,
     };
     return {...result, limit: limitOf(result, refresh), pace: paceOf(result, budget)};

@@ -26,7 +26,7 @@ function run(frameOf) {
         if (scene.relaxing) steps += done * STEPS * ms * FRAMES_PER_SECOND / 1000;
         benchmark.add({
             time: time += ms, steps, active: scene.relaxing, budget: 9, remote: scene.threaded ? 2 * steps : null,
-            resolution: 1,
+            resolution: benchmark.resolution, trials: scene.adaptive ? [{resolution: 1, interval: ms, busy: 4}] : null,
             parts: {
                 simulation: 1,
                 walls: 1,
@@ -45,16 +45,31 @@ function run(frameOf) {
 test('dura lo mismo en un equipo rápido y en uno lento, y mide lo que hubo', () => {
     for (const ms of [1000 / 144, 1000 / 60, 50]) {
         const {results, seconds} = run(() => ({ms}));
-        assert.ok(seconds >= Benchmark.seconds && seconds < Benchmark.seconds + 16, `${seconds} s`);
-        for (const {id, fps, interval, parts, busy, speed, limit, pace, threaded, stepMs} of results) {
+        assert.ok(seconds >= Benchmark.seconds && seconds < Benchmark.seconds + 18, `${seconds} s`);
+        for (const {
+            id,
+            fps,
+            interval,
+            parts,
+            busy,
+            speed,
+            limit,
+            pace,
+            threaded,
+            stepMs,
+            resolution,
+            trials
+        } of results) {
             near(fps, 1000 / ms);
             near(interval.median, ms);
             near(busy, 4);
             assert.equal(parts.gpu, 1);
             if (id === 'idle') assert.equal(speed, null);
             else near(speed, 1);
-            assert.equal(threaded, id.endsWith('Thread') || id.endsWith('Sharp'));
+            assert.equal(threaded, /(Thread|Low|Sharp)$/.test(id));
             if (threaded) near(stepMs, 2);
+            assert.equal(resolution, id === 'simpleLow' ? 0.65 : 1);
+            assert.equal(trials !== null, id.endsWith('Sharp'));
             assert.ok(limit === Limit.NONE && pace === Pace.NONE, 'va tan rápido como la pantalla');
         }
     }
@@ -129,7 +144,7 @@ test('el informe entra en un mensaje y lleva todos los datos', () => {
         scenes
     });
     const text = reportText(report);
-    assert.ok(text.length < 6000, `${text.length} letras`);
+    assert.ok(text.length < 7000, `${text.length} letras`);
     assert.ok(text.includes('SM-A035M · Android 13') && text.includes('Pantalla: 30 cuadros por segundo'));
     assert.deepEqual(JSON.parse(text.split('\n').at(-1)), report);
 });
