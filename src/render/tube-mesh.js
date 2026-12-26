@@ -69,6 +69,8 @@ export class TubeMesh {
     constructor(knot, section = ROUND) {
         this._knot = knot;
         this.section = section;
+        /** Los puntos de la sección, seguidos: lugar y normal, xy de cada uno. Se recorren en cada anillo. */
+        this._outline = Float64Array.from(section.points.flatMap(({at, normal}) => [...at, ...normal]));
         const rings = knot.vertexCount * SUBDIVISIONS;
         // Uno más por componente: el de cierre repite el primero con avance 1. Si el último tramo volviera al
         // avance 0, el color a lo largo pasaría por todos los tonos en ese solo tramo
@@ -261,24 +263,26 @@ export class TubeMesh {
      * @param {Float64Array|null} values — de update()
      */
     _emit(from, rings, component, radius, {start, total}, values) {
-        const {_path: p, _tangent: t, _normal: n, vertices: out, section: {points}} = this;
+        const {_path: p, _tangent: t, _normal: n, vertices: out, _outline: outline} = this;
         // El de cierre se dibuja sobre el primero, ya con lo que le faltaba para cerrar
         const beyond = total - this._closingTwist(from, rings);
-        let v = (from + component) * points.length * VERTEX_FLOATS;
+        let v = (from + component) * this.section.points.length * VERTEX_FLOATS;
         for (let k = 0; k <= rings; k++) {
             const closing = k === rings, o = 3 * (closing ? from : from + k);
             const [bx, by, bz] = binormal(t, n, o), value = values ? this._valueAt(values, o / 3) : 0;
             const angle = start + (closing ? beyond : total * k / rings), cos = Math.cos(angle), sin = Math.sin(angle);
             const ax = cos * n[o] + sin * bx, ay = cos * n[o + 1] + sin * by, az = cos * n[o + 2] + sin * bz;
             const cx = cos * bx - sin * n[o], cy = cos * by - sin * n[o + 1], cz = cos * bz - sin * n[o + 2];
-            for (const {at: [a, b], normal: [na, nb]} of points) {
-                out[v++] = p[o] + radius * (a * ax + b * cx);
-                out[v++] = p[o + 1] + radius * (a * ay + b * cy);
-                out[v++] = p[o + 2] + radius * (a * az + b * cz);
+            const x = p[o], y = p[o + 1], z = p[o + 2], advance = k / rings;
+            for (let s = 0; s < outline.length; s += 4) {
+                const a = outline[s], b = outline[s + 1], na = outline[s + 2], nb = outline[s + 3];
+                out[v++] = x + radius * (a * ax + b * cx);
+                out[v++] = y + radius * (a * ay + b * cy);
+                out[v++] = z + radius * (a * az + b * cz);
                 out[v++] = na * ax + nb * cx;
                 out[v++] = na * ay + nb * cy;
                 out[v++] = na * az + nb * cz;
-                out[v++] = k / rings;
+                out[v++] = advance;
                 out[v++] = component;
                 out[v++] = value;
             }

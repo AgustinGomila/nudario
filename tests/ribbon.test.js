@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {Relaxer, Repulsion} from '../src/core/dynamics/relaxer.js';
+import {rotateVectors} from '../src/core/geometry/rotation.js';
 import {cross, dot} from '../src/core/geometry/vectors.js';
-import {splitTwist, writhes} from '../src/core/geometry/writhe.js';
+import {splitTwist, writheChanges, writhes} from '../src/core/geometry/writhe.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {alexanderPolynomial} from '../src/core/topology/alexander.js';
@@ -115,15 +116,49 @@ test('el enroscamiento es el que se cuenta mirando desde muchas direcciones, y e
 test('la suma no cambia al moverse, tampoco con los pulsos más fuertes', () => {
     for (const [id, halfTurns] of [['trefoil', 1], ['tangledCircle', 0], ['borromean', 3], ['cinquefoil', -2]]) {
         const knot = buildKnot(catalogEntry(id)), relaxer = new Relaxer(knot), mesh = ribbonOf(knot, halfTurns);
-        const {sum} = splitTwist(knot, halfTurns, mesh.twists);
+        const {sum} = splitTwist(writhes(knot), halfTurns, mesh.twists);
         assert.ok(Number.isInteger(sum - knot.components.length * halfTurns / 2), id);
         relaxer.wave = {amplitude: 3, length: 8, period: 20, pulses: 4};
         for (let k = 0; k < 300; k++) {
             for (let step = 0; step < 6; step++) relaxer.step();
             mesh.update(HALF_WIDTH);
-            assert.equal(splitTwist(knot, halfTurns, mesh.twists).sum, sum, `${id}, cuadro ${k}`);
+            assert.equal(splitTwist(writhes(knot), halfTurns, mesh.twists).sum, sum, `${id}, cuadro ${k}`);
         }
     }
+});
+
+test('lo que cambia el enroscamiento sale del área que barren los lados, sin contarlo entero', () => {
+    for (const id of ['trefoil', 'tangledCircle', 'whitehead']) {
+        const knot = buildKnot(catalogEntry(id)), relaxer = new Relaxer(knot);
+        relaxer.wave = {amplitude: 3, length: 8, period: 20, pulses: 4};
+        let before = knot.positions.slice(), last = writhes(knot), most = 0;
+        for (let k = 0; k < 200; k++) {
+            relaxer.step();
+            const now = writhes(knot), changes = writheChanges(knot, before);
+            changes?.forEach((change, c) => {
+                most = Math.max(most, Math.abs(change));
+                assert.ok(Math.abs(now[c] - last[c] - change) < 1e-9, `${id}, paso ${k}: ${change}`);
+            });
+            before = knot.positions.slice();
+            last = now;
+        }
+        assert.ok(most > 0.01, `${id}: cambia, ${most}`);
+    }
+});
+
+test('con un movimiento muy brusco se cuenta entero, y la suma tampoco cambia', () => {
+    const knot = buildKnot(catalogEntry('trefoil')), relaxer = new Relaxer(knot), mesh = ribbonOf(knot, 1);
+    const {sum} = splitTwist(writhes(knot), 1, mesh.twists), before = knot.positions.slice();
+    relaxer.wave = {amplitude: 4, length: 8, period: 20, pulses: 4};
+    for (let step = 0; step < 200; step++) relaxer.step();
+    assert.equal(writheChanges(knot, before), null, 'demasiado para seguirlo');
+    mesh.update(HALF_WIDTH);
+    assert.equal(splitTwist(writhes(knot), 1, mesh.twists).sum, sum);
+    // Girar entera, por más que sea, no la tuerce: tan doblada, lo que se mide cambia apenas
+    rotateVectors(knot.positions, [0, 0.6, 0.8], 2.5);
+    const [twist] = mesh.twists;
+    mesh.update(HALF_WIDTH);
+    assert.ok(Math.abs(mesh.twists[0] - twist) < 0.5);
 });
 
 test('donde la cuerda se atraviesa, la cinta no se tuerce de golpe, y la suma cambia de a dos', () => {
@@ -133,11 +168,11 @@ test('donde la cuerda se atraviesa, la cinta no se tuerce de golpe, y la suma ca
         return [Math.sin(t), Math.sin(2 * t), height * Math.cos(t)];
     });
     const [knot, other] = [0.2, -0.2].map((height) => Knot.fromCurves([loop(height)], VERTICES));
-    const mesh = ribbonOf(knot, 0), before = splitTwist(knot, 0, mesh.twists);
+    const mesh = ribbonOf(knot, 0), before = splitTwist(writhes(knot), 0, mesh.twists);
     mesh.passing = true;
     knot.positions.set(other.positions);
     mesh.update(HALF_WIDTH);
-    const after = splitTwist(knot, 0, mesh.twists);
+    const after = splitTwist(writhes(knot), 0, mesh.twists);
     assert.equal(Math.abs(after.sum - before.sum), 2);
     assert.ok(Math.abs(after.twist - before.twist) < 1, `${before.twist} → ${after.twist}`);
 });
@@ -148,7 +183,7 @@ test('donde no hay pulsos, casi no hay que corregir la torsión que se mide', ()
         for (let k = 0; k < 100; k++) {
             for (let step = 0; step < 6; step++) relaxer.step();
             mesh.update(HALF_WIDTH);
-            const {twist} = splitTwist(knot, 0, mesh.twists), measured = mesh.twists[0] / (2 * Math.PI);
+            const {twist} = splitTwist(writhes(knot), 0, mesh.twists), measured = mesh.twists[0] / (2 * Math.PI);
             assert.ok(Math.abs(twist - measured) < 0.05, `${id}: ${twist}, ${measured}`);
         }
     }

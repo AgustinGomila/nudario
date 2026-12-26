@@ -71,7 +71,7 @@ test('la sesión pasa la hebra de a poco, y al terminar sigue con el nudo nuevo'
     session.relaxing = false;
     const before = session.knot.positions.slice();
     assert.ok(crossings.some((crossing) => session.changeCrossing(direction, crossing)));
-    assert.deepEqual([session.phase, session.graspable, session.shape], [Phase.CHANGING, false, null]);
+    assert.deepEqual([session.phase, session.graspable, session.startShape()], [Phase.CHANGING, false, null]);
     assert.ok(!session.changeCrossing(direction, crossings[0]), 'de a uno');
     session.advance(1, Infinity);
     const step = Math.max(...session.knot.positions.map((v, k) => Math.abs(v - before[k])));

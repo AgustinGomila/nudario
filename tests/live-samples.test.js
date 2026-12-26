@@ -7,12 +7,19 @@ import {buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
 /** Una sesión, un dibujo y un panel de mentira, que anotan lo que reciben. */
 function setUp() {
     const knot = buildKnot(catalogEntry('trefoil')), log = [];
-    const session = {knot, steps: 0, active: true, graspable: true, shape: {}, shapeFloors: {}};
+    const session = {knot, steps: 0, active: true, graspable: true, shapeFloors: {}};
+    /** Cuadros que lleva contar una muestra. */
+    session.frames = 1;
+    session.startShape = () => {
+        let left = session.frames;
+        return {step: session.steps, turns: 2, areas: {crossings: 3, writhes: [0], advance: () => --left === 0}};
+    };
     const view = {shape: RopeShape.TUBE, halfTurns: 1, ribbonPlane: 'flat'}, renderer = {ribbonTwists: null};
     const samples = new LiveSamples(session, view, renderer, {
         restartShape: () => log.push('restart'), clearTwist: () => log.push('clear'), showShape: () => {
         },
-        addShape: () => log.push('shape'), addTwist: () => log.push('twist'),
+        addShape: ({step}) => log.push(step === session.steps ? 'shape' : `shape ${step}`),
+        addTwist: () => log.push('twist'),
     });
     /** Lo que se anotó en un cuadro. */
     const at = (time) => {
@@ -56,4 +63,21 @@ test('la cinta tiene sus muestras, menos en 4D, y otra cinta no espera', () => {
     view.shape = RopeShape.TUBE;
     assert.equal(at(540), 'clear');
     assert.equal(at(550), '');
+});
+
+test('una muestra larga lleva varios cuadros, y es de cuando empezó', () => {
+    const {session, at} = setUp();
+    session.frames = 3;
+    assert.equal(at(0), '');
+    session.steps = 5;
+    assert.equal(at(10), '');
+    assert.equal(at(20), 'shape 0');
+    assert.equal(at(100), '', 'empieza la otra');
+    session.graspable = false;
+    assert.equal(at(110), '', 'en 4D se abandona');
+    session.graspable = true;
+    session.frames = 1;
+    assert.equal(at(120), '', 'y se espera a la próxima');
+    session.steps = 6;
+    assert.equal(at(200), 'shape');
 });

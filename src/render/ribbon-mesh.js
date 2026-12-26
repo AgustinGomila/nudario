@@ -11,7 +11,7 @@
 import {rotateVectors} from '../core/geometry/rotation.js';
 import {bestTurn} from '../core/geometry/superpose.js';
 import {axisVector, cross, dot, unit} from '../core/geometry/vectors.js';
-import {writhes} from '../core/geometry/writhe.js';
+import {writheChanges, writhes} from '../core/geometry/writhe.js';
 import {SUBDIVISIONS, TubeMesh} from './tube-mesh.js';
 
 /**
@@ -25,6 +25,8 @@ export const THICKNESS = 0.14;
 /** En cruz, del centro al medio de un brazo, respecto de medio ancho. */
 const ARM = (1 + THICKNESS) / 2;
 const TURN = 2 * Math.PI, QUARTER = Math.PI / 2;
+/** Cuaternión de no girar: por ahí empieza a buscarse el giro de un cuadro al otro. */
+const NO_TURN = Object.freeze([1, 0, 0, 0]);
 
 /** @typedef {import('./tube-mesh.js').Section} Section */
 
@@ -86,10 +88,10 @@ export class RibbonMesh extends TubeMesh {
         this.plane = plane;
         this.halfTurns = 0;
         this._twists = knot.components.map(() => 0);
-        /** Lo que se enroscaba cada cuerda en el cuadro anterior, en vueltas; null: la cuenta empieza ahora. */
-        this._lastWrithes = null;
-        /** Lo que cambió desde entonces. */
+        /** Lo que se enroscó cada cuerda desde el cuadro anterior, en vueltas. */
         this._coiled = this._twists;
+        /** La cuenta empieza en el próximo cuadro: lo de antes no importa. */
+        this._startsCount = true;
         /** La cuerda puede atravesarse, como en 4D o al cambiar un cruce. */
         this.passing = false;
         this._wasPassing = false;
@@ -108,7 +110,7 @@ export class RibbonMesh extends TubeMesh {
     /** @param {number[]} twists */
     set twists(twists) {
         this._twists = [...twists];
-        this._lastWrithes = null;
+        this._startsCount = true;
     }
 
     /**
@@ -157,18 +159,36 @@ export class RibbonMesh extends TubeMesh {
      */
     update(radius, values = null) {
         const {positions} = this._knot;
+        let coiled = null;
         if (this._lastPositions) {
-            const {axis, angle} = bestTurn(centered(this._lastPositions), centered(positions), [1, 0, 0, 0]);
+            const before = centered(this._lastPositions);
+            const {axis, angle} = bestTurn(before, centered(positions), NO_TURN);
             rotateVectors(this._sides, axis, angle);
+            // Girar entera no la enrosca
+            rotateVectors(before, axis, angle);
+            if (!this._startsCount) coiled = this._coiledSince(before);
         }
-        const now = writhes(this._knot), before = this._lastWrithes ?? now;
-        // Donde la cuerda se atraviesa cambia 2 de golpe, y ahí la cinta no se tuerce
-        const passed = this.passing || this._wasPassing ? (change) => 2 * Math.round(change / 2) : () => 0;
-        this._coiled = now.map((v, c) => v - before[c] - passed(v - before[c]));
-        this._lastWrithes = now;
+        this._coiled = coiled ?? this._twists.map(() => 0);
+        this._startsCount = false;
         this._wasPassing = this.passing;
         super.update(radius, values);
         this._lastPositions = positions.slice();
+    }
+
+    /**
+     * Lo que se enroscó cada cuerda, en vueltas.
+     * @param {Float64Array} before — los vértices en el cuadro anterior
+     */
+    _coiledSince(before) {
+        const {_knot: knot} = this;
+        let changes = writheChanges(knot, before);
+        // Con un movimiento muy brusco hay que contarlo entero
+        if (!changes) {
+            const last = writhes({...knot, positions: before});
+            changes = writhes(knot).map((v, c) => v - last[c]);
+        }
+        // Donde la cuerda se atraviesa cambia 2 de golpe, y ahí la cinta no se tuerce
+        return this.passing || this._wasPassing ? changes.map((v) => v - 2 * Math.round(v / 2)) : changes;
     }
 
     /**
@@ -179,7 +199,7 @@ export class RibbonMesh extends TubeMesh {
         if (halfTurns === this.halfTurns) return;
         this.halfTurns = halfTurns;
         this._twists.fill(0);
-        this._lastWrithes = null;
+        this._startsCount = true;
     }
 
     /**

@@ -44,6 +44,7 @@ export default async (p) => {
         p.expect(opaque.drawing !== output[shape].drawing && p.app._rollMarble(0) !== null, `${shape}: opaca también`);
         p.change('rope-opacity', 0.4);
     }
+    output.beads = withoutPixels(output.beads);
     p.choose('rope-shape', 'tube');
 
     document.querySelector('input[name="theme"][value="dark"]').click();

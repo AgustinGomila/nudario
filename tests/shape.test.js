@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {KnotSession} from '../src/app/knot-session.js';
-import {averageCrossings, seenAreas} from '../src/core/geometry/average-crossings.js';
+import {AreaCount, averageCrossings, seenAreas} from '../src/core/geometry/average-crossings.js';
 import {totalTurns} from '../src/core/geometry/curvature.js';
+import {writhes} from '../src/core/geometry/writhe.js';
 import {cross, dot} from '../src/core/geometry/vectors.js';
 import {buildKnot, CATALOG, catalogEntry} from '../src/core/knots/catalog.js';
 import {ENCYCLOPEDIA} from '../src/core/knots/encyclopedia.js';
@@ -52,6 +53,22 @@ test('las áreas de los pares de lados son las del ángulo sólido, calculado tr
     }
 });
 
+test('repartida entre cuadros da lo mismo, aunque la cuerda se mueva mientras tanto', () => {
+    for (const id of ['threeTwist', 'borromean']) {
+        const knot = buildKnot(catalogEntry(id)), crossings = averageCrossings(knot), coils = writhes(knot);
+        const count = new AreaCount(knot);
+        let frames = 1, clock = 0;
+        // El reloj avanza en cada consulta: entran 10 lados por cuadro
+        while (!count.advance(clock + 10, () => ++clock)) {
+            frames++;
+            knot.positions[0] += 0.1;
+        }
+        assert.equal(frames, Math.ceil(knot.vertexCount / 10));
+        assert.ok(Math.abs(count.crossings - crossings) < 1e-9, id);
+        assert.ok(count.writhes.every((coil, c) => Math.abs(coil - coils[c]) < 1e-9), id);
+    }
+});
+
 test('un círculo plano no tiene cruces y da una vuelta', () => {
     const circle = Knot.fromCurves([Array.from({length: 90}, (_, i) => (
         [Math.cos(2 * Math.PI * i / 90), Math.sin(2 * Math.PI * i / 90), 0]))], 60);
@@ -67,8 +84,9 @@ test('ninguna medida pasa por debajo de su mínimo, ni al empezar ni al acomodar
         const {crossings, turns, knotted} = session.shapeFloors;
         assert.equal(crossings === null, id === 'brunnianChain', id);   // no está en las tablas
         for (let round = 0; round < 3; round++) {
-            const shape = session.shape;
-            assert.ok(shape.crossings >= crossings - 1e-9, `${id}: ${shape.crossings} < ${crossings}`);
+            const shape = session.startShape(), {areas} = shape;
+            areas.advance(Infinity);
+            assert.ok(areas.crossings >= crossings - 1e-9, `${id}: ${areas.crossings} < ${crossings}`);
             assert.ok(knotted ? shape.turns > turns : shape.turns >= turns - 1e-9, `${id}: ${shape.turns} < ${turns}`);
             session.advance(150, Infinity);
         }
@@ -87,7 +105,7 @@ test('en 4D no se mide la forma', () => {
     const session = new KnotSession();
     session.load('trefoil');
     session.setFour(true);
-    assert.equal(session.shape, null);
+    assert.equal(session.startShape(), null);
 });
 
 test('la historia no crece sin fin, y conserva el comienzo y el final', () => {

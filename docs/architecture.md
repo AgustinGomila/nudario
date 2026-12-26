@@ -543,7 +543,10 @@ del lugar libre, de 0 a 1, así que al cambiar el tamaño de la ventana sigue ad
 Quien quiera mostrar algo lo agrega a su cuerpo (`ElementId.LIVE_BODY`); por ahora hay dos gráficos, y con una
 cinta, dos más.
 
-`LiveSamples` decide en cada cuadro si toca tomar otra muestra, y se la pasa al panel.
+`LiveSamples` decide en cada cuadro si toca tomar otra muestra, y se la pasa al panel. Los cruces y el enroscamiento
+salen de una sola cuenta (`AreaCount`), sobre una copia de la cuerda y con un tope de tiempo por cuadro: con 900
+vértices
+lleva unos 10 ms, y de una vez se notaría como un tirón.
 
 `ShapeCharts` muestra dos medidas de la cuerda mientras se relaja. Cada una va en su gráfico, con su mínimo como piso.
 
@@ -616,6 +619,8 @@ cinta es también el diámetro que respeta la relajación, así que dos tramos n
 - `twists` sigue sin saltos lo que se tuerce para cerrar. Así se conserva el número de enlace de los bordes: al
   desenredarse el círculo, lo que se pierde de enroscamiento aparece como torsión. Entre las cuentas que cierran, que
   difieren en vueltas enteras, se elige la que corresponde a lo que cambió el enroscamiento desde el cuadro anterior.
+  Ese cambio es el área que barre en la esfera la dirección de los lados (`writheChanges`, teorema de Fuller), y no hace
+  falta mirar pares. Si un lado giró más de 60° en un cuadro, se cuenta entero.
   Elegir la más parecida a la de antes no alcanza: con ondas fuertes cambia más de media vuelta por cuadro.
 - Donde la cuerda se atraviesa, el enroscamiento salta 2 y la cinta no se tuerce. Solo puede pasar en 4D o al cambiar
   un cruce: ahí la app prende `passing`, y ese salto se descuenta.
@@ -720,7 +725,7 @@ Las pruebas recorren el catálogo: comprueban el polinomio, la relajación, los 
   (`Relaxer._listPairs`). Da exactamente lo mismo que mirar todos los pares.
 - Los cruces promedio y el enroscamiento también miran todos los pares, y no se aproximan (`seenAreas`): con 612
   vértices
-  son 3 ms por muestra. Los cruces se toman diez veces por segundo; el enroscamiento, con la cinta, en cada cuadro.
+  son 3 ms por muestra, repartidos entre cuadros. Se toman diez por segundo.
 - Con inercia de menos de 0,5 la cuerda puede vibrar sin acomodarse: su control no baja de ahí. Con 0,98 el círculo
   enredado se desenreda en unos 3700 pasos, y no en 18 000. Agitarlo no lo ayuda: con mucha fuerza casi nunca llega.
 - Con repulsión lejana algunos nudos siguen moviéndose muy despacio sin llegar a acomodarse.
