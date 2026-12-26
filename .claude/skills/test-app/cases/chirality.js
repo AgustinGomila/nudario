@@ -2,6 +2,7 @@
 export default async (p) => {
     const MAX_FRAMES = 1000;   // la vuelta entera lleva unos 460
     const frameElement = await p.openPage('theory.html');
+    await p.openTopic(frameElement, 'chirality');
     const doc = frameElement.contentDocument, $ = (id) => doc.getElementById(id);
     const text = () => $('theory-chirality-result').textContent;
     let advance;

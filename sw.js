@@ -193,6 +193,7 @@ const FILES = [
     'src/ui/strings.js',
     'src/ui/theme.js',
     'src/ui/theory-page.js',
+    'src/ui/topic-pager.js',
     'src/ui/topic-tabs.js',
     'src/ui/tour-guide.js',
     'src/ui/tour-options.js',

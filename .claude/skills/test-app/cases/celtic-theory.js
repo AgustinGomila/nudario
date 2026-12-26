@@ -1,6 +1,7 @@
 /** Nudos célticos en la teoría: la cuenta de las cuerdas, los muros, y el enlace para verlo en 3D. */
 export default async (p) => {
     const frameElement = await p.openPage('theory.html');
+    await p.openTopic(frameElement, 'celtic');
     const doc = frameElement.contentDocument, $ = (id) => doc.getElementById(id);
     const text = () => $('theory-celtic-result').textContent, link = () => $('theory-celtic-open').hash;
     p.expect(text() === 'Sin muros, mcd(4, 3) = 1: 1 cuerda, 17 cruces.', text());

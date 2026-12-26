@@ -208,6 +208,9 @@ export const OverlayPage = Object.freeze({
 /** @enum {string} — id de los elementos de theory.html que el código busca */
 export const TheoryId = Object.freeze({
     ERROR: 'theory-error',
+    INDEX: 'theory-index',
+    PREVIOUS: 'theory-previous',
+    NEXT: 'theory-next',
     VIEWS: 'theory-views',
     COLORING: 'theory-coloring',
     COLORING_RESULT: 'theory-coloring-result',
@@ -342,7 +345,7 @@ export const CssClass = Object.freeze({
     ARC_GRID: 'arc-grid', BRAID: 'braid', CLOSING: 'closing',
     PAINTABLE: 'paintable', HIT: 'hit', CONTOUR: 'contour', WRONG: 'is-wrong', VALUED: 'is-valued',
     SAMPLE: 'sample', CROSSINGS: 'crossings', OPEN: 'is-open', CHOSEN: 'is-chosen', LAST: 'is-last',
-    PROBLEM: 'is-problem', RUNNING: 'is-running',
+    PROBLEM: 'is-problem', RUNNING: 'is-running', PAGED: 'is-paged',
 });
 
 /**

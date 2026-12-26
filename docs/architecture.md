@@ -393,6 +393,13 @@ en `core/games/knotting-game.js`, sin DOM; `GamePage` dibuja y junta los toques.
 
 ## Página de teoría
 
+Los temas se ven de a uno, con el índice a la izquierda; en pantallas angostas va arriba, plegado. Cada tema es una
+`section`, y `TopicPager` muestra la que dice la dirección (`theory.html#colors`). El índice y los botones «Anterior»
+y «Siguiente» son enlaces comunes: funcionan «Atrás» y abrir en otra pestaña. En la ventana de la app, `PageOverlay`
+cambia la dirección del marco sin sumar pasos. Hasta que arranca el código, el tema lo eligen los estilos con
+`:target`, para que no aparezcan todos por un momento; sin JavaScript se ven de corrido. Un tema nuevo va en su
+`section` y en el índice, y no puede hablar de «la tabla de arriba» si está en otro: se enlaza.
+
 `theory.html` lleva el texto y las fórmulas (en MathML); `src/theory.js` arma con `TheoryPage` lo que se puede calcular:
 los diagramas y las tablas salen del catálogo, así que no pueden contradecir a la app. No usa la capa `app` ni WebGL.
 `ColoringBench` controla la regla de los tres colores en cada cruce, sobre el mismo `DiagramSvg` del polinomio paso a

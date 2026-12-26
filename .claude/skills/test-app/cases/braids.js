@@ -3,6 +3,7 @@ export default async (p) => {
     document.querySelector('.topbar a[href="theory.html"]').click();
     const $ = (id) => p.openFrame?.contentDocument?.getElementById(`theory-braid-${id}`);
     await p.until(() => $('result')?.textContent, 'carga');
+    await p.openTopic(p.openFrame, 'braids');
     const doc = p.openFrame.contentDocument, text = () => $('result').textContent;
     const button = (letter) => [...$('letters').children].find((b) => b.textContent === letter);
     const crossings = () => [...$('board').querySelectorAll('.switch')];

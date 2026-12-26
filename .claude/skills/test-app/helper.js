@@ -80,6 +80,16 @@ class TestCase {
         return frameElement;
     }
 
+    /**
+     * Muestra un tema de la teoría, como con un enlace.
+     * @param {HTMLIFrameElement} frameElement — con la página cargada
+     * @param {string} id — de su sección
+     */
+    async openTopic({contentWindow, contentDocument}, id) {
+        contentWindow.location.hash = id;
+        await until(() => contentDocument.getElementById(id).checkVisibility(), `se ve el tema ${id}`);
+    }
+
     /** El marco de la página abierta en la ventana sobre la app; null si no hay. */
     get openFrame() {
         return this.$('overlay').querySelector('iframe:not([hidden])');

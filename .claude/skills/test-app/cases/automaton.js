@@ -1,6 +1,7 @@
 /** Autómatas de nudos en la teoría: un paso, correr hasta el equilibrio, un ciclo, tocar un arco, y el celular. */
 export default async (p) => {
     const frameElement = await p.openPage('theory.html');
+    await p.openTopic(frameElement, 'automata');
     const doc = frameElement.contentDocument, $ = (id) => doc.getElementById(id);
     const text = () => $('theory-automaton-result').textContent;
     const numbers = () => [...doc.querySelectorAll('#theory-automaton .arc text')].map((e) => e.textContent).join(' ');

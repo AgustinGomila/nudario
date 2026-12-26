@@ -38,41 +38,45 @@
     <p class="standalone"><a href="index.html">← Volver a Nudario</a> ·
         <a href="en/theory.html" hreflang="en" lang="en">English</a></p>
     <h1>La teoría detrás de los nudos</h1>
-    <p>Qué es un nudo para la matemática, cómo se demuestra que dos son distintos y qué hace la app para mostrarlo. Los
-        diagramas y las tablas de esta página se calculan en el momento, con el mismo código que la app.</p>
-    <nav aria-label="Contenido">
-        <ol>
-            <li><a href="#knot">Qué es un nudo</a></li>
-            <li><a href="#diagrams">Diagramas y movimientos</a></li>
-            <li><a href="#perko">El par de Perko</a></li>
-            <li><a href="#colors">Tres colores</a></li>
-            <li><a href="#linking">Signos y número de enlace</a></li>
-            <li><a href="#brunnian">Enlaces brunnianos</a></li>
-            <li><a href="#alexander">El polinomio de Alexander</a></li>
-            <li><a href="#automata">Autómatas de nudos</a></li>
-            <li><a href="#jones">El polinomio de Jones</a></li>
-            <li><a href="#chirality">Quiralidad</a></li>
-            <li><a href="#alternation">Alternancia</a></li>
-            <li><a href="#arcs">Presentación de arcos</a></li>
-            <li><a href="#seifert">Superficies de Seifert</a></li>
-            <li><a href="#braids">Trenzas</a></li>
-            <li><a href="#four">La cuarta dimensión</a></li>
-            <li><a href="#relaxation">Relajar sin cortar</a></li>
-            <li><a href="#measures">Medir la forma</a></li>
-            <li><a href="#ribbons">Cintas y medios giros</a></li>
-            <li><a href="#changing">Cambiar un cruce</a></li>
-            <li><a href="#classifying">Clasificar nudos</a></li>
-            <li><a href="#identifying">Identificar un dibujo</a></li>
-            <li><a href="#celtic">Nudos célticos</a></li>
-            <li><a href="#friction">La fricción</a></li>
-            <li><a href="#table">Los nudos del panel</a></li>
-            <li><a href="#reading">Para seguir leyendo</a></li>
-        </ol>
-    </nav>
+    <details id="theory-index" open>
+        <summary>Temas</summary>
+        <nav aria-label="Contenido">
+            <ol>
+                <li><a href="#knot">Qué es un nudo</a></li>
+                <li><a href="#diagrams">Diagramas y movimientos</a></li>
+                <li><a href="#perko">El par de Perko</a></li>
+                <li><a href="#colors">Tres colores</a></li>
+                <li><a href="#linking">Signos y número de enlace</a></li>
+                <li><a href="#brunnian">Enlaces brunnianos</a></li>
+                <li><a href="#alexander">El polinomio de Alexander</a></li>
+                <li><a href="#automata">Autómatas de nudos</a></li>
+                <li><a href="#jones">El polinomio de Jones</a></li>
+                <li><a href="#chirality">Quiralidad</a></li>
+                <li><a href="#alternation">Alternancia</a></li>
+                <li><a href="#arcs">Presentación de arcos</a></li>
+                <li><a href="#seifert">Superficies de Seifert</a></li>
+                <li><a href="#braids">Trenzas</a></li>
+                <li><a href="#four">La cuarta dimensión</a></li>
+                <li><a href="#relaxation">Relajar sin cortar</a></li>
+                <li><a href="#measures">Medir la forma</a></li>
+                <li><a href="#ribbons">Cintas y medios giros</a></li>
+                <li><a href="#changing">Cambiar un cruce</a></li>
+                <li><a href="#classifying">Clasificar nudos</a></li>
+                <li><a href="#identifying">Identificar un dibujo</a></li>
+                <li><a href="#celtic">Nudos célticos</a></li>
+                <li><a href="#friction">La fricción</a></li>
+                <li><a href="#table">Los nudos del panel</a></li>
+                <li><a href="#reading">Para seguir leyendo</a></li>
+            </ol>
+        </nav>
+    </details>
 </header>
 
 <main>
     <p class="error" hidden id="theory-error" role="alert"></p>
+    <p class="intro">Qué es un nudo para la matemática, cómo se demuestra que dos son distintos y qué hace la
+        app para mostrarlo. Los diagramas y las tablas de esta página se calculan en el momento, con el mismo código que
+        la app.</p>
 
     <section id="knot">
         <h2>Qué es un nudo</h2>
@@ -526,8 +530,9 @@
         <div class="mirror" id="theory-chirality"></div>
         <p aria-live="polite" class="mirror-result" id="theory-chirality-result"></p>
         <p>Girarlo no alcanza como demostración, porque la cuerda también se puede deformar. Max Dehn probó en 1914 que
-            tampoco así se llega de uno al otro. Hoy se ve con el polinomio de Jones: en la tabla de arriba, el del
-            trébol y el de su imagen son distintos.</p>
+            tampoco así se llega de uno al otro. Hoy se ve con el
+            <a href="#jones">polinomio de Jones</a>: en la tabla de ese tema, el del trébol y el de su imagen son
+            distintos.</p>
         <p>No todos los nudos son quirales. El ocho se puede llevar a su imagen moviendo la cuerda, sin cortarla. Los
             nudos que no se obtienen atando otros dos en la misma cuerda se llaman primos. De los 249 que hay de entre
             tres y diez cruces, solo veinte son iguales a su imagen: 4₁, 6₃, cinco de ocho cruces y trece de diez.</p>
@@ -1064,6 +1069,11 @@
             </li>
         </ul>
     </section>
+
+    <nav aria-label="Cambiar de tema" class="topic-steps">
+        <a id="theory-previous"><small>← Anterior</small><span></span></a>
+        <a id="theory-next"><small>Siguiente →</small><span></span></a>
+    </nav>
 </main>
 </body>
 </html>

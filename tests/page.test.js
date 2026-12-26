@@ -180,10 +180,11 @@ test('las opciones del juego son los valores del código', () => {
     }
 });
 
-test('los enlaces de la página de teoría llevan a una sección que existe', () => {
-    const targets = [...theory.matchAll(/href="#([^"]*)"/g)].map(([, id]) => id);
+test('el índice de la teoría tiene todos los temas, en orden, y los demás enlaces llevan a alguno', () => {
+    const targetsOf = (text) => [...text.matchAll(/href="#([^"]*)"/g)].map(([, id]) => id);
     const sections = [...theory.matchAll(/<section id="([^"]*)"/g)].map(([, id]) => id);
-    assert.deepEqual(targets, sections);
+    assert.deepEqual(targetsOf(/<details id="theory-index".*?<\/details>/s.exec(theory)[0]), sections);
+    for (const id of targetsOf(theory)) assert.ok(sections.includes(id), id);
 });
 
 test('las páginas que se abren sobre el simulador existen, tienen nombre y son del sitio', () => {

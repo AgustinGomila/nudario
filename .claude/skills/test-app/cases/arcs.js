@@ -19,6 +19,7 @@ export default async (p) => {
     p.expect(!p.$('arcs').hidden && count() === '5 arcos', 'vuelve');
 
     const frameElement = await p.openPage('theory.html');
+    await p.openTopic(frameElement, 'arcs');
     frameElement.style.width = '70%';   // los datos del nudo quedan a la vista
     const doc = frameElement.contentDocument;
     output.theory = [...doc.querySelectorAll('#theory-arcs figcaption')].map((e) => e.textContent);

@@ -60,9 +60,10 @@ export class PageOverlay {
         for (const link of this._dialog.querySelectorAll('nav a')) {
             link.ariaCurrent = targetOf(link)?.page === page ? 'page' : null;
         }
-        this._apart.href = page + EXTENSION;
+        // Sin sección queda donde estaba, y en otra pestaña se abre lo mismo
+        this._apart.href = page + EXTENSION + (section ? `#${section}` : frame.contentWindow.location.hash);
         if (!this.isOpen) this._dialog.showModal();
-        if (section) scrollTo(frame, section);
+        if (section) goTo(frame, section);
         // Para desplazarla con el teclado sin tener que tocarla antes
         frame.focus();
     }
@@ -86,7 +87,7 @@ export class PageOverlay {
                 // Con una ficha abierta, Escape cierra la ficha
                 if (e.key === 'Escape' && !inner.querySelector('dialog[open], :popover-open')) this._actions.onClose();
             });
-            if (section) scrollTo(frame, section);
+            if (section) goTo(frame, section);
         });
         this._frames.set(page, frame);
         this._body.append(frame);
@@ -125,10 +126,13 @@ function targetOf(link) {
 }
 
 /**
- * Va a una sección sin sumar un paso al historial.
+ * Va a una sección sin sumar un paso al historial. Lo hace con la dirección del marco: en la teoría, elige el tema.
  * @param {HTMLIFrameElement} frame
  * @param {string} section — su id
  */
-function scrollTo(frame, section) {
-    frame.contentDocument?.getElementById(section)?.scrollIntoView();
+function goTo(frame, section) {
+    // Recién creado, todavía no cargó la página: se vuelve a pedir cuando esté
+    if (!frame.contentDocument?.getElementById(section)) return;
+    const {location} = frame.contentWindow;
+    location.replace(new URL(`#${section}`, location.href));
 }

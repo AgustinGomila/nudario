@@ -3,6 +3,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export default async (p) => {
     const frameElement = await p.openPage('theory.html');
+    await p.openTopic(frameElement, 'perko');
     const doc = frameElement.contentDocument, $ = (id) => doc.getElementById(`theory-perko${id}`);
     const control = $('-position'), button = $('-play'), text = () => $('-result').textContent;
     await p.until(() => !control.disabled, 'el recorrido se calcula');

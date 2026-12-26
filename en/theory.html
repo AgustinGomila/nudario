@@ -30,41 +30,45 @@
     <p class="standalone"><a href="index.html">← Back to Nudario</a> ·
         <a href="../theory.html" hreflang="es" lang="es">Español</a></p>
     <h1>The theory behind knots</h1>
-    <p>What a knot is in mathematics, how two knots are proved to be different, and what the app does to show it. The
-        diagrams and tables on this page are calculated on the spot, with the same code as the app.</p>
-    <nav aria-label="Contents">
-        <ol>
-            <li><a href="#knot">What a knot is</a></li>
-            <li><a href="#diagrams">Diagrams and moves</a></li>
-            <li><a href="#perko">The Perko pair</a></li>
-            <li><a href="#colors">Three colors</a></li>
-            <li><a href="#linking">Signs and linking number</a></li>
-            <li><a href="#brunnian">Brunnian links</a></li>
-            <li><a href="#alexander">The Alexander polynomial</a></li>
-            <li><a href="#automata">Knot automata</a></li>
-            <li><a href="#jones">The Jones polynomial</a></li>
-            <li><a href="#chirality">Chirality</a></li>
-            <li><a href="#alternation">Alternation</a></li>
-            <li><a href="#arcs">Arc presentations</a></li>
-            <li><a href="#seifert">Seifert surfaces</a></li>
-            <li><a href="#braids">Braids</a></li>
-            <li><a href="#four">The fourth dimension</a></li>
-            <li><a href="#relaxation">Relaxing without cutting</a></li>
-            <li><a href="#measures">Measuring the shape</a></li>
-            <li><a href="#ribbons">Ribbons and half twists</a></li>
-            <li><a href="#changing">Changing a crossing</a></li>
-            <li><a href="#classifying">Classifying knots</a></li>
-            <li><a href="#identifying">Identifying a drawing</a></li>
-            <li><a href="#celtic">Celtic knots</a></li>
-            <li><a href="#friction">Friction</a></li>
-            <li><a href="#table">The knots in the panel</a></li>
-            <li><a href="#reading">Further reading</a></li>
-        </ol>
-    </nav>
+    <details id="theory-index" open>
+        <summary>Topics</summary>
+        <nav aria-label="Contents">
+            <ol>
+                <li><a href="#knot">What a knot is</a></li>
+                <li><a href="#diagrams">Diagrams and moves</a></li>
+                <li><a href="#perko">The Perko pair</a></li>
+                <li><a href="#colors">Three colors</a></li>
+                <li><a href="#linking">Signs and linking number</a></li>
+                <li><a href="#brunnian">Brunnian links</a></li>
+                <li><a href="#alexander">The Alexander polynomial</a></li>
+                <li><a href="#automata">Knot automata</a></li>
+                <li><a href="#jones">The Jones polynomial</a></li>
+                <li><a href="#chirality">Chirality</a></li>
+                <li><a href="#alternation">Alternation</a></li>
+                <li><a href="#arcs">Arc presentations</a></li>
+                <li><a href="#seifert">Seifert surfaces</a></li>
+                <li><a href="#braids">Braids</a></li>
+                <li><a href="#four">The fourth dimension</a></li>
+                <li><a href="#relaxation">Relaxing without cutting</a></li>
+                <li><a href="#measures">Measuring the shape</a></li>
+                <li><a href="#ribbons">Ribbons and half twists</a></li>
+                <li><a href="#changing">Changing a crossing</a></li>
+                <li><a href="#classifying">Classifying knots</a></li>
+                <li><a href="#identifying">Identifying a drawing</a></li>
+                <li><a href="#celtic">Celtic knots</a></li>
+                <li><a href="#friction">Friction</a></li>
+                <li><a href="#table">The knots in the panel</a></li>
+                <li><a href="#reading">Further reading</a></li>
+            </ol>
+        </nav>
+    </details>
 </header>
 
 <main>
     <p class="error" hidden id="theory-error" role="alert"></p>
+    <p class="intro">What a knot is in mathematics, how two knots are proved to be different, and what the app
+        does to show it. The diagrams and tables on this page are calculated on the spot, with the same code as the
+        app.</p>
 
     <section id="knot">
         <h2>What a knot is</h2>
@@ -521,8 +525,9 @@
         <div class="mirror" id="theory-chirality"></div>
         <p aria-live="polite" class="mirror-result" id="theory-chirality-result"></p>
         <p>Rotating it is not enough as a proof, because the rope can also be deformed. Max Dehn proved in 1914 that
-            this does not lead from one to the other either. Today it can be seen with the Jones polynomial: in the
-            table above, that of the trefoil and that of its image are different.</p>
+            this does not lead from one to the other either. Today it can be seen with the
+            <a href="#jones">Jones polynomial</a>: in the table of that topic, that of the trefoil and that of its image
+            are different.</p>
         <p>Not every knot is chiral. The figure eight can be turned into its image by moving the rope, without cutting
             it. Knots that cannot be obtained by tying two others in the same rope are called prime. Of the 249 there
             are with three to ten crossings, only twenty are the same as their image: 4₁, 6₃, five with eight crossings
@@ -1071,6 +1076,11 @@
             </li>
         </ul>
     </section>
+
+    <nav aria-label="Change topic" class="topic-steps">
+        <a id="theory-previous"><small>← Previous</small><span></span></a>
+        <a id="theory-next"><small>Next →</small><span></span></a>
+    </nav>
 </main>
 </body>
 </html>

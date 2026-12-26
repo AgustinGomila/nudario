@@ -28,7 +28,9 @@ export default async (p) => {
     await p.until(isReady('seifert'), 'pasa a la teoría');
     const theory = p.openFrame.contentDocument;
     link(theory, '#seifert');
-    p.expect(location.hash === '#theory/seifert' && theory.defaultView.scrollY > 1000, 'va a la sección');
+    await p.until(() => theory.getElementById('seifert').checkVisibility(), 'va al tema');
+    p.expect(location.hash === '#theory/seifert' && !theory.getElementById('knot').checkVisibility(), 'y solo a ese');
+    p.expect(p.$('overlay-apart').hash === '#seifert', 'en otra pestaña se abre el mismo');
     p.expect(history.length <= historyLength + 1, 'moverse adentro no suma pasos al historial');
     theory.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
     await p.until(() => !overlay.isOpen && location.hash === '#figureEight', 'Escape la cierra y vuelve la dirección');

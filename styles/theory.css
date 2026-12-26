@@ -1,32 +1,61 @@
 /* La página de teoría. Los colores y los controles vienen de main.css */
 
 .theory {
-    display: block;
+    display: grid;
+    grid-template-columns: 250px minmax(0, 700px);
+    align-items: start;
+    justify-content: center;
+    gap: 48px;
     height: auto;
-    padding: 32px 20px 72px;
+    padding: 0 20px;
     background: var(--panel);
     font-size: 17px;
     line-height: 1.6;
 }
 
-.theory > :is(header, main) {
-    max-width: 700px;
-    margin: 0 auto;
+/* El índice queda a la izquierda, y se desplaza por su cuenta si no entra */
+.theory > header {
+    position: sticky;
+    top: 0;
+    max-height: 100dvh;
+    padding: 32px 4px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.theory > main {
+    min-width: 0;
+    padding: 32px 0 72px;
 }
 
 .theory h1 {
-    margin-top: 20px;
-    font: 40px/1.15 var(--serif);
+    font: 26px/1.2 var(--serif);
     text-wrap: balance;
 }
 
+.theory .standalone {
+    margin: 0 0 16px;
+}
+
+.theory .intro {
+    margin: 0 0 32px;
+    color: var(--muted);
+}
+
 .theory section {
-    margin-top: 52px;
-    scroll-margin-top: 20px;
+    scroll-margin-top: 32px;
 }
 
 .theory h2 {
-    font: 28px/1.2 var(--serif);
+    font: 34px/1.2 var(--serif);
+    text-wrap: balance;
+}
+
+/* Recibe el foco al cambiar de tema, para seguir leyendo desde ahí: no es un control */
+.theory h2:focus {
+    outline: none;
 }
 
 .theory h3 {
@@ -48,10 +77,96 @@
     outline-offset: 2px;
 }
 
-.theory nav ol {
-    columns: 2;
-    column-gap: 32px;
-    padding-left: 24px;
+/* ─── De a un tema ───────────────────────────────────────────────────── */
+
+#theory-index summary {
+    display: none;
+}
+
+#theory-index ol {
+    margin-top: 16px;
+    padding-left: 26px;
+}
+
+#theory-index li::marker {
+    color: var(--muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+#theory-index a {
+    display: block;
+    scroll-margin-block: 40px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: inherit;
+    text-decoration: none;
+}
+
+#theory-index a:hover {
+    color: var(--accent);
+}
+
+#theory-index a:focus-visible {
+    outline-offset: -2px;
+}
+
+#theory-index [aria-current] {
+    background: var(--surface);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.topic-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 48px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+}
+
+.topic-steps a {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    line-height: 1.35;
+    text-decoration: none;
+}
+
+.topic-steps a + a {
+    text-align: right;
+}
+
+.topic-steps a:hover {
+    border-color: var(--accent);
+}
+
+/* En el primer tema no hay anterior, y en el último no hay siguiente */
+.topic-steps a:not([href]) {
+    visibility: hidden;
+}
+
+.topic-steps small {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* La presentación va solo con el primer tema */
+.is-paged .intro:has(+ section[hidden]) {
+    display: none;
+}
+
+/* Hasta que arranca TopicPager, para que no aparezcan todos por un momento. Sin JavaScript se ven de corrido */
+@media (scripting: enabled) {
+    .theory:not(.is-paged) main:has(> :target) > :is(.intro, section:not(:target)),
+    .theory:not(.is-paged) main:not(:has(> :target)) > section ~ section {
+        display: none;
+    }
 }
 
 .theory ul {
@@ -62,8 +177,8 @@
     margin-top: 6px;
 }
 
-.theory nav li + li {
-    margin-top: 2px;
+#theory-index li + li {
+    margin-top: 0;
 }
 
 .theory math[display="block"] {
@@ -431,22 +546,79 @@
     vertical-align: middle;
 }
 
+/* El índice va arriba, plegado. El mismo ancho está en src/ui/topic-pager.js */
+@media (max-width: 900px) {
+    .theory {
+        display: block;
+    }
+
+    .theory > :is(header, main) {
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .theory > header {
+        position: static;
+        max-height: none;
+        padding: 20px 0 0;
+    }
+
+    .theory > main {
+        padding-top: 24px;
+    }
+
+    .theory section {
+        scroll-margin-top: 16px;
+    }
+
+    #theory-index {
+        margin-top: 14px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+    }
+
+    #theory-index summary {
+        display: list-item;
+        padding: 10px 14px;
+        list-style-position: inside;
+        cursor: pointer;
+    }
+
+    #theory-index ol {
+        margin-top: 0;
+        padding: 0 8px 10px 40px;
+    }
+
+    #theory-index a {
+        padding-block: 7px;
+    }
+}
+
+@media (max-width: 900px) and (scripting: enabled) {
+    .theory:not(.is-paged) #theory-index ol {
+        display: none;
+    }
+}
+
 @media (max-width: 800px) {
     .theory {
-        padding-top: 20px;
         font-size: 16px;
     }
 
-    .theory h1 {
-        font-size: 32px;
+    .theory h2 {
+        font-size: 28px;
+    }
+
+    .topic-steps {
+        gap: 10px;
+    }
+
+    .topic-steps a {
+        padding: 10px 12px;
     }
 
     .theory math[display="block"] {
         font-size: 17px;
-    }
-
-    .theory nav ol {
-        columns: 1;
     }
 
     .figures {
