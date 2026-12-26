@@ -254,11 +254,14 @@ export const ENGLISH = Object.freeze({
             + 'separate frames. busy: the sum, without gpu. stepMs: milliseconds per relaxation step. speed: steps '
             + 'taken over steps due, 1 is normal speed. gpuQuarter: gpu with a quarter of the pixels. limit: '
             + 'what makes it less smooth. budget: milliseconds per frame for simulating, 9 is normal. pace: '
-            + 'why the knot is not at its speed. refresh: frames per second of the screen. clockMs: clock precision.',
+            + 'why the knot is not at its speed. refresh: frames per second of the screen. '
+            + 'threaded: it was simulated on another thread. clockMs: clock precision.',
         length: (seconds) => `It takes about ${seconds} seconds.`,
         scenes: Object.freeze({
             idle: 'Idle screen', simple: 'Trefoil with waves', tube: 'Torus T(7,10), tube without walls',
             walls: 'Torus T(7,10), tube with walls', ribbon: 'Torus T(7,10), ribbon with walls',
+            simpleThread: 'Trefoil with waves, on another thread',
+            tubeThread: 'Torus T(7,10), tube without walls, on another thread',
         }),
         limits: Object.freeze({
             none: 'smooth', other: 'slowed by something outside the app', simulation: 'slowed by the simulation',

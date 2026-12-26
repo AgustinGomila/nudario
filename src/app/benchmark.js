@@ -12,7 +12,7 @@ import {RopeShape} from '../render/rope-shape.js';
 import {FramePart} from './frame-times.js';
 
 /** Con qué se reconoce un informe, y qué versión de la prueba es. */
-export const BENCHMARK_FORMAT = 'nudario-benchmark', BENCHMARK_VERSION = 2;
+export const BENCHMARK_FORMAT = 'nudario-benchmark', BENCHMARK_VERSION = 3;
 
 /** Lo que se deja pasar al empezar cada escena: carga el nudo y se arman los programas de la placa. */
 const WARM_UP_MS = 1000;
@@ -31,12 +31,14 @@ const HEAVY = 'torus-7-10';
  * @property {string} id — sus textos están en STRINGS.benchmark.scenes
  * @property {string} knot — su id
  * @property {boolean} relaxing
+ * @property {boolean} [threaded] — la relajación va en otro hilo
  * @property {number} duration — milisegundos que se miden
  * @property {Partial<import('../ui/view-options.js').ViewOptions>} view — lo que cambia de DEFAULT_VIEW
  */
 
 /**
  * La primera no hace nada: dice a cuántos cuadros por segundo va la pantalla. Con ondas, el trébol nunca se acomoda.
+ * Las dos últimas repiten otras con la relajación en otro hilo: es un prototipo, para saber cuánto se ganaría.
  * @type {readonly BenchmarkScene[]}
  */
 export const SCENES = Object.freeze([
@@ -45,6 +47,11 @@ export const SCENES = Object.freeze([
     {id: 'tube', knot: HEAVY, relaxing: true, duration: 5000, view: {walls: false}},
     {id: 'walls', knot: HEAVY, relaxing: true, duration: 5000, view: {walls: true}},
     {id: 'ribbon', knot: HEAVY, relaxing: true, duration: 5000, view: {walls: true, shape: RopeShape.RIBBON}},
+    {
+        id: 'simpleThread', knot: 'trefoil', relaxing: true, threaded: true, duration: 5000,
+        view: {walls: true, waving: true},
+    },
+    {id: 'tubeThread', knot: HEAVY, relaxing: true, threaded: true, duration: 5000, view: {walls: false}},
 ]);
 
 /**
@@ -77,6 +84,7 @@ const WORK = Object.freeze([FramePart.SIMULATION, FramePart.WALLS, FramePart.DRA
  * @property {number} steps — los de la sesión
  * @property {boolean} active — hay algo que simular
  * @property {number} budget — milisegundos que se le dan a la simulación
+ * @property {number|null} remote — los que lleva simulando el otro hilo; null: simula este
  */
 
 export class Benchmark {
@@ -176,14 +184,16 @@ export function summarize(id, samples, waits, {stepsPerFrame, budget, refresh}) 
     const parts = Object.fromEntries(WORK.map((part) => [part, mean(frames.map((frame) => frame.parts[part]))]));
     const [gpu, gpuQuarter] = waits.map((all) => quantile(all.slice(PROBE_SKIPPED), 0.5));
     parts[FramePart.GPU] = gpu;
-    const steps = samples.at(-1).steps - samples[0].steps;
+    const steps = samples.at(-1).steps - samples[0].steps, threaded = samples[0].remote !== null;
+    const simulated = threaded ? samples.at(-1).remote - samples[0].remote
+        : parts[FramePart.SIMULATION] * frames.length;
     const wanted = frames.reduce((sum, {active}, k) => (
         sum + (active ? stepsPerFrame * intervals[k] * FRAMES_PER_SECOND / 1000 : 0)), 0);
     const result = {
         id, frames: frames.length, fps: 1000 / mean(intervals),
         interval: {median: quantile(intervals, 0.5), p95: quantile(intervals, 0.95), max: Math.max(...intervals)},
         parts, busy: mean(busy), busyP95: quantile(busy, 0.95), gpuQuarter, steps, budget: samples.at(-1).budget,
-        stepMs: steps > 0 ? parts[FramePart.SIMULATION] * frames.length / steps : 0,
+        threaded, stepMs: steps > 0 ? simulated / steps : 0,
         speed: wanted > 0 ? steps / wanted : null,
     };
     return {...result, limit: limitOf(result, refresh), pace: paceOf(result, budget)};
@@ -204,13 +214,14 @@ function limitOf({fps, parts, busy, interval}, refresh) {
 
 /**
  * Por qué el nudo va más lento.
- * @param {{speed: number|null, parts: Record<string, number>}} result
+ * @param {{speed: number|null, parts: Record<string, number>, threaded: boolean}} result
  * @param {number} budget — ver summarize()
  * @returns {string} Pace
  */
-function paceOf({speed, parts}, budget) {
+function paceOf({speed, parts, threaded}, budget) {
     if (speed === null || speed >= GOOD) return Pace.NONE;
-    return parts[FramePart.SIMULATION] >= FULL * budget ? Pace.SIMULATION : Pace.FRAMES;
+    // En otro hilo no espera a los cuadros
+    return threaded || parts[FramePart.SIMULATION] >= FULL * budget ? Pace.SIMULATION : Pace.FRAMES;
 }
 
 /**

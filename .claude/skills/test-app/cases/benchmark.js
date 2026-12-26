@@ -40,18 +40,18 @@ export default async (p) => {
     p.$('benchmark-open').click();
     p.$('benchmark-start').click();
     const seen = new Set();
-    for (let k = 0; k < 600 && app._benchmark; k++) {
+    for (let k = 0; k < 800 && app._benchmark; k++) {
         p.frames(1, 100);
         seen.add(p.$('benchmark-scene').textContent);
     }
-    p.expect(!app._benchmark && seen.size === 5, `termina, con ${seen.size} escenas`);
+    p.expect(!app._benchmark && seen.size === 7, `termina, con ${seen.size} escenas`);
     check('al terminar');
     await new Promise((resolve) => setTimeout(resolve, 300));
-    p.expect(p.$('benchmark-result').checkVisibility() && p.$('benchmark-list').children.length === 8, 'el resultado');
+    p.expect(p.$('benchmark-result').checkVisibility() && p.$('benchmark-list').children.length === 12, 'el resultado');
     p.$('benchmark-copy').click();
     await new Promise((resolve) => setTimeout(resolve, 20));
     const report = JSON.parse(copied[0].split('\n').at(-1));
-    p.expect(report.scenes.length === 5 && report.device.gpu.length > 0 && report.device.canvas[0] > 0
+    p.expect(report.scenes.length === 7 && report.device.gpu.length > 0 && report.device.canvas[0] > 0
         && Math.abs(report.refresh - 10) < 0.1, 'el informe');
     p.expect(p.$('benchmark-status').textContent !== '', 'avisa que lo copió');
     return {};

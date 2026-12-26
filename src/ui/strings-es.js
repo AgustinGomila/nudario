@@ -303,12 +303,14 @@ export const SPANISH = Object.freeze({
             + 'que tocaban, 1 es la velocidad normal. gpuQuarter: gpu con un cuarto de los píxeles. limit: qué le '
             + 'quita fluidez. budget: milisegundos por cuadro para simular, 9 es lo normal. pace: por qué '
             + 'el nudo no va a su velocidad. refresh: cuadros por segundo de la pantalla. '
-            + 'clockMs: precisión del reloj.',
+            + 'threaded: se simuló en otro hilo. clockMs: precisión del reloj.',
         length: (seconds) => `Tarda unos ${seconds} segundos.`,
         /** Por escena (SCENES). */
         scenes: Object.freeze({
             idle: 'Pantalla quieta', simple: 'Trébol con ondas', tube: 'Toro T(7,10), tubo sin paredes',
             walls: 'Toro T(7,10), tubo con paredes', ribbon: 'Toro T(7,10), cinta con paredes',
+            simpleThread: 'Trébol con ondas, en otro hilo',
+            tubeThread: 'Toro T(7,10), tubo sin paredes, en otro hilo',
         }),
         /** Por Limit. */
         limits: Object.freeze({

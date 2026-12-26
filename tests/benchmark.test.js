@@ -25,7 +25,7 @@ function run(frameOf) {
         last = benchmark.progress;
         if (scene.relaxing) steps += done * STEPS * ms * FRAMES_PER_SECOND / 1000;
         benchmark.add({
-            time: time += ms, steps, active: scene.relaxing, budget: 9,
+            time: time += ms, steps, active: scene.relaxing, budget: 9, remote: scene.threaded ? 2 * steps : null,
             parts: {
                 simulation: 1,
                 walls: 1,
@@ -44,14 +44,16 @@ function run(frameOf) {
 test('dura lo mismo en un equipo rápido y en uno lento, y mide lo que hubo', () => {
     for (const ms of [1000 / 144, 1000 / 60, 50]) {
         const {results, seconds} = run(() => ({ms}));
-        assert.ok(seconds >= Benchmark.seconds && seconds < Benchmark.seconds + 9, `${seconds} s`);
-        for (const {id, fps, interval, parts, busy, speed, limit, pace} of results) {
+        assert.ok(seconds >= Benchmark.seconds && seconds < Benchmark.seconds + 12, `${seconds} s`);
+        for (const {id, fps, interval, parts, busy, speed, limit, pace, threaded, stepMs} of results) {
             near(fps, 1000 / ms);
             near(interval.median, ms);
             near(busy, 4);
             assert.equal(parts.gpu, 1);
             if (id === 'idle') assert.equal(speed, null);
             else near(speed, 1);
+            assert.equal(threaded, id.endsWith('Thread'));
+            if (threaded) near(stepMs, 2);
             assert.ok(limit === Limit.NONE && pace === Pace.NONE, 'va tan rápido como la pantalla');
         }
     }
@@ -73,7 +75,7 @@ test('dice qué frena', () => {
 test('un cuadro largo se ve en el máximo y no en la mediana', () => {
     const parts = {simulation: 2, walls: 0, drawing: 1, rest: 0, gpu: 0};
     const times = [0, 16, 32, 48, 64, 164, 180, 196, 212, 228, 244];
-    const samples = times.map((time, k) => ({time, parts, steps: 4 * k, active: true, budget: 9}));
+    const samples = times.map((time, k) => ({time, parts, steps: 4 * k, active: true, budget: 9, remote: null}));
     const {interval, frames, steps, stepMs} = summarize('x', samples, [[99, 99, 99, 3, 9, 4], [9, 9, 9, 1]], {
         ...IDEAL, refresh: 16,
     });

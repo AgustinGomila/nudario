@@ -472,6 +472,16 @@ export class KnotSession {
         if (this._change?.done) this._finishChange();
     }
 
+    /**
+     * Pone la cuerda como quedó en otro hilo. Ver RemoteRelaxation.
+     * @param {Float64Array} positions — xyz de cada vértice
+     * @param {number} steps — los que lleva
+     */
+    follow(positions, steps) {
+        this.restingKnot.positions.set(positions);
+        this._relaxation.steps = steps;
+    }
+
     /** La cuerda como se la está simulando. @returns {import('./knot-modes.js').Rope} */
     get _ropeNow() {
         return this._loosening && this.graspable ? {...this._rope, ...LOOSENING} : this._rope;

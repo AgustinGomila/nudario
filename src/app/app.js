@@ -49,6 +49,7 @@ import {MoveHistory} from './move-history.js';
 import {KnotSurface} from './knot-surface.js';
 import {Navigation} from './navigation.js';
 import {PointerControls} from './pointer-controls.js';
+import {RemoteRelaxation} from './remote-relaxation.js';
 import {FRAME_BUDGET_MS, SimulationBudget} from './simulation-budget.js';
 
 /** Ídem, para armar la malla de la superficie de Seifert. Acompañar a la cuerda lleva otro tanto. */
@@ -146,6 +147,10 @@ export class App {
         this._times = new FrameTimes();
         /** La prueba de rendimiento en curso. @type {Benchmark|null} */
         this._benchmark = null;
+        /** La que se ve. @type {import('./benchmark.js').BenchmarkScene|null} */
+        this._shownScene = null;
+        /** La relajación en otro hilo, mientras dura la prueba. @type {RemoteRelaxation|null} */
+        this._remote = null;
         this.benchmarkDialog = new BenchmarkDialog(document, {
             seconds: Benchmark.seconds, onStart: () => this._startBenchmark(document),
             onStop: () => this._endBenchmark(),
@@ -380,7 +385,8 @@ export class App {
             const steps = this._pacer.due(view.stepsPerFrame * frames);
             times.mark(FramePart.REST);
             const before = session.steps;
-            session.advance(steps, performance.now() + this._budget.ms, {frames});
+            if (this._shownScene?.threaded) this._followRemote();
+            else session.advance(steps, performance.now() + this._budget.ms, {frames});
             this._stepsGiven = Math.max(0, session.steps - before);
             times.mark(FramePart.SIMULATION);
         } else this._pacer.forget();
@@ -443,8 +449,12 @@ export class App {
         this._device = describeDevice(document.defaultView, this.renderer);
         const light = keepScreenOn(document);
         this._benchmark = new Benchmark({stepsPerFrame: DEFAULT_VIEW.stepsPerFrame, budget: FRAME_BUDGET_MS});
-        this._shownScene = null;
+        // Desde ahora, para que ya esté cargado cuando le toque
+        this._remote = new RemoteRelaxation();
         this._putBack = () => {
+            this._remote.close();
+            this._remote = null;
+            this._shownScene = null;
             Object.assign(view, options);
             Object.assign(camera, eye);
             Object.assign(room, place);
@@ -470,6 +480,7 @@ export class App {
     _showScene() {
         const {session, view, camera, _benchmark: {scene}} = this;
         this._shownScene = scene;
+        this._remote.stop();
         Object.assign(view, DEFAULT_VIEW, scene.view);
         session.load(scene.knot);
         session.repulsion = Repulsion.NEAR;
@@ -484,6 +495,13 @@ export class App {
         this._forgetMeasure();
     }
 
+    /** Un cuadro con la relajación en otro hilo. Empieza recién acá: ya se sabe cómo es la cuerda. */
+    _followRemote() {
+        const {session, view: {stepsPerFrame}, _remote: remote} = this;
+        if (remote.isRunning) remote.update(session);
+        else remote.start({state: session.save(), rope: session.setup.rope, stepsPerFrame});
+    }
+
     /**
      * Le cuenta a la prueba cómo fue el cuadro, y pasa a la escena que sigue o termina.
      * @param {number} time — milisegundos, del cuadro
@@ -491,7 +509,10 @@ export class App {
      */
     _followBenchmark(time, active) {
         const {_benchmark: benchmark, session: {steps}} = this;
-        benchmark.add({time, parts: this._times.parts, steps, active, budget: this._budget.ms});
+        benchmark.add({
+            time, parts: this._times.parts, steps, active, budget: this._budget.ms,
+            remote: this._shownScene.threaded ? this._remote.busy : null,
+        });
         const {scene, progress, results} = benchmark;
         if (scene) {
             this.benchmarkDialog.showProgress(scene.id, progress);

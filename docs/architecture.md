@@ -606,6 +606,9 @@ cada cuadro.
   sirve.
 - Va como con los datos en vivo plegados, que es como arrancan en un celular.
 - El tamaño del lienzo es el de cada pantalla, y va en el informe: con más píxeles, la placa trabaja más.
+- Las dos últimas escenas son un prototipo: repiten otras dos con la relajación en otro hilo (`RemoteRelaxation` y
+  `relaxation-worker.js`), para saber cuánto se ganaría. Fuera de la prueba no se usa. Empieza del estado guardado
+  (`Relaxation.save`), va a su propio ritmo (`SteadyRelaxation`) y devuelve posiciones en un array que va y viene.
 - Si se cambia una escena, una duración o una opción inicial que influya, subir `BENCHMARK_VERSION`: los informes de
   versiones distintas no se comparan.
 

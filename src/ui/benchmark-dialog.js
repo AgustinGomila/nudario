@@ -43,7 +43,8 @@ const TEXT = STRINGS.benchmark;
  * @property {number} gpuQuarter — la espera a la placa con un cuarto de los píxeles
  * @property {number} steps
  * @property {number} budget — milisegundos por cuadro para simular, al final: más de lo normal si sobraba lugar
- * @property {number} stepMs — milisegundos por paso; 0: no hubo
+ * @property {boolean} threaded — la relajación fue en otro hilo: en `parts` está solo lo que llevó recibirla
+ * @property {number} stepMs — milisegundos por paso, en el hilo que sea; 0: no hubo
  * @property {number|null} speed — pasos que dio, sobre los que tocaban; null: no tocaba ninguno
  * @property {string} limit — Limit: qué le quita fluidez
  * @property {string} pace — Pace: por qué el nudo no va a su velocidad
