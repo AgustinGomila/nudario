@@ -101,6 +101,7 @@ export class App {
         this.camera = new OrbitCamera();
         /** La que viaja con la canica. */
         this.ride = new RideCamera();
+        this.ride.onZoom = (distance) => this.panel.setRideDistance(distance);
         this.room = new ProjectionRoom();
         this._tumble = new Tumble();
         /** Lo que ocupa el dibujo en la página, en píxeles. */
@@ -601,7 +602,8 @@ export class App {
 
     /** Al empezar o terminar el viaje, el puntero y el teclado pasan a mover la otra cámara. */
     _changeViewer() {
-        const {_viewer: viewer, pointer, keyboard} = this;
+        const {_viewer: viewer, pointer, keyboard, view} = this;
+        Object.assign(this.ride, {lookAhead: view.lookAhead, distance: view.rideDistance});
         if (pointer.camera === viewer) return;
         pointer.reset();
         keyboard.forget();
@@ -685,9 +687,9 @@ export class App {
 
     /** Desde adentro de qué cuerda se mira; null si es desde afuera. */
     _inside() {
-        const {view: {riding, shape, radius}, ride: {component, behind}} = this;
+        const {view: {riding, shape, radius}, ride: {component, distance}} = this;
         // Tan cerca, la canica taparía todo
-        return riding && shape === RopeShape.TUBE ? {component, first: behind < radius} : null;
+        return riding && shape === RopeShape.TUBE ? {component, first: distance < radius} : null;
     }
 
     /** La cinta que se dibuja en lugar de la cuerda; null si no se pidió. */

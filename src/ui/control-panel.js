@@ -35,6 +35,8 @@ const VIEW_NUMBERS = Object.freeze([
     [ElementId.RIBBON_WIDTH, 'ribbonWidth'],
     [ElementId.HALF_TURNS, 'halfTurns'],
     [ElementId.MARBLE_SPEED, 'marbleSpeed'],
+    [ElementId.RIDE_DISTANCE, 'rideDistance'],
+    [ElementId.LOOK_AHEAD, 'lookAhead'],
     [ElementId.ARROW_SIZE, 'arrowSize'],
     [ElementId.WALL_OPACITY, 'wallOpacity'],
     [ElementId.SPEED, 'stepsPerFrame'],
@@ -359,7 +361,14 @@ export class ControlPanel {
     /** @param {boolean} on — se está viajando con la canica */
     showRiding(on) {
         this._element(ElementId.RIDE).checked = on;
+        for (const id of [ElementId.RIDE_DISTANCE, ElementId.LOOK_AHEAD]) this._element(id).disabled = !on;
         this._element(ElementId.RIDE_NEXT).hidden = !on || this._session.knot.components.length < 2;
+    }
+
+    /** De viaje, se acercó o se alejó sin usar el control. @param {number} distance — en lados */
+    setRideDistance(distance) {
+        this._element(ElementId.RIDE_DISTANCE).value = String(distance);
+        this._setView('rideDistance', distance);
     }
 
     /** Etiquetas de lo que está prendido. */

@@ -599,6 +599,13 @@
                            type="range"></label>
                 <label class="check"><input id="marble-trail" type="checkbox"><span>Estela</span></label>
                 <label class="check"><input id="ride" type="checkbox"><span>Viajar con la canica</span></label>
+                <label class="field"><span>Distancia</span>
+                    <input aria-label="Distancia de la vista a la canica" id="ride-distance" max="12" min="0"
+                           step="0.5" type="range"></label>
+                <label class="field"><span>Anticipo</span>
+                    <input aria-label="Cuánto más adelante de la canica se mira" id="look-ahead" max="10" min="0"
+                           step="0.5" type="range"></label>
+                <p class="hint">Al mínimo, la canica queda siempre en el centro.</p>
                 <div class="actions">
                     <button hidden id="ride-next" type="button">Pasar a otra cuerda</button>
                 </div>

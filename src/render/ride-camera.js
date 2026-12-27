@@ -3,28 +3,34 @@
  * donde mira la superficie, y si hay una sola cara, después de una vuelta está del otro lado. O por adentro de la
  * cuerda, o por encima de las cuentas: son iguales de todos lados, y ahí no gira sobre sí misma.
  *
- * Mira hacia un punto de más adelante y gira de a poco: con la dirección justa de cada anillo se sacudiría.
+ * Mira hacia un punto de más adelante y gira de a poco: con la dirección justa de cada anillo se sacudiría. Cuánto más
+ * adelante se elige: con 0 mira a la canica, sin demora, y así no se mueve del centro.
  */
 
 import {DEGREE} from '../core/geometry/rotation.js';
 import {cross, dot, unit} from '../core/geometry/vectors.js';
 import {Camera} from './camera.js';
-import {BEAD_MARBLE_RADIUS} from './marble.js';
+import {BEAD_MARBLE_RADIUS, marbleCenter, marbleHeight, roomFor} from './marble.js';
 import {RopeShape} from './rope-shape.js';
 
 /** Más abierta que la que mira el nudo de lejos: de cerca, con menos no se ve hacia dónde se va. */
 const FOV = 65 * DEGREE;
-/** Altura sobre el medio de la cinta, para pasar sobre la canica, y la del punto al que mira, en medios anchos. */
-const EYE_HEIGHT = 1.6, TARGET_HEIGHT = 0.6;
+/**
+ * Por la cinta, altura sobre el centro de la canica, para pasar por encima, y la del punto al que mira, sobre el medio
+ * de la cinta. En medios anchos, hasta donde la canica deja de crecer: ver roomFor().
+ */
+const EYE_RISE = 0.86, TARGET_HEIGHT = 0.6;
 /** Por las cuentas, lo que pasa por encima de la canica, en lados. */
 const CLEARANCE = 0.8;
-/** De la canica al punto al que mira, en lados. */
-const AHEAD = 5;
-/** Lo más atrás de la canica que puede ir, y dónde empieza, en lados. Con 0 va encima de ella, o en su lugar. */
-const MAX_BEHIND = 12, START_BEHIND = 4;
-/** Lo mínimo que se aleja al salir de encima de la canica, en lados. */
+/** De la canica al punto al que mira, en lados: por defecto, y como mínimo si se va encima de ella o en su lugar. */
+export const LOOK_AHEAD = 5;
+const LEAST_AHEAD = 2;
+/** Del ojo a la canica, en lados: por defecto, y la mayor posible. Con 0 va encima de ella, o en su lugar. */
+export const RIDE_DISTANCE = 4;
+const MAX_DISTANCE = 12;
+/** Lo mínimo que se aleja al salir de encima de la canica, y desde cuánto más atrás se la puede mirar, en lados. */
 const FIRST_STEP = 0.5;
-/** En cuántos segundos alcanza la mayor parte de un giro. */
+/** En cuántos segundos alcanza la mayor parte de un giro, o de cambiar adónde mira. */
 const TURN_TIME = 0.2;
 /** Lo que se puede mirar hacia arriba o abajo. */
 const MAX_PITCH = 80 * DEGREE;
@@ -41,6 +47,14 @@ export class RideCamera extends Camera {
         /** En qué cuerda va. */
         this.component = 0;
         this.eye = [0, 0, 0];
+        /** Cuánto más adelante de la canica mira, en lados. Con 0 la tiene siempre en el centro. */
+        this.lookAhead = LOOK_AHEAD;
+        /** Del ojo a la canica, en lados, sin importar el ancho de la cinta. En las curvas varía: va por la cuerda. */
+        this.distance = RIDE_DISTANCE;
+        /** Lo que va detrás de la canica a lo largo de la cuerda: lo que queda de la distancia, sin la altura. */
+        this.behind = RIDE_DISTANCE;
+        /** Avisa que zoom() cambió la distancia. @type {(distance: number) => void} */
+        this.onZoom = () => undefined;
         this.restart();
         this.recenter();
     }
@@ -69,16 +83,20 @@ export class RideCamera extends Camera {
         return VEIL.map((v) => v * reach);
     }
 
-    /** Vuelve a mirar hacia adelante, desde la distancia inicial. */
+    /** Deja de mirar hacia un costado. La distancia se conserva: es una opción. */
     recenter() {
         this._yaw = this._pitch = 0;
-        /** Lo que va detrás de la canica, en lados. */
-        this.behind = START_BEHIND;
     }
 
     /** Olvida hacia dónde iba: en el próximo cuadro se orienta de una vez. */
     restart() {
-        this._heading = {forward: [0, 0, -1], up: [0, 1, 0]};
+        /** Cómo va por la cuerda, girando de a poco. Si no mira a la canica, es también hacia donde mira. */
+        this._course = {forward: [0, 0, -1], up: [0, 1, 0]};
+        this._heading = this._course;
+        /** Adónde miraba, en lados desde la canica. */
+        this._lookedAhead = this.lookAhead;
+        /** Demora que queda por haber cambiado adónde mira: recién después puede mirar justo. 0..1 */
+        this._settling = 0;
         this._fresh = true;
     }
 
@@ -97,8 +115,9 @@ export class RideCamera extends Camera {
      * @param {number} factor — de la distancia: menos de 1 acerca
      */
     zoom(factor) {
-        const behind = Math.max(FIRST_STEP, this.behind) * factor;
-        this.behind = behind < FIRST_STEP ? 0 : Math.min(MAX_BEHIND, behind);
+        const distance = Math.max(FIRST_STEP, this.distance) * factor;
+        this.distance = distance < FIRST_STEP ? 0 : Math.min(MAX_DISTANCE, distance);
+        this.onZoom(this.distance);
     }
 
     /**
@@ -119,22 +138,52 @@ export class RideCamera extends Camera {
      * @param {number} seconds — desde el cuadro anterior
      */
     follow(mesh, shape, radius, travelled, seconds) {
-        const {component} = this, at = travelled - this.behind, before = this._heading;
+        const {component} = this, before = this._course, isRibbon = shape === RopeShape.RIBBON;
         const lift = shape === RopeShape.BEADS ? BEAD_MARBLE_RADIUS * radius + CLEARANCE : 0;
+        const rise = isRibbon ? EYE_RISE * roomFor(radius) : lift;
+        this.behind = Math.sqrt(Math.max(0, this.distance ** 2 - rise ** 2));
         // Sin una cara por la que ir, arriba sigue siendo lo que era
-        const point = shape === RopeShape.RIBBON
-            ? (advance, height) => mesh.on(component, advance, mesh.track, 0, height * radius)
+        const point = isRibbon
+            ? (advance, height) => mesh.on(component, advance, mesh.track, 0, height)
             : (advance) => [...mesh.center(component, advance).map((v, c) => v + lift * before.up[c]), ...before.up];
-        const eye = point(at, EYE_HEIGHT), target = point(travelled + AHEAD, TARGET_HEIGHT);
+        const targetHeight = TARGET_HEIGHT * roomFor(radius);
+        const eye = point(travelled - this.behind, isRibbon ? marbleHeight(mesh, radius) + rise : 0);
+        const target = point(travelled + LOOK_AHEAD, targetHeight);
         const turn = this._fresh ? 1 : 1 - Math.exp(-seconds / TURN_TIME);
-        const toward = (from, to) => from.map((v, c) => v + turn * (to[c] - v));
         this.eye = eye.slice(0, 3);
-        const forward = toward(before.forward, unit(target.slice(0, 3).map((v, c) => v - this.eye[c])));
-        const up = toward(before.up, eye.slice(3));
-        this._heading = upright(forward, up) ?? before;
+        const forward = toward(before.forward, unit(target.slice(0, 3).map((v, c) => v - this.eye[c])), turn);
+        const up = toward(before.up, eye.slice(3), turn);
+        this._course = upright(forward, up) ?? before;
+        this._look((ahead, share) => toward(marbleCenter(mesh, shape, radius, component, travelled + ahead),
+            point(travelled + ahead, targetHeight), share), seconds);
         this._fresh = false;
     }
+
+    /**
+     * Mira a donde se eligió, sin cambiar el rumbo: la altura sobre las cuentas sale de ahí.
+     * @param {(ahead: number, share: number) => number[]} pointAt — el punto que está `ahead` lados más adelante de la
+     *   canica: con `share` 0, a la altura de su centro; con 1, a la de siempre
+     * @param {number} seconds — desde el cuadro anterior
+     */
+    _look(pointAt, seconds) {
+        // Encima de la canica, o en su lugar, no hay hacia dónde mirarla
+        const ahead = this.behind >= FIRST_STEP ? this.lookAhead : Math.max(LEAST_AHEAD, this.lookAhead);
+        this._settling = ahead === this._lookedAhead ? this._settling * Math.exp(-seconds / TURN_TIME) : 1;
+        this._lookedAhead = ahead;
+        const share = Math.min(1, ahead / LOOK_AHEAD), delay = TURN_TIME * Math.max(share, this._settling);
+        const turn = this._fresh || delay < ALIGNED ? 1 : 1 - Math.exp(-seconds / delay);
+        const straight = unit(pointAt(ahead, share).slice(0, 3).map((v, c) => v - this.eye[c]));
+        this._heading = upright(toward(this._heading.forward, straight, turn), this._course.up) ?? this._heading;
+    }
 }
+
+/**
+ * Un punto entre dos, o una dirección, sin llevarla a largo 1.
+ * @param {number[]} from
+ * @param {number[]} to
+ * @param {number} part — 0..1
+ */
+const toward = (from, to, part) => from.map((v, c) => v + part * (to[c] - v));
 
 /**
  * Los dos unitarios, con `up` perpendicular a `forward`; null si no se puede.

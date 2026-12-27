@@ -591,6 +591,13 @@
                            type="range"></label>
                 <label class="check"><input id="marble-trail" type="checkbox"><span>Trail</span></label>
                 <label class="check"><input id="ride" type="checkbox"><span>Travel with the marble</span></label>
+                <label class="field"><span>Distance</span>
+                    <input aria-label="Distance from the view to the marble" id="ride-distance" max="12" min="0"
+                           step="0.5" type="range"></label>
+                <label class="field"><span>Look ahead</span>
+                    <input aria-label="How far ahead of the marble you look" id="look-ahead" max="10" min="0"
+                           step="0.5" type="range"></label>
+                <p class="hint">At the minimum, the marble always stays in the center.</p>
                 <div class="actions">
                     <button hidden id="ride-next" type="button">Go to another rope</button>
                 </div>

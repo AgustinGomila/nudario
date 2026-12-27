@@ -732,6 +732,12 @@ cinta es también el diámetro que respeta la relajación, así que dos tramos n
 - `render/ride-camera.js` viaja detrás de la canica; `render/camera.js` es lo que comparte con la cámara de siempre. Va
   a menos de un ancho de su cuerda, donde no llega ninguna otra hebra. Mira a un punto de más adelante y gira de a poco,
   para no sacudirse. `App` le da a la canica menos velocidad durante el viaje (`RIDE_PACE`): si no, las curvas marean.
+- `distance` va del ojo a la canica, contando la altura a la que pasa: por eso no cambia con el ancho de la cinta. Desde
+  el ancho inicial, la canica tampoco crece (`roomFor`): si no, ensanchar la cinta la acercaría igual. El control del
+  panel y el zoom mueven lo mismo (`onZoom`).
+- `lookAhead` es cuánto más adelante de la canica mira. Al acercarse a 0 también se acorta la demora con que gira: sin
+  eso, en las curvas la canica se correría del centro. El rumbo (`_course`) no depende de esto, porque de él sale la
+  altura sobre las cuentas. Desde la canica misma no hay hacia dónde mirarla: ahí mira al menos un poco adelante.
 - Por adentro de la cuerda va por el medio, y no gira sobre sí misma: lleva su «arriba» de un cuadro al otro. La pared
   se dibuja al final (`_drawInnerWall`), con las caras que miran hacia adentro: es una sola capa, y tiñe todo lo demás.
 - Por las cuentas va por encima, y tampoco gira sobre sí misma. No tienen malla propia: se usa la curva de `TubeMesh`.

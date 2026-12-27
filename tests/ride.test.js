@@ -4,10 +4,11 @@ import {test} from 'node:test';
 import {Relaxer} from '../src/core/dynamics/relaxer.js';
 import {dot} from '../src/core/geometry/vectors.js';
 import {buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
+import {Knot} from '../src/core/knots/knot.js';
 import {RibbonMesh, RibbonPlane} from '../src/render/ribbon-mesh.js';
 import {RideCamera} from '../src/render/ride-camera.js';
 import {RopeShape} from '../src/render/rope-shape.js';
-import {beadMarblePieces, innerMarblePieces} from '../src/render/marble.js';
+import {beadMarblePieces, innerMarblePieces, marbleCenter, marblePieces} from '../src/render/marble.js';
 import {TubeMesh, VERTEX_FLOATS} from '../src/render/tube-mesh.js';
 
 const WIDTH = 1.8, FRAME = 1 / 60;
@@ -86,6 +87,60 @@ test('viaja sin sacudirse ni meterse en otra hebra, aunque el nudo se mueva', ()
             }
         }
     }
+});
+
+test('mirando 0 lados adelante, la canica no se mueve del medio, la vista no salta, y encima mira adelante', () => {
+    for (const shape of Object.values(RopeShape)) {
+        const {knot, relaxer, mesh: ribbon, camera} = boarded('figureEight', 1);
+        const isRibbon = shape === RopeShape.RIBBON, radius = isRibbon ? WIDTH / 2 : 0.36;
+        const mesh = isRibbon ? ribbon : new TubeMesh(knot);
+        camera.restart();
+        let last = null, travelled = 0;
+        const advance = () => {
+            relaxer.step();
+            mesh.update(radius);
+            travelled += 6.4 * FRAME;
+            camera.follow(mesh, shape, radius, travelled, FRAME);
+            const {back, up} = camera.basis;
+            assert.ok([...back, ...up].every(Number.isFinite), shape);
+            if (last) {
+                const turn = Math.acos(Math.min(1, dot(back, last))) * 180 / Math.PI / FRAME;
+                assert.ok(turn < 250, `${shape}: ${turn}° por segundo`);
+            }
+            last = back;
+        };
+        for (let k = 0; k < 60; k++) advance();
+        camera.lookAhead = 0;
+        for (let k = 0; k < 120; k++) advance();
+        for (let k = 0; k < 600; k++) {
+            advance();
+            const {x, y, depth} = camera.project(marbleCenter(mesh, shape, radius, 0, travelled));
+            assert.ok(depth > 0 && Math.hypot(x, y) < 1e-3, `${shape}, cuadro ${k}: ${x}, ${y}`);
+        }
+        while (camera.distance > 0) camera.zoom(0.5);
+        for (let k = 0; k < 120; k++) advance();
+        const {depth} = camera.project(mesh.center(0, travelled + 3));
+        assert.ok(depth > 1, `${shape}: ${depth}`);
+    }
+});
+
+test('la distancia y el tamaño de la canica no cambian al ensanchar la cinta', () => {
+    const seen = [1.8, 2.4, 3].map((width) => {
+        const mesh = new RibbonMesh(Knot.fromCurves([Array.from({length: 400}, (_, i) => (
+            [Math.cos(Math.PI * i / 200), Math.sin(Math.PI * i / 200), 0]))], 400), RibbonPlane.FLAT);
+        mesh.update(width / 2);
+        const camera = new RideCamera(), sizes = [];
+        for (const distance of [2, 4, 8]) {
+            camera.distance = distance;
+            camera.restart();
+            camera.follow(mesh, RopeShape.RIBBON, width / 2, 20, FRAME);
+            const real = gap(camera.eye, marbleCenter(mesh, RopeShape.RIBBON, width / 2, 0, 20));
+            assert.ok(Math.abs(real - distance) < 0.05 * distance, `ancho ${width}, a ${distance}: ${real}`);
+            sizes.push(marblePieces(mesh, width, 20)[6] / real);
+        }
+        return sizes;
+    });
+    for (const sizes of seen) sizes.forEach((v, k) => assert.ok(Math.abs(v / seen[0][k] - 1) < 0.05, `${seen}`));
 });
 
 test('acercarse la deja encima de la canica, y alejarse tiene un límite', () => {

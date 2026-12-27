@@ -8,9 +8,12 @@
 
 import {cuts, PAINT_LIFT, paintBand} from './paint.js';
 import {RibbonPlane, THICKNESS} from './ribbon-mesh.js';
+import {RopeShape} from './rope-shape.js';
 
 /** Radio de la canica y medio ancho de su estela, respecto de medio ancho de cinta. */
 const MARBLE_RADIUS = 0.6, CORNER_RADIUS = 0.42, TRAIL_WIDTH = 0.2;
+/** Medio ancho de cinta desde el que ya no crece, en lados: si no, de viaje, ensanchar la cinta la acercaría. */
+const FULL_SIZE = 0.9;
 /** Radio de la que va por adentro, respecto del de la cuerda. */
 const INNER_RADIUS = 0.7;
 /** Ídem, de la que pasa por las cuentas: más grande que ellas, para taparlas. */
@@ -28,12 +31,43 @@ export const lapsToReturn = (halfTurns) => (halfTurns % 2 === 0 ? 1 : 2);
  * @param {number} travelled — lo que rodaron, en lados
  */
 export function marblePieces(mesh, width, travelled) {
-    const half = width / 2, crossed = mesh.plane === RibbonPlane.CROSS;
-    const radius = half * (crossed ? CORNER_RADIUS : MARBLE_RADIUS);
-    return Float32Array.from(mesh.lengths.flatMap((_, component) => {
-        return ball(mesh.above(component, travelled, height(half, radius, crossed)), radius, component);
-    }));
+    const radius = rollingRadius(mesh, width / 2);
+    return Float32Array.from(mesh.lengths.flatMap((_, component) => (
+        ball(marbleCenter(mesh, RopeShape.RIBBON, width / 2, component, travelled), radius, component))));
 }
+
+/** El medio ancho que aprovecha la canica, en lados. @param {number} half — el de la cinta, ídem */
+export const roomFor = (half) => Math.min(FULL_SIZE, half);
+
+/**
+ * El radio de la que rueda por una cinta, en lados.
+ * @param {import('./ribbon-mesh.js').RibbonMesh} mesh
+ * @param {number} half — medio ancho de la cinta, en lados
+ */
+const rollingRadius = (mesh, half) => (
+    roomFor(half) * (mesh.plane === RibbonPlane.CROSS ? CORNER_RADIUS : MARBLE_RADIUS));
+
+/**
+ * Dónde está el centro de la canica de una cuerda.
+ * @param {import('./ribbon-mesh.js').RibbonMesh|import('./tube-mesh.js').TubeMesh} mesh — ya actualizada
+ * @param {string} shape — RopeShape
+ * @param {number} radius — de la cuerda, o medio ancho de la cinta, en lados
+ * @param {number} component
+ * @param {number} travelled — lo que avanzó, en lados
+ * @returns {number[]} xyz
+ */
+export function marbleCenter(mesh, shape, radius, component, travelled) {
+    if (shape !== RopeShape.RIBBON) return mesh.center(component, travelled);
+    return mesh.above(component, travelled, marbleHeight(mesh, radius));
+}
+
+/**
+ * Del medio de la cinta al centro de la canica, en lados.
+ * @param {import('./ribbon-mesh.js').RibbonMesh} mesh
+ * @param {number} half — medio ancho de la cinta, en lados
+ */
+export const marbleHeight = (mesh, half) => (
+    height(half, rollingRadius(mesh, half), mesh.plane === RibbonPlane.CROSS));
 
 /**
  * Una canica por cuerda, por adentro, en el mismo formato.

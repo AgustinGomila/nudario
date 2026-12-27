@@ -5,6 +5,7 @@ import {unit} from '../core/geometry/vectors.js';
 import {Turn} from '../core/topology/crossing-join.js';
 import {AXES, Axis} from '../render/projection-room.js';
 import {RibbonPlane} from '../render/ribbon-mesh.js';
+import {LOOK_AHEAD, RIDE_DISTANCE} from '../render/ride-camera.js';
 import {RopeShape} from '../render/rope-shape.js';
 import {LiveFold} from './live-panel.js';
 
@@ -53,6 +54,8 @@ export const rotationVector = (axes) => unit(AXES.map((axis) => (axes.includes(a
  * @property {number} marbleSpeed — lados por segundo
  * @property {boolean} marbleTrail — deja una estela en la cinta
  * @property {boolean} riding — se viaja con la canica; no se guarda para la próxima vez
+ * @property {number} rideDistance — de viaje, del ojo a la canica, en lados; 0: encima de ella, o en su lugar
+ * @property {number} lookAhead — de viaje, cuánto más adelante de la canica se mira, en lados; 0: a ella
  * @property {boolean} orientation — flechas en el sentido en que se recorre la cuerda
  * @property {number} arrowSize — largo de cada una, en lados
  * @property {boolean} moves — marcar los movimientos de Reidemeister
@@ -107,6 +110,8 @@ export const DEFAULT_VIEW = Object.freeze({
     marbleSpeed: 16,
     marbleTrail: true,
     riding: false,
+    rideDistance: RIDE_DISTANCE,
+    lookAhead: LOOK_AHEAD,
     orientation: false,
     arrowSize: 2,
     moves: false,
