@@ -204,6 +204,22 @@ test('gira con el nudo entero, y quieto no rueda', () => {
     assert.ok(drift() < 0.01, `una vuelta entera: ${drift()}`);
 });
 
+test('mientras gira el nudo entero, la cinta no se corre de la cuerda en ningún cuadro', () => {
+    const knot = buildKnot(catalogEntry('trefoil')), relaxer = new Relaxer(knot);
+    for (let k = 0; k < 600; k++) relaxer.step();
+    // En diagonal, el eje de la escena menos alineado con la cuerda cambia tres veces por vuelta
+    const mesh = ribbonOf(knot, 1), axis = [1, 1, 1].map((v) => v / Math.sqrt(3)), angle = Math.PI / 90;
+    const places = () => Float64Array.from(mesh.vertices.filter((_, k) => k % VERTEX_FLOATS < 3));
+    for (let k = 0; k < 180; k++) {
+        const expected = places();
+        rotateVectors(expected, axis, angle);
+        knot.rotate(axis, angle);
+        mesh.update(HALF_WIDTH);
+        const shift = places().reduce((most, v, i) => Math.max(most, Math.abs(v - expected[i])), 0);
+        assert.ok(shift < 1e-5, `cuadro ${k}: ${shift}`);
+    }
+});
+
 test('acostada queda sobre el plano de la cuerda, y de canto, perpendicular', () => {
     const across = (plane) => {
         const mesh = ribbonOf(circle(), 0, plane), xs = edge(mesh, 0).map(([, , z]) => Math.abs(z));

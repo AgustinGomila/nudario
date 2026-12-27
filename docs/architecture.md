@@ -703,6 +703,9 @@ cinta es también el diámetro que respeta la relajación, así que dos tramos n
 
 - Tiene que quedar pegada a la cuerda. En cada cuadro se busca el giro del nudo entero (`bestTurn`), y después el ángulo
   que más se parece al cuadro anterior. Si se orientara de nuevo cada vez, rodaría sobre sí misma.
+- De un anillo al siguiente, la normal va con el giro más corto entre las tangentes (`carry`, en `tube-mesh.js`).
+  Proyectarla no alcanza: el resultado dependería un poco de por qué eje se empieza, que cambia al girar el nudo. La
+  cinta se correría de golpe, y viajando con la canica se nota.
 - `twists` sigue sin saltos lo que se tuerce para cerrar. Así se conserva el número de enlace de los bordes: al
   desenredarse el círculo, lo que se pierde de enroscamiento aparece como torsión. Entre las cuentas que cierran, que
   difieren en vueltas enteras, se elige la que corresponde a lo que cambió el enroscamiento desde el cuadro anterior.

@@ -48,6 +48,8 @@ const FRONT = 1;
 const FRONT_STRIPS = 6;
 /** Más cerca de un anillo que esto, en anillos, está sobre él: es el margen del redondeo. */
 const ON_RING = 1e-9;
+/** Por debajo de esto, 1 + el coseno entre dos tangentes es cero: van en sentidos opuestos. */
+const OPPOSITE = 1e-9;
 
 /** @param {number} sides @returns {Section} */
 const round = (sides) => Object.freeze({
@@ -210,7 +212,7 @@ export class TubeMesh {
         // Float64Array, como las normales: si se mezclan tipos, perpendicular() tarda el triple
         const axis = [0, 1, 2].reduce((a, b) => (Math.abs(t[first + b]) < Math.abs(t[first + a]) ? b : a));
         perpendicular(Float64Array.from(axisVector(axis)), 0, t, first, n, first);
-        for (let o = first + 3; o < first + 3 * rings; o += 3) perpendicular(n, o - 3, t, o, n, o);
+        for (let o = first + 3; o < first + 3 * rings; o += 3) carry(n, o - 3, t, o - 3, o, n, o);
     }
 
     /**
@@ -232,7 +234,7 @@ export class TubeMesh {
     _closingTwist(from, rings) {
         const {_tangent: t, _normal: n} = this;
         const first = 3 * from, last = first + 3 * (rings - 1), carried = new Float64Array(3);
-        perpendicular(n, last, t, first, carried, 0);
+        carry(n, last, t, last, first, carried, 0);
         const [bx, by, bz] = binormal(t, n, first);
         const x = carried[0] * n[first] + carried[1] * n[first + 1] + carried[2] * n[first + 2];
         const y = carried[0] * bx + carried[1] * by + carried[2] * bz;
@@ -332,6 +334,29 @@ function perpendicular(v, i, t, at, out, o) {
     out[o] = x / length;
     out[o + 1] = y / length;
     out[o + 2] = z / length;
+}
+
+/**
+ * Escribe en out[o..] la normal n[i..] de un anillo, llevada a otro con el giro más corto entre sus tangentes. Con solo
+ * sacarle lo que tiene de la otra tangente se desviaría un poco, según hacia dónde mire: al girar el nudo cambia desde
+ * qué eje se empieza, y la cinta se correría de golpe.
+ * @param {Float64Array} n — normales unitarias, xyz de cada una
+ * @param {number} i — dónde empieza la del primer anillo
+ * @param {Float64Array} t — tangentes unitarias, xyz de cada una
+ * @param {number} from — dónde empieza la del primer anillo
+ * @param {number} to — ídem, la del otro
+ * @param {Float64Array} out
+ * @param {number} o — dónde escribir en `out`
+ */
+function carry(n, i, t, from, to, out, o) {
+    const nx = n[i], ny = n[i + 1], nz = n[i + 2], tx = t[to], ty = t[to + 1], tz = t[to + 2];
+    const sx = t[from] + tx, sy = t[from + 1] + ty, sz = t[from + 2] + tz;
+    // 1 + coseno del ángulo entre las dos. Si son opuestas, la misma normal ya es perpendicular
+    const reach = sx * tx + sy * ty + sz * tz;
+    const part = reach > OPPOSITE ? (nx * tx + ny * ty + nz * tz) / reach : 0;
+    out[o] = nx - part * sx;
+    out[o + 1] = ny - part * sy;
+    out[o + 2] = nz - part * sz;
 }
 
 /**
