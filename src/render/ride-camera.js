@@ -93,6 +93,9 @@ export class RideCamera extends Camera {
         /** Cómo va por la cuerda, girando de a poco. Si no mira a la canica, es también hacia donde mira. */
         this._course = {forward: [0, 0, -1], up: [0, 1, 0]};
         this._heading = this._course;
+        /** Hacia dónde tendería a ir y a mirar, en el último cuadro, sin demora. */
+        this._aim = this._course;
+        this._straight = this._course.forward;
         /** Adónde miraba, en lados desde la canica. */
         this._lookedAhead = this.lookAhead;
         /** Demora que queda por haber cambiado adónde mira: recién después puede mirar justo. 0..1 */
@@ -149,10 +152,13 @@ export class RideCamera extends Camera {
         const targetHeight = TARGET_HEIGHT * roomFor(radius);
         const eye = point(travelled - this.behind, isRibbon ? marbleHeight(mesh, radius) + rise : 0);
         const target = point(travelled + LOOK_AHEAD, targetHeight);
-        const turn = this._fresh ? 1 : 1 - Math.exp(-seconds / TURN_TIME);
         this.eye = eye.slice(0, 3);
-        const forward = toward(before.forward, unit(target.slice(0, 3).map((v, c) => v - this.eye[c])), turn);
-        const up = toward(before.up, eye.slice(3), turn);
+        const aim = {forward: unit(target.slice(0, 3).map((v, c) => v - this.eye[c])), up: eye.slice(3)};
+        // En las otras formas `up` es el de antes: no persigue nada
+        const last = this._fresh ? aim : {forward: this._aim.forward, up: isRibbon ? this._aim.up : aim.up};
+        const [forward, up] = ['forward', 'up'].map((name) => (
+            this._fresh ? aim[name] : chase(before[name], last[name], aim[name], seconds / TURN_TIME)));
+        this._aim = aim;
         this._course = upright(forward, up) ?? before;
         this._look((ahead, share) => toward(marbleCenter(mesh, shape, radius, component, travelled + ahead),
             point(travelled + ahead, targetHeight), share), seconds);
@@ -171,10 +177,26 @@ export class RideCamera extends Camera {
         this._settling = ahead === this._lookedAhead ? this._settling * Math.exp(-seconds / TURN_TIME) : 1;
         this._lookedAhead = ahead;
         const share = Math.min(1, ahead / LOOK_AHEAD), delay = TURN_TIME * Math.max(share, this._settling);
-        const turn = this._fresh || delay < ALIGNED ? 1 : 1 - Math.exp(-seconds / delay);
         const straight = unit(pointAt(ahead, share).slice(0, 3).map((v, c) => v - this.eye[c]));
-        this._heading = upright(toward(this._heading.forward, straight, turn), this._course.up) ?? this._heading;
+        const forward = this._fresh || delay < ALIGNED ? straight
+            : chase(this._heading.forward, this._straight, straight, seconds / delay);
+        this._straight = straight;
+        this._heading = upright(forward, this._course.up) ?? this._heading;
     }
+}
+
+/**
+ * Persigue de a poco algo que se mueve parejo durante el cuadro. Si se supusiera que salta al final, lo que queda por
+ * alcanzar dependería de cuánto dura cada cuadro, y con cuadros desparejos la vista temblaría.
+ * @param {number[]} current — dónde estaba
+ * @param {number[]} from — dónde estaba lo que persigue
+ * @param {number[]} to — ídem, ahora
+ * @param {number} time — lo que duró el cuadro, en demoras
+ */
+function chase(current, from, to, time) {
+    if (time <= 0) return current;
+    const kept = Math.exp(-time), mean = (1 - kept) / time;
+    return current.map((v, c) => kept * v + (mean - kept) * from[c] + (1 - mean) * to[c]);
 }
 
 /**

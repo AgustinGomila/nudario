@@ -732,6 +732,9 @@ cinta es también el diámetro que respeta la relajación, así que dos tramos n
 - `render/ride-camera.js` viaja detrás de la canica; `render/camera.js` es lo que comparte con la cámara de siempre. Va
   a menos de un ancho de su cuerda, donde no llega ninguna otra hebra. Mira a un punto de más adelante y gira de a poco,
   para no sacudirse. `App` le da a la canica menos velocidad durante el viaje (`RIDE_PACE`): si no, las curvas marean.
+- La vista persigue su objetivo suponiendo que se mueve parejo durante el cuadro (`chase`). Si se supusiera que salta al
+  final, lo que falta alcanzar dependería de lo que dura cada uno, y con cuadros desparejos temblaría. Los sacudones al
+  paso de una onda son de la cuerda.
 - `distance` va del ojo a la canica, contando la altura a la que pasa: por eso no cambia con el ancho de la cinta. Desde
   el ancho inicial, la canica tampoco crece (`roomFor`): si no, ensanchar la cinta la acercaría igual. El control del
   panel y el zoom mueven lo mismo (`onZoom`).

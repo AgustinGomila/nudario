@@ -143,6 +143,31 @@ test('la distancia y el tamaño de la canica no cambian al ensanchar la cinta', 
     for (const sizes of seen) sizes.forEach((v, k) => assert.ok(Math.abs(v / seen[0][k] - 1) < 0.05, `${seen}`));
 });
 
+test('con cuadros desparejos la vista no tiembla, tampoco si el nudo gira rápido', () => {
+    const axis = [0.6, 0, 0.8], speed = 1.5;
+    for (const lookAhead of [0, 0.5, 2, 5]) {
+        const {knot, mesh, camera} = boarded('figureEight', 0), turns = [];
+        Object.assign(camera, {lookAhead, distance: 8});
+        let travelled = 0, last = null;
+        for (let k = 0; k < 400; k++) {
+            // Uno de cada tres dura el doble
+            const seconds = (k % 3 ? 1 : 2) * FRAME;
+            knot.rotate(axis, speed * seconds);
+            mesh.update(WIDTH / 2);
+            travelled += 10 * seconds;
+            camera.follow(mesh, RopeShape.RIBBON, WIDTH / 2, travelled, seconds);
+            const {back} = camera.basis;
+            if (last && k > 60) turns.push({seconds, speed: back.map((v, c) => (v - last[c]) / seconds)});
+            last = back;
+        }
+        // Lo que se aparta cada cuadro de ir parejo entre sus vecinos
+        const shakes = turns.slice(1, -1).map((turn, k) => turn.seconds * gap(turn.speed,
+            turns[k].speed.map((v, c) => (v + turns[k + 2].speed[c]) / 2))).sort((a, b) => a - b);
+        const usual = shakes[Math.floor(shakes.length / 2)] * 180 / Math.PI;
+        assert.ok(usual < 0.05, `mirando ${lookAhead} adelante: ${usual}°`);
+    }
+});
+
 test('acercarse la deja encima de la canica, y alejarse tiene un límite', () => {
     const {mesh, camera} = boarded('trefoil', 1), behind = () => {
         camera.follow(mesh, RopeShape.RIBBON, WIDTH / 2, 40, FRAME);
