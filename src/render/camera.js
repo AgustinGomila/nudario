@@ -38,6 +38,25 @@ export class Camera {
     }
 
     /**
+     * Cómo se ve en la pantalla algo apoyado en un plano del espacio.
+     * @param {import('./projection-room.js').Sheet} sheet
+     * @param {{width: number, height: number}} size — de la pantalla, en píxeles
+     * @returns {number[]|null} matriz 4×4 por columnas, de los píxeles de la hoja a los de la pantalla, como la espera
+     *   `matrix3d()`; null si su origen queda detrás del ojo
+     */
+    flatten({origin, across, down}, {width, height}) {
+        const m = this.viewProjection;
+        const [right, below, start] = [[...across, 0], [...down, 0], [...origin, 1]].map((v) => {
+            const [x, y, , w] = [0, 1, 2, 3].map((row) => v.reduce((sum, k, c) => sum + m[4 * c + row] * k, 0));
+            return [(x + w) * width / 2, (w - y) * height / 2, w];
+        });
+        const depth = start[2];
+        if (depth <= 0) return null;
+        return [right, below, null, start].flatMap((column) => (
+            column ? [column[0], column[1], 0, column[2]].map((v) => v / depth) : [0, 0, 1, 0]));
+    }
+
+    /**
      * Inversa de project(): el punto que se ve en (x, y) a esa profundidad.
      * @param {number} x — −1..1
      * @param {number} y — −1..1, hacia arriba

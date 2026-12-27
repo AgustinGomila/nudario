@@ -6,8 +6,11 @@
 
 import {MoveType} from '../core/topology/reidemeister.js';
 
-/** @enum {string} — dónde va un cartel sobre el dibujo: el CSS decide si lo corre para que no se corte */
-export const PlaceProperty = Object.freeze({X: '--x', Y: '--y'});
+/**
+ * Dónde va un cartel sobre el dibujo: el CSS decide si lo corre para que no se corte, o si lo escribe sobre la pared.
+ * @enum {string}
+ */
+export const PlaceProperty = Object.freeze({X: '--x', Y: '--y', ON_WALL: '--on-wall', ALIGN: '--align'});
 /** Propiedad CSS con el color de la cuerda de un botón. */
 export const ROPE_COLOR = '--rope';
 

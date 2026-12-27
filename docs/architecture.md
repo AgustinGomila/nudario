@@ -248,6 +248,15 @@ Con el nudo quieto, dibujar lo mismo en cada cuadro gastaba batería. `App._draw
   `KnotRenderer`, las veces que se perdió la placa de video (`losses`).
 - `cases/idle.js`, en la skill `test-app`, comprueba que en pausa no se dibuje y que cada cambio sí.
 
+## Los textos de las paredes
+
+Son HTML, para que se los pueda leer sin ver el dibujo, pero van escritos sobre su pared, contra la esquina que no toca
+a las otras dos. `ProjectionRoom.labelSheet` dice dónde y hacia dónde, y `Camera.flatten` lo pasa a una `matrix3d()`.
+
+- El nudo no los tapa. Dibujarlos con WebGL pediría una textura por texto, y en esa esquina casi nunca se cruzan.
+- En el piso hay dos bordes para elegir: va por el que se ve más acostado, y solo cambia si el otro lo es bastante más.
+- En el celular van de frente (`mobile.css`): inclinados y tan chicos no se leerían. El código da los dos lugares.
+
 ## Girar el nudo o la vista
 
 Girar la vista mueve la cámara: las paredes solo cambian de lado. Girar el nudo (`KnotSession.rotate`) mueve sus

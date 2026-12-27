@@ -120,6 +120,24 @@ body:has(#ride:checked) :is(.caption, .status) {
     white-space: nowrap;
 }
 
+/* Escrito sobre su pared, contra la esquina libre. En el celular no: tan chico no se leería */
+@media (min-width: 801px) {
+    #wall-labels > span {
+        left: 0;
+        top: 0;
+        width: max-content;
+        max-width: 240px;
+        transform: var(--on-wall);
+        transform-origin: 0 0;
+        text-align: var(--align);
+        white-space: normal;
+    }
+
+    #wall-labels > span > span {
+        display: inline-block;
+    }
+}
+
 .wall-labels .move {
     padding: 1px 7px;
     border: 1px solid var(--accent);

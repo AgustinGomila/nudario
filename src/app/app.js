@@ -103,6 +103,8 @@ export class App {
         this.ride = new RideCamera();
         this.room = new ProjectionRoom();
         this._tumble = new Tumble();
+        /** Lo que ocupa el dibujo en la página, en píxeles. */
+        this._stageSize = {width: 1, height: 1};
         this.wallLabels = new FloatingLabels(findElement(document, ElementId.WALL_LABELS), STRINGS.wall);
         this.moves = new MoveHistory();
         this.crossingButtons = new CrossingButtons(findElement(document, ElementId.CROSSING_BUTTONS),
@@ -437,6 +439,9 @@ export class App {
         this.panel.showRiding(view.riding);
         this.renderer.resolution = this._benchmark?.resolution ?? 1;
         camera.aspect = this.ride.aspect = this.renderer.resize();
+        // Acá no cuesta nada: resize() acaba de leerlo, y más adelante obligaría a acomodar la página de nuevo
+        const {clientWidth: width, clientHeight: height} = this.renderer.canvas;
+        this._stageSize = {width, height};
         this._fitView(false, frames);
         this._updateSurface();
         const isDrawn = this._draw(travelled, seconds);
@@ -759,6 +764,7 @@ export class App {
         const walls = this.view.walls && !this.view.riding ? this.room.walls : [];
         this.wallLabels.show(walls.map((wall) => ({
             ...this.camera.project(this.room.labelPoint(wall)),
+            onWall: this._onWall(wall),
             axis: AXES[wall.axis], crossings: wall.diagram.crossings.length, opacity: wall.fade,
             uncolored: this.view.colorArcs && !this.view.balancedNumbers && !wall.coloring,
             // Mientras busca, el que usa: puede ser todavía el de antes de cambiar el cruce
@@ -767,6 +773,16 @@ export class App {
             broken: wall.numbers?.broken ?? 0, gaveUp: wall.numbers?.gaveUp ?? false,
             signSum: wall.signs?.sum ?? null, linked: this.session.knot.components.length > 1,
         })));
+    }
+
+    /**
+     * Cómo se escribe sobre una pared.
+     * @param {import('../render/projection-room.js').ProjectionRoom['walls'][number]} wall
+     * @returns {import('../ui/floating-labels.js').WallPlace|null}
+     */
+    _onWall(wall) {
+        const sheet = this.room.labelSheet(wall, this.camera), matrix = this.camera.flatten(sheet, this._stageSize);
+        return matrix && {matrix, fromRight: sheet.fromRight, fromBottom: sheet.fromBottom};
     }
 
     /** El número de cada arco de las paredes que se ven bien. */

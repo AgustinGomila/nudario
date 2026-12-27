@@ -10,6 +10,15 @@ const PHRASE_BREAK = /(?<=·) /;
  * @property {number} x — −1..1
  * @property {number} y — −1..1, hacia arriba
  * @property {number} opacity
+ * @property {WallPlace|null} [onWall] — null, o sin él: solo de frente
+ */
+
+/**
+ * Cómo queda escrito sobre una pared.
+ * @typedef {Object} WallPlace
+ * @property {number[]} matrix — de Camera.flatten()
+ * @property {boolean} fromRight — el texto termina en el origen de la matriz, y no empieza
+ * @property {boolean} fromBottom — queda arriba del origen, y no abajo
  */
 
 /** @template T — los datos de cada cartel */
@@ -32,12 +41,20 @@ export class FloatingLabels {
         this._labels.forEach((label, i) => {
             label.hidden = i >= items.length;
             if (label.hidden) return;
-            const {x, y, opacity} = items[i], text = this._textOf(items[i]);
+            const {x, y, opacity, onWall} = items[i], text = this._textOf(items[i]);
             if (label.textContent !== text) this._write(label, text);
             label.style.setProperty(PlaceProperty.X, `${50 * (x + 1)}%`);
             label.style.setProperty(PlaceProperty.Y, `${50 * (1 - y)}%`);
             label.style.opacity = opacity.toFixed(2);
+            if (onWall) this._lean(label, onWall);
         });
+    }
+
+    /** @param {HTMLElement} label @param {WallPlace} place */
+    _lean(label, {matrix, fromRight, fromBottom}) {
+        const [x, y] = [fromRight, fromBottom].map((isEnd) => (isEnd ? '-100%' : '0'));
+        label.style.setProperty(PlaceProperty.ON_WALL, `matrix3d(${matrix.join(', ')}) translate(${x}, ${y})`);
+        label.style.setProperty(PlaceProperty.ALIGN, fromRight ? 'right' : 'left');
     }
 
     /**

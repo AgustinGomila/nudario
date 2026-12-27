@@ -7,7 +7,7 @@
  */
 
 import {smoothPoint, wrap} from '../core/geometry/curves.js';
-import {axisVector} from '../core/geometry/vectors.js';
+import {axisVector, cross, dot, planeAxes} from '../core/geometry/vectors.js';
 import {approach} from '../core/pace.js';
 import {findCrossings, NearbySides, signedCrossings} from '../core/topology/crossings.js';
 import {buildDiagram} from '../core/topology/diagram.js';
@@ -35,8 +35,12 @@ const FOLLOW = 0.08;
 const VIEW_RADIUS = 1.65, KNOT_VIEW_RADIUS = 0.77;
 /** Una pared vista casi de canto se desvanece: ahí es donde cambia de lado. */
 const FADE_RANGE = Object.freeze([0.03, 0.2]);
-/** Posición de las etiquetas, en medias habitaciones. */
+/** Posición de las etiquetas que van de frente, en medias habitaciones. */
 const LABEL_AT = 0.86;
+/** En las escritas sobre la pared, lo que mide un píxel del texto y lo que las separa de los bordes, ídem. */
+const LABEL_PIXEL = 0.0075, LABEL_MARGIN = 0.06;
+/** En el piso, cuántas veces más de frente tiene que quedar el otro borde para escribir sobre él: si no, titilaría. */
+const TURN_LABEL = 1.25;
 /** Lo más corto que puede ser un arco para llevar su número, en medias habitaciones. */
 const NUMBERED_ARC = 0.12;
 
@@ -45,6 +49,16 @@ const NUMBERED_ARC = 0.12;
  * grosor de la cuerda: con una gruesa los pasos por detrás se taparían, y el nudo tiene que destacarse de sus sombras.
  */
 const LINE = 0.011, GAP = 0.014;
+
+/**
+ * Una hoja apoyada en una pared, para escribir en ella.
+ * @typedef {Object} Sheet
+ * @property {number[]} origin — la esquina de la que cuelga el texto, xyz
+ * @property {number[]} across — lo que avanza un píxel del texto hacia la derecha, xyz
+ * @property {number[]} down — ídem, hacia abajo
+ * @property {boolean} fromRight — el texto termina en `origin`, y no empieza
+ * @property {boolean} fromBottom — queda arriba de `origin`, y no abajo
+ */
 
 export class ProjectionRoom {
     constructor() {
@@ -63,6 +77,8 @@ export class ProjectionRoom {
          *   moves: import('../core/topology/reidemeister.js').Move[]}[]}
          */
         this.walls = [];
+        /** En el piso, a lo largo de qué eje va el texto. */
+        this._floorAxis = AXES.indexOf(Axis.X);
         this._nearby = AXES.map((_, axis) => new NearbySides(axisVector(axis)));
         this._painters = AXES.map(() => new ArcPainter());
         // Siempre desde el lado positivo: que la pared cambie de lado no es un movimiento
@@ -237,13 +253,46 @@ export class ProjectionRoom {
     }
 
     /**
-     * Dónde va la etiqueta de una pared: la esquina que da hacia la cámara.
+     * Dónde va la etiqueta de una pared si está de frente: la esquina que da hacia la cámara.
      * @param {ProjectionRoom['walls'][number]} wall
      */
     labelPoint(wall) {
         const point = this.walls.map(({side}) => side * LABEL_AT * this.halfSize);
         point[wall.axis] = -wall.side * this.halfSize;
         return point;
+    }
+
+    /**
+     * Dónde se escribe la etiqueta de una pared sobre ella: contra la esquina libre, la que no toca a las otras dos. Se
+     * la lee al derecho desde donde está la cámara.
+     * @param {ProjectionRoom['walls'][number]} wall
+     * @param {import('./camera.js').Camera} camera
+     * @returns {Sheet}
+     */
+    labelSheet({axis, side}, camera) {
+        const up = this._labelUp(axis, camera), right = cross(up, axisVector(axis, side));
+        const corner = this.walls.map((wall) => wall.side);
+        corner[axis] = 0;
+        const fromRight = dot(corner, right) > 0, fromBottom = dot(corner, up) < 0;
+        const origin = corner.map((v) => v * (1 - LABEL_MARGIN) * this.halfSize), pixel = LABEL_PIXEL * this.halfSize;
+        origin[axis] = -side * this.halfSize;
+        return {
+            origin, across: right.map((v) => pixel * v), down: up.map((v) => -pixel * v), fromRight, fromBottom,
+        };
+    }
+
+    /**
+     * Hacia dónde es arriba en el texto de una pared. En el piso y en el techo va por el borde que se ve más acostado.
+     * @param {number} axis
+     * @param {import('./camera.js').Camera} camera
+     */
+    _labelUp(axis, camera) {
+        const vertical = AXES.indexOf(Axis.Y), {right, up} = camera.basis;
+        if (axis !== vertical) return axisVector(vertical);
+        const other = planeAxes(vertical).find((v) => v !== this._floorAxis);
+        if (Math.abs(right[other]) > TURN_LABEL * Math.abs(right[this._floorAxis])) this._floorAxis = other;
+        const away = planeAxes(vertical).find((v) => v !== this._floorAxis);
+        return axisVector(away, up[away] < 0 ? -1 : 1);
     }
 }
 
