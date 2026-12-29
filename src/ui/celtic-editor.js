@@ -6,7 +6,7 @@
 import {
     celticDrawing, Layout, LIMITS, Mark, placeOnBoard, plainPattern, resized, spotsOf, symmetricSpots, withMark,
 } from '../core/knots/celtic.js';
-import {BOARD, pointAt} from '../core/knots/drawing.js';
+import {BOARD} from '../core/knots/drawing.js';
 import {planeDistance} from '../core/geometry/vectors.js';
 import {PRESS_KEYS} from './diagram-svg.js';
 import {CssClass, findElement, optionsOf} from './page.js';
@@ -15,7 +15,7 @@ import {STRINGS} from './strings.js';
 
 /** Medidas en pasos de la grilla: el grosor de la cuerda, el del muro, y el radio de un lugar para tocarlo. */
 const ROPE = 0.36, WALL = 0.09, REACH = 0.62;
-/** Corte a cada lado de un cruce, en grosores de la cuerda. */
+/** Del eje de la cuerda de arriba al corte de la de abajo, en grosores de la cuerda. */
 const CUT = 0.85;
 /** Medio largo de un muro, en pasos, y en cuántos tramos se dibuja: en una rueda puede ser un arco. */
 const WALL_HALF = 0.62, WALL_STEPS = 8;
@@ -107,11 +107,7 @@ export class CelticEditor {
         const focused = this._switches?.findIndex((element) => element.matches(':focus')) ?? -1;
         // En una rueda, el paso más angosto es el del primer anillo de lugares
         const step = planeDistance(place(0, 1), place(1, 1)), rope = ROPE * step;
-        const strands = strandPaths(this._document, drawing, (_, {curve, at}) => {
-            const points = drawing.smooth[curve];
-            return CUT * rope / planeDistance(pointAt(points, at - 0.5), pointAt(points, at + 0.5));
-        });
-        for (const path of strands) path.style.strokeWidth = String(rope);
+        const strands = strandPaths(this._document, drawing, rope, () => CUT);
         const walls = spots.flatMap((spot, k) => (
             marks[k] === Mark.CROSSING ? [] : [this._wall(place, spot, marks[k], WALL * step)]));
         this._switches = spots.map(({x, y}, k) => {

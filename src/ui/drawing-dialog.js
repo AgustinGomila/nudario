@@ -7,7 +7,7 @@
 
 import {planeDistance} from '../core/geometry/vectors.js';
 import {
-    BOARD, closeStroke, createDrawing, flipCrossing, HAND_CROSSINGS, MAX_CROSSINGS, pointAt,
+    BOARD, closeStroke, createDrawing, flipCrossing, HAND_CROSSINGS, MAX_CROSSINGS,
 } from '../core/knots/drawing.js';
 import {drawnEntry} from '../core/knots/entries.js';
 import {crossingName, PRESS_KEYS} from './diagram-svg.js';
@@ -21,11 +21,8 @@ import {STRINGS} from './strings.js';
  * Distancias en el cuadro (BOARD): hasta dónde un toque es en un cruce, y cuánto se mueve un toque sin ser un trazo.
  */
 const TOUCH = 45, STILL = 15;
-/**
- * Corte de la hebra de abajo a cada lado del cruce, en puntos de la curva; crece si se cruzan en diagonal, hasta un
- * tope.
- */
-const CUT = 2.8, MAX_CUT = 9;
+/** Grosor de la cuerda en el cuadro, y del eje de la de arriba al corte de la de abajo, en grosores. */
+const ROPE = 11, CUT = 1.8;
 
 const TEXT = STRINGS.drawing;
 
@@ -51,6 +48,7 @@ export class DrawingDialog {
         /** El trazo en curso. @type {import('../core/knots/drawing.js').PlanePoint[]|null} */
         this._stroke = null;
         this._preview = createSvg(document, 'path', CssClass.PREVIEW);
+        this._preview.style.strokeWidth = String(ROPE);
         this._pen = new KeyboardPen(this._board, {
             onChange: (count) => {
                 this._status.textContent = count ? TEXT.marking(count, count >= MIN_POINTS) : this._describe();
@@ -175,8 +173,7 @@ export class DrawingDialog {
     _draw() {
         // Al redibujar se pierde el foco: vuelve al mismo cruce
         const focused = this._switches?.findIndex((element) => element.matches(':focus')) ?? -1;
-        const arcs = this._drawing ? strandPaths(this._document, this._drawing,
-            (k) => CUT / Math.max(this._sine(k), CUT / MAX_CUT)) : [];
+        const arcs = this._drawing ? strandPaths(this._document, this._drawing, ROPE, () => CUT) : [];
         this._switches = (this._drawing?.crossings ?? []).map(({point}, k) => {
             const circle = createSwitch(this._document, point, TOUCH / 2, TEXT.flip(crossingName(k)));
             circle.addEventListener('keydown', (e) => {
@@ -188,16 +185,5 @@ export class DrawingDialog {
         });
         this._board.replaceChildren(...arcs, ...this._switches, this._pen.element);
         this._switches[focused]?.focus();
-    }
-
-    /** Seno del ángulo con que se cruzan las dos hebras. @param {number} k — índice del cruce */
-    _sine(k) {
-        const {smooth, crossings} = this._drawing;
-        const [[ax, ay], [bx, by]] = [crossings[k].first, crossings[k].second].map(({curve, at}) => {
-            const [from, to] = [pointAt(smooth[curve], at - 1), pointAt(smooth[curve], at + 1)];
-            const length = planeDistance(from, to) || 1;
-            return [(to[0] - from[0]) / length, (to[1] - from[1]) / length];
-        });
-        return Math.abs(ax * by - ay * bx);
     }
 }

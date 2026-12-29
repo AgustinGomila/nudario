@@ -59,11 +59,6 @@
     aspect-ratio: 1;
 }
 
-.sample .strand {
-    fill: none;
-    stroke-linejoin: round;
-}
-
 .game .trial .sketch {
     width: 100%;
     /* Que entre entero en la pantalla, con el turno a la vista */

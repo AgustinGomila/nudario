@@ -501,7 +501,9 @@ acostado. Sigue las hebras en diagonal hasta que se cierran y da un `Drawing`, e
 - `LIMITS` pone el tamaño máximo, 38 cruces. Con 40, los coeficientes de Alexander ya no entran en su módulo y el
   determinante sería falso: lo comprueba `tests/celtic.test.js`.
 - `CelticEditor` es la grilla que se toca. La usan la ventana de la app (`CelticDialog`) y la teoría (`CelticBench`).
-- `strand-paths.js` dibuja las cuerdas cortadas en los cruces, también las de los dibujos a mano.
+- `strand-paths.js` dibuja las cuerdas cortadas en los cruces, también las de los dibujos a mano y las del juego. Cada
+  tramo es una figura rellena y no un trazo: sus dos bordes se cortan por separado, a la misma distancia de la cuerda de
+  arriba, y el extremo queda paralelo a ella.
 
 ## Fijar puntos
 

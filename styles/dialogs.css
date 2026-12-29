@@ -136,13 +136,9 @@ dl + .actions {
     cursor: crosshair;
 }
 
-.sketch :is(.strand, .preview) {
-    fill: none;
-    stroke-width: 11;
-    stroke-linejoin: round;
-}
-
 .sketch .preview {
+    fill: none;
+    stroke-linejoin: round;
     stroke: var(--muted);
 }
 

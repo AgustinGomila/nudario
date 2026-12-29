@@ -9,7 +9,7 @@ import {planeDistance} from '../core/geometry/vectors.js';
 import {
     BOARDS, favoriteOf, KnottingGame, Level, opponentOf, Role, shadowOf, withLevels,
 } from '../core/games/knotting-game.js';
-import {BOARD, drawingId, pointAt, topologyOf} from '../core/knots/drawing.js';
+import {BOARD, drawingId, topologyOf} from '../core/knots/drawing.js';
 import {identify} from '../core/knots/identify.js';
 import {PRESS_KEYS} from './diagram-svg.js';
 import {identityText} from './knot-text.js';
@@ -34,7 +34,7 @@ const ROPE = 24, REACH = 74;
 const GAP = 0.1;
 /** Grosor en la muestra de un tablero, que se dibuja mucho más chico. */
 const SAMPLE_ROPE = 44;
-/** Corte a cada lado de un cruce resuelto, en grosores de la cuerda. */
+/** En un cruce resuelto, del eje de la cuerda de arriba al corte de la de abajo, en grosores de la cuerda. */
 const CUT = 1.1;
 
 const TEXT = STRINGS.game;
@@ -205,13 +205,7 @@ export class GamePage {
      * @param {number} rope — grosor
      */
     _strands(drawing, levels, rope) {
-        const paths = strandPaths(this._document, drawing, (k, {curve, at}) => {
-            if (levels[k] === Level.OPEN) return 0;
-            const points = drawing.smooth[curve];
-            return CUT * rope / planeDistance(pointAt(points, at - 0.5), pointAt(points, at + 0.5));
-        });
-        for (const path of paths) path.style.strokeWidth = String(rope);
-        return paths;
+        return strandPaths(this._document, drawing, rope, (k) => (levels[k] === Level.OPEN ? 0 : CUT));
     }
 
     /** Las muestras de los tableros, para elegir uno. */
