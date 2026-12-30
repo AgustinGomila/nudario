@@ -1,22 +1,24 @@
 /**
  * decorative.js — Nudos de adorno: la forma con que se los dibuja desde hace siglos, como un dibujo en el plano.
  *
- * Cada uno sale de una fórmula propia, con sus hebras que alternan por arriba y por abajo. Al soltarlo, la relajación
- * muestra qué nudo hay debajo. El de Stafford y el de Saboya tienen puntas: su dibujo incluye el tramo que las une, que
- * no se muestra hasta soltarlos.
+ * Cada uno sale de una fórmula propia. Al soltarlo, la relajación muestra qué nudo hay debajo. Los que tienen puntas
+ * incluyen el tramo que las une, que no se muestra hasta soltarlos. Los chinos y el puño de mono son tejidos de varias
+ * capas, que no entran en un dibujo: su cuerda se arma directamente en el espacio.
  */
 
-import {closedLength, resampleClosed} from '../geometry/curves.js';
-import {planeDistance} from '../geometry/vectors.js';
+import {closedCurve, closedLength, resampleClosed} from '../geometry/curves.js';
 import {celticDrawing, celticId, Layout, plainPattern} from './celtic.js';
-import {BOARD, createDrawing, drawingId, liftDrawing, MAX_CROSSINGS} from './drawing.js';
+import {chineseWeave} from './chinese-weave.js';
+import {BOARD, createDrawing, drawingId, liftDrawing, MAX_CROSSINGS, visitsOf} from './drawing.js';
 import {gcd} from './generators.js';
 import {Knot} from './knot.js';
+import {monkeyFist} from './monkey-fist.js';
 
 /** @enum {string} — value de las opciones de decorative-knots.html */
 export const DecorativeKnot = Object.freeze({
     TRIQUETRA: 'triquetra', SOLOMON: 'solomon', ENDLESS: 'endless', VALKNUT: 'valknut', STAFFORD: 'stafford',
-    SAVOY: 'savoy', BOWEN: 'bowen', TURKS_HEAD: 'turks-head',
+    SAVOY: 'savoy', BOWEN: 'bowen', CLOVERLEAF: 'cloverleaf', PAN_CHANG: 'pan-chang', TURKS_HEAD: 'turks-head',
+    MONKEYS_FIST: 'monkeys-fist', TRUE_LOVERS: 'true-lovers',
 });
 
 /** Una cabeza de turco: cuántas vueltas da, y cuántos picos tiene el borde. Más no se distinguen. */
@@ -38,13 +40,19 @@ const SPACINGS = Object.freeze([24, 23, 25, 22, 26, 21]);
 /** Puntos por curva antes de repartirlos. */
 const SAMPLES = 400;
 const CENTER = BOARD / 2, TURN = 2 * Math.PI;
+/** Entre las dos puntas de los nudos chinos, a lo largo de la cuerda, en lados. */
+const EAR_GAP = 7;
+/** Una hebra que pasa por arriba, en `passes`. */
+const OVER = 'O';
 
 /** @typedef {import('./drawing.js').PlanePoint} PlanePoint */
 
 /**
+ * Trae el dibujo, o la cuerda.
  * @typedef {Object} Decorative
- * @property {string} id — el del dibujo, para abrirlo en el simulador
- * @property {import('./drawing.js').Drawing} drawing
+ * @property {string|null} id — el del dibujo, para abrirlo en el simulador
+ * @property {import('./drawing.js').Drawing|null} drawing
+ * @property {import('../geometry/curves.js').Point[]|null} rope — cerrada y en el espacio, en lados
  * @property {number} shown — la parte de la primera cuerda que se muestra, desde su comienzo: 1, salvo si tiene puntas
  */
 
@@ -56,24 +64,28 @@ const CENTER = BOARD / 2, TURN = 2 * Math.PI;
 export function decorativeKnot(name, turksHead = FIRST_TURKS_HEAD) {
     if (name === DecorativeKnot.ENDLESS) {
         const pattern = plainPattern(Layout.PANEL, 3, 2);
-        return {id: celticId(pattern), drawing: celticDrawing(pattern), shown: 1};
+        return {id: celticId(pattern), drawing: celticDrawing(pattern), rope: null, shown: 1};
     }
-    const {curves, crossings, shown = 1} = SHAPES[name](turksHead);
+    if (ROPES[name]) {
+        const {curves: [rope], shown} = ROPES[name]();
+        return {id: null, drawing: null, rope, shown};
+    }
+    const {curves, crossings, passes = null, shown = 1} = SHAPES[name](turksHead);
     for (const spacing of SPACINGS) {
-        const drawing = createDrawing(curves.map((curve) => stored(curve, spacing)), null, MAX_CROSSINGS);
-        if (drawing?.crossings.length === crossings) return {id: drawingId(drawing), drawing, shown};
+        const read = createDrawing(curves.map((curve) => stored(curve, spacing)), null, MAX_CROSSINGS);
+        if (read?.crossings.length !== crossings) continue;
+        const drawing = passes ? withPasses(read, passes) : read;
+        return {id: drawingId(drawing), drawing, rope: null, shown};
     }
     throw new Error(`No se pudo leer el dibujo de ${name}`);
 }
 
 /**
- * El dibujo en 3D, con la cuerda gruesa y el centro de lo que se muestra en el origen.
+ * El adorno en 3D, con la cuerda gruesa y el centro de lo que se muestra en el origen.
  * @param {Decorative} decorative
  */
-export function raiseDecorative({drawing, shown}) {
-    const flat = drawing.smooth.map((curve) => curve.map(([x, y]) => [x, y, 0]));
-    const vertices = Math.round(BOARD_EDGES * flat.reduce((sum, curve) => sum + closedLength(curve), 0) / BOARD);
-    const knot = Knot.fromCurves(liftDrawing(drawing, vertices / LIFT_FACTOR), vertices);
+export function raiseDecorative({drawing, rope, shown}) {
+    const knot = rope ? Knot.fromCurves([rope], Math.round(closedLength(rope))) : raiseDrawing(drawing);
     if (shown < 1) {
         const visible = knot.positions.subarray(0, 3 * Math.ceil(shown * knot.components[0].count));
         knot.move([0, 1, 2].map((c) => {
@@ -82,6 +94,26 @@ export function raiseDecorative({drawing, shown}) {
         }));
     }
     return knot;
+}
+
+/** @param {import('./drawing.js').Drawing} drawing */
+function raiseDrawing(drawing) {
+    const flat = drawing.smooth.map((curve) => curve.map(([x, y]) => [x, y, 0]));
+    const vertices = Math.round(BOARD_EDGES * flat.reduce((sum, curve) => sum + closedLength(curve), 0) / BOARD);
+    return Knot.fromCurves(liftDrawing(drawing, vertices / LIFT_FACTOR), vertices);
+}
+
+/**
+ * El dibujo de una sola cuerda que no alterna.
+ * @param {import('./drawing.js').Drawing} drawing
+ * @param {string} passes — en el orden en que se la recorre, una letra por paso: OVER, o cualquier otra
+ */
+function withPasses(drawing, passes) {
+    const visits = visitsOf(drawing.crossings, 0);
+    return {
+        ...drawing, crossings: drawing.crossings.map((crossing, k) => (
+            {...crossing, firstOver: passes[visits.findIndex((visit) => visit.k === k)] === OVER})),
+    };
 }
 
 /** Los puntos de una curva como se guardan en un dibujo. @param {PlanePoint[]} curve @param {number} spacing */
@@ -125,28 +157,42 @@ function softened(curve, reach) {
 
 /**
  * Una curva con puntas: la suave que pasa por esos puntos, y por afuera el tramo que las une.
- * @param {PlanePoint[]} points — de punta a punta
- * @param {PlanePoint[]} outside — por dónde vuelve
- * @returns {{curves: PlanePoint[][], shown: number}}
+ * @param {number[][]} points — de punta a punta, en el plano o en el espacio
+ * @param {number[][]} outside — por dónde vuelve
+ * @returns {{curves: number[][][], shown: number}}
  */
 function withEnds(points, outside) {
-    const closed = [...points, ...outside], n = closed.length, steps = 24;
-    const curve = closed.flatMap((p1, i) => {
-        const p0 = closed[(i + n - 1) % n], p2 = closed[(i + 1) % n], p3 = closed[(i + 2) % n];
-        return Array.from({length: steps}, (_, k) => {
-            const t = k / steps;
-            return [0, 1].map((c) => {
-                const b = (p2[c] - p0[c]) / 2, e = (p3[c] - p1[c]) / 2, d = p2[c] - p1[c];
-                return p1[c] + t * (b + t * (3 * d - 2 * b - e + t * (b + e - 2 * d)));
-            });
-        });
-    });
-    const lengthOf = (part) => part.slice(1).reduce((sum, point, i) => sum + planeDistance(point, part[i]), 0);
-    const seen = lengthOf(curve.slice(0, steps * (points.length - 1) + 1));
-    return {curves: [curve], shown: seen / lengthOf([...curve, curve[0]])};
+    const curve = closedCurve([...points, ...outside]), last = curve.length * (points.length - 1)
+        / (points.length + outside.length);
+    const lengthOf = (part) => part.slice(1).reduce((sum, point, i) => (
+        sum + Math.hypot(...point.map((v, c) => v - part[i][c]))), 0);
+    return {curves: [curve], shown: lengthOf(curve.slice(0, last + 1)) / lengthOf([...curve, curve[0]])};
 }
 
-/** Por DecorativeKnot: sus curvas en el cuadro, y cuántos cruces tienen. */
+/**
+ * Un nudo chino, parado sobre una esquina, con las dos puntas abajo.
+ * @param {number} lanes — por lado
+ * @param {number} petal — ver chineseWeave()
+ */
+function chinese(lanes, petal) {
+    const rope = chineseWeave(lanes, petal).map(([x, y, z]) => [Math.SQRT1_2 * (x + y), Math.SQRT1_2 * (y - x), z]);
+    // La cuerda empieza en la punta de la oreja de abajo: las del nudo quedan a los dos lados, a la misma distancia
+    const length = closedLength(rope), even = resampleClosed(rope, Math.round(length));
+    const from = Math.round(EAR_GAP / 2);
+    return {curves: [[...even.slice(from), ...even.slice(0, from)]], shown: 1 - EAR_GAP / length};
+}
+
+/** Por DecorativeKnot: los que se arman en el espacio, en lados. */
+const ROPES = Object.freeze({
+    [DecorativeKnot.CLOVERLEAF]: () => chinese(2, 2.3),
+    [DecorativeKnot.PAN_CHANG]: () => chinese(4, 2.1),
+    [DecorativeKnot.MONKEYS_FIST]() {
+        const {points, outside} = monkeyFist();
+        return withEnds(points, outside);
+    },
+});
+
+/** Por DecorativeKnot: sus curvas en el cuadro, y cuántos cruces tienen; `passes`, si no alternan. */
 const SHAPES = Object.freeze({
     /** Tres arcos, de punta a punta. Cada uno pasa del otro lado del centro. */
     [DecorativeKnot.TRIQUETRA]() {
@@ -198,6 +244,19 @@ const SHAPES = Object.freeze({
                 arc(polar(Math.SQRT2 * (side + loop), TURN / 8 + k * TURN / 4), loop, -TURN / 4 + k * TURN / 4,
                     3 * TURN / 4)))],
             crossings: 4,
+        };
+    },
+    /** Dos nudos simples iguales, uno la media vuelta del otro. Cada uno pasa por adentro del lazo del otro. */
+    [DecorativeKnot.TRUE_LOVERS]() {
+        const simple = [
+            [400, 900], [385, 770], [355, 670], [310, 588], [265, 500], [290, 415], [370, 385], [500, 415], [560, 530],
+            [505, 655], [400, 705], [300, 700], [262, 640], [300, 550], [365, 455], [385, 340],
+        ];
+        const turned = simple.map(([x, y]) => [BOARD - x, 1070 - y]);
+        return {
+            crossings: 8, passes: 'OUOOUUOUOUOOUUOU',
+            ...withEnds([...simple, [400, 170], [500, 60], ...turned, [600, 900]],
+                [[570, 960], [430, 960]]),
         };
     },
     /** Una onda que da `leads` vueltas y toca el borde `bights` veces. Si tienen divisores en común, son varias. */

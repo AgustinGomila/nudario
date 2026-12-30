@@ -1,4 +1,7 @@
 /** Nudos decorativos: cada uno como se lo dibuja y ya suelto, los controles, el celular y los enlaces a la app. */
+/** Los que tienen puntas. */
+const ENDED = ['stafford', 'savoy', 'cloverleaf', 'pan-chang', 'monkeys-fist', 'true-lovers'];
+
 export default async (p) => {
     const frameElement = await p.openPage('decorative-knots.html');
     const doc = frameElement.contentDocument, $ = (id) => doc.getElementById(`decorative-${id}`);
@@ -10,19 +13,24 @@ export default async (p) => {
     for (const {value} of doc.querySelectorAll('input[name="decorative-knot"]')) {
         choose(value);
         advance(1);
-        p.expect($('state').textContent === 'Como se lo dibuja', `${value}: empieza dibujado`);
+        p.expect($('state').textContent === 'Con su forma de siempre', `${value}: empieza dibujado`);
         p.expect($('turks-head').hidden === (value !== 'turks-head'), `${value}: los controles que le tocan`);
         $('release').click();
         advance(1);
-        const hasEnds = ['stafford', 'savoy'].includes(value);
+        const hasEnds = ENDED.includes(value);
         p.expect($('state').textContent === (hasEnds ? 'Se unen las puntas' : 'Se acomoda solo'), `${value}: suelto`);
         advance(120);
         p.expect($('state').textContent !== 'Se unen las puntas', `${value}: ya se unieron`);
         output[value] = [$('name').textContent, $('detail').textContent, $('known-link').textContent];
+        // Los más enredados no entran en un dibujo
+        p.expect($('open').hidden === ['pan-chang', 'monkeys-fist'].includes(value),
+            `${value}: el enlace al simulador`);
         fits(value);
     }
+    choose('turks-head');
     $('release').click();
-    p.expect($('state').textContent === 'Como se lo dibuja', 'vuelve al dibujo');
+    $('release').click();
+    p.expect($('state').textContent === 'Con su forma de siempre', 'vuelve al dibujo');
     for (const [id, value] of [['leads', 5], ['bights', 8]]) {
         $(id).value = value;
         $(id).dispatchEvent(new Event('input'));

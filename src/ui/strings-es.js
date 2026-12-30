@@ -548,6 +548,20 @@ export const SPANISH = Object.freeze({
                 inside: 'No es ningún nudo: los cuatro lazos se deshacen y queda un círculo. Sus cruces eran '
                     + 'puro adorno.',
             },
+            cloverleaf: {
+                name: 'Trébol de cuatro hojas',
+                origin: 'Uno de los nudos básicos del arte chino de anudar. También se hace en Japón y en '
+                    + 'Corea. Su nombre chino es el de una planta, la acedera.',
+                inside: 'No tiene que ver con el nudo trébol. Con las puntas unidas es un nudo de más de '
+                    + 'diez cruces, que no está en las tablas.',
+            },
+            'pan-chang': {
+                name: 'Pan Chang',
+                origin: 'El nudo infinito, atado en cuerda: un ciclo sin comienzo ni fin. Aparece en una '
+                    + 'pintura de un emperador chino de la dinastía Song del Sur.',
+                inside: 'Sigue siendo un nudo, y uno muy enredado: afloja, pero no se desarma. Tiene '
+                    + 'demasiados cruces para buscarlo en las tablas.',
+            },
             'turks-head': {
                 name: 'Cabeza de turco',
                 origin: 'Un tejido de los marineros, alrededor de un palo o chato, como esterilla. En el timón '
@@ -555,10 +569,24 @@ export const SPANISH = Object.freeze({
                 inside: 'Es una trenza cerrada en círculo. Ningún cruce le sobra, así que no se simplifica: '
                     + 'solo se acomoda.',
             },
+            'monkeys-fist': {
+                name: 'Puño de mono',
+                origin: 'Va en la punta de una cuerda liviana, para que pese y se la pueda lanzar del barco '
+                    + 'al muelle. También se usa de adorno, en gemelos de camisa.',
+                inside: 'Son tres rollos de tres vueltas, todos de la misma cuerda. Con las puntas unidas '
+                    + 'no se deshace, y quedan enganchados.',
+            },
+            'true-lovers': {
+                name: 'Nudo de los enamorados',
+                origin: 'Dos nudos simples que se abrazan. Varios nudos llevan este nombre. Los marineros '
+                    + 'lo usaban en anillos de boda, hechos con alambre de oro.',
+                inside: 'Con las puntas unidas es el 8₁₉, un nudo de ocho cruces. Aunque se hace con dos '
+                    + 'nudos simples, ya no se los puede separar.',
+            },
         }),
         /** Por State (ui/decorative-page.js). */
         states: Object.freeze({
-            drawn: 'Como se lo dibuja', closing: 'Se unen las puntas', loosening: 'Se acomoda solo',
+            drawn: 'Con su forma de siempre', closing: 'Se unen las puntas', loosening: 'Se acomoda solo',
             settled: 'Acomodado',
         }),
         /** Antes de soltarlo. */
@@ -569,7 +597,7 @@ export const SPANISH = Object.freeze({
                 + 'acomoda.',
         }),
         release: 'Soltar',
-        restore: 'Volver al dibujo',
+        restore: 'Volver a armarlo',
         /** Lo que sale de las vueltas y los picos de una cabeza de turco. */
         weave: ({
                     leads,

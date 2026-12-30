@@ -145,3 +145,25 @@ export function wrap(at, count) {
  * @param {number} count — largo de la vuelta
  */
 export const shortWay = (advance, count) => advance - count * Math.round(advance / count);
+
+/** Tramos entre dos puntos de closedCurve(). */
+const CURVE_DETAIL = 12;
+
+/**
+ * La curva suave de Catmull–Rom que pasa por esos puntos, cerrada.
+ * @param {number[][]} points — en el plano o en el espacio
+ * @returns {number[][]} CURVE_DETAIL puntos por cada uno
+ */
+export function closedCurve(points) {
+    const n = points.length;
+    return points.flatMap((p1, i) => {
+        const p0 = points[(i + n - 1) % n], p2 = points[(i + 1) % n], p3 = points[(i + 2) % n];
+        return Array.from({length: CURVE_DETAIL}, (_, k) => {
+            const t = k / CURVE_DETAIL;
+            return p1.map((value, c) => {
+                const b = (p2[c] - p0[c]) / 2, e = (p3[c] - p1[c]) / 2, d = p2[c] - value;
+                return value + t * (b + t * (3 * d - 2 * b - e + t * (b + e - 2 * d)));
+            });
+        });
+    });
+}

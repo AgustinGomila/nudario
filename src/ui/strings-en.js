@@ -487,6 +487,20 @@ export const ENGLISH = Object.freeze({
                 inside: 'It is no knot at all: the four loops come undone and a circle is left. Its crossings '
                     + 'were pure ornament.',
             },
+            cloverleaf: {
+                name: 'Cloverleaf knot',
+                origin: 'One of the basic knots of the Chinese art of knotting. It is also made in Japan '
+                    + 'and Korea. Its Chinese name is that of a plant, the wood sorrel.',
+                inside: 'It has nothing to do with the trefoil knot. With its ends joined it is a knot with '
+                    + 'more than ten crossings, which is not in the tables.',
+            },
+            'pan-chang': {
+                name: 'Pan Chang',
+                origin: 'The endless knot, tied in rope: a cycle with no beginning and no end. It appears '
+                    + 'in a painting of a Chinese emperor of the Southern Song dynasty.',
+                inside: 'It is still a knot, and a very tangled one: it loosens, but does not come undone. '
+                    + 'It has too many crossings to look it up in the tables.',
+            },
             'turks-head': {
                 name: 'Turk’s head',
                 origin: 'A weave made by sailors, around a pole or flat, as a mat. On a ship’s wheel it marked '
@@ -494,9 +508,23 @@ export const ENGLISH = Object.freeze({
                 inside: 'It is a braid closed into a circle. No crossing is wasted, so it does not get simpler: '
                     + 'it only settles.',
             },
+            'monkeys-fist': {
+                name: 'Monkey’s fist',
+                origin: 'It goes at the end of a light rope, to give it weight so that it can be thrown '
+                    + 'from ship to dock. It is also an ornament, on cufflinks.',
+                inside: 'It is three coils of three turns, all of the same rope. With its ends joined it '
+                    + 'does not come undone, and they stay hooked together.',
+            },
+            'true-lovers': {
+                name: 'True lover’s knot',
+                origin: 'Two overhand knots that embrace. Several knots share this name. Sailors wore it in '
+                    + 'wedding rings, made of gold wire.',
+                inside: 'With its ends joined it is 8₁₉, a knot with eight crossings. Although it is made '
+                    + 'of two overhand knots, they can no longer be told apart.',
+            },
         }),
         states: Object.freeze({
-            drawn: 'As it is drawn', closing: 'The ends are joining', loosening: 'Settling by itself',
+            drawn: 'In its traditional shape', closing: 'The ends are joining', loosening: 'Settling by itself',
             settled: 'Settled',
         }),
         drawn: Object.freeze({
@@ -506,7 +534,7 @@ export const ENGLISH = Object.freeze({
                 + 'then it settles.',
         }),
         release: 'Release',
-        restore: 'Back to the drawing',
+        restore: 'Set it up again',
         weave: ({leads, bights, ropes, crossings}) => `${leads} × ${bights}: ${crossings} crossings and ${plural(ropes,
             'rope', 'ropes')}. ${ropes === 1 ? 'One is enough because the two numbers have no common divisor.'
             : `There are ${ropes} because it is the greatest common divisor of the two numbers.`}`,

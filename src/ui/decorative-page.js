@@ -8,6 +8,7 @@ import {Relaxer, Repulsion} from '../core/dynamics/relaxer.js';
 import {DECORATIVE_RADIUS, DecorativeKnot, decorativeKnot, raiseDecorative} from '../core/knots/decorative.js';
 import {topologyOf} from '../core/knots/drawing.js';
 import {identify} from '../core/knots/identify.js';
+import {redraw} from '../core/knots/redraw.js';
 import {Pacer} from '../core/pace.js';
 import {KnotRenderer} from '../render/knot-renderer.js';
 import {OrbitCamera} from '../render/orbit-camera.js';
@@ -29,6 +30,8 @@ const GENTLE = Object.freeze({repulsion: Repulsion.NEAR, strength: 1});
 const OPENING = Object.freeze({repulsion: Repulsion.FAR, strength: 3});
 /** @param {string} name — DecorativeKnot @returns {{repulsion: string, strength: number}} */
 export const releaseOf = (name) => (name === DecorativeKnot.BOWEN ? OPENING : GENTLE);
+/** Los que se siguen mejor con la cuerda de varios colores: pasa muchas veces por el mismo lugar. */
+const COLORED = new Set([DecorativeKnot.PAN_CHANG, DecorativeKnot.MONKEYS_FIST]);
 /** Ya está quieta: nada se mueve más que esto en un paso, en lados. Y a más tardar, a estos pasos. */
 export const STILL = 2e-4, MOST_STEPS = 3600;
 /** Lo que tardan en unirse las puntas. */
@@ -115,9 +118,12 @@ export class DecorativePage {
      * @param {{leads: number, bights: number}} weave — de la cabeza de turco
      */
     _describe(weave) {
-        const {id, drawing} = this._decorative, find = (element) => findElement(this._document, element);
-        find(DecorativeId.OPEN).hash = id;
-        const known = knownKnot(drawing), link = find(DecorativeId.KNOWN_LINK);
+        const {id: drawnId, drawing} = this._decorative, find = (element) => findElement(this._document, element);
+        // Los que se arman en el espacio se dibujan recién ahora, si no están demasiado enredados
+        const id = drawnId ?? redraw(this.knot)?.id, open = find(DecorativeId.OPEN);
+        open.hidden = !id;
+        if (id) open.hash = id;
+        const known = drawing && knownKnot(drawing), link = find(DecorativeId.KNOWN_LINK);
         find(DecorativeId.KNOWN).hidden = !known;
         if (known) {
             link.hash = known.id;
@@ -202,6 +208,7 @@ export class DecorativePage {
             ...PLAIN, colors: theme.strands, arcColors: theme.arcs, seifertColors: theme.seifert,
             signColors: theme.signs, arrow: theme.arrow, paintedArrow: theme.paintedArrow, marble: theme.marble,
             background: theme.background, wall: theme.wall, grid: theme.grid, shown: this._shown,
+            colorAlong: COLORED.has(this.name),
         });
     }
 
@@ -222,8 +229,8 @@ export class DecorativePage {
 }
 
 /**
- * El nudo o el enlace de las tablas que es un dibujo, si hay uno solo con sus polinomios. Estos dibujos alternan, y
- * salvo el Bowen, no les sobra ningún cruce: tiene que ser uno con esa misma cantidad.
+ * El nudo o el enlace de las tablas que es un dibujo, si hay uno solo con sus polinomios. Salvo al Bowen, a estos
+ * dibujos no les sobra ningún cruce: tiene que ser uno con esa misma cantidad.
  * @param {import('../core/knots/drawing.js').Drawing} drawing
  * @returns {import('../core/knots/encyclopedia.js').EncyclopediaEntry|null}
  */

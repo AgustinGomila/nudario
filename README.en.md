@@ -93,7 +93,8 @@ screen and works offline.
   and which
   ones slip. It is a model to understand and compare them, not to trust with a load.
 - Decorative knots: the triquetra, Solomon’s knot, the endless knot, the valknut, the Stafford knot, the Savoy knot, the
-  Bowen knot and the Turk’s head, with their history. Release them and they settle, showing the knot beneath.
+  Bowen knot, two Chinese knots, the Turk’s head, the monkey’s fist and the true lover’s knot, with their history.
+  Release them and they settle, showing the knot beneath.
 - *To Knot or Not to Knot*, a game against the computer or between two people on the same device: players take turns
   deciding which strand goes over at each crossing; one wants a knot, and the other wants it to come undone.
 - A theory page, with diagrams to color by hand, Kauffman’s knot automata, a trefoil and its mirror image to rotate and

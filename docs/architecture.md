@@ -458,11 +458,15 @@ cruces.
 `decorative-knots.html` muestra cada adorno como se lo dibuja, y al soltarlo, el nudo que hay debajo. `DecorativePage`
 lo relaja con `core/dynamics`, así que el nudo no puede cambiar.
 
-- `core/knots/decorative.js` arma cada forma con una fórmula, como un `Drawing`: por eso se puede abrir en el simulador,
-  y `identify()` dice cuál es. El nudo infinito es una trama céltica de 3 × 2.
+- `core/knots/decorative.js` arma casi todas las formas como un `Drawing`: por eso se pueden abrir en el simulador, y
+  `identify()` dice cuáles son. El nudo infinito es una trama céltica de 3 × 2. El de los enamorados no alterna: trae
+  sus pasos por arriba y por abajo (`passes`).
+- Los nudos chinos (`chinese-weave.js`) y el puño de mono (`monkey-fist.js`) son de varias capas y no entran en un
+  dibujo: se arman en el espacio (`ROPES`). `redraw()` los dibuja para el simulador, si no pasan de 60 cruces: hoy, solo
+  el trébol de cuatro hojas.
 - La cuerda es más gruesa que en el simulador, y las hebras pasan más separadas (`LIFT_FACTOR`) para que no se toquen.
-- El de Stafford y el de Saboya tienen puntas, pero la relajación solo conoce curvas cerradas. Su dibujo ya incluye el
-  tramo que las une; `TubeMesh` lo esconde (`shown`), y al soltarlos aparece de a poco.
+- Algunos tienen puntas, pero la relajación solo conoce curvas cerradas. Su cuerda ya incluye el tramo que las une;
+  `TubeMesh` lo esconde (`shown`), y al soltarlos aparece de a poco.
 - El Bowen usa la repulsión que alcanza más lejos, y más fuerte: con la otra se queda con los lazos apretados.
 - Si un cruce cae justo en un punto del dibujo no se lo puede leer: `decorativeKnot()` prueba con otra separación.
 - `ui/turn-with-pointer.js` gira y acerca el dibujo, acá y en los nudos prácticos.
