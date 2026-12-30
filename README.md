@@ -86,9 +86,11 @@ completa y funciona sin conexión.
 - Exportar el nudo como se ve, a STL para imprimirlo en 3D o a OBJ para otro programa, con sus medidas en milímetros.
 - Recorridos de pocos pasos para empezar, como «¿Por qué el trébol no se desata?».
 - Nudos prácticos, con puntas y fricción: el llano, el de la abuela, el ladrón, la abuela ladrona, la vuelta de
-  escota, el doble pescador, el nudo de Zepelín, el Carrick, el ballestrinque, la presilla de alondra, el constrictor,
-  dos vueltas a un poste, la vuelta redonda y dos cotes, el lazo corredizo, el as de guía, el nudo simple, el ocho, el
-  Prusik y el tensor. Se los ata paso a paso, se los carga, se suelta la cola y se ve cuál aguanta y cuál se corre. Es
+  escota, el doble pescador, el nudo de Zepelín, el mariposa, el Carrick, el ballestrinque, la presilla de alondra, el
+  constrictor,
+  dos vueltas a un poste, la vuelta redonda y dos cotes, el lazo corredizo, el as de guía, el
+  ocho doble, el nudo simple, el ocho, el Prusik, el Klemheist y el tensor. Se los ata paso a paso, se los carga, se
+  suelta la cola y se ve cuál aguanta y cuál se corre. Es
   un modelo para entenderlos y compararlos, no para confiarle una carga.
 - «Anudar o no anudar» (*To Knot or Not to Knot*), un juego contra la máquina o entre dos personas en el mismo equipo:
   por turnos se decide qué hebra pasa por arriba en cada cruce; uno quiere un nudo, y el otro, que se desate.

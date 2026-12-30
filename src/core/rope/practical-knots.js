@@ -10,9 +10,10 @@ import {ROPE_RADIUS} from './contacts.js';
 /** @enum {string} */
 export const PracticalKnot = Object.freeze({
     REEF: 'reef', GRANNY: 'granny', THIEF: 'thief', GRIEF: 'grief', SHEET: 'sheet', FISHERMAN: 'fisherman',
-    ZEPPELIN: 'zeppelin', CARRICK: 'carrick', CLOVE: 'clove', COW: 'cow', CONSTRICTOR: 'constrictor', TURNS: 'turns',
-    HALF_HITCHES: 'half-hitches', NOOSE: 'noose', BOWLINE: 'bowline', OVERHAND: 'overhand', EIGHT: 'eight',
-    PRUSIK: 'prusik', TAUT_LINE: 'taut-line',
+    ZEPPELIN: 'zeppelin', BUTTERFLY: 'butterfly', CARRICK: 'carrick', CLOVE: 'clove', COW: 'cow',
+    CONSTRICTOR: 'constrictor', TURNS: 'turns', HALF_HITCHES: 'half-hitches', NOOSE: 'noose', BOWLINE: 'bowline',
+    EIGHT_LOOP: 'eight-loop', OVERHAND: 'overhand', EIGHT: 'eight', PRUSIK: 'prusik', KLEMHEIST: 'klemheist',
+    TAUT_LINE: 'taut-line',
 });
 
 const D = 2 * ROPE_RADIUS;
@@ -63,6 +64,7 @@ const BUILDERS = Object.freeze({
     [PracticalKnot.SHEET]: sheetBend,
     [PracticalKnot.FISHERMAN]: doubleFisherman,
     [PracticalKnot.ZEPPELIN]: zeppelin,
+    [PracticalKnot.BUTTERFLY]: butterfly,
     [PracticalKnot.CARRICK]: carrick,
     [PracticalKnot.CLOVE]: cloveHitch,
     [PracticalKnot.COW]: cowHitch,
@@ -70,10 +72,12 @@ const BUILDERS = Object.freeze({
     [PracticalKnot.TURNS]: () => turns(2 * TURN),
     [PracticalKnot.HALF_HITCHES]: halfHitches,
     [PracticalKnot.NOOSE]: noose,
+    [PracticalKnot.EIGHT_LOOP]: eightLoop,
     [PracticalKnot.OVERHAND]: overhand,
     [PracticalKnot.BOWLINE]: bowline,
     [PracticalKnot.EIGHT]: figureEight,
     [PracticalKnot.PRUSIK]: prusik,
+    [PracticalKnot.KLEMHEIST]: klemheist,
     [PracticalKnot.TAUT_LINE]: tautLine,
 });
 
@@ -350,6 +354,39 @@ function figureEight() {
     return {strands: [strand], loads: [[-1, 0, 0], [1, 0, 0]], tails: [null, null], post: 0, twists: false};
 }
 
+/**
+ * Ocho doble: un ocho, la vuelta al poste, y la punta que vuelve por el mismo camino, al lado. Es el lazo con que se
+ * ata la cuerda al arnés.
+ * @returns {PracticalSetup}
+ */
+function eightLoop() {
+    const size = 3.6, height = 4.1, gap = 0.25, count = 90, beside = 0.55 * D, near = -14, wide = 1.1 * AROUND_POST;
+    const middle = Array.from({length: count + 1}, (_, k) => {
+        const t = gap + (TURN - 2 * gap) * k / count, radius = size * (2 + Math.cos(2 * t));
+        return [radius * Math.sin(3 * t), -radius * Math.cos(3 * t), height * Math.sin(4 * t)];
+    });
+    const [x, y] = middle[0], level = y - 6, end = [[x + 1.5, y - 3.5, 0], [x + 6, level, 0], [x + 9, level, 0]];
+    // El camino del ocho, con el poste a la derecha; las dos hebras van a los costados
+    const path = resampleOpen([...end.map(([a, b, c]) => [-a, b, c]).reverse(), ...middle.reverse(), ...end])
+        .map(([a, b, c]) => [a - x - 9 + near, b - level, c]);
+    const parallel = (side) => path.map(([a, b, c], k) => {
+        const [ax, ay] = path[Math.max(0, k - 1)], [bx, by] = path[Math.min(path.length - 1, k + 1)];
+        const length = Math.hypot(bx - ax, by - ay);
+        return [a - side * beside * (by - ay) / length, b + side * beside * (bx - ax) / length, c];
+    });
+    // Desde donde la recta que viene del nudo toca la vuelta al poste
+    const touch = Math.PI - Math.acos(-wide / near);
+    const around = Array.from({length: 13}, (_, k) => {
+        const angle = touch * (1 - k / 6);
+        return [wide * Math.cos(angle), wide * Math.sin(angle), 0];
+    });
+    const left = [-1, 0, 0];
+    return {
+        strands: [withEnds([...parallel(1), ...around, ...parallel(-1).reverse()], left, left, FIRM)],
+        loads: [left, null], tails: [null, left], post: POST_RADIUS, twists: false,
+    };
+}
+
 /** Las dos partes del as de guía que se enlazan: la vuelta de la cuerda firme, y el seno que hace la punta. */
 const BOWLINE_TURN = Object.freeze([
     [-48, 0, 0], [-36, 0, 0], [-30, 0, -0.4], [-26, -1, -0.8], [-23, -4, -0.4], [-22.5, -7, 0], [-25, -10.5, 0],
@@ -406,6 +443,38 @@ function prusik() {
             ...down(radius + 4.6, -2)])],
         loads: [[0, 0, -1], [0, 0, -1]], tails: [null, null], post: PRUSIK_ROPE, bars: PRUSIK_BARS,
         twists: false,
+    };
+}
+
+/**
+ * Klemheist: el cordín, doblado, da vueltas a la cuerda gruesa hacia abajo, con las dos hebras a la par. Después las
+ * dos suben por afuera, pasan por el seno que quedó arriba, y de ahí cuelga la carga.
+ * @returns {PracticalSetup}
+ */
+function klemheist() {
+    const radius = PRUSIK_ROPE + ROPE_RADIUS + 0.1, pitch = 1.1 * D, wraps = 1.5, count = Math.ceil(16 * wraps);
+    // Dónde empiezan las vueltas, y el medio del seno: queda un poco más arriba, para no tocarlas
+    const top = 6, eye = top + 1.7;
+    const [first, second] = [1, -1].map((side) => {
+        const out = side > 0 ? -4.1 : -6.4, start = top + side * pitch / 2;
+        const helix = Array.from({length: count}, (_, k) => {
+            const turn = wraps * (k + 1) / count, angle = TURN * turn;
+            return [radius * Math.sin(angle), -radius * Math.cos(angle), start - 2 * pitch * turn];
+        });
+        const low = start - 2 * pitch * wraps;
+        return [
+            [-4, -radius - 0.4, eye + side * 2.3], [-1.5, -radius, (eye + top) / 2 + side * 1.4], [0, -radius, start],
+            ...helix,
+            [out + 1, radius + 0.1, low], [out, radius + 0.1, low + 1.5], [out, radius + 0.1, eye - 2.5],
+            [out, radius - 0.6, eye - 0.4], [out, 0, eye], [out, -radius, eye], [out, -radius - 2.6, eye - 0.8],
+            [out, -radius - 4, top - 4], [out, -radius - 5, top - 12], [out, -radius - 5, top - 20],
+            [out, -radius - 5, top - 30],
+        ];
+    });
+    const bight = [[-7, -radius - 0.4, eye + 2.4], [-9, -radius - 0.4, eye], [-7, -radius - 0.4, eye - 2.4]];
+    return {
+        strands: [resampleOpen([...first.toReversed(), ...bight, ...second])],
+        loads: [[0, 0, -1], [0, 0, -1]], tails: [null, null], post: PRUSIK_ROPE, bars: PRUSIK_BARS, twists: false,
     };
 }
 
@@ -511,6 +580,33 @@ function zeppelin() {
     return {
         strands: [strand, strand.map((point) => point.map((v) => -v))],
         loads: [left, null, [1, 0, 0], null], tails: [null, up, null, [0, 0, -1]], post: 0, twists: true,
+    };
+}
+
+/**
+ * Mariposa: el lazo de los escaladores, cortado. Las dos cuerdas se retuercen una vuelta y dejan un ojo; las puntas
+ * bajan por el frente, pasan por detrás de todo y salen por el ojo.
+ * @returns {PracticalSetup}
+ */
+function butterfly() {
+    const eye = 3.4, top = 9, layer = 1.15, over = 3.6, beside = 1.15, middle = 3;
+    const strands = [1, -1].map((side) => {
+        // Al retorcerse, una pasa por arriba en un cruce y por abajo en el otro
+        const twisted = [
+            [-8, -2, 0], [-3.5, -1.6, 0.8], [0, 0, layer], [0.8 * eye, 0.24 * top, 0.7], [eye, 0.5 * top, 0],
+            [0.8 * eye, 0.76 * top, -0.7], [0, top, -layer], [-0.9 * eye, top + 2, -0.5],
+        ].map(([x, y, z]) => [side * x, y - middle, side * z]);
+        const folded = [
+            [-1.3 * eye, top + 3.5, 1.8], [-1.1 * eye, top + 2, over + 0.6], [-eye, 0.5 * top, over], [-eye, -2, over],
+            [-eye, -5, 1.8], [-0.9 * eye, -5, -1.8], [-0.6 * eye, -2, -over], [-beside, 2, -over],
+            [-beside, 0.5 * top, -1], [-beside, 0.5 * top + 0.3, over],
+        ].map(([x, y, z]) => [side * x, y - middle, z]);
+        return withEnds([...twisted, ...folded], [-side, 0, 0], [0, 0, 1], BEND_FIRM - 6);
+    });
+    const out = [0, 0, 1];
+    return {
+        strands, loads: [[-1, 0, 0], null, [1, 0, 0], null], tails: [null, out, null, out], anchor: 2, post: 0,
+        twists: true,
     };
 }
 

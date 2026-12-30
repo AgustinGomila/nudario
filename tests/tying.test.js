@@ -14,14 +14,15 @@ const CROSSINGS = {
     [PracticalKnot.THIEF]: [0, 0, 3, 6], [PracticalKnot.SHEET]: [0, 0, 2, 6, 7], [PracticalKnot.EIGHT]: [0, 1, 1, 2, 4],
     [PracticalKnot.FISHERMAN]: [0, 8, 13, 26], [PracticalKnot.GRIEF]: [0, 0, 3, 6],
     [PracticalKnot.ZEPPELIN]: [0, 1, 8, 10, 12], [PracticalKnot.CARRICK]: [0, 1, 5, 8],
+    [PracticalKnot.BUTTERFLY]: [0, 2, 7, 12], [PracticalKnot.EIGHT_LOOP]: [0, 4, 4, 9, 16],
     [PracticalKnot.BOWLINE]: [0, 1, 1, 3, 4, 7],
 };
 /** Vueltas al poste al terminar cada paso. */
 const TURNS = {
     [PracticalKnot.CONSTRICTOR]: [0, 1, 1.5, 2, 2.75],
     [PracticalKnot.CLOVE]: [0, 1, 1.5, 2, 2.5], [PracticalKnot.TURNS]: [0, 1, 2, 2.4],
-    // La segunda, al revés, deshace la primera
-    [PracticalKnot.COW]: [0, 1, 1.25, 0.25, 0],
+    // La segunda, al revés, deshace la primera; y en el Klemheist, la vuelta hacia abajo
+    [PracticalKnot.COW]: [0, 1, 1.25, 0.25, 0], [PracticalKnot.KLEMHEIST]: [0.2, 1.8, 2, 0.4, 0],
     [PracticalKnot.HALF_HITCHES]: [0, 1.6, 1.9, 2, 1.9], [PracticalKnot.TAUT_LINE]: [0, 1, 1, 1, 1],
 };
 
@@ -39,15 +40,27 @@ function follow(tying, step, onMove = () => {
 /** Los lados de una cuerda, sin el que uniría una cuerda con la siguiente. */
 const edgesOf = ({count, isLast}) => Array.from({length: count - 1}, (_, i) => i).filter((i) => !isLast[i]);
 
-/** La menor distancia entre dos hebras que no son de la misma vuelta. Con los puntos medios alcanza: miden 1. */
+/**
+ * La menor distancia entre dos hebras que no son de la misma vuelta. Con los puntos medios alcanza: miden 1. Por eso
+ * también se pueden saltear los lados que siguen a uno lejano: de a uno se acercan a lo sumo 1.
+ */
 function closest(rope) {
     const {positions: p, strandOf} = rope, edges = edgesOf(rope);
     const middles = edges.map((i) => [0, 1, 2].map((c) => (p[3 * i + c] + p[3 * i + 3 + c]) / 2));
     let least = Infinity;
     for (let a = 0; a < edges.length; a++) {
-        for (let b = a + 1; b < edges.length; b++) {
-            if (strandOf[edges[a]] === strandOf[edges[b]] && b - a < 5) continue;
-            least = Math.min(least, Math.hypot(...middles[a].map((v, c) => v - middles[b][c])));
+        const [x, y, z] = middles[a], strand = strandOf[edges[a]];
+        for (let b = a + 1; b < edges.length;) {
+            const other = strandOf[edges[b]];
+            if (strand === other && b - a < 5) {
+                b++;
+                continue;
+            }
+            const distance = Math.hypot(x - middles[b][0], y - middles[b][1], z - middles[b][2]);
+            least = Math.min(least, distance);
+            // Con algo de margen, por el redondeo. La otra cuerda empieza en cualquier lado: ahí no se saltea
+            const next = b + Math.max(1, Math.floor(distance - least - 0.01));
+            while (b < next && b < edges.length && strandOf[edges[b]] === other) b++;
         }
     }
     return least;

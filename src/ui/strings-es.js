@@ -582,6 +582,17 @@ export const SPANISH = Object.freeze({
                     'La segunda hace lo mismo al revés: sube, rodea los bordes y baja por el agujero.',
                 ]),
             },
+            butterfly: {
+                name: 'Nudo mariposa',
+                note: 'Une dos cuerdas, y es el lazo mariposa de los escaladores, cortado. Se parece al Zepelín, '
+                    + 'porque también son dos nudos simples enlazados, pero necesita más fricción.',
+                steps: Object.freeze([
+                    'Las dos cuerdas, enfrentadas.',
+                    'Se retuercen entre sí una vuelta: quedan dos cruces, y un ojo entre ellos.',
+                    'Las dos puntas se doblan y bajan por el frente, a los costados del ojo.',
+                    'Pasan por detrás de las partes firmes y salen por el ojo, para adelante.',
+                ]),
+            },
             carrick: {
                 name: 'Nudo Carrick',
                 note: 'Une cuerdas gruesas, que cuesta doblar. En sus ocho cruces, cada cuerda pasa una vez por '
@@ -693,6 +704,18 @@ export const SPANISH = Object.freeze({
                     'Vuelve a bajar por la misma vuelta. La punta queda adentro del lazo.',
                 ]),
             },
+            'eight-loop': {
+                name: 'Ocho doble',
+                note: 'Un lazo que no se corre: la punta recorre dos veces el mismo ocho. Es el nudo con que se '
+                    + 'ata la cuerda al arnés de escalada. Después de mucha carga cuesta desatarlo.',
+                steps: Object.freeze([
+                    'La cuerda, sin nada.',
+                    'Se hace un ocho, flojo, con la punta larga.',
+                    'La punta rodea el poste.',
+                    'Vuelve a entrar en el ocho por donde salió, al lado de la primera hebra.',
+                    'La sigue por todo el camino, y sale junto a la parte firme.',
+                ]),
+            },
             eight: {
                 name: 'Nudo en ocho',
                 note: 'Un tope con media vuelta más que el nudo simple, y más grande.',
@@ -715,6 +738,20 @@ export const SPANISH = Object.freeze({
                     'Otras dos vueltas, desde abajo hacia el medio.',
                     'La punta sale por debajo del puente, al lado de la otra. Si el cordín es un anillo, se '
                     + 'lo pasa por adentro de sí mismo.',
+                ]),
+            },
+            klemheist: {
+                name: 'Klemheist',
+                note: 'También se lo llama Machard. Hace lo mismo que el Prusik: con carga se agarra a la cuerda '
+                    + 'gruesa, y sin carga la mano lo corre. Pero las vueltas van todas para el mismo lado, y la '
+                    + 'carga cuelga del seno de arriba.',
+                steps: Object.freeze([
+                    'La punta del cordín llega a la cuerda gruesa.',
+                    'Una vuelta y media hacia arriba.',
+                    'Se dobla y vuelve: ese seno abraza a la otra parte del cordín.',
+                    'Baja al lado de la primera hebra, por el mismo camino.',
+                    'Sube por afuera y pasa por el seno, al lado de la otra. Si el cordín es un anillo, se hacen '
+                    + 'las dos hebras a la vez.',
                 ]),
             },
             'taut-line': {
@@ -758,7 +795,7 @@ export const SPANISH = Object.freeze({
         tail: Object.freeze({release: 'Soltar la cola', hold: 'Sostener la cola'}),
         tails: Object.freeze({release: 'Soltar las colas', hold: 'Sostener las colas'}),
         stopper: Object.freeze({release: 'Soltar las puntas', hold: 'Tirar de las puntas'}),
-        /** El Prusik. `pushed`: sin carga, antes de que se mueva. */
+        /** El Prusik y el Klemheist. `pushed`: sin carga, antes de que se mueva. */
         grip: Object.freeze({
             release: 'Quitar la carga y empujar', hold: 'Volver a cargar',
             details: Object.freeze({

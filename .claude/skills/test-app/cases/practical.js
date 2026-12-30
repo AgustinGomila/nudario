@@ -31,6 +31,8 @@ export default async (p) => {
     $('tail').click();
     await until('holds', 'prusik, cargado de nuevo');
     fits('prusik');
+    choose('klemheist');
+    await until('holds', 'klemheist, con carga');
     choose('taut-line');
     await until('holds', 'tensor, con carga');
     $('tail').click();
@@ -51,7 +53,7 @@ export default async (p) => {
     $('restart').click();
     await until('rest', 'sin carga');
     frameElement.style.width = '360px';
-    for (const knot of ['eight', 'bowline', 'zeppelin', 'half-hitches', 'overhand', 'reef']) {
+    for (const knot of ['eight', 'bowline', 'butterfly', 'eight-loop', 'half-hitches', 'overhand', 'reef']) {
         choose(knot);
         fits(`${knot}, en el celular`);
     }

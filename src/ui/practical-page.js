@@ -35,6 +35,8 @@ const FROM_ABOVE = Object.freeze({yaw: 0, pitch: 78 * DEGREE, radius: 13, center
 const AT_POST = Object.freeze({yaw: 66 * DEGREE, pitch: 20 * DEGREE, radius: 13, center: [0, 0, 0]});
 /** Los que se atan a su propia cuerda firme, del otro lado del poste. */
 const BACK_TO_FIRM = Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 17, center: [-12, 1, 0]});
+/** Los que se agarran a una cuerda gruesa: entra toda, hasta las trabas. */
+const ON_THICK_ROPE = Object.freeze({yaw: 50 * DEGREE, pitch: 12 * DEGREE, radius: 26, center: [0, -2, 1]});
 /**
  * Desde dónde se mira cada uno, y cuánto entra: el radio alrededor de `center`.
  * @type {Readonly<Record<string, {yaw: number, pitch: number, radius: number, center: number[]}>>}
@@ -46,12 +48,14 @@ export const VIEWS = Object.freeze({
     [PracticalKnot.EIGHT]: Object.freeze({...FROM_ABOVE, radius: 16}),
     [PracticalKnot.FISHERMAN]: FROM_ABOVE, [PracticalKnot.CONSTRICTOR]: AT_POST, [PracticalKnot.GRIEF]: FROM_ABOVE,
     [PracticalKnot.ZEPPELIN]: Object.freeze({yaw: 25 * DEGREE, pitch: 28 * DEGREE, radius: 13, center: [0, 0, 0]}),
+    [PracticalKnot.BUTTERFLY]: Object.freeze({yaw: 20 * DEGREE, pitch: 35 * DEGREE, radius: 14, center: [0, 1, 1]}),
     [PracticalKnot.CARRICK]: Object.freeze({...FROM_ABOVE, radius: 17}), [PracticalKnot.COW]: AT_POST,
     [PracticalKnot.HALF_HITCHES]: BACK_TO_FIRM, [PracticalKnot.TAUT_LINE]: BACK_TO_FIRM,
     [PracticalKnot.CLOVE]: AT_POST, [PracticalKnot.TURNS]: AT_POST,
     [PracticalKnot.NOOSE]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 21, center: [-14, 2, 0]}),
     [PracticalKnot.BOWLINE]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 25, center: [-20, 0, 0]}),
-    [PracticalKnot.PRUSIK]: Object.freeze({yaw: 50 * DEGREE, pitch: 12 * DEGREE, radius: 26, center: [0, -2, 1]}),
+    [PracticalKnot.EIGHT_LOOP]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 30, center: [-32, 4, 0]}),
+    [PracticalKnot.PRUSIK]: ON_THICK_ROPE, [PracticalKnot.KLEMHEIST]: ON_THICK_ROPE,
 });
 
 /**

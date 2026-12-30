@@ -69,6 +69,8 @@ export class Trial {
         this._anchor = anchor;
         this._tightened = Boolean(tightened);
         this._hitch = hitch;
+        /** El Prusik y el Klemheist: la cuerda gruesa tiene una traba en cada extremo. */
+        this._hasBars = Boolean(bars);
         /** Hacia dónde se corrió el tensor la última vez: 1, hacia el poste. */
         this._way = -1;
         this._pulls = loads.map(() => 0);
@@ -90,7 +92,7 @@ export class Trial {
 
     /** El Prusik y el tensor se prueban al revés: se les quita la carga, y se los empuja a lo largo de la cuerda. */
     get isGrip() {
-        return this.knot === PracticalKnot.PRUSIK || Boolean(this._hitch);
+        return this._hasBars || Boolean(this._hitch);
     }
 
     /** La fuerza de la mano sobre la cola. Con más que la carga, la arrastraría. */
@@ -120,7 +122,7 @@ export class Trial {
     /** Del Prusik: qué parte de la carga sostiene la traba de abajo, de 0 a 1. Lo demás lo hace la fricción. */
     get barShare() {
         const pull = this._pulls.reduce((sum, force) => sum + force, 0);
-        if (this.knot !== PracticalKnot.PRUSIK || pull <= 0) return 0;
+        if (!this._hasBars || pull <= 0) return 0;
         return Math.min(1, this.rope.barForces[PrusikBar.BOTTOM] / pull);
     }
 
@@ -140,7 +142,7 @@ export class Trial {
         this._speed += (1 - Math.exp(-time / AVERAGE_TIME)) * ((advance - this._advance) / time - this._speed);
         this._advance = advance;
         // El Prusik no se sale: lo frenan las trabas
-        this._loose = !this.isStopper && this.knot !== PracticalKnot.PRUSIK
+        this._loose = !this.isStopper && !this._hasBars
             && this._loads.some((way, k) => way && dot(this.rope.tip(k), way) > this._reach);
     }
 

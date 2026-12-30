@@ -524,6 +524,19 @@ export const ENGLISH = Object.freeze({
                     'The second one does the opposite: up, around the edges, and down through the hole.',
                 ]),
             },
+            butterfly: {
+                name: 'Butterfly bend',
+                note: 'It joins two ropes, and it is the climbers’ butterfly loop, cut open. It resembles the '
+                    + 'Zeppelin bend, because it is also made of two interlinked overhand knots, but it needs more '
+                    + 'friction.',
+                steps: Object.freeze([
+                    'The two ropes, facing each other.',
+                    'They twist around each other one full turn, which leaves two crossings with an eye between '
+                    + 'them.',
+                    'Both working ends bend back and come down the front, on either side of the eye.',
+                    'They go behind the standing parts and come out through the eye, toward the front.',
+                ]),
+            },
             carrick: {
                 name: 'Carrick bend',
                 note: 'It joins thick ropes, which are hard to bend. At its eight crossings, each rope goes over '
@@ -637,6 +650,18 @@ export const ENGLISH = Object.freeze({
                     'It goes back down through the same small loop. The end stays inside the big one.',
                 ]),
             },
+            'eight-loop': {
+                name: 'Figure-eight loop',
+                note: 'A loop that does not slip: the working end follows the same figure eight twice. It is the '
+                    + 'knot that ties the rope to a climbing harness. After a heavy load it is hard to untie.',
+                steps: Object.freeze([
+                    'The rope, with nothing on it.',
+                    'A loose figure eight is made, with a long working end.',
+                    'The working end goes around the post.',
+                    'It goes back into the figure eight where it came out, next to the first strand.',
+                    'It follows that strand all the way, and comes out next to the standing part.',
+                ]),
+            },
             eight: {
                 name: 'Figure-eight knot',
                 note: 'A stopper with half a turn more than the overhand knot, and bigger.',
@@ -659,6 +684,20 @@ export const ENGLISH = Object.freeze({
                     'Two more wraps, from the bottom toward the middle.',
                     'The end comes out under the bridge, next to the other one. If the cord is a ring, it is '
                     + 'passed through itself.',
+                ]),
+            },
+            klemheist: {
+                name: 'Klemheist',
+                note: 'Also called the French Machard knot. It does the same as the Prusik: loaded, it grips the '
+                    + 'thick rope; unloaded, the hand slides it. But all its wraps go the same way, and the load '
+                    + 'hangs from the bight at the top.',
+                steps: Object.freeze([
+                    'The working end of the cord reaches the thick rope.',
+                    'One and a half wraps going up.',
+                    'It bends back: that bight goes around the other part of the cord.',
+                    'It goes down next to the first strand, along the same path.',
+                    'It goes up on the outside and through the bight, next to the other one. If the cord is a '
+                    + 'ring, both strands are made at once.',
                 ]),
             },
             'taut-line': {

@@ -85,9 +85,11 @@ screen and works offline.
   millimeters.
 - Short tours to get started, such as “Why can’t the trefoil be untied?”.
 - Practical knots, with ends and friction: the reef knot, the granny, the thief knot, the grief knot, the sheet
-  bend, the double fisherman’s, the Zeppelin bend, the Carrick bend, the clove hitch, the cow hitch, the constrictor,
-  two turns around a post, the round turn and two half hitches, the noose, the bowline, the overhand knot, the figure
-  eight, the Prusik and the taut-line hitch. Tie one step by step, load it, let go of the tail and see which ones hold
+  bend, the double fisherman’s, the Zeppelin bend, the butterfly bend, the Carrick bend, the clove hitch, the cow hitch,
+  the constrictor,
+  two turns around a post, the round turn and two half hitches, the noose, the bowline, the
+  figure-eight loop, the overhand knot, the figure eight, the Prusik, the Klemheist and the taut-line hitch. Tie one
+  step by step, load it, let go of the tail and see which ones hold
   and which
   ones slip. It is a model to understand and compare them, not to trust with a load.
 - *To Knot or Not to Knot*, a game against the computer or between two people on the same device: players take turns

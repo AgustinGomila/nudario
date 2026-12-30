@@ -370,6 +370,15 @@ que pase; acá la gracia es que pueda soltarse, y eso depende de fuerzas, veloci
 - El Zepelín son dos cuerdas simétricas respecto del centro: cada una es un nudo simple, y una es la imagen de la otra
   en el espejo. El Carrick alterna arriba y abajo en sus ocho cruces, y las partes firmes salen en diagonal: si salen
   del mismo lado es otro nudo, menos seguro. `tests/zeppelin-carrick.test.js` lo comprueba.
+- El mariposa se arma como se ata el lazo: una vuelta entera entre las dos cuerdas y las puntas por el primer ojo. Para
+  qué lado se retuerce y por dónde bajan las puntas no importa: siempre sale el mismo nudo, o su espejo. Con las colas
+  unidas se desata, como todo lazo que se hace sin usar las puntas. Aguanta desde 0,24 de fricción, más o menos, y el
+  Zepelín desde 0,1. Las dos colas salen para el mismo lado: lleva `anchor`, como la vuelta de escota.
+- El ocho doble son dos hebras paralelas al camino del ocho, a los costados. Tiene que empezar bastante flojo para que
+  entren las dos, y al cargarlo se aleja del poste: por eso su vista es la más amplia. Es también el más largo, y en un
+  equipo lento va más despacio.
+- El Klemheist usa la cuerda gruesa y las trabas del Prusik (`PracticalSetup.bars`), y se prueba igual. Lleva una vuelta
+  y media, con dos hebras: con más, después de una carga grande la mano no siempre lo podía mover.
 - La vuelta redonda y dos cotes, y el tensor, se atan sobre su propia cuerda firme: es el ballestrinque (`cloveAround`)
   con ella en lugar del poste. Los dos cotes necesitan más fricción que el ballestrinque común (0,34 contra 0,26); en
   la realidad es un nudo seguro, así que la página avisa que esa comparación no sirve.

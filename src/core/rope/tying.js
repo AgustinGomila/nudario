@@ -24,6 +24,7 @@ export const STOPS = Object.freeze({
     [PracticalKnot.SHEET]: Object.freeze([[12, 16], [END, 16], [END, 31], [END, 60], [END, END]]),
     [PracticalKnot.FISHERMAN]: Object.freeze([[34, 23], [96, 23], [END, 23], [END, END]]),
     [PracticalKnot.ZEPPELIN]: Object.freeze([[20, 20], [54, 20], [54, 54], [END, 54], [END, END]]),
+    [PracticalKnot.BUTTERFLY]: Object.freeze([[18, 18], [42, 42], [66, 66], [END, END]]),
     [PracticalKnot.CARRICK]: Object.freeze([[20, 20], [END, 20], [END, 68], [END, END]]),
     [PracticalKnot.CLOVE]: Object.freeze([14, 44, 62, 84, END]),
     [PracticalKnot.COW]: Object.freeze([12, 46, 64, 94, END]),
@@ -32,9 +33,11 @@ export const STOPS = Object.freeze({
     [PracticalKnot.HALF_HITCHES]: Object.freeze([40, 92, 108, 138, END]),
     [PracticalKnot.NOOSE]: Object.freeze([40, 97, 118, 143, END]),
     [PracticalKnot.BOWLINE]: Object.freeze([26, 66, 130, 154, 171, END]),
+    [PracticalKnot.EIGHT_LOOP]: Object.freeze([20, 190, 236, 312, END]),
     [PracticalKnot.OVERHAND]: Object.freeze([45, 106, 129, END]),
     [PracticalKnot.EIGHT]: Object.freeze([32, 92, 130, 149, END]),
     [PracticalKnot.PRUSIK]: Object.freeze([29, 68, 84, 117, END]),
+    [PracticalKnot.KLEMHEIST]: Object.freeze([46, 76, 97, 125, END]),
     [PracticalKnot.TAUT_LINE]: Object.freeze([40, 72, 110, 122, END]),
 });
 
