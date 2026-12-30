@@ -60,6 +60,7 @@ const NO_HIGHLIGHT = Object.freeze([0, 0, 0, 0]);
  * @property {{point: number[], radius: number}|null} highlight
  * @property {{values: Float64Array, colors: number[][]}|null} scale — para colorear según un valor de cada vértice,
  *   −1..1; los colores, RGB 0..1, en −1, 0 y 1. null: no se usa
+ * @property {number} [shown] — la parte de la primera cuerda que se ve, 0..1, si es un tubo; si falta, toda
  */
 
 export class KnotRenderer {
@@ -289,8 +290,8 @@ export class KnotRenderer {
             this._isReady = false;
             return;
         }
-        const gl = this._gl, {ribbon, radius, scale} = style, mesh = this._meshFor(style);
-        mesh.update(ribbon ? ribbon.width / 2 : radius, scale?.values);
+        const gl = this._gl, {ribbon, radius, scale, shown} = style, mesh = this._meshFor(style);
+        mesh.update(ribbon ? ribbon.width / 2 : radius, scale?.values, shown);
         gl.bindBuffer(gl.ARRAY_BUFFER, this._vertexBuffer);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, mesh.vertices);
     }

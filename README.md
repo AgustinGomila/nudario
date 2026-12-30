@@ -92,6 +92,8 @@ completa y funciona sin conexión.
   ocho doble, el nudo simple, el ocho, el Prusik, el Klemheist y el tensor. Se los ata paso a paso, se los carga, se
   suelta la cola y se ve cuál aguanta y cuál se corre. Es
   un modelo para entenderlos y compararlos, no para confiarle una carga.
+- Nudos decorativos: la triqueta, el nudo de Salomón, el nudo infinito, el valknut, el de Stafford, el de Saboya, el
+  Bowen y la cabeza de turco, con su historia. Al soltarlos se acomodan, y se ve qué nudo había debajo.
 - «Anudar o no anudar» (*To Knot or Not to Knot*), un juego contra la máquina o entre dos personas en el mismo equipo:
   por turnos se decide qué hebra pasa por arriba en cada cruce; uno quiere un nudo, y el otro, que se desate.
 - Una página de teoría, con diagramas para colorear a mano, los autómatas de nudos de Kauffman, un trébol y su imagen en
@@ -116,8 +118,8 @@ src/
     rope/      Nudos prácticos: cuerda abierta con tensión, torsión y fricción
     games/     «Anudar o no anudar»: reglas, ganador y jugadas de la máquina
   render/      Cámara, tubo, paredes con diagramas, WebGL2, miniaturas, archivos STL y OBJ
-  ui/          Barra de temas, panel, ventanas, recorridos, páginas de teoría, catálogo, nudos prácticos y
-                 juego, textos por idioma y tema
+  ui/          Barra de temas, panel, ventanas, recorridos, páginas de teoría, catálogo, nudos prácticos,
+                 decorativos y juego, textos por idioma y tema
   app/         Sesión, puntero, dirección de la página y bucle de cuadros
 en/            Las cinco páginas en inglés; las de español están en la raíz
 icons/         Los íconos de la app instalada

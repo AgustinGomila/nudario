@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <title>Decorative knots · Nudario</title>
+    <meta
+        content="Triquetras, valknuts, Turk’s heads: where they come from, and which knot lies beneath each one."
+        name="description">
+    <link href="../icon.svg" rel="icon" type="image/svg+xml">
+    <link href="../icons/apple-180.png" rel="apple-touch-icon">
+    <link href="manifest.webmanifest" rel="manifest">
+    <script>
+        // Antes de dibujar la página, para que no parpadee en el otro tema (ver src/ui/theme.js)
+        try {
+            document.documentElement.dataset.theme = localStorage.getItem('nudario-theme') ?? 'auto';
+        } catch {
+        }
+        // Dentro de la app no hace falta el enlace para volver (ver src/ui/page-overlay.js)
+        if (parent !== window) document.documentElement.dataset.embedded = '';
+    </script>
+    <link href="../styles/main.css" rel="stylesheet">
+    <link href="../styles/panel.css" rel="stylesheet">
+    <link href="../styles/dialogs.css" rel="stylesheet">
+    <link href="../styles/mobile.css" rel="stylesheet">
+    <link href="../styles/practical.css" rel="stylesheet">
+    <script src="../src/decorative.js" type="module"></script>
+</head>
+<body class="practical">
+<header>
+    <p class="standalone"><a href="index.html">← Back to Nudario</a> ·
+        <a href="practical-knots.html">Practical knots</a> ·
+        <a href="theory.html">The theory</a> ·
+        <a href="../decorative-knots.html" hreflang="es" lang="es">Español</a></p>
+    <h1>Decorative knots</h1>
+    <p>For centuries people have drawn, carved and woven knots for their shape, or for what they mean. Here you
+        can see each one as it is drawn, and then release it: the rope settles, and the knot that lay beneath
+        appears.</p>
+</header>
+
+<main>
+    <p class="error" hidden id="decorative-error" role="alert"></p>
+    <div class="knot-choice">
+        <fieldset class="segmented">
+            <legend>Ancient symbols</legend>
+            <label><input autocomplete="off" checked name="decorative-knot" type="radio"
+                          value="triquetra"><span>Triquetra</span></label>
+            <label><input autocomplete="off" name="decorative-knot" type="radio"
+                          value="solomon"><span>Solomon’s</span></label>
+            <label><input autocomplete="off" name="decorative-knot" type="radio"
+                          value="endless"><span>Endless</span></label>
+            <label><input autocomplete="off" name="decorative-knot" type="radio"
+                          value="valknut"><span>Valknut</span></label>
+        </fieldset>
+        <fieldset class="segmented">
+            <legend>Heraldry</legend>
+            <label><input autocomplete="off" name="decorative-knot" type="radio"
+                          value="stafford"><span>Stafford</span></label>
+            <label><input autocomplete="off" name="decorative-knot" type="radio"
+                          value="savoy"><span>Savoy</span></label>
+            <label><input autocomplete="off" name="decorative-knot" type="radio"
+                          value="bowen"><span>Bowen</span></label>
+        </fieldset>
+        <fieldset class="segmented">
+            <legend>Seafaring</legend>
+            <label><input autocomplete="off" name="decorative-knot" type="radio"
+                          value="turks-head"><span>Turk’s head</span></label>
+        </fieldset>
+    </div>
+    <div class="trial">
+        <canvas aria-label="The knot" id="decorative-canvas" role="img" tabindex="0"></canvas>
+        <div class="trial-panel">
+            <h2 id="decorative-name"></h2>
+            <p id="decorative-origin"></p>
+            <div hidden id="decorative-turks-head">
+                <label class="field"><span>Leads</span>
+                    <input autocomplete="off" id="decorative-leads" max="5" min="2" step="1" type="range"
+                           value="3"></label>
+                <label class="field"><span>Bights</span>
+                    <input autocomplete="off" id="decorative-bights" max="8" min="3" step="1" type="range"
+                           value="4"></label>
+                <p aria-live="polite" class="hint" id="decorative-weave"></p>
+            </div>
+            <div aria-live="polite" class="outcome">
+                <strong id="decorative-state"></strong>
+                <p id="decorative-detail"></p>
+            </div>
+            <div class="actions">
+                <button class="primary" id="decorative-release" type="button">Release</button>
+            </div>
+            <p class="hint" id="decorative-known">In the knot tables it is
+                <a href="index.html" id="decorative-known-link"></a>.</p>
+            <p class="hint"><a href="index.html" id="decorative-open">Open this drawing in the simulator</a></p>
+        </div>
+    </div>
+    <p class="hint">Drag the drawing, or use the arrow keys, to rotate the view. Two fingers, or Ctrl and the wheel,
+        zoom in.</p>
+
+    <section>
+        <h2>What lies beneath</h2>
+        <p><strong>Over, under, over.</strong> In all these drawings the rope goes over once and then under. That is
+            what makes them look woven. If, besides, no crossing is wasted, a theorem says that the knot cannot be
+            drawn with fewer crossings. It is explained <a href="theory.html#alternation">in the theory</a>.</p>
+        <p><strong>The one that is not a knot.</strong> In the Bowen knot all four crossings are wasted: each loop
+            comes undone with a twist. It looks like the ⌘ sign on Apple keyboards, but that is not where the sign
+            came from. Susan Kare, its designer, found it in a dictionary of symbols: in Sweden it marked the
+            attractions of a campground.</p>
+        <p><strong>One symbol, two knots.</strong> The valknut comes in two forms. On one of the Stora Hammars stones,
+            in Gotland, it is three separate triangles: the Borromean rings. On the Tängelgårda stone it is a single
+            line, and then it is a trefoil, like the triquetra. At a glance they look much the same.</p>
+        <p><strong>A family knot.</strong> Heraldic knots have loose ends, or close into an ornament. Many are named
+            after the family that used them. The Stafford knot is said to have been invented by a hangman to hang
+            three convicts at once, but that is considered a legend.</p>
+        <p><strong>How many ropes it takes.</strong> In a Turk’s head you count the leads, which go around the centre,
+            and the bights, along the edge. If the two numbers have no common divisor, one rope is enough; otherwise
+            it takes as many as their greatest common divisor. The 3 × 4 one is the Carrick mat, 8₁₈ in the tables;
+            the 3 × 3 one, the Borromean rings again.</p>
+    </section>
+    <section>
+        <h2>What is exact, and what is not</h2>
+        <p>The drawings are ours, made with formulas: they follow the traditional shape, but copy no particular piece.
+            Which strand goes over may be the reverse of an original, and then it is its mirror image.</p>
+        <p>Once released, the rope has no weight or friction, and it never passes through itself. So the knot beneath
+            is exact; the shape it settles into is not: a real rope would stay where you leave it.</p>
+        <p>The dates are those of known examples, not of the origin. The endless knot is often said to appear on Indus
+            tablets from 2500 BC, but we found no source that shows the piece.</p>
+        <h3>Sources</h3>
+        <ul>
+            <li><a href="https://en.wikipedia.org/wiki/Decorative_knot">“Decorative knot”</a> and <a
+                href="https://en.wikipedia.org/wiki/Heraldic_knot">“Heraldic knot”</a>, <cite>Wikipedia</cite>: the
+                lists these came from.
+            </li>
+            <li><a href="https://en.wikipedia.org/wiki/Triquetra">“Triquetra”</a>, <a
+                href="https://en.wikipedia.org/wiki/Solomon%27s_knot">“Solomon’s knot”</a> and <a
+                href="https://en.wikipedia.org/wiki/Endless_knot">“Endless knot”</a>, <cite>Wikipedia</cite>: where
+                they appear, and what they mean.
+            </li>
+            <li><a href="https://en.wikipedia.org/wiki/Stafford_knot">“Stafford knot”</a>, <a
+                href="https://en.wikipedia.org/wiki/Savoy_knot">“Savoy knot”</a> and <a
+                href="https://en.wikipedia.org/wiki/Bowen_knot">“Bowen knot”</a>, <cite>Wikipedia</cite>: the
+                families, the mottoes and the legend of the hangman.
+            </li>
+            <li><a href="https://en.wikipedia.org/wiki/Valknut">“Valknut”</a>, <cite>Wikipedia</cite>: its two forms,
+                and which stones show each.
+            </li>
+            <li><a href="https://norse-mythology.org/symbols/the-valknut/">“The Valknut”, <cite>Norse Mythology for
+                Smart People</cite></a>: why nobody knows what it meant.
+            </li>
+            <li><a href="https://en.wikipedia.org/wiki/Turk%27s_head_knot">“Turk’s head knot”</a> and <a
+                href="https://en.wikipedia.org/wiki/Carrick_mat">“Carrick mat”</a>, <cite>Wikipedia</cite>: the leads,
+                the bights and the spoke of the wheel.
+            </li>
+            <li><a href="https://arxiv.org/abs/2409.20106">“Turk’s head knots and links: a survey”,
+                <cite>arXiv</cite>, 2024</a>: what is known about them in mathematics.
+            </li>
+            <li><a href="https://www.folklore.org/Swedish_Campground.html">A. Hertzfeld,
+                “Swedish Campground”, <cite>Folklore.org</cite></a>: how Susan Kare picked the ⌘ sign, told by a
+                colleague
+                at Apple.
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

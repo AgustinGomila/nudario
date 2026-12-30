@@ -92,6 +92,8 @@ screen and works offline.
   step by step, load it, let go of the tail and see which ones hold
   and which
   ones slip. It is a model to understand and compare them, not to trust with a load.
+- Decorative knots: the triquetra, Solomon’s knot, the endless knot, the valknut, the Stafford knot, the Savoy knot, the
+  Bowen knot and the Turk’s head, with their history. Release them and they settle, showing the knot beneath.
 - *To Knot or Not to Knot*, a game against the computer or between two people on the same device: players take turns
   deciding which strand goes over at each crossing; one wants a knot, and the other wants it to come undone.
 - A theory page, with diagrams to color by hand, Kauffman’s knot automata, a trefoil and its mirror image to rotate and
@@ -116,8 +118,8 @@ src/
     rope/      Practical knots: open rope with tension, twist and friction
     games/     To Knot or Not to Knot: rules, winner and computer moves
   render/      Camera, tube, walls with diagrams, WebGL2, thumbnails, STL and OBJ files
-  ui/          Topic bar, panel, windows, tours, theory, catalog, practical knots and game pages, texts by
-                 language and theme
+  ui/          Topic bar, panel, windows, tours, theory, catalog, practical and decorative knots and game pages,
+                 texts by language and theme
   app/         Session, pointer, page address and frame loop
 en/            The five pages in English; the Spanish ones are in the root
 icons/         The icons of the installed app

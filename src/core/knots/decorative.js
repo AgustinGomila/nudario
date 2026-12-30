@@ -1,0 +1,216 @@
+/**
+ * decorative.js — Nudos de adorno: la forma con que se los dibuja desde hace siglos, como un dibujo en el plano.
+ *
+ * Cada uno sale de una fórmula propia, con sus hebras que alternan por arriba y por abajo. Al soltarlo, la relajación
+ * muestra qué nudo hay debajo. El de Stafford y el de Saboya tienen puntas: su dibujo incluye el tramo que las une, que
+ * no se muestra hasta soltarlos.
+ */
+
+import {closedLength, resampleClosed} from '../geometry/curves.js';
+import {planeDistance} from '../geometry/vectors.js';
+import {celticDrawing, celticId, Layout, plainPattern} from './celtic.js';
+import {BOARD, createDrawing, drawingId, liftDrawing, MAX_CROSSINGS} from './drawing.js';
+import {gcd} from './generators.js';
+import {Knot} from './knot.js';
+
+/** @enum {string} — value de las opciones de decorative-knots.html */
+export const DecorativeKnot = Object.freeze({
+    TRIQUETRA: 'triquetra', SOLOMON: 'solomon', ENDLESS: 'endless', VALKNUT: 'valknut', STAFFORD: 'stafford',
+    SAVOY: 'savoy', BOWEN: 'bowen', TURKS_HEAD: 'turks-head',
+});
+
+/** Una cabeza de turco: cuántas vueltas da, y cuántos picos tiene el borde. Más no se distinguen. */
+export const TURKS_HEAD_LIMITS = Object.freeze({leads: Object.freeze([2, 5]), bights: Object.freeze([3, 8])});
+/** La esterilla Carrick. */
+export const FIRST_TURKS_HEAD = Object.freeze({leads: 3, bights: 4});
+
+/** Radio de la cuerda, en lados: más gruesa que en el simulador, como en los adornos. */
+export const DECORATIVE_RADIUS = 1.05;
+/** Vértices para un cuadro lleno: cuánto mide BOARD en lados. */
+const BOARD_EDGES = 44;
+/** Cuántas veces más alto que en un dibujo a mano pasa una hebra sobre la otra: la cuerda es más gruesa. */
+const LIFT_FACTOR = 1.9;
+/**
+ * Entre los puntos que se guardan, en unidades del cuadro. Si un cruce cae justo en un punto no se lo puede leer, y se
+ * prueba con el que sigue.
+ */
+const SPACINGS = Object.freeze([24, 23, 25, 22, 26, 21]);
+/** Puntos por curva antes de repartirlos. */
+const SAMPLES = 400;
+const CENTER = BOARD / 2, TURN = 2 * Math.PI;
+
+/** @typedef {import('./drawing.js').PlanePoint} PlanePoint */
+
+/**
+ * @typedef {Object} Decorative
+ * @property {string} id — el del dibujo, para abrirlo en el simulador
+ * @property {import('./drawing.js').Drawing} drawing
+ * @property {number} shown — la parte de la primera cuerda que se muestra, desde su comienzo: 1, salvo si tiene puntas
+ */
+
+/**
+ * @param {string} name — DecorativeKnot
+ * @param {{leads: number, bights: number}} [turksHead] — solo para la cabeza de turco
+ * @returns {Decorative}
+ */
+export function decorativeKnot(name, turksHead = FIRST_TURKS_HEAD) {
+    if (name === DecorativeKnot.ENDLESS) {
+        const pattern = plainPattern(Layout.PANEL, 3, 2);
+        return {id: celticId(pattern), drawing: celticDrawing(pattern), shown: 1};
+    }
+    const {curves, crossings, shown = 1} = SHAPES[name](turksHead);
+    for (const spacing of SPACINGS) {
+        const drawing = createDrawing(curves.map((curve) => stored(curve, spacing)), null, MAX_CROSSINGS);
+        if (drawing?.crossings.length === crossings) return {id: drawingId(drawing), drawing, shown};
+    }
+    throw new Error(`No se pudo leer el dibujo de ${name}`);
+}
+
+/**
+ * El dibujo en 3D, con la cuerda gruesa y el centro de lo que se muestra en el origen.
+ * @param {Decorative} decorative
+ */
+export function raiseDecorative({drawing, shown}) {
+    const flat = drawing.smooth.map((curve) => curve.map(([x, y]) => [x, y, 0]));
+    const vertices = Math.round(BOARD_EDGES * flat.reduce((sum, curve) => sum + closedLength(curve), 0) / BOARD);
+    const knot = Knot.fromCurves(liftDrawing(drawing, vertices / LIFT_FACTOR), vertices);
+    if (shown < 1) {
+        const visible = knot.positions.subarray(0, 3 * Math.ceil(shown * knot.components[0].count));
+        knot.move([0, 1, 2].map((c) => {
+            const values = visible.filter((_, i) => i % 3 === c);
+            return -(Math.min(...values) + Math.max(...values)) / 2;
+        }));
+    }
+    return knot;
+}
+
+/** Los puntos de una curva como se guardan en un dibujo. @param {PlanePoint[]} curve @param {number} spacing */
+function stored(curve, spacing) {
+    const closed = curve.map(([x, y]) => [x, y, 0]);
+    return resampleClosed(closed, Math.round(closedLength(closed) / spacing))
+        .map(([x, y]) => [Math.round(x), Math.round(y)]);
+}
+
+/** @param {number} radius @param {number} angle — desde la derecha, hacia abajo @returns {PlanePoint} */
+const polar = (radius, angle) => [CENTER + radius * Math.cos(angle), CENTER + radius * Math.sin(angle)];
+
+/**
+ * Un arco de círculo, sin su última punta.
+ * @param {PlanePoint} center
+ * @param {number} radius
+ * @param {number} from — ángulo
+ * @param {number} sweep — cuánto gira
+ * @param {number} [count] — cuántos puntos
+ * @returns {PlanePoint[]}
+ */
+const arc = ([x, y], radius, from, sweep, count = SAMPLES / 4) => Array.from({length: count}, (_, k) => [
+    x + radius * Math.cos(from + sweep * k / count), y + radius * Math.sin(from + sweep * k / count),
+]);
+
+/**
+ * Redondea las esquinas: con una cuerda gruesa, una punta se plegaría.
+ * @param {PlanePoint[]} curve — cerrada
+ * @param {number} reach — hasta dónde se redondea, en unidades del cuadro
+ * @returns {PlanePoint[]}
+ */
+function softened(curve, reach) {
+    const closed = curve.map(([x, y]) => [x, y, 0]), total = closedLength(closed);
+    const even = resampleClosed(closed, SAMPLES), half = Math.round(reach * SAMPLES / total);
+    return even.map((_, i) => [0, 1].map((c) => {
+        let sum = 0;
+        for (let k = -half; k <= half; k++) sum += even[(i + k + SAMPLES) % SAMPLES][c];
+        return sum / (2 * half + 1);
+    }));
+}
+
+/**
+ * Una curva con puntas: la suave que pasa por esos puntos, y por afuera el tramo que las une.
+ * @param {PlanePoint[]} points — de punta a punta
+ * @param {PlanePoint[]} outside — por dónde vuelve
+ * @returns {{curves: PlanePoint[][], shown: number}}
+ */
+function withEnds(points, outside) {
+    const closed = [...points, ...outside], n = closed.length, steps = 24;
+    const curve = closed.flatMap((p1, i) => {
+        const p0 = closed[(i + n - 1) % n], p2 = closed[(i + 1) % n], p3 = closed[(i + 2) % n];
+        return Array.from({length: steps}, (_, k) => {
+            const t = k / steps;
+            return [0, 1].map((c) => {
+                const b = (p2[c] - p0[c]) / 2, e = (p3[c] - p1[c]) / 2, d = p2[c] - p1[c];
+                return p1[c] + t * (b + t * (3 * d - 2 * b - e + t * (b + e - 2 * d)));
+            });
+        });
+    });
+    const lengthOf = (part) => part.slice(1).reduce((sum, point, i) => sum + planeDistance(point, part[i]), 0);
+    const seen = lengthOf(curve.slice(0, steps * (points.length - 1) + 1));
+    return {curves: [curve], shown: seen / lengthOf([...curve, curve[0]])};
+}
+
+/** Por DecorativeKnot: sus curvas en el cuadro, y cuántos cruces tienen. */
+const SHAPES = Object.freeze({
+    /** Tres arcos, de punta a punta. Cada uno pasa del otro lado del centro. */
+    [DecorativeKnot.TRIQUETRA]() {
+        const tip = 470, near = 135, tips = [0, 1, 2].map((k) => -TURN / 4 + k * TURN / 3);
+        // El círculo que pasa por dos puntas y por el punto cercano al centro, opuesto a la tercera
+        const x = -tip / 2, y = tip * Math.sin(TURN / 3), away = ((x ** 2 + y ** 2) - near ** 2) / (2 * (x - near));
+        const radius = near - away, half = Math.atan2(y, x - away);
+        const curve = [0, 1, 2].flatMap((k) => (
+            arc(polar(away, tips[k]), radius, tips[k] + half, -2 * half)));
+        return {curves: [softened(curve, 26)], crossings: 3};
+    },
+    /** Dos óvalos cruzados. */
+    [DecorativeKnot.SOLOMON]() {
+        const long = 250, wide = 160;
+        const oval = (turn) => [0, 1].flatMap((side) => (
+            arc(polar(long, turn + side * TURN / 2), wide, turn + side * TURN / 2 - TURN / 4, TURN / 2)));
+        return {curves: [oval(0), oval(TURN / 4)], crossings: 4};
+    },
+    /** Tres triángulos iguales, cada uno corrido del centro hacia un lado. */
+    [DecorativeKnot.VALKNUT]() {
+        const size = 330, shift = 118, corners = [0, 1, 2].map((k) => -TURN / 4 + k * TURN / 3);
+        return {
+            curves: corners.map((toward) => softened(corners.map((angle) => {
+                const [x, y] = polar(size, angle), [dx, dy] = polar(shift, toward + TURN / 12);
+                return [x + dx - CENTER, y + dy - CENTER];
+            }), 24)),
+            crossings: 6,
+        };
+    },
+    /** Un nudo simple con tres lazos, y las puntas hacia arriba. */
+    [DecorativeKnot.STAFFORD]: () => ({
+        crossings: 3, ...withEnds([
+            [70, 290], [190, 350], [500, 610], [720, 740], [900, 620], [880, 400], [720, 275], [500, 250], [280, 275],
+            [120, 400], [100, 620], [280, 740], [500, 610], [810, 350], [930, 290],
+        ], [[960, 170], [800, 90], [500, 60], [200, 90], [40, 170]])
+    }),
+    /** Un ocho acostado, con una punta a cada lado. */
+    [DecorativeKnot.SAVOY]: () => ({
+        crossings: 4, ...withEnds([
+            [50, 520], [210, 480], [440, 390], [690, 320], [860, 390], [890, 550], [790, 690], [640, 640], [500, 500],
+            [360, 360], [210, 310], [110, 450], [140, 610], [310, 680], [560, 610], [790, 520], [950, 480],
+        ], [[975, 330], [850, 160], [500, 110], [150, 160], [25, 330]])
+    }),
+    /** Un cuadrado con un lazo en cada esquina. */
+    [DecorativeKnot.BOWEN]() {
+        const side = 190, loop = 125;
+        return {
+            curves: [[0, 3, 2, 1].flatMap((k) => (
+                arc(polar(Math.SQRT2 * (side + loop), TURN / 8 + k * TURN / 4), loop, -TURN / 4 + k * TURN / 4,
+                    3 * TURN / 4)))],
+            crossings: 4,
+        };
+    },
+    /** Una onda que da `leads` vueltas y toca el borde `bights` veces. Si tienen divisores en común, son varias. */
+    [DecorativeKnot.TURKS_HEAD]({leads, bights}) {
+        const count = gcd(leads, bights), laps = leads / count, outer = 470;
+        // Con muchos picos, una onda angosta: si no, las hebras irían y volverían casi pegadas
+        const slope = 1.1 * leads / bights, wide = Math.min(leads > 3 ? 180 : 160, outer * slope / (1 + slope));
+        return {
+            curves: Array.from({length: count}, (_, strand) => Array.from({length: SAMPLES * laps}, (__, k) => {
+                const angle = TURN * k / SAMPLES, wave = Math.cos(bights * angle / leads + TURN * strand / leads);
+                return polar(outer - wide + wide * wave, angle - TURN / 4);
+            })),
+            crossings: bights * (leads - 1),
+        };
+    },
+});

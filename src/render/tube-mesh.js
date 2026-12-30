@@ -189,8 +189,9 @@ export class TubeMesh {
      * Rehace los vértices con las posiciones actuales del nudo.
      * @param {number} radius — del tubo, en lados
      * @param {Float64Array|null} [values] — de cada vértice del nudo, −1..1, para la escala de color; null: todos 0
+     * @param {number} [shown] — la parte de la primera cuerda que se ve, 0..1: con menos de 1, tiene puntas
      */
-    update(radius, values = null) {
+    update(radius, values = null, shown = 1) {
         this._radius = radius;
         smoothCurve(this._knot, SUBDIVISIONS, this._path, this._tangent);
         this._knot.components.forEach(({start, count}, c) => {
@@ -198,6 +199,32 @@ export class TubeMesh {
             this._transport(from, rings);
             this._emit(from, rings, c, radius, this._twistOf(c, from, rings), values);
         });
+        if (shown < 1) this._cut(radius, shown);
+    }
+
+    /**
+     * Le hace puntas redondas a la primera cuerda, y esconde lo que sigue: sus anillos se juntan todos en un punto.
+     * @param {number} radius — del tubo
+     * @param {number} shown — de update()
+     */
+    _cut(radius, shown) {
+        const {vertices: out, _path: p, _tangent: t} = this, [{count}] = this._knot.components;
+        const rings = count * SUBDIVISIONS, length = shown * count, size = this.section.points.length;
+        const end = this.center(0, length);
+        for (let k = 0; k <= rings; k++) {
+            const along = k / SUBDIVISIONS, inside = Math.min(along, length - along);
+            if (inside >= radius) continue;
+            // Media esfera: a esta altura, y con este ancho
+            const height = 1 - Math.max(0, inside) / radius, width = Math.sqrt(1 - height ** 2);
+            const isHidden = inside <= 0 && k > 0, o = 3 * (k % rings), side = along < length / 2 ? -1 : 1;
+            for (let v = k * size * VERTEX_FLOATS; v < (k + 1) * size * VERTEX_FLOATS; v += VERTEX_FLOATS) {
+                for (let c = 0; c < 3; c++) {
+                    const normal = out[v + 3 + c];
+                    out[v + c] = isHidden ? end[c] : p[o + c] + radius * width * normal;
+                    out[v + 3 + c] = width * normal + height * side * t[o + c];
+                }
+            }
+        }
     }
 
     /**

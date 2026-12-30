@@ -15,12 +15,15 @@ import {AXES} from '../src/render/projection-room.js';
 import {LAYERS} from '../src/ui/active-layers.js';
 import {Stage} from '../src/ui/alexander-dialog.js';
 import {Layout} from '../src/core/knots/celtic.js';
+import {DecorativeKnot, FIRST_TURKS_HEAD, TURKS_HEAD_LIMITS} from '../src/core/knots/decorative.js';
 import {Role} from '../src/core/games/knotting-game.js';
+import {State} from '../src/ui/decorative-page.js';
 import {CARE, Rival} from '../src/ui/game-page.js';
 import {Grouping, Kind} from '../src/ui/encyclopedia-page.js';
 import {
     colorClass,
     CssClass,
+    DecorativeId,
     ElementId,
     EncyclopediaId,
     GameId,
@@ -41,11 +44,12 @@ import {TourId, TOURS} from '../src/ui/tours.js';
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const html = read('index.html'), theory = read('theory.html'), encyclopedia = read('encyclopedia.html');
 const practical = read('practical-knots.html'), game = read('game.html');
+const decorative = read('decorative-knots.html');
 const mainCss = read('styles/main.css');
 /** Las hojas de estilos de una página, en orden. */
 const sheetsOf = (page) => [...page.matchAll(/<link href="(?:\.\.\/)?styles\/([\w-]+)\.css" rel="stylesheet">/g)]
     .map(([, name]) => name);
-const css = [...new Set([html, theory, encyclopedia, practical, game].flatMap(sheetsOf))]
+const css = [...new Set([html, theory, encyclopedia, practical, decorative, game].flatMap(sheetsOf))]
     .map((name) => read(`styles/${name}.css`)).join('');
 
 test('cada página carga las hojas en el mismo orden, y la de pantallas angostas después de las que corrige', () => {
@@ -53,7 +57,8 @@ test('cada página carga las hojas en el mismo orden, y la de pantallas angostas
     assert.deepEqual([all[0], all.at(-1)], ['main', 'mobile']);
     for (const [name, own] of Object.entries({
         'index.html': [], 'theory.html': ['theory'], 'encyclopedia.html': ['encyclopedia'],
-        'practical-knots.html': ['practical'], 'game.html': ['practical', 'game'],
+        'practical-knots.html': ['practical'], 'decorative-knots.html': ['practical'],
+        'game.html': ['practical', 'game'],
     })) {
         for (const folder of ['', 'en/']) {
             const sheets = sheetsOf(read(folder + name)), shared = sheets.slice(0, sheets.length - own.length);
@@ -71,7 +76,8 @@ test('cada id está una sola vez en la página', () => {
         assert.equal(html.split(` id="${id}"`).length - 1, 1, id);
     }
     for (const [page, ids] of [
-        [theory, TheoryId], [encyclopedia, EncyclopediaId], [practical, PracticalId], [game, GameId],
+        [theory, TheoryId], [encyclopedia, EncyclopediaId], [practical, PracticalId],
+        [decorative, DecorativeId], [game, GameId],
     ]) {
         for (const id of Object.values(ids)) assert.equal(page.split(` id="${id}"`).length - 1, 1, id);
     }
@@ -128,7 +134,7 @@ test('las opciones de la página son los valores del código', () => {
             .map((tag) => /value="([^"]*)"/.exec(tag)[1]);
         assert.deepEqual(found.sort(), [...values[group]].sort(), group);
     }
-    for (const page of [html, theory, encyclopedia, practical, game]) {
+    for (const page of [html, theory, encyclopedia, practical, decorative, game]) {
         assert.ok(page.includes(`localStorage.getItem('${STORAGE_KEY}') ?? '${ThemeChoice.AUTO}'`));
     }
     for (const [page, group] of [
@@ -168,6 +174,20 @@ test('cada nudo práctico tiene su opción, sus textos, su vista y, si se puede 
     for (const id of Object.values(CLOSED)) assert.ok(findEntry(id) && STRINGS.knots[id].name, id);
     assert.match(practical, new RegExp(`id="practical-load" max="${MAX_LOAD}"`));
     assert.deepEqual(Object.keys(STRINGS.practical.outcomes).sort(), Object.values(Outcome).sort());
+});
+
+test('cada nudo decorativo tiene su opción y sus textos, y la cabeza de turco, sus límites', () => {
+    const knots = Object.values(DecorativeKnot), {leads, bights} = TURKS_HEAD_LIMITS;
+    const values = [...decorative.matchAll(/name="decorative-knot" type="radio"\s+value="([^"]*)"/g)];
+    assert.deepEqual(values.map(([, value]) => value), knots);
+    assert.deepEqual(Object.keys(STRINGS.decorative.knots), knots);
+    assert.deepEqual(Object.keys(STRINGS.decorative.states), Object.values(State));
+    for (const [id, [min, max], value] of [
+        [DecorativeId.LEADS, leads, FIRST_TURKS_HEAD.leads], [DecorativeId.BIGHTS, bights, FIRST_TURKS_HEAD.bights],
+    ]) {
+        const expected = `id="${id}" max="${max}" min="${min}" step="1" type="range"\\s+value="${value}"`;
+        assert.match(decorative, new RegExp(expected), id);
+    }
 });
 
 test('las opciones del juego son los valores del código', () => {

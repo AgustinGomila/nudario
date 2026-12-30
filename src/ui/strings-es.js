@@ -465,6 +465,7 @@ export const SPANISH = Object.freeze({
     /** Por OverlayPage: el nombre de la página, para quien no la ve. */
     overlay: Object.freeze({
         encyclopedia: 'Catálogo de nudos y enlaces', 'practical-knots': 'Nudos prácticos',
+        'decorative-knots': 'Nudos decorativos',
         game: 'Anudar o no anudar, un juego', theory: 'La teoría detrás de los nudos',
     }),
     /** El juego «Anudar o no anudar». `knot` y `unknot` son Role (core/games/knotting-game.js). */
@@ -493,6 +494,91 @@ export const SPANISH = Object.freeze({
         /** `level` es Level; la primera pasada es la que viene antes al recorrer la cuerda. */
         crossing: (number, level, isChosen) => `Cruce ${number}, ${['sin decidir',
             'la primera pasada va por arriba', 'la primera pasada va por abajo'][level]}${isChosen ? ', elegido' : ''}`,
+    }),
+    /** La página de nudos decorativos. */
+    decorative: Object.freeze({
+        error: 'No se pudo mostrar el nudo: hace falta un navegador con WebGL2.',
+        /** Por DecorativeKnot (core/knots/decorative.js): de dónde viene, y qué queda al soltarlo. */
+        knots: Object.freeze({
+            triquetra: {
+                name: 'Triqueta',
+                origin: 'Tres arcos entrelazados. Abunda en el arte de las islas británicas desde el siglo VII, '
+                    + 'más o menos, en manuscritos y en cruces de piedra.',
+                inside: 'Es el trébol, el más simple de los nudos. Las tres puntas eran solo una manera de '
+                    + 'dibujarlo.',
+            },
+            solomon: {
+                name: 'Nudo de Salomón',
+                origin: 'Dos óvalos enlazados. Está en muchos mosaicos romanos, y también en el arte yoruba y '
+                    + 'en el islámico.',
+                inside: 'No es un nudo sino un enlace: dos cuerdas que se enganchan dos veces. Cada una, sola, '
+                    + 'es un círculo.',
+            },
+            endless: {
+                name: 'Nudo infinito',
+                origin: 'Uno de los ocho símbolos auspiciosos del budismo tibetano. También es un signo del '
+                    + 'hinduismo y del jainismo.',
+                inside: 'Esta es su versión más simple, y es un nudo de siete cruces, el 7₄. Los más tejidos '
+                    + 'tienen más cruces.',
+            },
+            valknut: {
+                name: 'Valknut',
+                origin: 'Tres triángulos entrelazados, en piedras y objetos vikingos y anglosajones. El nombre '
+                    + 'es moderno: no se sabe cómo lo llamaban.',
+                inside: 'Son los anillos borromeos: ningún par está enganchado, pero los tres no se separan.',
+            },
+            stafford: {
+                name: 'Nudo de Stafford',
+                origin: 'El emblema de Staffordshire, en Inglaterra. La familia Stafford lo usa al menos desde '
+                    + 'el siglo XV, en el sello de Joan de Stafford.',
+                inside: 'Es el nudo simple, el que se hace sin pensar en cualquier hilo. Con las puntas unidas '
+                    + 'queda el trébol.',
+            },
+            savoy: {
+                name: 'Nudo de Saboya',
+                origin: 'La divisa de la casa de Saboya, que reinó en Italia. Su lema dice que aprieta, pero no '
+                    + 'obliga.',
+                inside: 'Es el nudo en ocho, el mismo que se usa como tope. Con las puntas unidas tiene cuatro '
+                    + 'cruces.',
+            },
+            bowen: {
+                name: 'Nudo Bowen',
+                origin: 'Un cuadrado con un lazo en cada esquina, de la heráldica galesa. Se llama así por '
+                    + 'James Bowen, que murió en 1629.',
+                inside: 'No es ningún nudo: los cuatro lazos se deshacen y queda un círculo. Sus cruces eran '
+                    + 'puro adorno.',
+            },
+            'turks-head': {
+                name: 'Cabeza de turco',
+                origin: 'Un tejido de los marineros, alrededor de un palo o chato, como esterilla. En el timón '
+                    + 'marcaba el rayo que queda arriba al ir derecho.',
+                inside: 'Es una trenza cerrada en círculo. Ningún cruce le sobra, así que no se simplifica: '
+                    + 'solo se acomoda.',
+            },
+        }),
+        /** Por State (ui/decorative-page.js). */
+        states: Object.freeze({
+            drawn: 'Como se lo dibuja', closing: 'Se unen las puntas', loosening: 'Se acomoda solo',
+            settled: 'Acomodado',
+        }),
+        /** Antes de soltarlo. */
+        drawn: Object.freeze({
+            closed: 'Al soltarlo, la cuerda se afloja y busca lugar, sin atravesarse. Así se ve qué nudo hay '
+                + 'debajo.',
+            ends: 'Tiene dos puntas. Al soltarlo primero se unen, para que el nudo no se escape, y después se '
+                + 'acomoda.',
+        }),
+        release: 'Soltar',
+        restore: 'Volver al dibujo',
+        /** Lo que sale de las vueltas y los picos de una cabeza de turco. */
+        weave: ({
+                    leads,
+                    bights,
+                    ropes,
+                    crossings
+                }) => `${leads} × ${bights}: ${crossings} cruces y ${plural(ropes, 'cuerda',
+            'cuerdas')}. ${ropes === 1 ? 'Alcanza con una porque los dos números no tienen divisores en común.'
+            : `Son ${ropes} porque es el mayor divisor común de los dos números.`}`,
     }),
     /** La página de nudos prácticos. */
     practical: Object.freeze({

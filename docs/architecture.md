@@ -13,8 +13,8 @@
 | `app`    | Unir todo, decidir cuándo simular y la dirección    | `App`, `KnotSession`, `PointerControls`, `Navigation`       |
 
 Cada ventana tiene su clase en `ui`: `AlexanderDialog`, `DrawingDialog` y `ExportDialog`. Las páginas `theory.html`,
-`encyclopedia.html`, `practical-knots.html` y `game.html` arrancan con `src/theory.js`, `src/encyclopedia.js`,
-`src/practical.js` y `src/game.js`, y no usan la capa `app`.
+`encyclopedia.html`, `practical-knots.html`, `decorative-knots.html` y `game.html` arrancan con `src/theory.js`,
+`src/encyclopedia.js`, `src/practical.js`, `src/decorative.js` y `src/game.js`, y no usan la capa `app`.
 
 `KnotSession` concentra las reglas de uso sin DOM ni WebGL, para poder probarlas en Node. Lo que el nudo está haciendo
 es un modo, uno por vez (`app/knot-modes.js`): `Relaxation`, `FourTurning` o `Untangling`. Para sumar otro alcanza con
@@ -452,6 +452,20 @@ marca los cruces. Gira uno por vez, porque con los dos a media vuelta dejarían 
 `drawBraid` dibuja una trenza con la misma escritura que `closedBraid`: +*k* cruza los lugares *k* y *k* + 1, con la
 hebra de la izquierda por arriba. Las puntas se unen con medias vueltas alrededor de un mismo eje, así que no agregan
 cruces.
+
+## Nudos decorativos
+
+`decorative-knots.html` muestra cada adorno como se lo dibuja, y al soltarlo, el nudo que hay debajo. `DecorativePage`
+lo relaja con `core/dynamics`, así que el nudo no puede cambiar.
+
+- `core/knots/decorative.js` arma cada forma con una fórmula, como un `Drawing`: por eso se puede abrir en el simulador,
+  y `identify()` dice cuál es. El nudo infinito es una trama céltica de 3 × 2.
+- La cuerda es más gruesa que en el simulador, y las hebras pasan más separadas (`LIFT_FACTOR`) para que no se toquen.
+- El de Stafford y el de Saboya tienen puntas, pero la relajación solo conoce curvas cerradas. Su dibujo ya incluye el
+  tramo que las une; `TubeMesh` lo esconde (`shown`), y al soltarlos aparece de a poco.
+- El Bowen usa la repulsión que alcanza más lejos, y más fuerte: con la otra se queda con los lazos apretados.
+- Si un cruce cae justo en un punto del dibujo no se lo puede leer: `decorativeKnot()` prueba con otra separación.
+- `ui/turn-with-pointer.js` gira y acerca el dibujo, acá y en los nudos prácticos.
 
 ## Catálogo
 

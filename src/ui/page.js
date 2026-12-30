@@ -207,7 +207,8 @@ export const Topic = Object.freeze({
 
 /** @enum {string} — páginas que se abren sobre el simulador: el nombre del archivo, y de la dirección */
 export const OverlayPage = Object.freeze({
-    ENCYCLOPEDIA: 'encyclopedia', PRACTICAL: 'practical-knots', GAME: 'game', THEORY: 'theory',
+    ENCYCLOPEDIA: 'encyclopedia', PRACTICAL: 'practical-knots', DECORATIVE: 'decorative-knots', GAME: 'game',
+    THEORY: 'theory',
 });
 
 /** @enum {string} — id de los elementos de theory.html que el código busca */
@@ -300,6 +301,24 @@ export const PracticalId = Object.freeze({
     STEP_SKIP: 'practical-step-skip',
 });
 
+/** @enum {string} — id de los elementos de decorative-knots.html que el código busca */
+export const DecorativeId = Object.freeze({
+    ERROR: 'decorative-error',
+    CANVAS: 'decorative-canvas',
+    NAME: 'decorative-name',
+    ORIGIN: 'decorative-origin',
+    STATE: 'decorative-state',
+    DETAIL: 'decorative-detail',
+    RELEASE: 'decorative-release',
+    TURKS_HEAD: 'decorative-turks-head',
+    LEADS: 'decorative-leads',
+    BIGHTS: 'decorative-bights',
+    WEAVE: 'decorative-weave',
+    KNOWN: 'decorative-known',
+    KNOWN_LINK: 'decorative-known-link',
+    OPEN: 'decorative-open',
+});
+
 /** @enum {string} — id de los elementos de game.html que el código busca */
 export const GameId = Object.freeze({
     ERROR: 'game-error',
@@ -333,6 +352,7 @@ export const OptionGroup = Object.freeze({
     AUTOMATON_ORDER: 'automaton-order',
     ENCYCLOPEDIA_KIND: 'encyclopedia-kind', CELTIC_LAYOUT: 'celtic-layout',
     THEORY_CELTIC_LAYOUT: 'theory-celtic-layout', PRACTICAL_KNOT: 'practical-knot',
+    DECORATIVE_KNOT: 'decorative-knot',
     GAME_BOARD: 'game-board', GAME_RIVAL: 'game-rival', GAME_ROLE: 'game-role', GAME_FIRST: 'game-first',
     GAME_LEVEL: 'game-level',
 });

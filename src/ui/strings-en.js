@@ -409,6 +409,7 @@ export const ENGLISH = Object.freeze({
     turnOff: (name) => `Turn off: ${name}`,
     overlay: Object.freeze({
         encyclopedia: 'Catalog of knots and links', 'practical-knots': 'Practical knots',
+        'decorative-knots': 'Decorative knots',
         game: 'To Knot or Not to Knot, a game', theory: 'The theory behind knots',
     }),
     game: Object.freeze({
@@ -435,6 +436,80 @@ export const ENGLISH = Object.freeze({
         }),
         crossing: (number, level, isChosen) => `Crossing ${number}, ${['undecided',
             'the first pass goes over', 'the first pass goes under'][level]}${isChosen ? ', chosen' : ''}`,
+    }),
+    decorative: Object.freeze({
+        error: 'The knot could not be shown: a browser with WebGL2 is needed.',
+        knots: Object.freeze({
+            triquetra: {
+                name: 'Triquetra',
+                origin: 'Three interlaced arcs. It is common in the art of the British Isles from about the 7th '
+                    + 'century, in manuscripts and on stone crosses.',
+                inside: 'It is the trefoil, the simplest of all knots. The three points were just a way of '
+                    + 'drawing it.',
+            },
+            solomon: {
+                name: 'Solomon’s knot',
+                origin: 'Two linked ovals. It appears in many Roman mosaics, and also in Yoruba and Islamic art.',
+                inside: 'It is not a knot but a link: two ropes that hook each other twice. Each one, on its '
+                    + 'own, is a circle.',
+            },
+            endless: {
+                name: 'Endless knot',
+                origin: 'One of the eight auspicious symbols of Tibetan Buddhism. It is also a sign in Hinduism '
+                    + 'and Jainism.',
+                inside: 'This is its simplest version, and it is a knot with seven crossings, 7₄. More woven '
+                    + 'ones have more crossings.',
+            },
+            valknut: {
+                name: 'Valknut',
+                origin: 'Three interlaced triangles, on Viking and Anglo-Saxon stones and objects. The name is '
+                    + 'modern: nobody knows what they called it.',
+                inside: 'These are the Borromean rings: no two are linked, yet the three do not come apart.',
+            },
+            stafford: {
+                name: 'Stafford knot',
+                origin: 'The emblem of Staffordshire, in England. The Stafford family has used it since at '
+                    + 'least the 15th century, on the seal of Joan de Stafford.',
+                inside: 'It is the overhand knot, the one anybody ties without thinking. With its ends joined '
+                    + 'it becomes the trefoil.',
+            },
+            savoy: {
+                name: 'Savoy knot',
+                origin: 'The badge of the house of Savoy, which reigned in Italy. Its motto says that it '
+                    + 'tightens but does not constrain.',
+                inside: 'It is the figure-eight knot, the same one used as a stopper. With its ends joined it '
+                    + 'has four crossings.',
+            },
+            bowen: {
+                name: 'Bowen knot',
+                origin: 'A square with a loop at each corner, from Welsh heraldry. It is named after James '
+                    + 'Bowen, who died in 1629.',
+                inside: 'It is no knot at all: the four loops come undone and a circle is left. Its crossings '
+                    + 'were pure ornament.',
+            },
+            'turks-head': {
+                name: 'Turk’s head',
+                origin: 'A weave made by sailors, around a pole or flat, as a mat. On a ship’s wheel it marked '
+                    + 'the spoke that points up when going straight.',
+                inside: 'It is a braid closed into a circle. No crossing is wasted, so it does not get simpler: '
+                    + 'it only settles.',
+            },
+        }),
+        states: Object.freeze({
+            drawn: 'As it is drawn', closing: 'The ends are joining', loosening: 'Settling by itself',
+            settled: 'Settled',
+        }),
+        drawn: Object.freeze({
+            closed: 'When you release it, the rope loosens and finds its place, without passing through itself. '
+                + 'That shows which knot lies beneath.',
+            ends: 'It has two ends. When you release it they join first, so that the knot cannot escape, and '
+                + 'then it settles.',
+        }),
+        release: 'Release',
+        restore: 'Back to the drawing',
+        weave: ({leads, bights, ropes, crossings}) => `${leads} × ${bights}: ${crossings} crossings and ${plural(ropes,
+            'rope', 'ropes')}. ${ropes === 1 ? 'One is enough because the two numbers have no common divisor.'
+            : `There are ${ropes} because it is the greatest common divisor of the two numbers.`}`,
     }),
     practical: Object.freeze({
         error: 'The knot could not be shown: a browser with WebGL2 is needed.',
