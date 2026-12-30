@@ -33,7 +33,7 @@ export const STOPS = Object.freeze({
     [PracticalKnot.HALF_HITCHES]: Object.freeze([40, 92, 108, 138, END]),
     [PracticalKnot.NOOSE]: Object.freeze([40, 97, 118, 143, END]),
     [PracticalKnot.BOWLINE]: Object.freeze([26, 66, 130, 154, 171, END]),
-    [PracticalKnot.EIGHT_LOOP]: Object.freeze([20, 190, 236, 312, END]),
+    [PracticalKnot.EIGHT_LOOP]: Object.freeze([12, 126, 166, 232, END]),
     [PracticalKnot.OVERHAND]: Object.freeze([45, 106, 129, END]),
     [PracticalKnot.EIGHT]: Object.freeze([32, 92, 130, 149, END]),
     [PracticalKnot.PRUSIK]: Object.freeze([29, 68, 84, 117, END]),

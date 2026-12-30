@@ -54,7 +54,7 @@ export const VIEWS = Object.freeze({
     [PracticalKnot.CLOVE]: AT_POST, [PracticalKnot.TURNS]: AT_POST,
     [PracticalKnot.NOOSE]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 21, center: [-14, 2, 0]}),
     [PracticalKnot.BOWLINE]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 25, center: [-20, 0, 0]}),
-    [PracticalKnot.EIGHT_LOOP]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 30, center: [-32, 4, 0]}),
+    [PracticalKnot.EIGHT_LOOP]: Object.freeze({yaw: 0, pitch: 42 * DEGREE, radius: 23, center: [-24, 4, 0]}),
     [PracticalKnot.PRUSIK]: ON_THICK_ROPE, [PracticalKnot.KLEMHEIST]: ON_THICK_ROPE,
 });
 

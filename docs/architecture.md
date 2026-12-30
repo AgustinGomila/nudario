@@ -374,9 +374,9 @@ que pase; acá la gracia es que pueda soltarse, y eso depende de fuerzas, veloci
   qué lado se retuerce y por dónde bajan las puntas no importa: siempre sale el mismo nudo, o su espejo. Con las colas
   unidas se desata, como todo lazo que se hace sin usar las puntas. Aguanta desde 0,24 de fricción, más o menos, y el
   Zepelín desde 0,1. Las dos colas salen para el mismo lado: lleva `anchor`, como la vuelta de escota.
-- El ocho doble son dos hebras paralelas al camino del ocho, a los costados. Tiene que empezar bastante flojo para que
-  entren las dos, y al cargarlo se aleja del poste: por eso su vista es la más amplia. Es también el más largo, y en un
-  equipo lento va más despacio.
+- El ocho doble son dos hebras paralelas al camino del ocho, una sobre la otra: así entra en 306 lados, y de costado
+  hacían falta 412. Aun así es el más largo, y en un equipo lento va más despacio. Empieza flojo, y al cargarlo se aleja
+  del poste.
 - El Klemheist usa la cuerda gruesa y las trabas del Prusik (`PracticalSetup.bars`), y se prueba igual. Lleva una vuelta
   y media, con dos hebras: con más, después de una carga grande la mano no siempre lo podía mover.
 - La vuelta redonda y dos cotes, y el tensor, se atan sobre su propia cuerda firme: es el ballestrinque (`cloveAround`)

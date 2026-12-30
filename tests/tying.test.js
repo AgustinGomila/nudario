@@ -14,7 +14,7 @@ const CROSSINGS = {
     [PracticalKnot.THIEF]: [0, 0, 3, 6], [PracticalKnot.SHEET]: [0, 0, 2, 6, 7], [PracticalKnot.EIGHT]: [0, 1, 1, 2, 4],
     [PracticalKnot.FISHERMAN]: [0, 8, 13, 26], [PracticalKnot.GRIEF]: [0, 0, 3, 6],
     [PracticalKnot.ZEPPELIN]: [0, 1, 8, 10, 12], [PracticalKnot.CARRICK]: [0, 1, 5, 8],
-    [PracticalKnot.BUTTERFLY]: [0, 2, 7, 12], [PracticalKnot.EIGHT_LOOP]: [0, 4, 4, 9, 16],
+    [PracticalKnot.BUTTERFLY]: [0, 2, 7, 12],
     [PracticalKnot.BOWLINE]: [0, 1, 1, 3, 4, 7],
 };
 /** Vueltas al poste al terminar cada paso. */
@@ -23,6 +23,8 @@ const TURNS = {
     [PracticalKnot.CLOVE]: [0, 1, 1.5, 2, 2.5], [PracticalKnot.TURNS]: [0, 1, 2, 2.4],
     // La segunda, al revés, deshace la primera; y en el Klemheist, la vuelta hacia abajo
     [PracticalKnot.COW]: [0, 1, 1.25, 0.25, 0], [PracticalKnot.KLEMHEIST]: [0.2, 1.8, 2, 0.4, 0],
+    // Sus hebras van una sobre la otra: desde arriba no se pueden contar los cruces
+    [PracticalKnot.EIGHT_LOOP]: [0, 0, 0.9, 1.1, 1],
     [PracticalKnot.HALF_HITCHES]: [0, 1.6, 1.9, 2, 1.9], [PracticalKnot.TAUT_LINE]: [0, 1, 1, 1, 1],
 };
 

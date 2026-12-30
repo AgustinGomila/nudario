@@ -5,6 +5,7 @@
  */
 
 import {DEGREE} from '../geometry/rotation.js';
+import {cross, unit} from '../geometry/vectors.js';
 import {ROPE_RADIUS} from './contacts.js';
 
 /** @enum {string} */
@@ -360,29 +361,34 @@ function figureEight() {
  * @returns {PracticalSetup}
  */
 function eightLoop() {
-    const size = 3.6, height = 4.1, gap = 0.25, count = 90, beside = 0.55 * D, near = -14, wide = 1.1 * AROUND_POST;
+    // Una hebra sobre la otra: de costado, el ocho tendría que ser casi la mitad más largo para que entraran las dos
+    const size = 2.9, ring = 1.7, height = 3.4, gap = 0.25, count = 90, beside = 0.55 * D, near = -11, ends = 8;
     const middle = Array.from({length: count + 1}, (_, k) => {
-        const t = gap + (TURN - 2 * gap) * k / count, radius = size * (2 + Math.cos(2 * t));
+        const t = gap + (TURN - 2 * gap) * k / count, radius = size * (ring + Math.cos(2 * t));
         return [radius * Math.sin(3 * t), -radius * Math.cos(3 * t), height * Math.sin(4 * t)];
     });
-    const [x, y] = middle[0], level = y - 6, end = [[x + 1.5, y - 3.5, 0], [x + 6, level, 0], [x + 9, level, 0]];
-    // El camino del ocho, con el poste a la derecha; las dos hebras van a los costados
+    const [x, y] = middle[0], level = y - 5, end = [[x + 1.5, y - 3, 0], [x + 5, level, 0], [x + 7, level, 0]];
+    // El camino del ocho, con el poste a la derecha
     const path = resampleOpen([...end.map(([a, b, c]) => [-a, b, c]).reverse(), ...middle.reverse(), ...end])
-        .map(([a, b, c]) => [a - x - 9 + near, b - level, c]);
-    const parallel = (side) => path.map(([a, b, c], k) => {
-        const [ax, ay] = path[Math.max(0, k - 1)], [bx, by] = path[Math.min(path.length - 1, k + 1)];
-        const length = Math.hypot(bx - ax, by - ay);
-        return [a - side * beside * (by - ay) / length, b + side * beside * (bx - ax) / length, c];
+        .map(([a, b, c]) => [a - x - 7 + near, b - level, c]);
+    const parallel = (side) => path.map((point, k) => {
+        const from = path[Math.max(0, k - 1)], to = path[Math.min(path.length - 1, k + 1)];
+        const along = unit(to.map((v, c) => v - from[c])), up = cross(along, unit([-along[1], along[0], 0]));
+        return point.map((v, c) => v + side * beside * up[c]);
     });
+    const wide = 1.1 * AROUND_POST;
     // Desde donde la recta que viene del nudo toca la vuelta al poste
     const touch = Math.PI - Math.acos(-wide / near);
     const around = Array.from({length: 13}, (_, k) => {
         const angle = touch * (1 - k / 6);
-        return [wide * Math.cos(angle), wide * Math.sin(angle), 0];
+        return [wide * Math.cos(angle), wide * Math.sin(angle), beside * (1 - k / 6)];
     });
-    const left = [-1, 0, 0];
+    const left = [-1, 0, 0], going = parallel(1), coming = parallel(-1).reverse();
     return {
-        strands: [withEnds([...parallel(1), ...around, ...parallel(-1).reverse()], left, left, FIRM)],
+        strands: [resampleOpen([
+            ...straight(going[0], left, ends).reverse(), ...going, ...around, ...coming,
+            ...straight(coming.at(-1), left, ends),
+        ])],
         loads: [left, null], tails: [null, left], post: POST_RADIUS, twists: false,
     };
 }
