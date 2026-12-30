@@ -20,16 +20,22 @@ export const STOPS = Object.freeze({
     [PracticalKnot.REEF]: Object.freeze([20, 42, 66, END]),
     [PracticalKnot.GRANNY]: Object.freeze([20, 42, 66, END]),
     [PracticalKnot.THIEF]: Object.freeze([[20, 20], [END, 20], [END, 42], [END, END]]),
+    [PracticalKnot.GRIEF]: Object.freeze([[20, 20], [END, 20], [END, 42], [END, END]]),
     [PracticalKnot.SHEET]: Object.freeze([[12, 16], [END, 16], [END, 31], [END, 60], [END, END]]),
     [PracticalKnot.FISHERMAN]: Object.freeze([[34, 23], [96, 23], [END, 23], [END, END]]),
+    [PracticalKnot.ZEPPELIN]: Object.freeze([[20, 20], [54, 20], [54, 54], [END, 54], [END, END]]),
+    [PracticalKnot.CARRICK]: Object.freeze([[20, 20], [END, 20], [END, 68], [END, END]]),
     [PracticalKnot.CLOVE]: Object.freeze([14, 44, 62, 84, END]),
+    [PracticalKnot.COW]: Object.freeze([12, 46, 64, 94, END]),
     [PracticalKnot.CONSTRICTOR]: Object.freeze([14, 47, 66, 90, END]),
     [PracticalKnot.TURNS]: Object.freeze([14, 46, 78, END]),
+    [PracticalKnot.HALF_HITCHES]: Object.freeze([40, 92, 108, 138, END]),
     [PracticalKnot.NOOSE]: Object.freeze([40, 97, 118, 143, END]),
     [PracticalKnot.BOWLINE]: Object.freeze([26, 66, 130, 154, 171, END]),
     [PracticalKnot.OVERHAND]: Object.freeze([45, 106, 129, END]),
     [PracticalKnot.EIGHT]: Object.freeze([32, 92, 130, 149, END]),
     [PracticalKnot.PRUSIK]: Object.freeze([29, 68, 84, 117, END]),
+    [PracticalKnot.TAUT_LINE]: Object.freeze([40, 72, 110, 122, END]),
 });
 
 /** La que se pinta con el último color. */

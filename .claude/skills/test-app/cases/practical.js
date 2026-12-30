@@ -31,6 +31,14 @@ export default async (p) => {
     $('tail').click();
     await until('holds', 'prusik, cargado de nuevo');
     fits('prusik');
+    choose('taut-line');
+    await until('holds', 'tensor, con carga');
+    $('tail').click();
+    await until('slides', 'tensor, sin carga');
+    output.tautLine = [$('tail').textContent, $('detail').textContent];
+    $('tail').click();
+    await until('holds', 'tensor, cargado de nuevo');
+    fits('tensor');
     choose('clove');
     await until('held', 'ballestrinque, de nuevo');
     $('tail').click();
@@ -43,7 +51,7 @@ export default async (p) => {
     $('restart').click();
     await until('rest', 'sin carga');
     frameElement.style.width = '360px';
-    for (const knot of ['eight', 'bowline', 'overhand', 'reef']) {
+    for (const knot of ['eight', 'bowline', 'zeppelin', 'half-hitches', 'overhand', 'reef']) {
         choose(knot);
         fits(`${knot}, en el celular`);
     }

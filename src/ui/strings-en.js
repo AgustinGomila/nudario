@@ -474,6 +474,19 @@ export const ENGLISH = Object.freeze({
                     + ' the reef knot, both come out on the same side.',
                 ]),
             },
+            grief: {
+                name: 'Grief knot',
+                note: 'It combines both flaws: the half knots of the granny and the diagonal tails of the thief '
+                    + 'knot. When pulled, the two ropes turn like cogs, and it comes undone. The name joins “granny” '
+                    + 'and “thief”.',
+                steps: Object.freeze([
+                    'The two ropes, facing each other.',
+                    'One of them bends back: that curve is called a bight.',
+                    'The other one goes into the bight, and around both of its legs.',
+                    'It passes through the bight again, but the other way round than in the thief knot. The tails '
+                    + 'come out diagonally.',
+                ]),
+            },
             sheet: {
                 name: 'Sheet bend',
                 note: 'It joins two ropes, even of different thickness. It is made like the bowline, but '
@@ -498,6 +511,33 @@ export const ENGLISH = Object.freeze({
                     'The second one does the same on the other side. Under load, the two knots come together.',
                 ]),
             },
+            zeppelin: {
+                name: 'Zeppelin bend',
+                note: 'It joins two ropes with two interlinked overhand knots. It holds with very little '
+                    + 'friction, and in reality it is easy to untie even after a heavy load.',
+                steps: Object.freeze([
+                    'The two ropes, facing each other.',
+                    'The first one makes a loop, like a 6: the working end crosses over its standing part.',
+                    'The second one makes another loop underneath, like a 9: the working end crosses under its '
+                    + 'standing part.',
+                    'The first end goes down, around the edges of both loops, and up through the hole they share.',
+                    'The second one does the opposite: up, around the edges, and down through the hole.',
+                ]),
+            },
+            carrick: {
+                name: 'Carrick bend',
+                note: 'It joins thick ropes, which are hard to bend. At its eight crossings, each rope goes over '
+                    + 'once and under the next time. Under load it changes shape, and slips a good deal before it '
+                    + 'tightens.',
+                steps: Object.freeze([
+                    'The two ropes, facing each other.',
+                    'The first one makes a loop: the working end crosses over its standing part.',
+                    'The second one crosses over the loop, goes under the standing part of the first, and over '
+                    + 'its tail.',
+                    'It comes back through the loop: under one edge, over itself, and under the other. The tails '
+                    + 'are on a diagonal.',
+                ]),
+            },
             clove: {
                 name: 'Clove hitch',
                 note: 'Two turns around the post that cross on top. The diagonal presses both parts of the '
@@ -508,6 +548,18 @@ export const ENGLISH = Object.freeze({
                     'The working end crosses over the first turn.',
                     'Another turn, the same way, higher up.',
                     'The working end goes under its own crossing, and comes out next to the beginning.',
+                ]),
+            },
+            cow: {
+                name: 'Cow hitch',
+                note: 'A clove hitch with its second turn the other way round. It is made for pulling on both '
+                    + 'ends at once. Here only one is loaded, and it needs more friction than the clove hitch.',
+                steps: Object.freeze([
+                    'The working end reaches the post.',
+                    'One turn around the post.',
+                    'The working end goes up the front, over the rope: this stretch is the bridge.',
+                    'Another turn, but the opposite way.',
+                    'The working end comes out under the bridge, next to the beginning.',
                 ]),
             },
             constrictor: {
@@ -533,6 +585,20 @@ export const ENGLISH = Object.freeze({
                     'One turn.',
                     'Another turn, next to the first.',
                     'The end comes out. Nothing presses on it: someone has to hold it.',
+                ]),
+            },
+            'half-hitches': {
+                name: 'Round turn and two half hitches',
+                note: 'The rope goes around the post one and a half times, and is tied to itself with two half '
+                    + 'hitches. The turns around the post take most of the load, and little of it reaches the '
+                    + 'hitches.',
+                steps: Object.freeze([
+                    'The working end reaches the post.',
+                    'It goes around one and a half times: that is the round turn.',
+                    'It comes back toward the standing part of the rope.',
+                    'It goes around the standing part and crosses over itself: that is the first half hitch.',
+                    'Another turn the same way, farther from the post, and out under its own crossing: the second '
+                    + 'half hitch.',
                 ]),
             },
             noose: {
@@ -595,6 +661,18 @@ export const ENGLISH = Object.freeze({
                     + 'passed through itself.',
                 ]),
             },
+            'taut-line': {
+                name: 'Taut-line hitch',
+                note: 'The one for the guy lines of a tent. It is tied to its own rope: loaded, it grips; '
+                    + 'unloaded, the hand slides it, to tighten the line or to loosen it.',
+                steps: Object.freeze([
+                    'The working end reaches the post.',
+                    'It goes around and back toward the standing part of the rope.',
+                    'Two turns around the standing part, moving toward the post.',
+                    'It crosses over both turns, to the other side.',
+                    'One more turn, outside the loop, and out under its own crossing.',
+                ]),
+            },
         }),
         tying: Object.freeze({
             step: (number, count) => `Step ${number} of ${count}`, next: 'Next', load: 'Load it',
@@ -631,6 +709,14 @@ export const ENGLISH = Object.freeze({
             stopped: (share) => (share >= 1 ? 'It slid to the bottom, and the crossbar carries the whole load.'
                 : `It slid to the bottom: the crossbar carries about ${Math.round(100 * share)}% of the load, and `
                 + 'friction, the rest.'),
+        }),
+        tensioner: Object.freeze({
+            rest: 'Raise the load to pull on the rope.',
+            held: 'The hand snugs the knot by pulling the tail, while the load rises.',
+            pushed: 'The hand pushes the knot along the standing part.',
+            slips: 'There is not enough friction: the knot slides along the standing part.',
+            holds: 'The load presses the turns against the standing part. Remove it to see if the knot can be moved.',
+            slides: 'Without a load, the hand slides it and the loop changes size. Load it again.',
         }),
     }),
     theory: Object.freeze({

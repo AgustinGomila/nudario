@@ -33,6 +33,8 @@ const SHARE_STEP = 0.1;
 /** Las uniones y el tope, acostados, se ven desde arriba; lo que rodea un poste, desde el costado. */
 const FROM_ABOVE = Object.freeze({yaw: 0, pitch: 78 * DEGREE, radius: 13, center: [0, 0, 0]});
 const AT_POST = Object.freeze({yaw: 66 * DEGREE, pitch: 20 * DEGREE, radius: 13, center: [0, 0, 0]});
+/** Los que se atan a su propia cuerda firme, del otro lado del poste. */
+const BACK_TO_FIRM = Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 17, center: [-12, 1, 0]});
 /**
  * Desde dónde se mira cada uno, y cuánto entra: el radio alrededor de `center`.
  * @type {Readonly<Record<string, {yaw: number, pitch: number, radius: number, center: number[]}>>}
@@ -42,7 +44,10 @@ export const VIEWS = Object.freeze({
     [PracticalKnot.OVERHAND]: FROM_ABOVE,
     [PracticalKnot.SHEET]: Object.freeze({...FROM_ABOVE, radius: 14, center: [0, -2, 0]}),
     [PracticalKnot.EIGHT]: Object.freeze({...FROM_ABOVE, radius: 16}),
-    [PracticalKnot.FISHERMAN]: FROM_ABOVE, [PracticalKnot.CONSTRICTOR]: AT_POST,
+    [PracticalKnot.FISHERMAN]: FROM_ABOVE, [PracticalKnot.CONSTRICTOR]: AT_POST, [PracticalKnot.GRIEF]: FROM_ABOVE,
+    [PracticalKnot.ZEPPELIN]: Object.freeze({yaw: 25 * DEGREE, pitch: 28 * DEGREE, radius: 13, center: [0, 0, 0]}),
+    [PracticalKnot.CARRICK]: Object.freeze({...FROM_ABOVE, radius: 17}), [PracticalKnot.COW]: AT_POST,
+    [PracticalKnot.HALF_HITCHES]: BACK_TO_FIRM, [PracticalKnot.TAUT_LINE]: BACK_TO_FIRM,
     [PracticalKnot.CLOVE]: AT_POST, [PracticalKnot.TURNS]: AT_POST,
     [PracticalKnot.NOOSE]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 21, center: [-14, 2, 0]}),
     [PracticalKnot.BOWLINE]: Object.freeze({yaw: 0, pitch: 60 * DEGREE, radius: 25, center: [-20, 0, 0]}),
@@ -256,9 +261,13 @@ export class PracticalPage {
 
     /** Qué hacer ahora, o qué significa lo que se ve. @param {Trial} trial */
     _detailOf(trial) {
-        const {details, grip, pulling} = STRINGS.practical, {outcome, load, hand, held, isStopper, isGrip} = trial;
+        const {details, grip, tensioner, pulling} = STRINGS.practical;
+        const {knot, outcome, load, hand, held, isStopper, isGrip} = trial;
         if (outcome === Outcome.STOPPED) return grip.stopped(shareOf(trial));
-        if (isGrip) return grip.details[outcome === Outcome.REST && !held ? 'pushed' : outcome];
+        if (isGrip) {
+            const texts = knot === PracticalKnot.TAUT_LINE ? tensioner : grip.details;
+            return texts[outcome === Outcome.REST && !held ? 'pushed' : outcome] ?? details[outcome];
+        }
         if (outcome !== Outcome.HELD) return details[outcome];
         return isStopper ? details.tight : pulling(load / hand);
     }

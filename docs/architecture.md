@@ -365,6 +365,17 @@ que pase; acá la gracia es que pueda soltarse, y eso depende de fuerzas, veloci
 - Con fricción de menos de 0,13, más o menos, el Prusik resbala con cualquier carga hasta la traba de abajo
   (`Outcome.STOPPED`). `barShare` mide cuánto sostiene ella: sin fricción, todo. Con algo de fricción el valor cambia
   bastante según cómo quede cruzada: por eso la página lo da redondeado.
+- La abuela ladrona es el ladrón hecho con el dibujo del de la abuela. Se suelta con cualquier fricción de las que se
+  ofrecen, como dice el artículo de Patil y otros, que la da por la menos estable.
+- El Zepelín son dos cuerdas simétricas respecto del centro: cada una es un nudo simple, y una es la imagen de la otra
+  en el espejo. El Carrick alterna arriba y abajo en sus ocho cruces, y las partes firmes salen en diagonal: si salen
+  del mismo lado es otro nudo, menos seguro. `tests/zeppelin-carrick.test.js` lo comprueba.
+- La vuelta redonda y dos cotes, y el tensor, se atan sobre su propia cuerda firme: es el ballestrinque (`cloveAround`)
+  con ella en lugar del poste. Los dos cotes necesitan más fricción que el ballestrinque común (0,34 contra 0,26); en
+  la realidad es un nudo seguro, así que la página avisa que esa comparación no sirve.
+- El tensor (`PracticalSetup.hitch`) se prueba como el Prusik, pero la mano lo corre sobre la cuerda firme, una vez
+  hacia el poste y otra para el lado contrario. Al cargarlo, la mano lo ajusta tirando de la cola hasta que está toda la
+  carga (`SNUG`): sin eso, después de correrlo queda flojo y no se vuelve a agarrar.
 - El as de guía no enlaza a un nudo cerrado, porque depende de por dónde se unan las puntas: 6₃ u 8₂₀ (Wikipedia dice
   6₂, que acá sale con la cola afuera del lazo). Con la vuelta al revés salen otros, y no es un as de guía:
   `tests/practical.test.js` lo controla.

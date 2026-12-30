@@ -85,10 +85,11 @@ completa y funciona sin conexión.
   muestra en 3D y se comparten con su dirección.
 - Exportar el nudo como se ve, a STL para imprimirlo en 3D o a OBJ para otro programa, con sus medidas en milímetros.
 - Recorridos de pocos pasos para empezar, como «¿Por qué el trébol no se desata?».
-- Nudos prácticos, con puntas y fricción: el llano, el de la abuela, el ladrón, la vuelta de escota, el doble
-  pescador, el ballestrinque, el constrictor, dos vueltas a un poste, el lazo corredizo, el as de guía, el nudo
-  simple, el ocho y el Prusik. Se los ata paso a paso, se los carga, se suelta la cola y se ve cuál aguanta y cuál se
-  corre. Es un modelo para entenderlos y compararlos, no para confiarle una carga.
+- Nudos prácticos, con puntas y fricción: el llano, el de la abuela, el ladrón, la abuela ladrona, la vuelta de
+  escota, el doble pescador, el nudo de Zepelín, el Carrick, el ballestrinque, la presilla de alondra, el constrictor,
+  dos vueltas a un poste, la vuelta redonda y dos cotes, el lazo corredizo, el as de guía, el nudo simple, el ocho, el
+  Prusik y el tensor. Se los ata paso a paso, se los carga, se suelta la cola y se ve cuál aguanta y cuál se corre. Es
+  un modelo para entenderlos y compararlos, no para confiarle una carga.
 - «Anudar o no anudar» (*To Knot or Not to Knot*), un juego contra la máquina o entre dos personas en el mismo equipo:
   por turnos se decide qué hebra pasa por arriba en cada cruce; uno quiere un nudo, y el otro, que se desate.
 - Una página de teoría, con diagramas para colorear a mano, los autómatas de nudos de Kauffman, un trébol y su imagen en

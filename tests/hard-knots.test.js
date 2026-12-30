@@ -12,7 +12,7 @@ import {LOAD, release} from './rope-trial.js';
 
 const {SHEET, FISHERMAN, CLOVE, CONSTRICTOR} = PracticalKnot;
 
-test('el doble pescador aguanta con menos fricción que las otras uniones, y sus dos nudos se juntan', () => {
+test('el doble pescador aguanta con menos fricción que la vuelta de escota, y sus dos nudos se juntan', () => {
     const {trial, outcome} = release(FISHERMAN, 0.12), start = new Trial(FISHERMAN, {friction: 0.12, load: LOAD});
     assert.equal(outcome, Outcome.HOLDS);
     assert.ok(trial.rope.tip(2)[0] - start.rope.tip(2)[0] > 15);

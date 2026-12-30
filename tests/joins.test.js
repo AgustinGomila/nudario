@@ -1,11 +1,11 @@
-/** Las uniones de dos cuerdas: lo que la página dice del ladrón y de la vuelta de escota. */
+/** Las uniones de dos cuerdas: que estén bien atadas, y lo que la página dice de ellas. */
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {buildPractical, PracticalKnot} from '../src/core/rope/practical-knots.js';
 import {Outcome} from '../src/core/rope/trial.js';
 import {release} from './rope-trial.js';
 
-const {REEF, THIEF, SHEET} = PracticalKnot;
+const {REEF, GRANNY, THIEF, GRIEF, SHEET} = PracticalKnot;
 
 for (const knot of [THIEF, SHEET]) {
     test(`con la cuerda del comienzo, ${knot} aguanta`, () => {
@@ -36,4 +36,9 @@ test('la vuelta de escota no se va para un lado: las fuerzas de las puntas se co
     for (let c = 0; c < 3; c++) {
         assert.ok(Math.abs(rope.pulls.reduce((sum, pull) => sum + (pull?.[c] ?? 0), 0)) < 1e-9);
     }
+});
+
+test('la abuela ladrona se suelta hasta con la cuerda más áspera, donde aguantan los otros tres', () => {
+    assert.equal(release(GRIEF, 0.6).outcome, Outcome.LOOSE);
+    for (const knot of [REEF, GRANNY, THIEF]) assert.equal(release(knot, 0.6).outcome, Outcome.HOLDS, knot);
 });

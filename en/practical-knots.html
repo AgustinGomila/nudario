@@ -50,18 +50,28 @@
             <label><input autocomplete="off" name="practical-knot" type="radio"
                           value="thief"><span>Thief knot</span></label>
             <label><input autocomplete="off" name="practical-knot" type="radio"
+                          value="grief"><span>Grief knot</span></label>
+            <label><input autocomplete="off" name="practical-knot" type="radio"
                           value="sheet"><span>Sheet bend</span></label>
             <label><input autocomplete="off" name="practical-knot" type="radio"
                           value="fisherman"><span>Double fisherman’s</span></label>
+            <label><input autocomplete="off" name="practical-knot" type="radio"
+                          value="zeppelin"><span>Zeppelin bend</span></label>
+            <label><input autocomplete="off" name="practical-knot" type="radio"
+                          value="carrick"><span>Carrick bend</span></label>
         </fieldset>
         <fieldset class="segmented">
             <legend>Fasten to a post</legend>
             <label><input autocomplete="off" name="practical-knot" type="radio"
                           value="clove"><span>Clove hitch</span></label>
             <label><input autocomplete="off" name="practical-knot" type="radio"
+                          value="cow"><span>Cow hitch</span></label>
+            <label><input autocomplete="off" name="practical-knot" type="radio"
                           value="constrictor"><span>Constrictor</span></label>
             <label><input autocomplete="off" name="practical-knot" type="radio"
                           value="turns"><span>Two turns</span></label>
+            <label><input autocomplete="off" name="practical-knot" type="radio"
+                          value="half-hitches"><span>Two half hitches</span></label>
             <label><input autocomplete="off" name="practical-knot" type="radio"
                           value="noose"><span>Noose</span></label>
             <label><input autocomplete="off" name="practical-knot" type="radio"
@@ -75,9 +85,11 @@
                           value="eight"><span>Figure eight</span></label>
         </fieldset>
         <fieldset class="segmented">
-            <legend>Grip another rope</legend>
+            <legend>Grip a rope</legend>
             <label><input autocomplete="off" name="practical-knot" type="radio"
                           value="prusik"><span>Prusik</span></label>
+            <label><input autocomplete="off" name="practical-knot" type="radio"
+                          value="taut-line"><span>Taut-line hitch</span></label>
         </fieldset>
     </div>
     <div class="trial">
@@ -141,9 +153,24 @@
         <p><strong>Where the tails are.</strong> The thief knot is a reef knot with its tails on a diagonal, and it
             holds less. Sailors are said to have closed their bags with it: the thief would tie the bag again with a
             reef knot, and be found out. It is a legend.</p>
+        <p><strong>Both flaws at once.</strong> The grief knot has its half knots the same way and its tails on a
+            diagonal. In the <cite>Science</cite> paper it is the least stable of the four; the reef knot is the most
+            stable. Here it comes undone even with the roughest rope.</p>
         <p><strong>A bend for two ropes.</strong> Manuals advise against the reef knot to join two ropes, even if it
             holds here: it can change shape and come undone suddenly. The sheet bend is made for that: the load
             presses one rope against the bight of the other.</p>
+        <p><strong>Two knots that interlink.</strong> In the Zeppelin bend, each rope makes an overhand knot that passes
+            through the other. The <cite>Science</cite> paper found it more secure than the alpine butterfly, which is
+            popular among climbers. The Carrick bend starts as a flat weave: under load it folds over itself, and the
+            rope slips a good deal before it is firm. That is why it should be set before trusting it with a load.</p>
+        <p><strong>One turn the other way.</strong> The cow hitch and the clove hitch are both two turns around the
+            post.
+            In the clove hitch they go the same way; in the cow hitch, opposite ways. If both ends are pulled, it holds;
+            if only one is, it is less stable.</p>
+        <p><strong>Wrap first, then tie.</strong> In the round turn and two half hitches, the post does most of the
+            work:
+            by <i>e</i><sup><i>μθ</i></sup>, only a small part of the load reaches the hitches. The two half hitches are
+            a clove hitch, tied to the rope itself.</p>
         <p><strong>Tightening first.</strong> The constrictor is meant to bind, and it is tightened by pulling hard on
             both ends. That is why the hand here pulls the tail as hard as the load, and not with its usual force.
             What is left under the diagonal is an overhand knot.</p>
@@ -151,6 +178,10 @@
             rope. Without it they loosen, and the hand can slide the knot. That is why it is used to climb a rope: one
             is moved while the other holds. A very slippery rope never grips, and more load does not help: the knot goes
             down to the crossbar, and that is what holds it.</p>
+        <p><strong>A loop that adjusts.</strong> The taut-line hitch does the same on its own rope. Moving it away from
+            the post makes the loop bigger and tightens the line; moving it closer loosens it. It has to be snugged
+            before loading it: that is why the hand here pulls the tail while the load rises. With a slippery or very
+            stiff rope it may not grip.</p>
     </section>
     <section>
         <h2>What it computes, and what it does not</h2>
@@ -161,12 +192,13 @@
             With the ones we tried, the reef knot always held with less friction than the granny. In the other knots
             twisting is not computed. In the Prusik, moreover, the thick rope neither bends nor flattens. In reality,
             the constrictor grips much more than the clove hitch, and sometimes it has to be cut. Here they behave
-            almost the same: that difference does not come out of this model.</p>
+            almost the same: that difference does not come out of this model. Nor does the fact that the round turn and
+            two half hitches is a secure knot: here it needs somewhat more friction than the clove hitch.</p>
         <h3>Sources</h3>
         <ul>
             <li><a href="https://math.mit.edu/~dunkel/Papers/2020PaEtAl_Science.pdf">V. Patil et al., “Topological
                 mechanics of knots and tangles”, <cite>Science</cite>, 2020</a>: which bends resist more, and why
-                opposite turns lock.
+                opposite turns lock. It also compares the grief knot, the Zeppelin bend and the Carrick bend.
             </li>
             <li><a href="https://www.lightandmatter.com/article/knots.html">B. Crowell, <cite>The physics of
                 knots</cite></a>: turns around a post, and the clove hitch.
@@ -182,6 +214,20 @@
             </li>
             <li><a href="https://en.wikipedia.org/wiki/Prusik_knot">“Prusik knot”, <cite>Wikipedia</cite></a>: how
                 it is tied, and why it grips under load and slides without it.
+            </li>
+            <li><a href="https://en.wikipedia.org/wiki/Grief_knot">“Grief knot”</a>, <a
+                href="https://en.wikipedia.org/wiki/Zeppelin_bend">“Zeppelin bend”</a> and <a
+                href="https://en.wikipedia.org/wiki/Carrick_bend">“Carrick bend”, <cite>Wikipedia</cite></a>: how they
+                are tied, and how they behave under load.
+            </li>
+            <li><a href="https://en.wikipedia.org/wiki/Cow_hitch">“Cow hitch”</a>, <a
+                href="https://en.wikipedia.org/wiki/Round_turn_and_two_half-hitches">“Round turn and two
+                half-hitches”</a> and <a href="https://en.wikipedia.org/wiki/Taut-line_hitch">“Taut-line hitch”,
+                <cite>Wikipedia</cite></a>: how they are made, and what each one is for.
+            </li>
+            <li><a href="https://www.boat-ed.com/spanish/studyGuide/Tipos-de-nudos-marineros/102099_149639/">“Tipos de
+                nudos marineros”, <cite>Boat Ed</cite> (in Spanish)</a>: the round turn and two half hitches, as a
+                secure knot.
             </li>
         </ul>
     </section>

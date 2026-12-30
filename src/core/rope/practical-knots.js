@@ -9,9 +9,10 @@ import {ROPE_RADIUS} from './contacts.js';
 
 /** @enum {string} */
 export const PracticalKnot = Object.freeze({
-    REEF: 'reef', GRANNY: 'granny', THIEF: 'thief', SHEET: 'sheet', FISHERMAN: 'fisherman',
-    CLOVE: 'clove', CONSTRICTOR: 'constrictor', TURNS: 'turns', NOOSE: 'noose', BOWLINE: 'bowline',
-    OVERHAND: 'overhand', EIGHT: 'eight', PRUSIK: 'prusik',
+    REEF: 'reef', GRANNY: 'granny', THIEF: 'thief', GRIEF: 'grief', SHEET: 'sheet', FISHERMAN: 'fisherman',
+    ZEPPELIN: 'zeppelin', CARRICK: 'carrick', CLOVE: 'clove', COW: 'cow', CONSTRICTOR: 'constrictor', TURNS: 'turns',
+    HALF_HITCHES: 'half-hitches', NOOSE: 'noose', BOWLINE: 'bowline', OVERHAND: 'overhand', EIGHT: 'eight',
+    PRUSIK: 'prusik', TAUT_LINE: 'taut-line',
 });
 
 const D = 2 * ROPE_RADIUS;
@@ -48,6 +49,8 @@ const PRUSIK_BARS = Object.freeze([[1, 35], [-1, 172]].map(([side, angle]) => Ob
  * @property {boolean} [tightened] — si se lo aprieta de las dos puntas: la mano tira de la cola tanto como la carga
  * @property {number} post — radio del poste; 0: no hay
  * @property {readonly import('./contacts.js').Crossbar[]} [bars] — las trabas que lo atraviesan, si lleva
+ * @property {{from: number, to: number}} [hitch] — del tensor: los vértices que rodean la cuerda firme, donde empuja la
+ *   mano
  * @property {boolean} twists — si hace falta la torsión: ver docs/architecture.md
  */
 
@@ -55,17 +58,23 @@ const PRUSIK_BARS = Object.freeze([[1, 35], [-1, 172]].map(([side, angle]) => Ob
 const BUILDERS = Object.freeze({
     [PracticalKnot.REEF]: () => bend(false),
     [PracticalKnot.GRANNY]: () => bend(true),
-    [PracticalKnot.THIEF]: thief,
+    [PracticalKnot.THIEF]: () => thief(false),
+    [PracticalKnot.GRIEF]: () => thief(true),
     [PracticalKnot.SHEET]: sheetBend,
     [PracticalKnot.FISHERMAN]: doubleFisherman,
+    [PracticalKnot.ZEPPELIN]: zeppelin,
+    [PracticalKnot.CARRICK]: carrick,
     [PracticalKnot.CLOVE]: cloveHitch,
+    [PracticalKnot.COW]: cowHitch,
     [PracticalKnot.CONSTRICTOR]: constrictor,
     [PracticalKnot.TURNS]: () => turns(2 * TURN),
+    [PracticalKnot.HALF_HITCHES]: halfHitches,
     [PracticalKnot.NOOSE]: noose,
     [PracticalKnot.OVERHAND]: overhand,
     [PracticalKnot.BOWLINE]: bowline,
     [PracticalKnot.EIGHT]: figureEight,
     [PracticalKnot.PRUSIK]: prusik,
+    [PracticalKnot.TAUT_LINE]: tautLine,
 });
 
 /** @param {string} id — PracticalKnot @returns {PracticalSetup} */
@@ -135,10 +144,11 @@ function turns(angle) {
  * Ballestrinque alrededor de un eje: dos vueltas, y en el frente la diagonal pasa por arriba de las dos puntas.
  * @param {number} radius — hasta el centro de la cuerda
  * @param {number} half — radianes: la mitad de lo que ocupa el frente
+ * @param {number} [extra] — vueltas de más antes de cruzar, cada una más abajo
  * @returns {number[][]} ángulo, radio y altura de cada punto
  */
-function cloveAround(radius, half) {
-    const height = 1.6 * D, inner = 0.55 * D, points = [];
+function cloveAround(radius, half, extra = 0) {
+    const height = 1.6 * D, inner = 0.55 * D, points = [], pitch = 1.08 * D, start = extra * TURN;
     const piece = (from, to, low, high, over) => {
         const count = Math.ceil((to - from) / 0.2);
         for (let k = 0; k < count; k++) {
@@ -147,11 +157,17 @@ function cloveAround(radius, half) {
         }
     };
     piece(-half, half, -inner, -inner, false);
-    piece(half, TURN - half, -inner, -height, false);
-    piece(TURN - half, TURN + half, -height, height, true);
-    piece(TURN + half, 2 * TURN - half, height, inner, false);
-    piece(2 * TURN - half, 2 * TURN + half, inner, inner, false);
-    points.push([2 * TURN + half, radius, inner]);
+    const lowest = -height - extra * pitch;
+    for (let k = 0; k < extra; k++) {
+        const from = k * TURN, low = -height - k * pitch;
+        piece(from + half, from + TURN - half, k === 0 ? -inner : low + pitch, low, false);
+        piece(from + TURN - half, from + TURN + half, low, low, false);
+    }
+    piece(start + half, start + TURN - half, extra ? lowest + pitch : -inner, lowest, false);
+    piece(start + TURN - half, start + TURN + half, lowest, height, true);
+    piece(start + TURN + half, start + 2 * TURN - half, height, inner, false);
+    piece(start + 2 * TURN - half, start + 2 * TURN + half, inner, inner, false);
+    points.push([start + 2 * TURN + half, radius, inner]);
     return points;
 }
 
@@ -163,6 +179,31 @@ function cloveHitch() {
     return {
         strands: [withEnds(points, load, tail, FIRM)], loads: [load, null], tails: [null, tail], post: POST_RADIUS,
         twists: false,
+    };
+}
+
+/**
+ * Presilla de alondra: una vuelta al poste, y la otra al revés. Por el frente las une un tramo, el puente, y las dos
+ * puntas salen juntas por debajo de él.
+ * @returns {PracticalSetup}
+ */
+function cowHitch() {
+    const half = 0.95, radius = AROUND_POST + 0.1, height = 1.7 * D, inner = 0.55 * D, count = 32;
+    const end = TURN - 0.35, over = 1.25 * D, bridge = radius + over + 0.1;
+    const at = (angle, r, z) => [r * Math.cos(angle), r * Math.sin(angle), z];
+    // La vuelta de abajo: se aleja de la del medio, y al volver al frente se levanta para pasar por encima
+    const first = Array.from({length: count + 1}, (_, k) => {
+        const angle = -half + (end + half) * k / count, u = Math.max(0, (angle - half) / (TURN - 2 * half));
+        const away = Math.min(1, u), lift = over * Math.max(0, (angle - TURN + half) / (half + end - TURN));
+        return at(angle, radius + lift, -inner - away * away * (3 - 2 * away) * (height - inner));
+    });
+    const way = [-Math.sin(half), -Math.cos(half), 0];
+    return {
+        strands: [withEnds([
+            ...first, at(0, bridge, -0.6 * height), at(0.05, bridge, 0), at(0, bridge, 0.6 * height),
+            ...first.toReversed().map(([x, y, z]) => [x, y, -z]),
+        ], way, way, FIRM)],
+        loads: [way, null], tails: [null, way], post: POST_RADIUS, twists: false,
     };
 }
 
@@ -226,6 +267,63 @@ function noose() {
             at(near - 1, inner + 0.6, tail), at(near - 4, inner, tail), at(far, inner, tail),
             at(far - TAIL, inner, tail)])],
         loads: [[-1, 0, 0], null], tails: [null, [-1, 0, 0]], post: POST_RADIUS, twists: false,
+    };
+}
+
+/** Hasta dónde llega el nudo que se ata sobre la cuerda firme, desde el poste, y dónde empieza ella. */
+const HITCH_X = -17, FIRM_X = -44;
+/** Radio al que va la cuerda cuando rodea a otra, con algo de lugar; y las vueltas del tensor. */
+const AROUND_ROPE = 2 * ROPE_RADIUS + 0.15, HITCH_WRAPS = 3;
+
+/**
+ * La cuerda firme llega al poste, lo rodea, y la punta vuelve a atarse alrededor de ella.
+ * @param {number} wraps — media vuelta al poste, más las enteras que se pidan
+ * @param {number[][]} hitch — alrededor de la firme: ángulo, radio, y cuánto se aleja del poste
+ * @param {number[]} tail — hacia dónde sale la cola
+ * @returns {number[][]}
+ */
+function backToFirm(wraps, hitch, tail) {
+    const angle = Math.PI + TURN * wraps, count = Math.ceil(angle / 0.25), drop = wraps && 1.1 * D * (wraps + 0.5);
+    const around = Array.from({length: count + 1}, (_, k) => {
+        const a = Math.PI / 2 - angle * k / count;
+        return [AROUND_POST * Math.cos(a), AROUND_POST * Math.sin(a), -drop * k / count];
+    });
+    // Se la rodea en sentido contrario al del ángulo, para que la punta llegue desde el poste sin doblarse de más
+    const points = hitch.map(([a, r, away]) => [
+        HITCH_X - away, AROUND_POST + r * Math.cos(a), r * Math.sin(a)]);
+    // Se acerca por abajo, a la altura donde empieza: derecho desde el poste atravesaría las otras vueltas
+    const [x, , z] = points[0], below = [[x + 5, -AROUND_POST - 0.4, (z - drop) / 2], [x + 0.6, -AROUND_POST + 1.2, z],
+        [x, -AROUND_POST + 4, z]];
+    return resampleOpen([
+        [FIRM_X, AROUND_POST, 0], ...straight([FIRM_X, AROUND_POST, 0], [1, 0, 0], -FIRM_X - 1), ...around,
+        [-5, -AROUND_POST, -drop], ...below, ...points, ...straight(points.at(-1), tail, TAIL)]);
+}
+
+/** Vuelta redonda y dos cotes: los dos cotes son un ballestrinque sobre la propia cuerda. @returns {PracticalSetup} */
+function halfHitches() {
+    const half = 1.25, turned = -Math.PI / 2 + half, exit = turned + half;
+    const hitch = cloveAround(AROUND_ROPE, half).map(([a, r, z]) => [a + turned, r, z]);
+    const tail = [0, -Math.sin(exit), Math.cos(exit)];
+    return {
+        strands: [backToFirm(1, hitch, tail)], loads: [[-1, 0, 0], null], tails: [null, tail], post: POST_RADIUS,
+        twists: false,
+    };
+}
+
+/**
+ * Tensor: como los dos cotes, con una vuelta más del lado del poste. Con carga se agarra a la cuerda firme; sin ella se
+ * lo corre, y el lazo cambia de tamaño.
+ * @returns {PracticalSetup}
+ */
+function tautLine() {
+    const half = 1.25, turned = -Math.PI / 2 + half, exit = turned + half;
+    const hitch = cloveAround(AROUND_ROPE, half, 1).map(([a, r, z]) => [a + turned, r, z]);
+    const tail = [0, -Math.sin(exit), Math.cos(exit)], strand = backToFirm(0, hitch, tail);
+    // Lo que rodea a la firme mide lo mismo que su espiral: son los últimos vértices antes de la cola
+    const to = strand.length - 1 - TAIL;
+    return {
+        strands: [strand], loads: [[-1, 0, 0], null], tails: [null, tail], post: POST_RADIUS,
+        hitch: {from: to - Math.round(HITCH_WRAPS * TURN * AROUND_ROPE), to}, twists: false,
     };
 }
 
@@ -343,14 +441,15 @@ function bend(same) {
 
 /**
  * El nudo ladrón: el mismo dibujo que el llano, pero a la segunda cuerda se la carga por la otra punta. Las dos colas
- * quedan en diagonal, y no del mismo lado.
+ * quedan en diagonal, y no del mismo lado. Con el dibujo del de la abuela sale el peor de los cuatro.
+ * @param {boolean} same — si los dos medios nudos giran para el mismo lado, como en el de la abuela
  * @returns {PracticalSetup}
  */
-function thief() {
-    const reef = bend(false), [first, second] = reef.strands, extra = BEND_FIRM - TAIL;
+function thief(same) {
+    const base = bend(same), [first, second] = base.strands, extra = BEND_FIRM - TAIL;
     // La punta que ahora se carga necesita el largo de las cargadas; la que pasa a ser cola lo pierde
     const longer = [...straight(second.at(-1), [1, 0, 0], extra).reverse(), ...second.toReversed()];
-    return {...reef, strands: [first, resampleOpen(longer).slice(0, -extra)]};
+    return {...base, strands: [first, resampleOpen(longer).slice(0, -extra)]};
 }
 
 /**
@@ -388,5 +487,49 @@ function doubleFisherman() {
     return {
         strands: [strand, strand.map(([x, y, z]) => [-x, -y, z])], loads: [[-1, 0, 0], null, [1, 0, 0], null],
         tails: [null, [1, 0, 0], null, [-1, 0, 0]], post: 0, twists: true,
+    };
+}
+
+/**
+ * Zepelín: dos lazos, uno sobre otro y simétricos respecto del centro. Cada punta rodea los bordes de los dos y sale
+ * por el agujero común, una para arriba y la otra para abajo.
+ * @returns {PracticalSetup}
+ */
+function zeppelin() {
+    const wide = 4.2, layer = 1.15, over = layer + 1.15 * D, beside = 1.15, firm = 8;
+    // La primera, como un 6: la firme baja por la izquierda, y la punta la cruza por encima
+    const loop = [
+        [-wide, wide + firm, layer], [-wide, wide, layer], [-wide, 0, layer], [-0.71 * wide, -0.71 * wide, layer],
+        [0, -wide, layer], [0.71 * wide, -0.71 * wide, layer], [wide, 0, layer], [0.71 * wide, 0.75 * wide, layer],
+        [0, wide, layer + 0.5], [-wide, wide, over], [-1.6 * wide, 0.75 * wide, over - 0.4],
+        [-1.85 * wide, 0.3 * wide, 0], [-1.5 * wide, 0, -over + 0.4], [-wide, 0, -over], [-0.55 * wide, 0, -over],
+        [-beside, 0, -layer], [-beside, 0, over],
+    ];
+    // Acostado: la firme sale para la izquierda
+    const flat = loop.map(([x, y, z]) => [-y, x, z]), left = [-1, 0, 0], up = [0, 0, 1];
+    const strand = withEnds(flat, left, up, BEND_FIRM - firm);
+    return {
+        strands: [strand, strand.map((point) => point.map((v) => -v))],
+        loads: [left, null, [1, 0, 0], null], tails: [null, up, null, [0, 0, -1]], post: 0, twists: true,
+    };
+}
+
+/**
+ * Carrick: una trenza chata de ocho cruces, en la que cada cuerda pasa una vez por arriba y otra por abajo. Es la mitad
+ * de una cabeza de turco por cuerda; las dos partes firmes salen en diagonal.
+ * @returns {PracticalSetup}
+ */
+function carrick() {
+    const size = 3.6, height = 1.35, count = 60, from = 0.2 * Math.PI, to = 2.8 * Math.PI;
+    const weave = Array.from({length: count + 1}, (_, k) => {
+        const t = from + (to - from) * k / count, radius = size * (2 + Math.cos(4 * t / 3));
+        return [radius * Math.cos(t), radius * Math.sin(t), height * Math.sin(8 * t / 3)];
+    });
+    const side = 3 * size, corner = [[side, 2.2 * size, 0], [side, 3.4 * size, 0]];
+    const points = [...corner.toReversed(), ...weave, ...corner.map(([x, y, z]) => [-x, y, z])];
+    const left = [-1, 0, 0], strand = withEnds(points.map(([x, y, z]) => [-y, x, z]), left, left, BEND_FIRM - 6);
+    return {
+        strands: [strand, strand.map(([x, y, z]) => [-x, -y, z])],
+        loads: [left, null, [1, 0, 0], null], tails: [null, left, null, [1, 0, 0]], post: 0, twists: true,
     };
 }

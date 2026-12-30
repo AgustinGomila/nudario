@@ -84,9 +84,11 @@ screen and works offline.
 - Exporting the knot as it looks, to STL for 3D printing or to OBJ for another program, with its measurements in
   millimeters.
 - Short tours to get started, such as “Why can’t the trefoil be untied?”.
-- Practical knots, with ends and friction: the reef knot, the granny, the thief knot, the sheet bend, the double
-  fisherman’s, the clove hitch, the constrictor, two turns around a post, the noose, the bowline, the overhand knot,
-  the figure eight and the Prusik. Tie one step by step, load it, let go of the tail and see which ones hold and which
+- Practical knots, with ends and friction: the reef knot, the granny, the thief knot, the grief knot, the sheet
+  bend, the double fisherman’s, the Zeppelin bend, the Carrick bend, the clove hitch, the cow hitch, the constrictor,
+  two turns around a post, the round turn and two half hitches, the noose, the bowline, the overhand knot, the figure
+  eight, the Prusik and the taut-line hitch. Tie one step by step, load it, let go of the tail and see which ones hold
+  and which
   ones slip. It is a model to understand and compare them, not to trust with a load.
 - *To Knot or Not to Knot*, a game against the computer or between two people on the same device: players take turns
   deciding which strand goes over at each crossing; one wants a knot, and the other wants it to come undone.

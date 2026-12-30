@@ -534,6 +534,18 @@ export const SPANISH = Object.freeze({
                     + 'dos salen del mismo lado.',
                 ]),
             },
+            grief: {
+                name: 'Abuela ladrona',
+                note: 'Junta los dos defectos: los medios nudos del de la abuela y las colas en diagonal del '
+                    + 'ladrón. Al tirar, las dos cuerdas giran como engranajes, y se suelta. En inglés se llama '
+                    + '«grief knot».',
+                steps: Object.freeze([
+                    'Las dos cuerdas, enfrentadas.',
+                    'Una se dobla y vuelve: esa curva se llama seno.',
+                    'La otra entra en el seno, y rodea sus dos ramas.',
+                    'Vuelve a pasar por el seno, pero al revés que en el ladrón. Las colas salen en diagonal.',
+                ]),
+            },
             sheet: {
                 name: 'Vuelta de escota',
                 note: 'Une dos cuerdas, también de distinto grosor. Está hecha igual que el as de guía, '
@@ -558,6 +570,31 @@ export const SPANISH = Object.freeze({
                     'La segunda hace lo mismo del otro lado. Al cargarlas, los dos nudos se juntan.',
                 ]),
             },
+            zeppelin: {
+                name: 'Nudo de Zepelín',
+                note: 'Une dos cuerdas con dos nudos simples enlazados. Aguanta con muy poca fricción, y en la '
+                    + 'realidad se desata fácil aunque haya cargado mucho.',
+                steps: Object.freeze([
+                    'Las dos cuerdas, enfrentadas.',
+                    'La primera hace un lazo, como un 6: la punta cruza por encima de su parte firme.',
+                    'La segunda hace otro lazo debajo, como un 9: la punta cruza por debajo de su parte firme.',
+                    'La primera punta baja, rodea los bordes de los dos lazos y sube por el agujero común.',
+                    'La segunda hace lo mismo al revés: sube, rodea los bordes y baja por el agujero.',
+                ]),
+            },
+            carrick: {
+                name: 'Nudo Carrick',
+                note: 'Une cuerdas gruesas, que cuesta doblar. En sus ocho cruces, cada cuerda pasa una vez por '
+                    + 'arriba y otra por abajo. Al cargarlo se deforma y corre bastante antes de apretarse.',
+                steps: Object.freeze([
+                    'Las dos cuerdas, enfrentadas.',
+                    'La primera hace un lazo: la punta cruza por encima de su parte firme.',
+                    'La segunda cruza el lazo por encima, pasa por debajo de la parte firme de la primera, y por '
+                    + 'encima de su cola.',
+                    'Vuelve por el lazo: por debajo de un borde, por encima de sí misma, y por debajo del otro. '
+                    + 'Las colas quedan en diagonal.',
+                ]),
+            },
             clove: {
                 name: 'Ballestrinque',
                 note: 'Dos vueltas al poste que se cruzan por encima. La diagonal aprieta las dos partes de la '
@@ -568,6 +605,18 @@ export const SPANISH = Object.freeze({
                     'La punta cruza por encima de la primera vuelta.',
                     'Otra vuelta, para el mismo lado, más arriba.',
                     'La punta pasa por debajo de su propio cruce, y sale al lado del comienzo.',
+                ]),
+            },
+            cow: {
+                name: 'Presilla de alondra',
+                note: 'Un ballestrinque con la segunda vuelta al revés. Está hecha para tirar de las dos puntas a '
+                    + 'la vez. Acá se carga una sola, y necesita más fricción que el ballestrinque.',
+                steps: Object.freeze([
+                    'La punta llega al poste.',
+                    'Una vuelta alrededor del poste.',
+                    'La punta sube por el frente, por encima de la cuerda: ese tramo es el puente.',
+                    'Otra vuelta, pero para el otro lado.',
+                    'La punta sale por debajo del puente, al lado del comienzo.',
                 ]),
             },
             constrictor: {
@@ -593,6 +642,19 @@ export const SPANISH = Object.freeze({
                     'Una vuelta.',
                     'Otra vuelta, al lado de la primera.',
                     'La punta sale. Nada la aprieta: hay que sostenerla.',
+                ]),
+            },
+            'half-hitches': {
+                name: 'Vuelta redonda y dos cotes',
+                note: 'La cuerda rodea el poste una vuelta y media, y se ata a sí misma con dos cotes. Las '
+                    + 'vueltas al poste se llevan casi toda la carga, y a los cotes les llega poca.',
+                steps: Object.freeze([
+                    'La punta llega al poste.',
+                    'Lo rodea una vuelta y media: eso es la vuelta redonda.',
+                    'Vuelve hacia la parte firme de la cuerda.',
+                    'Rodea la firme y cruza por encima de sí misma: es el primer cote.',
+                    'Otra vuelta para el mismo lado, más lejos del poste, y sale por debajo de su propio cruce: '
+                    + 'el segundo cote.',
                 ]),
             },
             noose: {
@@ -655,6 +717,18 @@ export const SPANISH = Object.freeze({
                     + 'lo pasa por adentro de sí mismo.',
                 ]),
             },
+            'taut-line': {
+                name: 'Tensor',
+                note: 'El de los vientos de una carpa. Se ata a su propia cuerda: con carga se agarra, y sin ella '
+                    + 'la mano lo corre, para tensar o aflojar. En inglés, «taut-line hitch».',
+                steps: Object.freeze([
+                    'La punta llega al poste.',
+                    'Lo rodea y vuelve hacia la parte firme de la cuerda.',
+                    'Da dos vueltas alrededor de la firme, acercándose al poste.',
+                    'Cruza por encima de las dos vueltas, para el otro lado.',
+                    'Una vuelta más, afuera del lazo, y sale por debajo de su propio cruce.',
+                ]),
+            },
         }),
         /** Atar paso a paso: los textos de cada paso están en `knots`. */
         tying: Object.freeze({
@@ -699,6 +773,15 @@ export const SPANISH = Object.freeze({
             stopped: (share) => (share >= 1 ? 'Resbaló hasta abajo, y la traba sostiene toda la carga.'
                 : `Resbaló hasta abajo: la traba sostiene cerca del ${Math.round(100 * share)} % de la carga, y la `
                 + 'fricción, el resto.'),
+        }),
+        /** El tensor. `held`: mientras sube la carga, y la mano lo ajusta. */
+        tensioner: Object.freeze({
+            rest: 'Subí la carga para tirar de la cuerda.',
+            held: 'La mano ajusta el nudo tirando de la cola, mientras sube la carga.',
+            pushed: 'La mano empuja el nudo a lo largo de la cuerda firme.',
+            slips: 'La fricción no alcanza: el nudo se corre sobre la cuerda firme.',
+            holds: 'La carga aprieta las vueltas contra la cuerda firme. Quitala para ver si se lo puede mover.',
+            slides: 'Sin carga, la mano lo corre y el lazo cambia de tamaño. Volvé a cargarlo.',
         }),
     }),
     /** La página de teoría. */

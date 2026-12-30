@@ -28,10 +28,11 @@ const PUSH_REACH = 2 * ROPE_RADIUS;
 export class Rope {
     /**
      * @param {number[][][]} strands — de cada cuerda, sus vértices, a distancia 1
-     * @param {{post?: number, bars?: readonly import('./contacts.js').Crossbar[], friction?: number, twists?: boolean}}
-     *   [options] — radio del poste (0: no hay), sus trabas, fricción, y si la cuerda se tuerce y rueda
+     * @param {{post?: number, bars?: readonly import('./contacts.js').Crossbar[], friction?: number, twists?: boolean,
+     *   hitch?: {from: number, to: number}}} [options] — radio del poste (0: no hay), sus trabas, fricción, si la
+     *   cuerda se tuerce y rueda, y los vértices del nudo que la mano puede correr
      */
-    constructor(strands, {post = 0, bars = [], friction = 0, twists = false} = {}) {
+    constructor(strands, {post = 0, bars = [], friction = 0, twists = false, hitch} = {}) {
         const points = strands.flat();
         this.count = points.length;
         this.friction = friction;
@@ -46,8 +47,12 @@ export class Rope {
         this.ends = [...this.isLast].flatMap((last, i) => (last ? [i] : i === 0 || this.isLast[i - 1] ? [i] : []));
         /** Por punta: la fuerza con que se tira de ella, xyz; null: está suelta. */
         this.pulls = this.ends.map(() => null);
-        /** Fuerza de la mano que empuja lo que rodea el poste, a lo largo de él; se reparte entre los vértices. */
+        /**
+         * Fuerza de la mano que empuja lo que rodea el poste, a lo largo de él, o el nudo `hitch`, hacia x; se reparte
+         * entre los vértices.
+         */
         this.push = 0;
+        this._hitch = hitch;
         this._post = post;
         this.bars = bars;
         /** Por lado. */
@@ -89,6 +94,14 @@ export class Rope {
     get heightAtPost() {
         const near = this._atPost();
         return near.reduce((sum, i) => sum + this.positions[3 * i + 2], 0) / Math.max(1, near.length);
+    }
+
+    /** Dónde está el nudo `hitch`, sobre el eje x, en promedio. */
+    get hitchPlace() {
+        const {from, to} = this._hitch;
+        let sum = 0;
+        for (let i = from; i <= to; i++) sum += this.positions[3 * i];
+        return sum / (to - from + 1);
     }
 
     step() {
@@ -142,8 +155,13 @@ export class Rope {
         return near;
     }
 
-    /** Empuja lo que está contra el poste, como una mano que lo desliza. */
+    /** Empuja el nudo, o lo que está contra el poste, como una mano que lo desliza. */
     _pushAlong() {
+        if (this._hitch) {
+            const {from, to} = this._hitch;
+            for (let i = from; i <= to; i++) this.forces[3 * i] += this.push / (to - from + 1);
+            return;
+        }
         const near = this._atPost();
         for (const i of near) this.forces[3 * i + 2] += this.push / near.length;
     }
