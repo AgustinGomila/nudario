@@ -50,4 +50,20 @@ export default async (p) => {
 
     link(document.querySelector('.topbar'), 'encyclopedia.html');
     p.expect(dialog.scrollWidth <= dialog.clientWidth, 'no se desborda');
+
+    // Un enlace a otro sitio va a otra pestaña: en el marco, la página no se podía volver a abrir
+    link(dialog.querySelector('nav'), 'practical-knots.html');
+    await p.until(isReady('practical-canvas'), 'pasa a los nudos prácticos');
+    const frame = p.openFrame, external = frame.contentDocument.querySelector('a[href*="wikipedia.org"]');
+    // La prueba no sale a la red: alcanza con ver a dónde iría
+    frame.contentWindow.addEventListener('click', (e) => e.preventDefault(), {once: true});
+    external.click();
+    p.expect(external.target === '_blank', 'el enlace externo se abre en otra pestaña');
+    // Y si el marco igual termina en otro sitio, al volver se carga de nuevo
+    frame.src = 'data:text/html,otro sitio';
+    await p.until(() => !frame.contentDocument, 'el marco queda en otro sitio');
+    p.$('overlay-close').click();
+    await p.until(() => !overlay.isOpen, 'se cierra');
+    link(document.querySelector('.topbar'), 'practical-knots.html');
+    await p.until(isReady('practical-canvas'), 'los nudos prácticos se abren de nuevo');
 };

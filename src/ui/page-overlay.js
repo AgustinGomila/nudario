@@ -12,6 +12,7 @@ import {STRINGS} from './strings.js';
 /** Las direcciones de la app: a dónde llevan los enlaces que vuelven a ella. */
 const APP_FILES = Object.freeze(['', 'index.html']);
 const EXTENSION = '.html';
+const NEW_TAB = '_blank';
 
 /**
  * Lo que se pide desde la ventana, o con un enlace a una de sus páginas.
@@ -55,7 +56,7 @@ export class PageOverlay {
      * @param {string} [section] — id de la sección a la que ir; vacío, queda donde estaba
      */
     show(page, section = '') {
-        const frame = this._frames.get(page) ?? this._createFrame(page, section);
+        const frame = this._usableFrame(page) ?? this._createFrame(page, section);
         for (const [name, other] of this._frames) other.hidden = name !== page;
         for (const link of this._dialog.querySelectorAll('nav a')) {
             link.ariaCurrent = targetOf(link)?.page === page ? 'page' : null;
@@ -73,6 +74,21 @@ export class PageOverlay {
     }
 
     /**
+     * El marco de una página, si ya se cargó. Si quedó en otro sitio, o en el error de una carga que falló, el
+     * navegador no deja leerlo: se descarta, para cargarla de nuevo.
+     * @param {string} page — OverlayPage
+     * @returns {HTMLIFrameElement|null}
+     */
+    _usableFrame(page) {
+        const frame = this._frames.get(page);
+        if (!frame) return null;
+        if (frame.contentDocument) return frame;
+        frame.remove();
+        this._frames.delete(page);
+        return null;
+    }
+
+    /**
      * @param {string} page — OverlayPage
      * @param {string} section
      */
@@ -82,6 +98,7 @@ export class PageOverlay {
         frame.src = page + EXTENSION;
         frame.addEventListener('load', () => {
             const inner = frame.contentDocument;
+            if (!inner) return;
             inner.addEventListener('click', (e) => this._followLink(e));
             inner.addEventListener('keydown', (e) => {
                 // Con una ficha abierta, Escape cierra la ficha
@@ -96,6 +113,7 @@ export class PageOverlay {
 
     /**
      * Los enlaces entre la app y sus páginas no cambian de página: abren la ventana, la mueven o la cierran.
+     * Los que van a otro sitio se abren en otra pestaña: en el marco taparían la página, y muchos no lo permiten.
      * @param {MouseEvent} e
      */
     _followLink(e) {
@@ -103,6 +121,10 @@ export class PageOverlay {
         if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
         const link = e.target.closest?.('a[href]');
         if (!link || link.target || isLanguageLink(link)) return;
+        if (isExternal(link)) {
+            link.target = NEW_TAB;
+            return;
+        }
         const target = targetOf(link);
         if (!target) return;
         e.preventDefault();
@@ -112,13 +134,18 @@ export class PageOverlay {
 }
 
 /**
- * A qué lleva un enlace, si es de este sitio.
+ * Si un enlace lleva a otro sitio.
+ * @param {HTMLAnchorElement} link
+ */
+const isExternal = (link) => new URL(link.href).origin !== link.ownerDocument.defaultView.location.origin;
+
+/**
+ * A qué lleva un enlace de este sitio, si es a la app o a una de sus páginas.
  * @param {HTMLAnchorElement} link
  * @returns {{page: string|null, section: string}|null} `page` null: la app
  */
 function targetOf(link) {
-    const {origin, pathname, hash} = new URL(link.href);
-    if (origin !== link.ownerDocument.defaultView.location.origin) return null;
+    const {pathname, hash} = new URL(link.href);
     const file = pathname.slice(pathname.lastIndexOf('/') + 1), section = hash.slice(1);
     if (APP_FILES.includes(file)) return {page: null, section};
     const page = Object.values(OverlayPage).find((name) => name + EXTENSION === file);

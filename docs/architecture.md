@@ -324,6 +324,8 @@ la app no simula ni dibuja, así que el nudo queda como estaba. `Navigation` man
 
 - Las direcciones viejas estaban en español (`#nudo-8-5`, `teoria.html#colores`), y hay enlaces compartidos con ellas.
   `ui/old-addresses.js` las traduce: las del simulador, al abrirlas, y las de páginas que ya no están, desde `404.html`.
+- Los enlaces a otros sitios se abren en otra pestaña. Si un marco igual quedó en otro sitio, el navegador no deja
+  leerlo: `PageOverlay` lo descarta y carga la página de nuevo.
 - Abrir la ventana suma un paso al historial, y «Atrás» la cierra. Moverse adentro no suma otros.
 - Volver a la dirección del nudo que ya está no lo carga de nuevo: perdería su forma.
 - El tema elegido llega a las páginas abiertas con el evento `storage` (`watchTheme`).
