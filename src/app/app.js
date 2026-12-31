@@ -397,6 +397,7 @@ export class App {
             diameter: 2 * this._reach, repulsionStrength: view.repulsionStrength,
             inertia: view.inertia, gravity: view.gravityStrength, waveAmplitude: view.waving ? view.waveAmplitude : 0,
             waveLength: view.waveLength, wavePeriod: view.wavePeriod, wavePulses: view.wavePulses,
+            waveSingle: view.waveSingle,
         });
         if (session.pinning !== view.pinning) session.pinning = view.pinning;
         const active = session.active;

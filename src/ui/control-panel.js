@@ -71,6 +71,7 @@ const VIEW_CHECKS = Object.freeze([
     [ElementId.LIVE_DATA, 'live'],
     [ElementId.DIAGNOSTICS_ON, 'diagnostics'],
     [ElementId.WAVE, 'waving'],
+    [ElementId.WAVE_SINGLE, 'waveSingle'],
     [ElementId.PINNING, 'pinning'],
     [ElementId.GRAVITY, 'gravity'],
 ]);
@@ -89,6 +90,7 @@ const WALL_CONTROLS = Object.freeze([
 /** Los que dan forma a las ondas. */
 const WAVE_CONTROLS = Object.freeze([
     ElementId.WAVE_AMPLITUDE, ElementId.WAVE_LENGTH, ElementId.WAVE_PERIOD, ElementId.WAVE_PULSES,
+    ElementId.WAVE_SINGLE,
 ]);
 /** Los que solo sirven en 4D. */
 const FOUR_CONTROLS = Object.freeze([ElementId.FOUR_PLAY, ElementId.FOUR_ANGLE, ElementId.FOUR_SPEED]);

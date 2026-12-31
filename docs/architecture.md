@@ -585,6 +585,9 @@ de la cuerda, con una envolvente que la hace más alta en el medio, y avanza un 
   cuerda resiste doblarse: sin eso, las ondas cortas o lentas casi no se verían.
 - Más empinada que 45° no puede ser, porque el largo de la cuerda no alcanza. Más rápida que `FASTEST` tampoco: con
   período corto la onda es más baja que lo pedido. Si no, el movimiento llegaría a su tope y la cuerda se arrugaría.
+- Con `isSingle` van solo por la primera cuerda. A las otras las mueve la repulsión, sin tocarse. Medido en los anillos
+  borromeos con inercia 0,98: se mueven al 36 % de la que lleva la onda con la repulsión pareja, y al 15 % con la
+  cercana. Con la inercia de siempre, 18 % y 5 %. Al apagar las ondas todo se frena.
 - El empujón al azar (`Relaxer.shake`) queda solo para separar cuerdas sueltas.
 
 ## Gravedad y piso

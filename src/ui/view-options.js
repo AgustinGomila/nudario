@@ -85,6 +85,7 @@ export const rotationVector = (axes) => unit(AXES.map((axis) => (axes.includes(a
  * @property {number} waveLength — ídem
  * @property {number} wavePeriod — ídem
  * @property {number} wavePulses — ídem
+ * @property {boolean} waveSingle — ídem, `isSingle`
  */
 
 /** @type {Readonly<ViewOptions>} como está la primera vez; después manda lo guardado (settings.js) */
@@ -141,6 +142,7 @@ export const DEFAULT_VIEW = Object.freeze({
     waveLength: 20,
     wavePeriod: 240,
     wavePulses: 1,
+    waveSingle: false,
 });
 
 /**

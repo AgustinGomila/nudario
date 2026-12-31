@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {KnotSession} from '../src/app/knot-session.js';
 import {Phase} from '../src/app/knot-modes.js';
-import {Relaxer} from '../src/core/dynamics/relaxer.js';
+import {Relaxer, Repulsion} from '../src/core/dynamics/relaxer.js';
 import {Wave} from '../src/core/dynamics/wave.js';
 import {cross, dot, unit} from '../src/core/geometry/vectors.js';
 import {buildKnot, catalogEntry} from '../src/core/knots/catalog.js';
@@ -98,4 +98,40 @@ test('con pulsos no se da por acomodado; sin ellos, o en pausa, se queda quieto'
     session.adjustRope({waveAmplitude: 0});
     session.advance(6000, Infinity);
     assert.equal(session.phase, Phase.SETTLED);
+});
+
+test('la onda de una sola cuerda no empuja a las otras, pero la repulsión pareja las mueve sin que se toquen', () => {
+    const force = forceAfter(buildKnot(catalogEntry('hopf')), {...SHAPE, isSingle: true}, 50);
+    const knot = buildKnot(catalogEntry('borromean')), relaxer = new Relaxer(knot), first = knot.components[0].count;
+    const hopf = buildKnot(catalogEntry('hopf')).components[0].count;
+    assert.ok(force.subarray(0, 3 * hopf).some((v) => v !== 0) && force.subarray(3 * hopf).every((v) => v === 0));
+
+    relaxer.repulsion = Repulsion.EVEN;
+    for (let k = 0; k < 3000; k++) relaxer.step();
+    Object.assign(relaxer, {inertia: 0.98, wave: {amplitude: 1.5, length: 12, period: 60, pulses: 1, isSingle: true}});
+    /** Cuánto se mueve en promedio un vértice de las otras cuerdas en cada paso. */
+    let nearest = Infinity;
+    const moved = (steps) => {
+        let total = 0;
+        for (let k = 0; k < steps; k++) {
+            const before = knot.positions.slice();
+            relaxer.step();
+            for (let i = first; i < knot.vertexCount; i++) {
+                const point = at(knot.positions, i);
+                total += Math.hypot(...point.map((v, c) => v - before[3 * i + c]));
+                if (k % 20) continue;
+                for (let j = 0; j < first; j++) {
+                    nearest = Math.min(nearest, Math.hypot(...at(knot.positions, j).map((v, c) => v - point[c])));
+                }
+            }
+        }
+        return total / steps / (knot.vertexCount - first);
+    };
+    const pushed = moved(1000);
+    assert.ok(pushed > 0.02, `${pushed}`);
+    assert.ok(nearest > 2, `lejos de apoyarse, que es a 0,74: ${nearest}`);
+    relaxer.wave = null;
+    moved(1500);
+    const later = moved(100);
+    assert.ok(later < pushed / 5, `sin la onda se apaga: ${later}`);
 });

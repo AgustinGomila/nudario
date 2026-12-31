@@ -102,6 +102,7 @@ export const ElementId = Object.freeze({
     WAVE_LENGTH: 'wave-length',
     WAVE_PERIOD: 'wave-period',
     WAVE_PULSES: 'wave-pulses',
+    WAVE_SINGLE: 'wave-single',
     RADIUS: 'radius',
     ROPE_OPACITY: 'rope-opacity',
     /** El cuadro que flota sobre el dibujo, y la casilla que lo muestra. */
