@@ -913,6 +913,7 @@ Las pruebas recorren el catálogo: comprueban el polinomio, la relajación, los 
   son 3 ms por muestra, repartidos entre cuadros. Se toman diez por segundo.
 - Con inercia de menos de 0,5 la cuerda puede vibrar sin acomodarse: su control no baja de ahí. Con 0,98 el círculo
   enredado se desenreda en unos 3700 pasos, y no en 18 000. Agitarlo no lo ayuda: con mucha fuerza casi nunca llega.
-- La repulsión pareja compara todos los pares de vértices de cuerdas distintas, sin agruparlos como las otras dos: en el
-  medallón de Isfahán, de 1183 vértices, cada paso tarda la mitad más.
+- La repulsión pareja agrupa las partes lejanas de una misma cuerda, como las otras dos, pero no las de cuerdas
+  distintas:
+  entre ellas saltea las que no llegan al alcance.
 - Con repulsión lejana algunos nudos siguen moviéndose muy despacio sin llegar a acomodarse.

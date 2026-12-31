@@ -437,9 +437,11 @@ export class Relaxer {
      * Lo mismo, con los grupos lejanos como un solo punto.
      * @param {number} strength
      * @param {boolean} near — ver _addRepulsion
+     * @param {boolean} [isWithin] — solo entre partes de una misma cuerda
      */
-    _addGroupedRepulsion(strength, near) {
+    _addGroupedRepulsion(strength, near, isWithin = false) {
         const groups = this._groups ??= groupsOf(this.knot), longest = this._measureGroups(groups);
+        const {componentOf} = this.knot;
         for (let g = 0; g < groups.length; g++) {
             const one = groups[g], {x, y, z, size} = one, own = one.reach + longest;
             // Los vecinos en la lista casi siempre están cerca los dos: se los recorre como un solo tramo
@@ -448,7 +450,10 @@ export class Relaxer {
                 for (let i = one.start; i < one.end; i++) this._repel(i, Math.max(from, i + 1), to, strength, near);
             };
             for (let h = g + 1; h < groups.length; h++) {
-                const other = groups[h], dx = x - other.x, dy = y - other.y, dz = z - other.z;
+                const other = groups[h];
+                // Los de una misma cuerda van seguidos
+                if (isWithin && componentOf[other.start] !== componentOf[one.start]) break;
+                const dx = x - other.x, dy = y - other.y, dz = z - other.z;
                 const d2 = dx * dx + dy * dy + dz * dz, far = FAR_RATIO * (own + other.reach);
                 if (d2 <= far * far) {
                     if (other.start !== to) {
@@ -483,20 +488,36 @@ export class Relaxer {
      * @param {number} strength
      */
     _addEvenRepulsion(strength) {
-        const {positions: p, vertexCount: n, components} = this.knot, f = this._force;
+        const {positions: p, vertexCount: n, components, componentOf, next} = this.knot, f = this._force;
         const reach = this._reach, between = EVEN_RATIO * strength;
-        let nearest = Infinity;
+        const isLong = n >= GROUPED_FROM;
+        if (isLong) this._addGroupedRepulsion(strength, true, true);
+        let nearest = Infinity, longest = 0;
+        for (let i = 0; i < n; i++) {
+            const a = 3 * i, b = 3 * next[i];
+            longest = Math.max(longest, Math.hypot(p[b] - p[a], p[b + 1] - p[a + 1], p[b + 2] - p[a + 2]));
+        }
         for (const {start, count} of components) {
             const end = start + count;
             for (let i = start; i < end; i++) {
-                this._repel(i, i + 1, end, strength, true);
+                if (!isLong) this._repel(i, i + 1, end, strength, true);
                 const a = 3 * i;
-                for (let b = 3 * end; b < 3 * n; b += 3) {
-                    const dx = p[a] - p[b], dy = p[a + 1] - p[b + 1], dz = p[a + 2] - p[b + 2];
+                for (let j = end; j < n; j++) {
+                    const b = 3 * j, dx = p[a] - p[b], dy = p[a + 1] - p[b + 1], dz = p[a + 2] - p[b + 2];
                     const square = dx * dx + dy * dy + dz * dz;
                     if (square < nearest) nearest = square;
-                    if (square >= reach * reach || square === 0) continue;
-                    const d = Math.sqrt(square), k = between * (1 / d - 1 / reach);
+                    if (square === 0) continue;
+                    const d = Math.sqrt(square);
+                    if (d >= reach) {
+                        // Los que siguen se acercan a lo sumo `longest` cada uno: se saltean los que no llegan al
+                        // alcance ni pueden ser el más cercano, sin pasar a la otra cuerda
+                        const spare = d - Math.max(reach, Math.sqrt(nearest));
+                        const skipped = Math.floor(spare / longest - SKIP_MARGIN);
+                        const other = components[componentOf[j]];
+                        if (skipped > 0) j = Math.min(j + skipped, other.start + other.count - 1);
+                        continue;
+                    }
+                    const k = between * (1 / d - 1 / reach);
                     f[a] += k * dx;
                     f[a + 1] += k * dy;
                     f[a + 2] += k * dz;
