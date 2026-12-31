@@ -112,12 +112,23 @@ const GUARD_RANGE = MAX_STEP / SAFETY;
  *   FAR, 1/d³: alcanza más lejos y desenreda el círculo disfrazado, que con NEAR tarda mucho más
  *   (unos 17 000 pasos hasta quedar sin cruces); a cambio tiende a apretar los nudos de verdad en una parte chica de la
  *   cuerda.
+ *   EVEN: dentro de cada cuerda es la de NEAR. Entre cuerdas distintas empuja solo hasta cierto alcance, como una
+ *   funda blanda, y las deja a distancias parecidas. El alcance se busca solo: ver _fitReach(). Con una sola cuerda es
+ *   igual a NEAR.
  * @enum {string}
  */
-export const Repulsion = Object.freeze({NEAR: 'near', FAR: 'far'});
+export const Repulsion = Object.freeze({NEAR: 'near', FAR: 'far', EVEN: 'even'});
 
 /** Intensidad de cada una: con estas, el nudo ya relajado mide parecido. */
-const REPULSION_STRENGTH = Object.freeze({[Repulsion.NEAR]: 0.2, [Repulsion.FAR]: 0.15});
+const REPULSION_STRENGTH = Object.freeze({[Repulsion.NEAR]: 0.2, [Repulsion.FAR]: 0.15, [Repulsion.EVEN]: 0.2});
+
+/** La fuerza entre dos cuerdas pegadas, con EVEN, en veces la de adentro de cada una. Baja pareja hasta el alcance. */
+const EVEN_RATIO = 0.15;
+/**
+ * El alcance busca quedar OVERLAP lados más allá de lo más cerca que están dos cuerdas, con esa tolerancia: si ellas se
+ * separan, crece, y si no pueden, cede. Lo que cambia por paso, y hasta dónde llega si nada lo frena, en lados.
+ */
+const OVERLAP = 1, OVERLAP_TOLERANCE = 0.1, REACH_RATE = 0.02, MAX_REACH = 12;
 
 const SPRING = 0.4;
 const BENDING = 0.05;
@@ -214,6 +225,8 @@ export class Relaxer {
         /** Pasos desde la última vez que algo la movió. */
         this._untouched = 0;
         this.diameter = 0;
+        /** Hasta dónde se empujan dos cuerdas distintas, con Repulsion.EVEN; 0: todavía no se midió. */
+        this._reach = 0;
 
         const n = knot.vertexCount;
         this._force = new Float64Array(3 * n);
@@ -285,12 +298,12 @@ export class Relaxer {
         return {
             velocity: [...this._velocity], diameter: this._diameter, rest: this._rest, fullRest: this._fullRest,
             bearable: this._bearable, bearablePull: this._bearablePull, untouched: this._untouched,
-            give: [...this._give], wave: this._waves.save(),
+            give: [...this._give], wave: this._waves.save(), reach: this._reach,
         };
     }
 
     /** @param {ReturnType<Relaxer['save']>} saved — de una cuerda con los mismos vértices */
-    restore({velocity, diameter, rest, fullRest, bearable, bearablePull, untouched, give, wave}) {
+    restore({velocity, diameter, rest, fullRest, bearable, bearablePull, untouched, give, wave, reach = 0}) {
         this._velocity.set(velocity);
         this._diameter = diameter;
         this._setRest(rest);
@@ -300,6 +313,7 @@ export class Relaxer {
         this._untouched = untouched;
         this._give.set(give);
         this._waves.restore(wave);
+        this._reach = reach;
     }
 
     /**
@@ -332,7 +346,8 @@ export class Relaxer {
         this._addElasticity();
         if (this.repulsion) {
             const strength = this._bearable * this.repulsionStrength * REPULSION_STRENGTH[this.repulsion];
-            this._addRepulsion(strength, this.repulsion === Repulsion.NEAR);
+            if (this.repulsion === Repulsion.EVEN) this._addEvenRepulsion(strength);
+            else this._addRepulsion(strength, this.repulsion === Repulsion.NEAR);
         }
         if (this.shake > 0) this._addShake();
         if (this.wave) this._waves.push(this._force, this.wave, {inertia: this.inertia, stiffness: BENDING});
@@ -461,6 +476,47 @@ export class Relaxer {
                 f[3 * i + 2] += fz / size;
             }
         }
+    }
+
+    /**
+     * Cada cuerda se rechaza a sí misma como con NEAR, y a las otras, solo hasta el alcance.
+     * @param {number} strength
+     */
+    _addEvenRepulsion(strength) {
+        const {positions: p, vertexCount: n, components} = this.knot, f = this._force;
+        const reach = this._reach, between = EVEN_RATIO * strength;
+        let nearest = Infinity;
+        for (const {start, count} of components) {
+            const end = start + count;
+            for (let i = start; i < end; i++) {
+                this._repel(i, i + 1, end, strength, true);
+                const a = 3 * i;
+                for (let b = 3 * end; b < 3 * n; b += 3) {
+                    const dx = p[a] - p[b], dy = p[a + 1] - p[b + 1], dz = p[a + 2] - p[b + 2];
+                    const square = dx * dx + dy * dy + dz * dz;
+                    if (square < nearest) nearest = square;
+                    if (square >= reach * reach || square === 0) continue;
+                    const d = Math.sqrt(square), k = between * (1 / d - 1 / reach);
+                    f[a] += k * dx;
+                    f[a + 1] += k * dy;
+                    f[a + 2] += k * dz;
+                    f[b] -= k * dx;
+                    f[b + 1] -= k * dy;
+                    f[b + 2] -= k * dz;
+                }
+            }
+        }
+        this._fitReach(Math.sqrt(nearest));
+    }
+
+    /**
+     * Acerca el alcance al mayor que entra.
+     * @param {number} nearest — distancia mínima entre dos cuerdas; Infinity si hay una sola
+     */
+    _fitReach(nearest) {
+        const wanted = Math.min(MAX_REACH, nearest + OVERLAP), missing = wanted - this._reach;
+        if (this._reach === 0) this._reach = wanted;
+        else if (Math.abs(missing) > OVERLAP_TOLERANCE) this._reach += Math.sign(missing) * REACH_RATE;
     }
 
     /**

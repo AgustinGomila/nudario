@@ -17,9 +17,9 @@ for (const entry of CATALOG) {
         for (const options of EXTREMES) {
             const knot = buildKnot(entry), next = random(entry.vertices);
             const relaxer = Object.assign(new Relaxer(knot), options, {diameter: 0.72, random: next});
-            for (let pull = 0; pull < 4; pull++) {
-                relaxer.repulsion = Object.values(Repulsion)[pull % 2];
-                relaxer.pull = pull < 2 ? null : {
+            for (let pull = 0; pull < 6; pull++) {
+                relaxer.repulsion = Object.values(Repulsion)[pull % 3];
+                relaxer.pull = pull < 3 ? null : {
                     vertex: Math.floor(next() * knot.vertexCount), target: [0, 1, 2].map(() => 120 * (next() - 0.5)),
                 };
                 for (let k = 0; k < 300; k++) relaxer.step();

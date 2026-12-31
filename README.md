@@ -43,7 +43,8 @@ completa y funciona sin conexión.
 
 - Doce nudos y enlaces, todos armados con curvas propias: del trébol a los anillos borromeos y una cadena de cuatro
   cuerdas, más un círculo enredado que parece un nudo y no lo es.
-- Relajación con dos repulsiones: *cercana*, que da formas compactas, y *lejana*, que ayuda a desenredar. Se
+- Relajación con tres repulsiones: *cercana*, que da formas compactas; *lejana*, que ayuda a desenredar, y *pareja*,
+  que deja a las cuerdas de un enlace a distancias parecidas. Se
   puede cambiar su intensidad y la inercia de la cuerda, y también hacer
   viajar ondas por ella.
 - Tres paredes detrás del nudo, una por eje, con el diagrama plano que se ve desde cada una y su cantidad de cruces.

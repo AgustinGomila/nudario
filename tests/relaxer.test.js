@@ -26,7 +26,7 @@ for (const entry of CATALOG) {
     test(`tirar con violencia no cambia el nudo: ${entry.id}`, () => {
         const knot = buildKnot(entry), relaxer = new Relaxer(knot), next = random(entry.vertices);
         for (let pull = 0; pull < 25; pull++) {
-            relaxer.repulsion = [null, ...Object.values(Repulsion)][pull % 3];
+            relaxer.repulsion = [null, ...Object.values(Repulsion)][pull % 4];
             relaxer.pull = {
                 vertex: Math.floor(next() * knot.vertexCount),
                 target: [0, 1, 2].map(() => 120 * (next() - 0.5))

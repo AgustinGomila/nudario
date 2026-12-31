@@ -110,3 +110,51 @@ test('dos hebras casi en contacto pueden alejarse', () => {
     for (let k = 0; k < 300; k++) relaxer.step();
     assert.ok(relaxer.clearance > 0.7, `quedaron a ${relaxer.clearance}`);
 });
+
+test('la repulsión pareja deja a las cuerdas de un enlace a distancias más parecidas, y más lejos', () => {
+    /** Por vértice, la distancia a la cuerda ajena más cercana: la menor, y cuánto varía en veces el promedio. */
+    const gapsOf = ({positions: p, vertexCount: n, componentOf}) => {
+        const gaps = Array.from({length: n}, (_, i) => {
+            let least = Infinity;
+            for (let j = 0; j < n; j++) {
+                if (componentOf[i] === componentOf[j]) continue;
+                least = Math.min(least, Math.hypot(...[0, 1, 2].map((c) => p[3 * i + c] - p[3 * j + c])));
+            }
+            return least;
+        });
+        const mean = gaps.reduce((sum, gap) => sum + gap, 0) / n;
+        const variance = gaps.reduce((sum, gap) => sum + (gap - mean) ** 2, 0) / n;
+        return {least: Math.min(...gaps), spread: Math.sqrt(variance) / mean};
+    };
+    for (const id of ['hopf', 'whitehead', 'borromean', 'brunnianChain']) {
+        const [near, even] = [Repulsion.NEAR, Repulsion.EVEN].map((repulsion) => {
+            const knot = buildKnot(catalogEntry(id));
+            relax(knot, 3000, repulsion);
+            return gapsOf(knot);
+        });
+        assert.ok(even.spread < near.spread / 2, `${id}: ${even.spread} y ${near.spread}`);
+        assert.ok(even.least > near.least, `${id}: ${even.least} y ${near.least}`);
+    }
+});
+
+test('con una sola cuerda, la repulsión pareja es la cercana', () => {
+    const [near, even] = [Repulsion.NEAR, Repulsion.EVEN].map((repulsion) => {
+        const knot = buildKnot(catalogEntry('figureEight'));
+        relax(knot, 200, repulsion);
+        return [...knot.positions];
+    });
+    assert.deepEqual(even, near);
+});
+
+test('al seguir desde lo guardado, la repulsión pareja conserva su alcance', () => {
+    const knot = buildKnot(catalogEntry('borromean')), relaxer = relax(knot, 500, Repulsion.EVEN);
+    const saved = structuredClone(relaxer.save()), copy = buildKnot(catalogEntry('borromean'));
+    copy.positions.set(knot.positions);
+    const other = new Relaxer(copy);
+    other.repulsion = Repulsion.EVEN;
+    other.restore(saved);
+    for (let k = 0; k < 300; k++) for (const each of [relaxer, other]) each.step();
+    // Las listas de pares cercanos se arman en otro momento, y cambian el orden de las sumas
+    const apart = knot.positions.reduce((most, v, a) => Math.max(most, Math.abs(v - copy.positions[a])), 0);
+    assert.ok(apart < 1e-6, `${apart}`);
+});
