@@ -120,10 +120,11 @@ export class DecorativePage {
     _describe(weave) {
         const {id: drawnId, drawing} = this._decorative, find = (element) => findElement(this._document, element);
         // Los que se arman en el espacio se dibujan recién ahora, si no están demasiado enredados
-        const id = drawnId ?? redraw(this.knot)?.id, open = find(DecorativeId.OPEN);
+        const id = drawing ? drawnId : redraw(this.knot)?.id, open = find(DecorativeId.OPEN);
         open.hidden = !id;
         if (id) open.hash = id;
-        const known = drawing && knownKnot(drawing), link = find(DecorativeId.KNOWN_LINK);
+        // Uno con demasiados cruces para el simulador tampoco está en las tablas
+        const known = drawnId && knownKnot(drawing), link = find(DecorativeId.KNOWN_LINK);
         find(DecorativeId.KNOWN).hidden = !known;
         if (known) {
             link.hash = known.id;

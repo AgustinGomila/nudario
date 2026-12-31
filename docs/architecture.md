@@ -464,6 +464,10 @@ lo relaja con `core/dynamics`, así que el nudo no puede cambiar.
 - Los nudos chinos (`chinese-weave.js`) y el puño de mono (`monkey-fist.js`) son de varias capas y no entran en un
   dibujo: se arman en el espacio (`ROPES`). `redraw()` los dibuja para el simulador, si no pasan de 60 cruces: hoy, solo
   el trébol de cuatro hojas.
+- El medallón de Isfahán (`isfahan-medallion.js`) es un dibujo de 84 cruces, más que `MAX_CROSSINGS`: se ve en la
+  página,
+  pero no tiene `id` ni se abre en el simulador. Lleva más lados por cuadro que los otros (`DENSE_EDGES`), porque sus
+  hebras van muy juntas.
 - La cuerda es más gruesa que en el simulador, y las hebras pasan más separadas (`LIFT_FACTOR`) para que no se toquen.
 - Algunos tienen puntas, pero la relajación solo conoce curvas cerradas. Su cuerda ya incluye el tramo que las une;
   `TubeMesh` lo esconde (`shown`), y al soltarlos aparece de a poco.

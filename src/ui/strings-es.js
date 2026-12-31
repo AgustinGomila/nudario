@@ -548,6 +548,14 @@ export const SPANISH = Object.freeze({
                 inside: 'No es ningún nudo: los cuatro lazos se deshacen y queda un círculo. Sus cruces eran '
                     + 'puro adorno.',
             },
+            isfahan: {
+                name: 'Medallón de Isfahán',
+                origin: 'Está en la tapa de una caja con cerradura de combinación, en plata y cobre. La hizo en 1200 '
+                    + 'o 1201 Muhammad ibn Hamid al-Asturlabi al-Isfahani, fabricante de astrolabios, quizás en '
+                    + 'Isfahán, Irán. Se conserva en la Colección David, en Copenhague.',
+                inside: 'Es un enlace de cinco cuerdas y 84 cruces, y no se puede dibujar con menos. Cuatro son '
+                    + 'círculos; la quinta, seis tréboles seguidos.',
+            },
             cloverleaf: {
                 name: 'Trébol de cuatro hojas',
                 origin: 'Uno de los nudos básicos del arte chino de anudar. También se hace en Japón y en '

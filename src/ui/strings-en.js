@@ -487,6 +487,14 @@ export const ENGLISH = Object.freeze({
                 inside: 'It is no knot at all: the four loops come undone and a circle is left. Its crossings '
                     + 'were pure ornament.',
             },
+            isfahan: {
+                name: 'Isfahan medallion',
+                origin: 'It is on the lid of a box with a combination lock, in silver and copper. It was made in 1200 '
+                    + 'or 1201 by Muhammad ibn Hamid al-Asturlabi al-Isfahani, a maker of astrolabes, perhaps in '
+                    + 'Isfahan, Iran. It is kept in the David Collection, in Copenhagen.',
+                inside: 'It is a link of five ropes and 84 crossings, and it cannot be drawn with fewer. Four are '
+                    + 'circles; the fifth, six trefoils in a row.',
+            },
             cloverleaf: {
                 name: 'Cloverleaf knot',
                 origin: 'One of the basic knots of the Chinese art of knotting. It is also made in Japan '

@@ -11,14 +11,15 @@ import {celticDrawing, celticId, Layout, plainPattern} from './celtic.js';
 import {chineseWeave} from './chinese-weave.js';
 import {BOARD, createDrawing, drawingId, liftDrawing, MAX_CROSSINGS, visitsOf} from './drawing.js';
 import {gcd} from './generators.js';
+import {copperRopes, silverRopes} from './isfahan-medallion.js';
 import {Knot} from './knot.js';
 import {monkeyFist} from './monkey-fist.js';
 
 /** @enum {string} — value de las opciones de decorative-knots.html */
 export const DecorativeKnot = Object.freeze({
     TRIQUETRA: 'triquetra', SOLOMON: 'solomon', ENDLESS: 'endless', VALKNUT: 'valknut', STAFFORD: 'stafford',
-    SAVOY: 'savoy', BOWEN: 'bowen', CLOVERLEAF: 'cloverleaf', PAN_CHANG: 'pan-chang', TURKS_HEAD: 'turks-head',
-    MONKEYS_FIST: 'monkeys-fist', TRUE_LOVERS: 'true-lovers',
+    SAVOY: 'savoy', BOWEN: 'bowen', ISFAHAN: 'isfahan', CLOVERLEAF: 'cloverleaf', PAN_CHANG: 'pan-chang',
+    TURKS_HEAD: 'turks-head', MONKEYS_FIST: 'monkeys-fist', TRUE_LOVERS: 'true-lovers',
 });
 
 /** Una cabeza de turco: cuántas vueltas da, y cuántos picos tiene el borde. Más no se distinguen. */
@@ -30,6 +31,8 @@ export const FIRST_TURKS_HEAD = Object.freeze({leads: 3, bights: 4});
 export const DECORATIVE_RADIUS = 1.05;
 /** Vértices para un cuadro lleno: cuánto mide BOARD en lados. */
 const BOARD_EDGES = 44;
+/** Lo mismo para el medallón de Isfahán: tiene muchas hebras juntas, y con 44 se tocarían. */
+const DENSE_EDGES = 70;
 /** Cuántas veces más alto que en un dibujo a mano pasa una hebra sobre la otra: la cuerda es más gruesa. */
 const LIFT_FACTOR = 1.9;
 /**
@@ -50,8 +53,9 @@ const OVER = 'O';
 /**
  * Trae el dibujo, o la cuerda.
  * @typedef {Object} Decorative
- * @property {string|null} id — el del dibujo, para abrirlo en el simulador
+ * @property {string|null} id — el del dibujo, para abrirlo en el simulador; null si tiene demasiados cruces
  * @property {import('./drawing.js').Drawing|null} drawing
+ * @property {number} edges — cuánto mide BOARD en lados, si es un dibujo
  * @property {import('../geometry/curves.js').Point[]|null} rope — cerrada y en el espacio, en lados
  * @property {number} shown — la parte de la primera cuerda que se muestra, desde su comienzo: 1, salvo si tiene puntas
  */
@@ -64,18 +68,18 @@ const OVER = 'O';
 export function decorativeKnot(name, turksHead = FIRST_TURKS_HEAD) {
     if (name === DecorativeKnot.ENDLESS) {
         const pattern = plainPattern(Layout.PANEL, 3, 2);
-        return {id: celticId(pattern), drawing: celticDrawing(pattern), rope: null, shown: 1};
+        return {id: celticId(pattern), drawing: celticDrawing(pattern), edges: BOARD_EDGES, rope: null, shown: 1};
     }
     if (ROPES[name]) {
         const {curves: [rope], shown} = ROPES[name]();
-        return {id: null, drawing: null, rope, shown};
+        return {id: null, drawing: null, edges: BOARD_EDGES, rope, shown};
     }
-    const {curves, crossings, passes = null, shown = 1} = SHAPES[name](turksHead);
+    const {curves, crossings, passes = null, shown = 1, edges = BOARD_EDGES} = SHAPES[name](turksHead);
     for (const spacing of SPACINGS) {
-        const read = createDrawing(curves.map((curve) => stored(curve, spacing)), null, MAX_CROSSINGS);
+        const read = createDrawing(curves.map((curve) => stored(curve, spacing)), null, crossings);
         if (read?.crossings.length !== crossings) continue;
         const drawing = passes ? withPasses(read, passes) : read;
-        return {id: drawingId(drawing), drawing, rope: null, shown};
+        return {id: crossings > MAX_CROSSINGS ? null : drawingId(drawing), drawing, edges, rope: null, shown};
     }
     throw new Error(`No se pudo leer el dibujo de ${name}`);
 }
@@ -84,8 +88,8 @@ export function decorativeKnot(name, turksHead = FIRST_TURKS_HEAD) {
  * El adorno en 3D, con la cuerda gruesa y el centro de lo que se muestra en el origen.
  * @param {Decorative} decorative
  */
-export function raiseDecorative({drawing, rope, shown}) {
-    const knot = rope ? Knot.fromCurves([rope], Math.round(closedLength(rope))) : raiseDrawing(drawing);
+export function raiseDecorative({drawing, edges, rope, shown}) {
+    const knot = rope ? Knot.fromCurves([rope], Math.round(closedLength(rope))) : raiseDrawing(drawing, edges);
     if (shown < 1) {
         const visible = knot.positions.subarray(0, 3 * Math.ceil(shown * knot.components[0].count));
         knot.move([0, 1, 2].map((c) => {
@@ -96,10 +100,13 @@ export function raiseDecorative({drawing, rope, shown}) {
     return knot;
 }
 
-/** @param {import('./drawing.js').Drawing} drawing */
-function raiseDrawing(drawing) {
+/**
+ * @param {import('./drawing.js').Drawing} drawing
+ * @param {number} edges — cuánto mide BOARD en lados
+ */
+function raiseDrawing(drawing, edges) {
     const flat = drawing.smooth.map((curve) => curve.map(([x, y]) => [x, y, 0]));
-    const vertices = Math.round(BOARD_EDGES * flat.reduce((sum, curve) => sum + closedLength(curve), 0) / BOARD);
+    const vertices = Math.round(edges * flat.reduce((sum, curve) => sum + closedLength(curve), 0) / BOARD);
     return Knot.fromCurves(liftDrawing(drawing, vertices / LIFT_FACTOR), vertices);
 }
 
@@ -192,7 +199,8 @@ const ROPES = Object.freeze({
     },
 });
 
-/** Por DecorativeKnot: sus curvas en el cuadro, y cuántos cruces tienen; `passes`, si no alternan. */
+/** Por DecorativeKnot: sus curvas en el cuadro, y cuántos cruces tienen; `passes`, si no alternan; `edges`, si no son
+ * BOARD_EDGES. */
 const SHAPES = Object.freeze({
     /** Tres arcos, de punta a punta. Cada uno pasa del otro lado del centro. */
     [DecorativeKnot.TRIQUETRA]() {
@@ -270,6 +278,17 @@ const SHAPES = Object.freeze({
                 return polar(outer - wide + wide * wave, angle - TURN / 4);
             })),
             crossings: bights * (leads - 1),
+        };
+    },
+    /** Tres cuerdas de cobre y dos de plata. La primera pasa por arriba en su primer cruce, como en la caja. */
+    [DecorativeKnot.ISFAHAN]() {
+        const centered = (curve) => curve.map(([x, y]) => [CENTER + x, CENTER + y]);
+        return {
+            curves: [
+                ...copperRopes().map((curve) => softened(centered(curve), 24)),
+                ...silverRopes().map((points) => closedCurve(centered(points))),
+            ],
+            crossings: 84, edges: DENSE_EDGES,
         };
     },
 });

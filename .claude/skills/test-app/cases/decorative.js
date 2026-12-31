@@ -22,8 +22,8 @@ export default async (p) => {
         advance(120);
         p.expect($('state').textContent !== 'Se unen las puntas', `${value}: ya se unieron`);
         output[value] = [$('name').textContent, $('detail').textContent, $('known-link').textContent];
-        // Los más enredados no entran en un dibujo
-        p.expect($('open').hidden === ['pan-chang', 'monkeys-fist'].includes(value),
+        // Los más enredados no entran en un dibujo del simulador
+        p.expect($('open').hidden === ['pan-chang', 'monkeys-fist', 'isfahan'].includes(value),
             `${value}: el enlace al simulador`);
         fits(value);
     }

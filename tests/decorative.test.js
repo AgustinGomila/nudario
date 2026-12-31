@@ -7,6 +7,7 @@ import {
 } from '../src/core/knots/decorative.js';
 import {buildKnot} from '../src/core/knots/catalog.js';
 import {chineseWeave} from '../src/core/knots/chinese-weave.js';
+import {visitsOf} from '../src/core/knots/drawing.js';
 import {ENCYCLOPEDIA} from '../src/core/knots/encyclopedia.js';
 import {findEntry} from '../src/core/knots/entries.js';
 import {gcd} from '../src/core/knots/generators.js';
@@ -14,7 +15,7 @@ import {identify} from '../src/core/knots/identify.js';
 import {Knot} from '../src/core/knots/knot.js';
 import {redraw} from '../src/core/knots/redraw.js';
 import {alexanderPolynomial} from '../src/core/topology/alexander.js';
-import {findCrossings, FRONT, simplestView} from '../src/core/topology/crossings.js';
+import {findCrossings, FRONT, linkingNumbers, simplestView} from '../src/core/topology/crossings.js';
 import {jonesPolynomial} from '../src/core/topology/jones.js';
 import {TubeMesh, VERTEX_FLOATS} from '../src/render/tube-mesh.js';
 import {knownKnot, releaseOf} from '../src/ui/decorative-page.js';
@@ -26,11 +27,14 @@ const KNOWN = {
 };
 /** Los que se arman en el espacio, y si se los puede abrir en el simulador. */
 const WOVEN = {cloverleaf: true, 'pan-chang': false, 'monkeys-fist': false};
+/** El medallón de Isfahán: cuántas cuerdas y cuántos cruces tiene, y cuántas de sus cuerdas son de cobre. */
+const MEDALLION = {ropes: 5, crossings: 84, copper: 3};
 const ENDED = ['stafford', 'savoy', 'true-lovers', ...Object.keys(WOVEN)];
 const jones = (knot, crossings) => JSON.stringify(jonesPolynomial(knot, crossings));
 
 test('cada uno es el nudo que dice la página, y el simulador lo abre', () => {
-    assert.deepEqual([...Object.keys(KNOWN), ...Object.keys(WOVEN)].sort(), Object.values(DecorativeKnot).sort());
+    const tested = [...Object.keys(KNOWN), ...Object.keys(WOVEN), DecorativeKnot.ISFAHAN];
+    assert.deepEqual(tested.sort(), Object.values(DecorativeKnot).sort());
     for (const [name, [symbol, crossings]] of Object.entries(KNOWN)) {
         const {id, drawing, shown} = decorativeKnot(name);
         assert.equal(drawing.crossings.length, crossings, name);
@@ -83,6 +87,51 @@ for (const [name, opens] of Object.entries(WOVEN)) {
         assert.deepEqual(alexanderPolynomial(knot), before);
     });
 }
+
+/** Algunas de las cuerdas de un nudo, solas. @param {Knot} knot @param {number[]} chosen */
+function ropesOf(knot, chosen) {
+    const parts = chosen.map((c) => knot.components[c]);
+    const curves = parts.map(({start, count}) => Array.from({length: count}, (_, i) => (
+        [...knot.positions.subarray(3 * (start + i), 3 * (start + i + 1))])));
+    return Knot.fromCurves(curves, parts.reduce((sum, {count}) => sum + count, 0));
+}
+
+test('el medallón de Isfahán: seis tréboles, un anillo y una cabeza de turco, y al soltarlo no cambia', () => {
+    const {id, drawing} = decorativeKnot(DecorativeKnot.ISFAHAN);
+    assert.equal(id, null, 'no se abre en el simulador');
+    assert.deepEqual([drawing.curves.length, drawing.crossings.length], [MEDALLION.ropes, MEDALLION.crossings]);
+    drawing.curves.forEach((_, c) => {
+        const visits = visitsOf(drawing.crossings, c);
+        assert.ok(visits.every(({over}, i) => over !== visits.at(i - 1).over), `la cuerda ${c} alterna`);
+    });
+    // No sobra ninguno: sin un cruce cualquiera, los demás siguen unidos por la cuerda. Si alterna, es el mínimo
+    const links = drawing.curves.flatMap((_, c) => (
+        visitsOf(drawing.crossings, c).map(({k}, i, visits) => [k, visits.at(i - 1).k])));
+    for (let removed = 0; removed < MEDALLION.crossings; removed++) {
+        const reached = new Set([removed ? 0 : 1]), kept = links.filter((link) => !link.includes(removed));
+        for (const k of reached) {
+            for (const link of kept) if (link.includes(k)) link.forEach((other) => reached.add(other));
+        }
+        assert.equal(reached.size, MEDALLION.crossings - 1, `el cruce ${removed} no sobra`);
+    }
+    // En la caja, el cobre que llega por el borde a la punta de arriba a la derecha dobla hacia adentro por arriba
+    assert.equal(visitsOf(drawing.crossings, 0)[0].over, true);
+
+    const knot = raiseDecorative(decorativeKnot(DecorativeKnot.ISFAHAN));
+    const copper = ropesOf(knot, [0, 1, 2]);
+    const turksHead = raiseDecorative(decorativeKnot(DecorativeKnot.TURKS_HEAD, {leads: 3, bights: 6}));
+    assert.equal(jones(copper, findCrossings(copper, FRONT)), jones(turksHead, findCrossings(turksHead, FRONT)));
+    const check = (when) => {
+        const alone = Array.from({length: MEDALLION.ropes}, (_, c) => alexanderPolynomial(ropesOf(knot, [c])));
+        // El del trébol, 1 − t + t², seis veces
+        assert.deepEqual(alone, [[1], [1], [1], [1], [1, -6, 21, -50, 90, -126, 141, -126, 90, -50, 21, -6, 1]], when);
+        return linkingNumbers(findCrossings(knot, FRONT), MEDALLION.ropes);
+    };
+    const before = check('dibujado'), relaxer = new Relaxer(knot);
+    relaxer.diameter = 2 * DECORATIVE_RADIUS;
+    for (let k = 0; k < 800; k++) relaxer.step();
+    assert.deepEqual(check('suelto'), before);
+});
 
 test('cada línea de un nudo chino encierra a una de cada dos que cruza, y pasa por adentro de la otra', () => {
     // Lo que dicen los pasos publicados del Pan Chang: a la ida, abajo de 1, arriba de 3, abajo de 1 y arriba de 3; a

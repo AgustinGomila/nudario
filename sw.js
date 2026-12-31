@@ -86,6 +86,7 @@ const FILES = [
     'src/core/knots/entries.js',
     'src/core/knots/generators.js',
     'src/core/knots/identify.js',
+    'src/core/knots/isfahan-medallion.js',
     'src/core/knots/knot-table.js',
     'src/core/knots/knot.js',
     'src/core/knots/monkey-fist.js',

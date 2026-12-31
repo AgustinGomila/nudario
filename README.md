@@ -93,8 +93,8 @@ completa y funciona sin conexión.
   suelta la cola y se ve cuál aguanta y cuál se corre. Es
   un modelo para entenderlos y compararlos, no para confiarle una carga.
 - Nudos decorativos: la triqueta, el nudo de Salomón, el nudo infinito, el valknut, el de Stafford, el de Saboya, el
-  Bowen, dos nudos chinos, la cabeza de turco, el puño de mono y el de los enamorados, con su historia. Al soltarlos se
-  acomodan, y se ve qué nudo había debajo.
+  Bowen, el medallón de una caja persa de 1200, dos nudos chinos, la cabeza de turco, el puño de mono y el de los
+  enamorados, con su historia. Al soltarlos se acomodan, y se ve qué nudo había debajo.
 - «Anudar o no anudar» (*To Knot or Not to Knot*), un juego contra la máquina o entre dos personas en el mismo equipo:
   por turnos se decide qué hebra pasa por arriba en cada cruce; uno quiere un nudo, y el otro, que se desate.
 - Una página de teoría, con diagramas para colorear a mano, los autómatas de nudos de Kauffman, un trébol y su imagen en
