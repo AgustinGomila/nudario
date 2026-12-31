@@ -1,16 +1,18 @@
-/** RopeButtons — Sobre el dibujo de un enlace, un botón del color de cada cuerda, para quitarla. */
+/** RopeButtons — En un enlace, un botón del color de cada cuerda: para quitarla, o para elegir una. */
 
-import {CssClass, ElementId, findElement, ROPE_COLOR} from './page.js';
-import {STRINGS} from './strings.js';
+import {CssClass, ROPE_COLOR} from './page.js';
 
 export class RopeButtons {
     /**
-     * @param {Document} document
-     * @param {(index: number) => void} onRemove
+     * @param {HTMLElement} group — donde van
+     * @param {Object} options
+     * @param {(number: number) => string} options.label — qué hace el de esa cuerda; se cuentan desde 1
+     * @param {(index: number) => void} options.onPress
      */
-    constructor(document, onRemove) {
-        this._group = findElement(document, ElementId.ROPES);
-        this._onRemove = onRemove;
+    constructor(group, {label, onPress}) {
+        this._group = group;
+        this._label = label;
+        this._onPress = onPress;
         /** @type {HTMLButtonElement[]} */
         this._buttons = [];
         /** Lo último que se mostró. */
@@ -25,17 +27,20 @@ export class RopeButtons {
 
     /**
      * Se llama en cada cuadro.
-     * @param {string[]} colors — CSS, uno por cuerda; vacío: no hay ninguna que quitar
+     * @param {string[]} colors — CSS, uno por cuerda; vacío: no se muestra ninguno
+     * @param {number|null} [chosen] — la cuerda elegida; null: los botones no eligen
      */
-    show(colors) {
-        const shown = colors.join();
+    show(colors, chosen = null) {
+        const shown = [...colors, chosen].join();
         if (shown === this._shown) return;
         this._shown = shown;
         this._group.hidden = colors.length === 0;
         while (this._buttons.length < colors.length) this._add();
         this._buttons.forEach((button, k) => {
             button.hidden = k >= colors.length;
-            if (!button.hidden) button.style.setProperty(ROPE_COLOR, colors[k]);
+            if (button.hidden) return;
+            button.style.setProperty(ROPE_COLOR, colors[k]);
+            if (chosen !== null) button.setAttribute('aria-pressed', String(k === chosen));
         });
     }
 
@@ -43,8 +48,8 @@ export class RopeButtons {
         const button = this._group.ownerDocument.createElement('button'), index = this._buttons.length;
         button.type = 'button';
         button.className = CssClass.ROPE;
-        button.ariaLabel = STRINGS.removal.button(index + 1);
-        button.addEventListener('click', () => this._onRemove(index));
+        button.ariaLabel = this._label(index + 1);
+        button.addEventListener('click', () => this._onPress(index));
         this._group.append(button);
         this._buttons.push(button);
     }

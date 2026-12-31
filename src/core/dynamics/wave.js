@@ -30,7 +30,8 @@ const FASTEST = 0.2;
  * @property {number} length — de una cresta a la siguiente, en lados
  * @property {number} period — pasos que tarda en dar una vuelta alrededor del eje
  * @property {number} pulses — cuántas hay en cada cuerda, a la misma distancia una de la otra
- * @property {boolean} [isSingle] — van solo por la primera cuerda: las demás se mueven si ella las empuja
+ * @property {number|null} [only] — la única cuerda por la que van: las demás se mueven si ella las empuja; null: van
+ *   por todas
  */
 
 export class Wave {
@@ -63,7 +64,7 @@ export class Wave {
      * @param {number} rope.inertia — ver Relaxer
      * @param {number} rope.stiffness — ídem, la fuerza de la flexión
      */
-    push(force, {amplitude, length, period, pulses, isSingle = false}, {inertia, stiffness}) {
+    push(force, {amplitude, length, period, pulses, only = null}, {inertia, stiffness}) {
         const turn = TURN / period, {components, positions: p, next, previous} = this.knot, n = this._normals;
         this._travelled += length / period;
         // Para que el vértice gire a esa distancia del eje hay que vencer lo que se frena en cada paso y, a un cuarto
@@ -71,8 +72,8 @@ export class Wave {
         const brake = turn * Math.hypot(1 - inertia * Math.cos(turn), inertia * Math.sin(turn)), bend = TURN / length;
         const straighten = stiffness * (2 - 2 * Math.cos(bend)) ** 2 + TENSION * bend ** 2;
         const push = Math.min(amplitude, STEEPEST * length / TURN, FASTEST / turn) * Math.hypot(brake, straighten);
-        const waving = isSingle ? components.slice(0, 1) : components;
-        waving.forEach(({start, count}, c) => {
+        components.forEach(({start, count}, c) => {
+            if (only !== null && c !== only) return;
             const {twist} = this._carry(c), spacing = count / pulses, width = WIDTH * length;
             for (let i = start; i < start + count; i++) {
                 const step = i - start;

@@ -101,14 +101,14 @@ test('con pulsos no se da por acomodado; sin ellos, o en pausa, se queda quieto'
 });
 
 test('la onda de una sola cuerda no empuja a las otras, pero la repulsión pareja las mueve sin que se toquen', () => {
-    const force = forceAfter(buildKnot(catalogEntry('hopf')), {...SHAPE, isSingle: true}, 50);
+    const force = forceAfter(buildKnot(catalogEntry('hopf')), {...SHAPE, only: 1}, 50);
     const knot = buildKnot(catalogEntry('borromean')), relaxer = new Relaxer(knot), first = knot.components[0].count;
     const hopf = buildKnot(catalogEntry('hopf')).components[0].count;
-    assert.ok(force.subarray(0, 3 * hopf).some((v) => v !== 0) && force.subarray(3 * hopf).every((v) => v === 0));
+    assert.ok(force.subarray(0, 3 * hopf).every((v) => v === 0) && force.subarray(3 * hopf).some((v) => v !== 0));
 
     relaxer.repulsion = Repulsion.EVEN;
     for (let k = 0; k < 3000; k++) relaxer.step();
-    Object.assign(relaxer, {inertia: 0.98, wave: {amplitude: 1.5, length: 12, period: 60, pulses: 1, isSingle: true}});
+    Object.assign(relaxer, {inertia: 0.98, wave: {amplitude: 1.5, length: 12, period: 60, pulses: 1, only: 0}});
     /** Cuánto se mueve en promedio un vértice de las otras cuerdas en cada paso. */
     let nearest = Infinity;
     const moved = (steps) => {

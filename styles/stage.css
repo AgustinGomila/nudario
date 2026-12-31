@@ -183,7 +183,7 @@ body:has(#ride:checked) :is(.caption, .status) {
     display: none;
 }
 
-#ropes {
+.ropes {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -191,7 +191,7 @@ body:has(#ride:checked) :is(.caption, .status) {
     color: var(--muted);
 }
 
-#ropes[hidden] {
+.ropes[hidden] {
     display: none;
 }
 
@@ -208,8 +208,13 @@ body:has(#ride:checked) :is(.caption, .status) {
     cursor: pointer;
 }
 
-.rope-button:is(:hover, :focus-visible) {
+.rope-button:is(:hover, :focus-visible, [aria-pressed="true"]) {
     outline: 2px solid var(--accent);
+}
+
+/* La elegida se distingue también sin el color del borde */
+.rope-button[aria-pressed="false"]:not(:hover, :focus-visible) {
+    opacity: 0.45;
 }
 
 .rope-button[hidden] {

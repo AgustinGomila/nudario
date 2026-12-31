@@ -213,6 +213,7 @@ export const SPANISH = Object.freeze({
         pieces: (texts) => `Son ${texts.length} piezas sueltas. ${texts.map((text, k) => `${k + 1}: ${text}`)
             .join(' ')}`,
     }),
+    waveRope: (number) => `Ondas por la cuerda ${number}`,
     /** Quitar una cuerda de un enlace. */
     removal: Object.freeze({
         button: (number) => `Quitar la cuerda ${number}`,

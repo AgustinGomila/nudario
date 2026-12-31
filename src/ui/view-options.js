@@ -85,7 +85,8 @@ export const rotationVector = (axes) => unit(AXES.map((axis) => (axes.includes(a
  * @property {number} waveLength — ídem
  * @property {number} wavePeriod — ídem
  * @property {number} wavePulses — ídem
- * @property {boolean} waveSingle — ídem, `isSingle`
+ * @property {boolean} waveSingle — van por una sola cuerda
+ * @property {number} waveRope — por cuál, según KnotSession.ropes; no se guarda para la próxima vez
  */
 
 /** @type {Readonly<ViewOptions>} como está la primera vez; después manda lo guardado (settings.js) */
@@ -143,6 +144,7 @@ export const DEFAULT_VIEW = Object.freeze({
     wavePeriod: 240,
     wavePulses: 1,
     waveSingle: false,
+    waveRope: 0,
 });
 
 /**

@@ -352,7 +352,7 @@
         <p class="caption-symbol" id="knot-symbol"></p>
         <h2 id="knot-name"></h2>
         <p id="knot-note"></p>
-        <div aria-labelledby="ropes-label" hidden id="ropes" role="group">
+        <div aria-labelledby="ropes-label" class="ropes" hidden id="ropes" role="group">
             <span id="ropes-label">Remove<span> a rope</span></span>
         </div>
         <div aria-label="What is turned on" id="layers" role="group"></div>
@@ -514,6 +514,7 @@
                     <input aria-label="Number of waves" id="wave-pulses" max="4" min="1" step="1"
                            type="range"></label>
                 <label class="check"><input id="wave-single" type="checkbox"><span>Along one rope only</span></label>
+                <div aria-label="Which rope they run along" class="ropes" hidden id="wave-ropes" role="group"></div>
             </div>
             <p class="hint">They travel coiling around the rope, with the highest crest in the middle. With a short
                 period and a large amplitude, the rope vibrates. If in a link they run along one rope only, the others

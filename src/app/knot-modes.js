@@ -73,7 +73,7 @@ export const Phase = Object.freeze({
  * @property {number} waveLength — ídem
  * @property {number} wavePeriod — ídem
  * @property {number} wavePulses — ídem
- * @property {boolean} waveSingle — ídem, `isSingle`
+ * @property {number|null} waveOnly — ídem, `only`
  */
 
 /**
@@ -381,7 +381,7 @@ export class Relaxation {
         const moved = shake > 0 || rope.waveAmplitude > 0;
         relaxer.wave = !running || rope.waveAmplitude === 0 ? null : {
             amplitude: rope.waveAmplitude, length: rope.waveLength, period: rope.wavePeriod, pulses: rope.wavePulses,
-            isSingle: rope.waveSingle,
+            only: rope.waveOnly,
         };
         relaxer.gravity = running && this.floor !== null ? gravity : 0;
         for (let k = 0; k < maxSteps && this._simulates(running); k++) {

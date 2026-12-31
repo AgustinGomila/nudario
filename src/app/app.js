@@ -110,7 +110,16 @@ export class App {
         this.moves = new MoveHistory();
         this.crossingButtons = new CrossingButtons(findElement(document, ElementId.CROSSING_BUTTONS),
             (place) => this._changeCrossing(place));
-        this.ropeButtons = new RopeButtons(document, (index) => this._removeRope(index));
+        this.ropeButtons = new RopeButtons(findElement(document, ElementId.ROPES), {
+            label: STRINGS.removal.button, onPress: (index) => this._removeRope(index),
+        });
+        /** Para elegir por cuál van las ondas. */
+        this.waveButtons = new RopeButtons(findElement(document, ElementId.WAVE_ROPES), {
+            label: STRINGS.waveRope,
+            onPress: (index) => {
+                this.view.waveRope = this.session.ropes[index];
+            },
+        });
         /** Aviso en el lugar de la ayuda del teclado. @type {{text: string, until: number}|null} */
         this._notice = null;
         /** Lo que rodó la canica, en lados, y por qué cinta o qué forma. */
@@ -308,11 +317,17 @@ export class App {
         this._notify(done ? null : passes ? STRINGS.changed.refused : STRINGS.changed.notJoined);
     }
 
-    /** Un botón por cuerda, si hay más de una y se la puede quitar. */
+    /** Un botón por cuerda, si hay más de una: para quitarla, y para que lleve las ondas. */
     _showRopes() {
-        const {session, theme} = this, {length} = session.knot.components;
-        this.ropeButtons.show(length < 2 || !session.graspable ? []
-            : session.ropes.map((rope) => theme.strandsCss[rope % theme.strandsCss.length]));
+        const {session, theme, view} = this, {length} = session.knot.components;
+        const colors = length < 2 ? [] : session.ropes.map((rope) => theme.strandsCss[rope % theme.strandsCss.length]);
+        this.ropeButtons.show(session.graspable ? colors : []);
+        this.waveButtons.show(view.waving && view.waveSingle ? colors : [], this._waveRope);
+    }
+
+    /** La cuerda por la que van las ondas, si van por una sola: la elegida, o la primera si ya no está. */
+    get _waveRope() {
+        return Math.max(0, this.session.ropes.indexOf(this.view.waveRope));
     }
 
     /** @param {number} index */
@@ -327,7 +342,7 @@ export class App {
 
     /** RGB 0..1 por cuerda: el que tenía al cargarla. Si se señala el botón de una, las demás se apagan. */
     _ropeColors() {
-        const {theme: {strands, background}, ropeButtons: {pointed}} = this;
+        const {theme: {strands, background}} = this, pointed = this.ropeButtons.pointed ?? this.waveButtons.pointed;
         return this.session.ropes.map((rope, k) => {
             const color = strands[rope % strands.length];
             return pointed === null || pointed === k ? color
@@ -397,7 +412,7 @@ export class App {
             diameter: 2 * this._reach, repulsionStrength: view.repulsionStrength,
             inertia: view.inertia, gravity: view.gravityStrength, waveAmplitude: view.waving ? view.waveAmplitude : 0,
             waveLength: view.waveLength, wavePeriod: view.wavePeriod, wavePulses: view.wavePulses,
-            waveSingle: view.waveSingle,
+            waveOnly: view.waveSingle ? this._waveRope : null,
         });
         if (session.pinning !== view.pinning) session.pinning = view.pinning;
         const active = session.active;

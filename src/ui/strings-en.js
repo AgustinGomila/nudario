@@ -180,6 +180,7 @@ export const ENGLISH = Object.freeze({
         pieces: (texts) => `There are ${texts.length} loose pieces. ${texts.map((text, k) => `${k + 1}: ${text}`)
             .join(' ')}`,
     }),
+    waveRope: (number) => `Waves along rope ${number}`,
     removal: Object.freeze({
         button: (number) => `Remove rope ${number}`,
         refused: 'What would be left is too tangled to tell what it is. If it is still settling, wait.',

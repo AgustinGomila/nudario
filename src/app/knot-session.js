@@ -78,7 +78,7 @@ export class KnotSession {
         /** @type {import('./knot-modes.js').Rope} */
         this._rope = {
             repulsion: Repulsion.NEAR, repulsionStrength: 1, diameter: 0, inertia: DEFAULT_INERTIA, shake: 0,
-            gravity: 0, waveAmplitude: 0, waveLength: 20, wavePeriod: 240, wavePulses: 1, waveSingle: false,
+            gravity: 0, waveAmplitude: 0, waveLength: 20, wavePeriod: 240, wavePulses: 1, waveOnly: null,
         };
         this._reference = [];
         /** @type {import('../core/topology/arc-presentation.js').ArcPresentation|null} */
